@@ -68,6 +68,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 @media(min-width:760px){.hud{grid-template-columns:2fr 1fr 1fr 1fr}}
 .hud .box{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;text-align:center}
 .hud .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.hud .l{font-size:12px;color:var(--mut)}
+@media(max-width:429px){.hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:8px}.hud .box:not(:first-child) .v{font-size:clamp(17px,5.4vw,23px);line-height:40px}.hud .box:first-child{grid-column:1/-1}.hud .box:not(:first-child){padding:8px 5px;overflow-wrap:anywhere}}
 .bpmrow{display:flex;align-items:center;justify-content:center;gap:6px}
 .cd{position:absolute;inset:0;display:none;place-items:center;background:var(--cdbg);pointer-events:none;font-size:84px;font-weight:800;color:var(--acc);border-radius:var(--r)}
 .slots{display:grid;gap:6px;padding:14px 6px}
@@ -141,8 +142,12 @@ input[type=email],input[type=password]{background:var(--bg3);border:1px solid va
 #toolsSheet .tsp{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px calc(78px + env(safe-area-inset-bottom));background:var(--hdr2);border-top:1px solid var(--line);border-radius:18px 18px 0 0}
 #toolsSheet .tsp a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;border-radius:14px;background:var(--bg3,rgba(255,255,255,.06));font-size:14px;font-weight:600}
 #toolsSheet .tsp a svg{width:28px;height:28px;color:var(--acc)}#toolsSheet .tsp a.on{outline:2px solid var(--acc)}
+#toolsSheet .tsp a:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:760px){#toolsSheet{display:none}}
+/* celular deitado: as 5 ferramentas numa linha só (em 3 linhas o menu passava do topo da tela) */
+@media(max-height:480px){#toolsSheet .tsp{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#toolsSheet .tsp a{padding:12px 4px;text-align:center}#toolsSheet .tsp a:last-child:nth-child(odd){grid-column:auto}}
 @media(min-width:760px) and (max-width:1100px){#navTop a span{display:none}#navTop a{padding:8px 10px}}
+@media(min-width:1101px) and (max-width:1299px){#navTop a svg{display:none}}
 
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:6px}
 .th{border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--bg2);cursor:pointer;text-align:left}
@@ -468,6 +473,38 @@ html.chw .cmini{width:156px}
 #perso.out{animation:inSkip .3s ease-out forwards;pointer-events:none}
 @keyframes inFade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#perso .in-mark *,#perso p{animation:none!important}#perso .in-ghost{display:none}}
+/* mudar o tom: entrada, controles e a cifra (cada acorde fica preso à sílaba, então a linha quebra sem desalinhar) */
+#trTxt{width:100%;min-height:240px;resize:vertical;background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--tx);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-wrap:normal}
+#trErr{color:var(--warn);min-height:18px;margin-top:6px}
+.trgo{gap:8px;margin-top:6px}.trgo label.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.trfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.trfile:focus-visible{outline:none}.trgo label:has(+.trfile:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.trsaved{display:flex;gap:8px;margin-top:8px}.trsaved .btn:first-child{flex:1;min-width:0;justify-content:flex-start;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trsaved .trdel{flex:none;width:46px;justify-content:center;font-size:20px}
+.trbar{position:sticky;top:64px;z-index:7;padding:8px 12px;margin-top:10px}
+.trkey{display:flex;align-items:center;justify-content:center;gap:14px}
+.trkey .btn{width:52px;height:46px;justify-content:center;font-size:26px;line-height:1;padding:0}
+.trkey label{display:flex;align-items:center;gap:8px}.trkey select{width:auto;min-width:96px;font-size:22px;font-weight:800;text-align:center;text-align-last:center}
+.trorig{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-top:6px}.trorig select{width:auto;padding-top:4px;padding-bottom:4px}.trorig b{color:var(--acc)}
+.trcapo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:10px}.trcapo>div{flex:1 1 200px;min-width:0}.trcapo.on{border-color:var(--acc)}
+.trtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px 0 8px}
+.trdo{justify-content:center;gap:8px;margin-top:4px}
+.trseg{display:inline-flex;padding:3px;gap:2px;border-radius:999px;background:var(--bg3)}
+.trseg button{min-width:44px;height:36px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
+.trseg button[aria-pressed=true]{background:var(--bg);color:var(--acc)}
+.trsheet{line-height:1.35;overflow-wrap:anywhere}
+.trline{white-space:pre-wrap}.trgap{height:1em}
+.trttl{font-weight:800;font-size:1.15em;margin-bottom:2px}.trsec{font-weight:700;color:var(--mut)}.trmeta{color:var(--mut)}
+.trrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .85em;margin:.15em 0}.trrow i{font-style:normal;color:var(--mut)}
+.trp{margin:.1em 0 .3em}.trw{display:inline-flex;flex-wrap:wrap;align-items:flex-end;vertical-align:bottom;max-width:100%}
+.trs{display:inline-flex;flex-direction:column;vertical-align:bottom;min-width:0;max-width:100%}
+.trh{min-height:1.5em;white-space:nowrap}.trh:not(:empty){padding-right:.45em}.trh i{font-style:normal;color:var(--mut)}.trl{white-space:break-spaces;overflow-wrap:anywhere}
+.trc{display:inline;margin:0;padding:.1em 0;border:0;background:transparent;color:var(--acc);font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
+.trc:active{opacity:.6}
+.trtab{margin:0;overflow-x:auto;font:.8em/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:normal}
+.trfix{display:block;margin:6px auto 0;padding:10px 12px;border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.trh2{margin:18px 0 8px}.trtile{display:flex;flex-direction:column;align-items:center;gap:2px}.trtile>b{font-size:15px}
+.trpractice{margin-top:12px}
+@media(max-width:759px){.trbar{top:58px}}
+@media(max-height:520px){.trbar{position:static}}
 /* convite do quiz: a abertura não some; vira a página inicial, com "Descubra seu nível" abaixo do logo (o espaço já fica reservado, o logo não pula) */
 .in-card{display:none}
 #intro.welcome{animation:none;justify-content:flex-start;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}

@@ -31,6 +31,53 @@ Bemóis (b)|Flats (b)|Bemoles (b)
 Só naturais|Naturals only|Solo naturales
 Descubra seu nível|Find your level|Descubre tu nivel
 Bem-vindo|Welcome|Bienvenido
+Mudar tom|Transpose|Cambiar tono
+Mudar o tom|Change key|Cambiar de tono
+Cole a cifra ou abra um arquivo de texto. Ela fica salva só neste aparelho.|Paste your chord sheet or open a text file. It is saved only on this device.|Pega tu cifrado o abre un archivo de texto. Se guarda solo en este dispositivo.
+Cole aqui a cifra,|Paste the chord sheet here,|Pega aquí el cifrado,
+com os acordes em cima da letra|with the chords above the lyrics|con los acordes encima de la letra
+Abrir arquivo|Open file|Abrir archivo
+Ver um exemplo|See an example|Ver un ejemplo
+Cole uma cifra primeiro.|Paste a chord sheet first.|Primero pega un cifrado.
+Não encontrei acordes. Deixe os acordes em uma linha acima da letra.|I found no chords. Put the chords on a line above the lyrics.|No encontré acordes. Pon los acordes en una línea encima de la letra.
+Músicas salvas neste aparelho|Songs saved on this device|Canciones guardadas en este dispositivo
+Apagar música|Delete song|Borrar canción
+Tom|Key|Tono
+Tom original|Original key|Tono original
+Descer meio tom|Down a semitone|Bajar medio tono
+Subir meio tom|Up a semitone|Subir medio tono
+Voltar ao original|Back to the original|Volver al original
+semitom|semitone|semitono
+semitons|semitones|semitonos
+Sustenidos ou bemóis|Sharps or flats|Sostenidos o bemoles
+Tamanho da letra|Text size|Tamaño de la letra
+Letra menor|Smaller text|Letra más pequeña
+Letra maior|Larger text|Letra más grande
+Editar texto|Edit text|Editar texto
+Salvar|Save|Guardar
+Copiar|Copy|Copiar
+Baixar|Download|Descargar
+Acordes fora do lugar? Ajustar posição|Chords out of place? Adjust position|¿Acordes fuera de lugar? Ajustar posición
+Posição dos acordes ajustada. Toque de novo para voltar.|Chord position adjusted. Tap again to go back.|Posición de los acordes ajustada. Toca otra vez para volver.
+Capotraste na casa|Capo on fret|Cejilla en el traste
+Mais fácil com capotraste na casa|Easier with a capo on fret|Más fácil con cejilla en el traste
+A cifra mostra as formas; o som é no tom|The sheet shows the shapes; it sounds in|El cifrado muestra las formas; suena en
+Formas:|Shapes:|Formas:
+Usar capotraste|Use capo|Usar cejilla
+Tirar capotraste|Remove capo|Quitar cejilla
+Acordes da música|Chords in this song|Acordes de la canción
+sem desenho|no diagram|sin diagrama
+Praticar as trocas|Practice the changes|Practicar los cambios
+Não encontrei acordes nesse texto. Toque em "Editar texto" e deixe os acordes em uma linha acima da letra.|I found no chords in this text. Tap "Edit text" and put the chords on a line above the lyrics.|No encontré acordes en este texto. Toca "Editar texto" y pon los acordes en una línea encima de la letra.
+Música sem nome|Untitled song|Canción sin nombre
+Música salva neste aparelho|Song saved on this device|Canción guardada en este dispositivo
+Não consegui salvar: o aparelho está sem espaço|Could not save: the device is out of space|No pude guardar: el dispositivo no tiene espacio
+Não consegui copiar. Use o botão Baixar.|Could not copy. Use the Download button.|No pude copiar. Usa el botón Descargar.
+Cifra copiada|Chord sheet copied|Cifrado copiado
+PDF e Word ainda não são lidos: copie o texto da música e cole aqui.|PDF and Word files are not read yet: copy the song text and paste it here.|Todavía no leo PDF ni Word: copia el texto de la canción y pégalo aquí.
+Arquivo grande demais. Abra uma música por vez.|File too large. Open one song at a time.|Archivo demasiado grande. Abre una canción a la vez.
+Esse arquivo não é de texto. Copie o texto da música e cole aqui.|That is not a text file. Copy the song text and paste it here.|Ese archivo no es de texto. Copia el texto de la canción y pégalo aquí.
+Não consegui abrir o arquivo.|Could not open the file.|No pude abrir el archivo.
 8 perguntas rápidas, cerca de 2 minutos. Responda com sinceridade: o objetivo é começar no ponto certo, não passar num teste.|8 quick questions, about 2 minutes. Answer honestly: the goal is to start at the right place, not to pass a test.|8 preguntas rápidas, unos 2 minutos. Responde con sinceridad: el objetivo es empezar en el punto correcto, no aprobar un examen.
 Começar|Start|Empezar
 Pular por enquanto|Skip for now|Saltar por ahora
@@ -117,6 +164,7 @@ Duração de cada exercício|Exercise duration|Duración de cada ejercicio
 Cada passada dura|Each pass takes|Cada pasada dura
 Para subir o BPM:|To raise the BPM:|Para subir el BPM:
 passadas limpas seguidas|clean passes in a row|pasadas limpias seguidas
+passadas · limpas seguidas|passes · clean in a row|pasadas · limpias seguidas
 Sem tempo fixo: toque em Concluir e salvar quando terminar.|No fixed time: tap Finish and save when you are done.|Sin tiempo fijo: toca Terminar y guardar cuando termines.
 Microfone bloqueado: libere nas permissões do site e toque no 🎤.|Microphone blocked: allow it in the site permissions and tap 🎤.|Micrófono bloqueado: permítelo en los permisos del sitio y toca 🎤.
 Nenhum microfone encontrado. Dá para treinar com autoavaliação.|No microphone found. You can still train with self-assessment.|No se encontró micrófono. Puedes entrenar con autoevaluación.
@@ -941,9 +989,9 @@ function tr(s) {
 const DONE = new WeakMap();
 const ATTRS = ['placeholder', 'title', 'aria-label'];
 function trNode(n) {
-  if (n.nodeType === 3) { if (DONE.get(n) === n.data) return; const t = tr(n.data); if (t !== n.data) n.data = t; DONE.set(n, n.data); return; }
+  if (n.nodeType === 3) { if (DONE.get(n) === n.data || (n.parentElement && n.parentElement.closest('[translate="no"]'))) return; const t = tr(n.data); if (t !== n.data) n.data = t; DONE.set(n, n.data); return; }
   if (n.nodeType !== 1) return;
-  if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+  if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.closest('[translate="no"]')) return;
   for (const a of ATTRS) { if (n.hasAttribute(a)) { const v = n.getAttribute(a), t = tr(v); if (t !== v) n.setAttribute(a, t); } }
   for (const c of n.childNodes) trNode(c);
 }

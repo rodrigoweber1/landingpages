@@ -289,13 +289,14 @@
     '.cs-add{align-self:flex-start;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--acc);color:var(--on);font-size:15px;font-weight:600;cursor:pointer}' +
     '.cs-dock{position:sticky;bottom:74px;z-index:6;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;width:fit-content;max-width:100%;margin:0 auto;padding:6px 12px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.25)}' +
     '@media(min-width:760px){.cs-dock{bottom:12px}}' +
-    '.cs-row{display:flex;align-items:center;gap:4px}.cs-row+.cs-row{padding-left:14px;border-left:1px solid var(--line)}@media(max-width:420px){.cs-dock{flex-wrap:nowrap;gap:6px;padding:6px 8px;width:100%}.cs-row+.cs-row{padding-left:6px}.cs-rb{width:38px}.cs-rb.cs-bt{min-width:44px}.cs-tb{width:38px}.cs-bpm{min-width:44px}}' +
+    '.cs-row{display:flex;align-items:center;gap:4px}.cs-row+.cs-row{padding-left:14px;border-left:1px solid var(--line)}@media(max-width:420px){.cs-dock{flex-wrap:nowrap;gap:6px;padding:6px 8px;width:100%}.cs-row+.cs-row{padding-left:6px}}' +
     '.cs-rb{flex:0 0 auto;width:42px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:var(--mut);cursor:pointer;font-size:18px;font-weight:700}' +
     '.cs-rb[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}' +
     '.cs-rb.cs-play{background:var(--acc);color:var(--on)}' +
     '.cs-tb{flex:0 0 auto;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--bg3);font-size:22px;line-height:1;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
     '.cs-bpm{display:flex;flex-direction:column;align-items:center;min-width:48px}.cs-rb.cs-bt{width:auto;min-width:46px;padding:0 6px;flex-direction:column;gap:0}.cs-rb.cs-bt b{font-size:18px;line-height:20px;color:var(--tx,inherit)}.cs-rb.cs-bt small{font-size:11px;line-height:12px;font-weight:700;letter-spacing:.04em}' +
-    '.cs-bpm b{font-size:22px;line-height:24px}.cs-bpm small{font-size:12px;line-height:14px;font-weight:700;letter-spacing:.06em;color:var(--mut)}';
+    '.cs-bpm b{font-size:22px;line-height:24px}.cs-bpm small{font-size:12px;line-height:14px;font-weight:700;letter-spacing:.06em;color:var(--mut)}' +
+    '@media(max-width:389px){.cs-dock{flex-wrap:wrap;width:fit-content;gap:4px;border-radius:30px}.cs-row+.cs-row{padding-left:0;border-left:0}}';
   function injectCss() {
     if (document.getElementById('cs-css')) return;
     var s = document.createElement('style'); s.id = 'cs-css'; s.textContent = CSS; document.head.appendChild(s);

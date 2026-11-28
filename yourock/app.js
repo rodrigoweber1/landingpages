@@ -450,10 +450,10 @@ function finishEx(next) {
 }
 
 // ---------- views ----------
-const NAV = [['home', 'Hoje', 'i-home'], ['vault', 'Biblioteca', 'i-vault'], ['train', 'Treinar', 'i-play'], ['stats', 'Progresso', 'i-stats'], ['metro', 'Metrônomo', 'i-metro'], ['notes', 'Notas', 'i-note'], ['chords', 'Acordes', 'i-chord'], ['tuner', 'Afinador', 'i-tuner'], ['settings', 'Ajustes', 'i-gear']];
+const NAV = [['home', 'Hoje', 'i-home'], ['vault', 'Biblioteca', 'i-vault'], ['train', 'Treinar', 'i-play'], ['stats', 'Progresso', 'i-stats'], ['metro', 'Metrônomo', 'i-metro'], ['notes', 'Notas', 'i-note'], ['chords', 'Acordes', 'i-chord'], ['tuner', 'Afinador', 'i-tuner'], ['transpose', 'Mudar tom', 'i-transpose'], ['settings', 'Ajustes', 'i-gear']];
 const micEnabled = () => S().mic !== false;   // Ajustes: liga o microfone sozinho ao iniciar (padrão: sim); o botão 🎤 funciona sempre
 function navHTML(cur) { return NAV.map(([k, n, i]) => `<a href="#/${k}" title="${n}" class="${k === cur ? 'on' : ''}"><svg><use href="#${i}"/></svg><span>${n}</span></a>`).join(''); }
-const TOOLS = [['metro', 'Metrônomo', 'i-metro'], ['notes', 'Notas', 'i-note'], ['chords', 'Acordes', 'i-chord'], ['tuner', 'Afinador', 'i-tuner']];
+const TOOLS = [['metro', 'Metrônomo', 'i-metro'], ['notes', 'Notas', 'i-note'], ['chords', 'Acordes', 'i-chord'], ['tuner', 'Afinador', 'i-tuner'], ['transpose', 'Mudar tom', 'i-transpose']];
 const NAVB = [['home', 'Hoje', 'i-home'], ['train', 'Treinar', 'i-play'], ['vault', 'Biblioteca', 'i-vault'], ['tools', 'Ferramentas', 'i-tools'], ['stats', 'Progresso', 'i-stats']];
 const IOS = document.documentElement.classList.contains('ios');   // barra de abas no padrão do iPhone (ver style.css)
 function navBotHTML(cur) {
@@ -492,7 +492,7 @@ if (IOS) {
   nb.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) abrir(); });
 }
 function closeTools() { const e = $('#toolsSheet'); if (e) e.remove(); }
-const routes = { home: viewHome, vault: viewVault, train: viewTrain, stats: viewStats, metro: viewMetro, notes: viewNotes, chords: viewChords, tuner: viewTuner, settings: viewSettings, quiz: viewQuiz, account: () => Acct.viewAccount() };
+const routes = { home: viewHome, vault: viewVault, train: viewTrain, stats: viewStats, metro: viewMetro, notes: viewNotes, chords: viewChords, tuner: viewTuner, transpose: viewTranspose, settings: viewSettings, quiz: viewQuiz, account: () => Acct.viewAccount() };
 let cleanup = () => {};
 function render() {
   cleanup(); cleanup = () => {}; stopRun();
@@ -799,7 +799,7 @@ const act = {
   export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' })); a.download = 'superpick-backup.json'; a.click(); },
   wipe() { if (!confirm('Apagar todos os seus dados? Isso não pode ser desfeito.')) return; DB = fresh(); save(); Acct.forcePush(); TODAY = null; Sess.queue = []; Sess.ex = null; render(); },
 };
-Object.assign(act, toolActs, quizActs, accActs, tunerActs);
+Object.assign(act, toolActs, quizActs, accActs, tunerActs, trActs);
 act.theme = d => { S().theme = d.k; save(); applyTheme(); document.querySelectorAll('.th').forEach(b => b.classList.toggle('on', b.dataset.k === d.k)); };
 applyTheme();
 // teclado: tudo que tem data-act e não é botão/link/campo vira controle focável (Tab) e responde a Enter/Espaço; Esc fecha o menu de Ferramentas
