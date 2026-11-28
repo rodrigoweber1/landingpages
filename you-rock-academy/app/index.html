@@ -2154,6 +2154,52 @@ body.stage #app .lk-c button[aria-pressed="true"]{background:var(--st-red)!impor
 </style>
 </head>
 <body>
+<!-- loading screen: the page is large, so this shows first; if the app never starts (download cut short) it offers a reload instead of a blank page -->
+<style>
+#yr-boot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;box-sizing:border-box;padding:24px;text-align:center;background:#121212;color:#F2EDE4;font:400 16px/24px Inter,system-ui,sans-serif}
+#yr-boot[hidden],#yr-boot [hidden]{display:none}
+#yr-boot.yr-light{background:#FFFFFF;color:#121212}
+#yr-boot strong{font:400 28px/32px 'Archivo Black','Arial Black',system-ui,sans-serif}
+#yr-boot strong span{color:#E31B23}
+#yr-boot p{margin:0;max-width:30ch}
+#yr-boot button{min-height:48px;padding:0 32px;border:0;border-radius:999px;background:#E31B23;color:#FFFFFF;font:700 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+<div id="yr-boot" role="status" hidden><strong>YOU <span>ROCK</span></strong><p></p><button type="button" hidden></button></div>
+<script>
+(function () {
+  var box = document.getElementById('yr-boot');
+  if (!box) return;
+  var en = false, light = false;
+  try { en = localStorage.getItem('guitar.lang') === 'en'; light = localStorage.getItem('guitar.theme') === 'light'; } catch (e) {}
+  var T = en
+    ? ['Loading the app…', 'This is taking longer than usual. Give it a bit more, or reload.', 'The app didn’t load all the way. Tap “Reload”: your progress stays saved.', 'Reload']
+    : ['Cargando la app…', 'Está tardando más de lo normal. Espera un poco más o recarga.', 'La app no se ha cargado entera. Pulsa «Recargar»: tu progreso se queda guardado.', 'Recargar'];
+  var msg = box.querySelector('p'), btn = box.querySelector('button');
+  msg.textContent = T[0];
+  btn.textContent = T[3];
+  if (light) box.className = 'yr-light';
+  box.hidden = false;
+  var done = false, poll = 0, slow = 0;
+  function check() {
+    var app = document.getElementById('app');
+    if (done || !app || !app.firstElementChild) return;
+    done = true;
+    clearInterval(poll); clearTimeout(slow);
+    box.parentNode.removeChild(box);
+  }
+  function offer(i) {
+    check();
+    if (done) return;
+    msg.textContent = T[i];
+    btn.hidden = false;
+  }
+  // a fresh address skips any broken copy the browser has kept
+  btn.addEventListener('click', function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); });
+  poll = setInterval(check, 100);
+  slow = setTimeout(function () { offer(1); }, 20000);
+  window.addEventListener('load', function () { setTimeout(function () { offer(2); }, 1500); });
+})();
+</script>
 <button id="themeBtn" type="button"></button>
 <nav id="fnav" aria-label="Navegación"></nav>
 <nav id="side" aria-label="Navegación"></nav>
@@ -26959,8 +27005,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '28 nov 2026 · 14:23';
-  var BUILD_ID = '2026-11-28T14:23';
+  var BUILD = '28 nov 2026 · 14:38';
+  var BUILD_ID = '2026-11-28T14:38';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
