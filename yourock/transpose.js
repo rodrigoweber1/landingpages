@@ -62,10 +62,28 @@ const TR_KEYLINE = /^(\s*(?:key|tom|tono|tonalidad|tonalidade)\s*:\s*)(\S+)(.*)$
 const TR_DIR = /^\s*\{\s*([a-z_]+)\s*:?\s*([^}]*)\}\s*$/i;
 const trHasPro = l => { const m = l.match(/\[[^\]\s]{1,16}\]/g); return !!m && m.some(x => trChord(x.slice(1, -1))) && !(m.length === 1 && trSplitLabel(l).label); };
 
+const trIsLyric = l => !!l && !!l.trim() && !trIsChordLine(l) && !trIsTab(l) && !TR_DIR.test(l) && !TR_KEYLINE.test(l) && !trHasPro(l) && !/^\s*\[[^\]]+\]\s*$/.test(l);
+
+// número de página e "↑ Índice", que vêm junto ao copiar de um PDF (separados ou na mesma linha)
+const TR_PAGE = /^\s*(?:\d{1,3}|(?:\d{1,3}\s*)?↑\s*[ÍI]ndice(?:\s*\d{1,3})?|\d{1,3}\s+[ÍI]ndice)\s*$/;
+// tira as marcas de página; se a página terminou numa linha de acordes e a seguinte começa pela letra, junta as duas
+function trNoPages(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    let j = i, page = false;
+    while (j < lines.length && (!lines[j] || TR_PAGE.test(lines[j]))) { if (lines[j]) page = true; j++; }
+    if (!page) { out.push(lines[i]); continue; }
+    const before = out[out.length - 1], after = lines[j];
+    const split = !!before && !trSplitLabel(before).label && trIsChordLine(before) && trIsLyric(after) && !TR_KEYLINE.test(lines[j + 1] || '');   // texto seguido de "Key:" é o título da música seguinte
+    if (!split) for (let k = i; k < j; k++) if (!lines[k]) out.push('');
+    i = j - 1;
+  }
+  return out;
+}
+
 // ---------- leitura da música inteira ----------
 function trParse(text) {
-  const raw = String(text || '').replace(/\r\n?/g, '\n').replace(/ /g, ' ').split('\n').map(l => l.replace(/\t/g, '        ').replace(/\s+$/, ''))
-    .filter(l => !/^\s*(?:↑\s*[ÍI]ndice|\d{1,3})\s*$/.test(l));   // número de página e "↑ Índice" que vêm junto ao copiar de um PDF
+  const raw = trNoPages(String(text || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n').map(l => l.replace(/\t/g, '        ').replace(/\s+$/, '')));
   const out = []; let title = '', key = null;
   for (let i = 0; i < raw.length; i++) {
     const l = raw[i], d = TR_DIR.exec(l), k = TR_KEYLINE.exec(l);
@@ -81,7 +99,7 @@ function trParse(text) {
     if (trHasPro(l)) { out.push({ t: 'pro', s: l }); continue; }
     if (trIsChordLine(l)) {
       const nx = raw[i + 1];
-      if (!trSplitLabel(l).label && nx && nx.trim() && !trIsChordLine(nx) && !trIsTab(nx) && !TR_DIR.test(nx) && !TR_KEYLINE.test(nx) && !trHasPro(nx) && !/^\s*\[[^\]]+\]\s*$/.test(nx)) { out.push({ t: 'pair', s: l, lyric: nx }); i++; continue; }
+      if (!trSplitLabel(l).label && trIsLyric(nx)) { out.push({ t: 'pair', s: l, lyric: nx }); i++; continue; }
       out.push({ t: 'chords', s: l }); continue;
     }
     if (!title && !out.some(x => x.t !== 'blank')) title = l.trim().slice(0, 80);
