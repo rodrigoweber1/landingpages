@@ -430,6 +430,11 @@ body.dark .sp-fn{fill:#BDB6AA}
 .cr-piano .sp-kt{font-size:13px}
 .cr-piano .sp-kb{font-size:10px}
 .cr-us{font-weight:500;opacity:.75}
+/* the night theme repaints SVG fills: piano keys stay ivory and black, with readable names */
+body.dark #app .sp-k.sp-w:not(.on){fill:#F2EDE4!important}
+body.dark #app .sp-k.sp-b:not(.on){fill:#0F172A!important}
+body.dark #app .sp-kt:not(.on):not(.sp-kb){fill:#121212!important}
+body.dark #app .sp-kt.sp-kb,body.dark #app .sp-kt.on{fill:#FFFFFF!important}
 .cr-imp{padding:14px 16px;border:2px solid #E31B23;border-radius:10px;background:#FFE9E9;color:#0F172A;font-size:15px;line-height:22px}
 .cr-imp strong{color:#B3121A}
 body.dark .cr-h{color:#F2EDE4}
@@ -26954,8 +26959,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '28 nov 2026 · 14:21';
-  var BUILD_ID = '2026-11-28T14:21';
+  var BUILD = '28 nov 2026 · 14:23';
+  var BUILD_ID = '2026-11-28T14:23';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
