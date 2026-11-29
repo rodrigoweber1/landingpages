@@ -683,7 +683,7 @@ function viewSettings() {
   <label class="lbl">Precisão para a passada contar como limpa: <b id="v-thr">${s.thr}</b>%</label><input type="range" min="60" max="100" step="1" value="${s.thr}" data-in="thr">
   <label class="lbl">Passadas limpas seguidas para subir o BPM: <b id="v-needClean">${s.needClean}</b></label><input type="range" min="1" max="5" value="${s.needClean}" data-in="needClean">
   <label class="lbl">Quanto subir/descer o BPM: <b id="v-step">${s.step}</b></label><input type="range" min="1" max="10" value="${s.step}" data-in="step">
-  <label class="lbl">Latência do dispositivo: <b id="v-latency">${s.latency}</b> ms</label><input type="range" min="0" max="300" step="5" value="${s.latency}" data-in="latency">
+  <label class="lbl">Latência do dispositivo: <b id="v-latency">${s.latency}</b> ms</label><input type="range" min="0" max="600" step="5" value="${s.latency}" data-in="latency">
   <div class="row" style="margin-top:6px"><button class="btn sm" data-act="calib">Calibrar automaticamente</button><span class="mut small">Precisa de microfone e alto-falante (sem fones). Compensa o atraso entre ouvir o clique e o som voltar.</span></div>
   <label class="lbl">Duração de cada exercício</label><select data-in="exMin">${[1, 2, 3, 5, 10].map(n => `<option value="${n}" ${(+s.exMin || 2) === n ? 'selected' : ''}>${n} min</option>`).join('')}</select>
   <label class="lbl">Contagem regressiva antes de começar</label><select data-in="count">${[4, 3, 2, 1, 0].map(n => `<option value="${n}" ${+s.count === n ? 'selected' : ''}>${n ? n + (n === 1 ? ' tempo' : ' tempos') + ' (' + Array.from({ length: n }, (_, i) => n - i).join(', ') + ')' : 'Sem contagem'}</option>`).join('')}</select>
@@ -781,12 +781,17 @@ const act = {
     catch (e) { $('#mtErr').textContent = 'Falhou: ' + (e && e.name === 'NotAllowedError' ? 'permissão negada (libere o microfone no navegador).' : e && e.name === 'NotFoundError' ? 'nenhum microfone encontrado.' : 'use localhost ou HTTPS.'); }
   },
   async calib() {
-    toast('Calibrando… fique em silêncio, sem fones');
+    if (Mic.calibrating) return;
+    const busy = on => document.querySelectorAll('[data-act=calib]').forEach(x => { x.disabled = on; x.textContent = on ? 'Calibrando…' : x.closest('#calbar') ? 'Calibrar' : 'Calibrar automaticamente'; });
+    toast('Calibrando… fique em silêncio, sem fones'); busy(true);
     try {
-      const v = await Mic.calibrate(); if (v == null) return toast('Não ouvi os cliques. Aumente o volume e tente de novo.');
-      S().latency = Math.round(v * 1000); S().cal = { fp: await Cal.fp(), at: Date.now(), ms: S().latency }; save(); Cal.hide();
+      let fp;
+      const v = await Mic.calibrate(async () => { fp = await Cal.fp(); });
+      if (v == null) return toast(Mic.calWhy === 'unstable' ? 'Os cliques chegaram irregulares. Fique em silêncio e tente de novo.' : 'Não ouvi os cliques. Aumente o volume e tente de novo.');
+      S().latency = Math.round(v * 1000); S().cal = { fp, at: Date.now(), ms: S().latency }; save(); Cal.hide();
       if (location.hash === '#/settings') viewSettings(); toast('Latência: ' + S().latency + ' ms');
     } catch (e) { micFail(e); }
+    finally { busy(false); }
   },
   calLater() { Cal.hide(true); },
   demoData() {
@@ -830,12 +835,18 @@ document.addEventListener('input', e => {
 // (ex.: plugou fones ou trocou de microfone) ou se nunca foi calibrado.
 const Cal = (() => {
   let dismissed = false, shown = false;
+  // sem a permissão do microfone o navegador esconde a lista verdadeira de aparelhos: aí ela fica "?" e não é comparada
+  // (no iPhone o aviso voltava ao reabrir o app, mesmo sem nada ter mudado)
   async function fp() {
-    let d = '';
-    try { const l = await navigator.mediaDevices.enumerateDevices(); d = ['audioinput', 'audiooutput'].map(k => l.filter(x => x.kind === k).length).join('/'); } catch (e) {}
+    let d = '?';
+    try { const l = await navigator.mediaDevices.enumerateDevices(); if (l.some(x => x.kind === 'audioinput' && x.label)) d = ['audioinput', 'audiooutput'].map(k => l.filter(x => x.kind === k).length).join('/'); } catch (e) {}
     return [navigator.platform || '', d].join('|');
   }
-  async function need() { const c = S().cal; return !c || c.fp !== await fp(); }
+  async function need() {
+    const c = S().cal; if (!c) return true;
+    const [p1, d1] = (await fp()).split('|'), [p0, d0] = String(c.fp).split('|');
+    return p0 !== p1 || (d1 !== '?' && d0 !== '?' && d0 !== d1);
+  }
   function hide(later) { if (later) dismissed = true; const b = $('#calbar'); b && b.remove(); shown = false; }
   async function check() {
     if (shown || dismissed || Sess.run || location.protocol === 'file:' || !navigator.mediaDevices) return;
@@ -844,7 +855,7 @@ const Cal = (() => {
     if (!(await need())) return;
     shown = true;
     const d = document.createElement('div'); d.id = 'calbar'; d.className = 'updbar'; d.setAttribute('role', 'status');
-    d.innerHTML = '<div class="ut"><b>Calibrar o microfone</b><span class="small mut">Leva 4 segundos. Fique em silêncio e sem fones. Só pedimos de novo se o aparelho mudar.</span></div><div class="row"><button class="btn pri sm" data-act="calib">Calibrar</button><button class="btn sm" data-act="calLater">Depois</button></div>';
+    d.innerHTML = '<div class="ut"><b>Calibrar o microfone</b><span class="small mut">Leva 6 segundos. Fique em silêncio e sem fones. Só pedimos de novo se o aparelho mudar.</span></div><div class="row"><button class="btn pri sm" data-act="calib">Calibrar</button><button class="btn sm" data-act="calLater">Depois</button></div>';
     document.body.appendChild(d);
   }
   setTimeout(check, 2500);

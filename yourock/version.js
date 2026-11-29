@@ -1,9 +1,10 @@
 // Versão do app: única fonte da verdade (usada pela tela Ajustes e pelo cache do service worker).
 // A cada publicação: aumente APP_VERSION (corrige = 1.0.1, novidade = 1.1.0, mudança grande = 2.0.0) e acrescente uma linha no topo de APP_NOTES.
-var APP_VERSION = '1.22.1';
+var APP_VERSION = '1.22.2';
 var APP_DATE = '2026-11-29';
 var APP_NOTES = [
   // a cada nova versão, acrescente aqui no topo uma linha { pt, en, es }
+  { pt: 'Microfone no celular: liga também no iPhone depois de tocar na tela, e a calibração ouve volumes mais baixos', en: 'Mobile microphone: it now turns on on iPhone after tapping the screen, and calibration hears lower volumes', es: 'Micrófono en el móvil: ahora se enciende en iPhone después de tocar la pantalla, y la calibración oye volúmenes más bajos' },
   { pt: 'Mudar o tom: ao copiar de um PDF, os acordes do fim de uma página ficam em cima da letra da página seguinte', en: 'Change key: when you copy from a PDF, chords at the end of a page stay above the lyrics on the next page', es: 'Cambiar tono: al copiar de un PDF, los acordes del final de una página quedan encima de la letra de la página siguiente' },
   { pt: 'Nova ferramenta "Mudar o tom": cole a cifra e transponha, com sugestão de capotraste e desenho dos acordes', en: 'New "Change key" tool: paste a chord sheet and transpose it, with capo suggestion and chord diagrams', es: 'Nueva herramienta "Cambiar de tono": pega un cifrado y transpórtalo, con sugerencia de cejilla y diagramas de acordes' },
   { pt: 'Celulares estreitos: a tela de treino e a barra da sequência de acordes não sobram mais para o lado', en: 'Narrow phones: the training screen and the chord sequence bar no longer spill off to the side', es: 'Móviles estrechos: la pantalla de práctica y la barra de la secuencia de acordes ya no se salen por un lado' },

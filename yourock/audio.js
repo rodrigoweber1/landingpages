@@ -54,6 +54,49 @@ function tone(freq, secs) {
 }
 
 // ---------- microfone ----------
+// iPhone (Safari 16.4+): a sequência de acordes pede o modo "playback" para o som sair mesmo no silencioso, e nesse
+// modo o Safari recusa o microfone (InvalidStateError). Antes de abrir o microfone passa para "play-and-record"; depois volta
+const AudioMode = {
+  prev: null,
+  rec() { try { const s = navigator.audioSession; if (!s) return; if (this.prev == null) this.prev = s.type; s.type = 'play-and-record'; } catch (e) {} },
+  back() { try { if (this.prev != null) navigator.audioSession.type = this.prev; } catch (e) {} this.prev = null; },
+};
+// calibração: bipes de 3400 Hz (acima da guitarra), mais fortes e longos que o clique do metrônomo
+const CAL_F = 3400, CAL_AT = [0, 0.75, 1.4, 2.2, 2.85];
+function calBeep(t) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = CAL_F;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.8, t + 0.003); g.gain.setValueAtTime(0.8, t + 0.04); g.gain.linearRampToValueAtTime(0, t + 0.05);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.06);
+}
+// guarda, a cada milissegundo, o volume só da frequência do bipe (pedaços de 4 ms; algoritmo de Goertzel)
+function calListen(rec, buf, tEnd, sr) {
+  const L = Math.round(sr * 0.004), H = Math.round(sr * 0.001), k = 2 * Math.cos(2 * Math.PI * CAL_F / sr);
+  for (let i = 0; i + L <= buf.length; i += H) {
+    const key = Math.round((tEnd - (buf.length - i - L / 2) / sr) * 1000);
+    if (rec.has(key)) continue;
+    let a = 0, b = 0;
+    for (let j = i; j < i + L; j++) { const x = buf[j] + k * a - b; b = a; a = x; }
+    rec.set(key, 2 * Math.sqrt(Math.max(0, a * a + b * b - k * a * b)) / L);
+  }
+}
+// atraso de cada bipe = quando o volume dele chega à metade do pico; só vale se pelo menos 3 concordarem
+function calDelay(rec, times) {
+  const keys = [...rec.keys()].sort((a, b) => a - b);
+  if (keys.length < 500) return { sec: null, why: 'quiet' };
+  const floor = keys.map(k => rec.get(k)).sort((a, b) => a - b)[keys.length >> 1], found = [];
+  times.forEach(t => {
+    const k0 = Math.round(t * 1000) - 5, win = keys.filter(k => k >= k0 && k <= k0 + 600);
+    const peak = win.reduce((m, k) => Math.max(m, rec.get(k)), 0);
+    if (peak < Math.max(0.0015, floor * 6)) return;
+    found.push(win.find(k => rec.get(k) >= peak * 0.5) / 1000 - t);
+  });
+  if (found.length < 3) return { sec: null, why: 'quiet' };
+  found.sort((a, b) => a - b);
+  const mid = found[found.length >> 1], good = found.filter(d => Math.abs(d - mid) <= 0.025);
+  if (good.length < 3) return { sec: null, why: 'unstable' };
+  // +10 ms: nos exercícios o ataque só é percebido no próximo bloco de análise (um a cada 20 ms)
+  return { sec: Math.max(0, good.reduce((a, b) => a + b, 0) / good.length) + 0.01, why: null };
+}
 const Mic = {
   on: false, an: null, node: null, wlCtx: null, buf: null, stream: null, timer: null,
   hist: [], onsets: [], last: null, lat: 0.09, avg: 0, lastOnset: -1, rms: 0, gate: 0.012, tune: false, r1: 0, r2: 0,
@@ -64,6 +107,7 @@ const Mic = {
     ensureCtx();
     const gum = c => navigator.mediaDevices.getUserMedia(c);
     let stream, stage = 'mic';
+    this.opening = true; AudioMode.rec();
     try {
       // iOS/Safari às vezes responde InvalidStateError ao pedir o microfone (sessão de áudio ainda "ocupada"):
       // tenta sem restrições, espera um pouco e tenta de novo; por fim recria o contexto de áudio e tenta mais uma vez
@@ -84,6 +128,11 @@ const Mic = {
           }
         }
       }
+      // as tentativas simples ({ audio: true }) ligam o cancelamento de eco, que apaga o bipe e corta a guitarra: desliga
+      try {
+        const tr = stream.getAudioTracks()[0], st = tr.getSettings();
+        if (st.echoCancellation || st.noiseSuppression) await tr.applyConstraints({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
+      } catch (e) {}
       stage = 'ctx';
       if (AC.state !== 'running') { try { await AC.resume(); } catch (e) {} }
       let src;
@@ -109,8 +158,9 @@ const Mic = {
     } catch (e) {
       if (stream) stream.getTracks().forEach(t => t.stop());
       this.stream = null; try { e.stage = stage; } catch (_) {}
+      AudioMode.back();
       throw e;
-    }
+    } finally { this.opening = false; }
     this.hist = []; this.onsets = []; this.on = true;
     if (this.an) this.timer = setInterval(() => this.tick(), 20);
     return true;
@@ -127,12 +177,14 @@ const Mic = {
     if (this.node) { try { this.node.port.onmessage = null; this.node.disconnect(); } catch (e) {} this.node = null; }
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
     this.stream = null; this.last = null;
+    AudioMode.back();
   },
   tick() { this.an.getFloatTimeDomainData(this.buf); this.feed(this.buf, AC.currentTime); },
   // analisa uma janela de amostras que termina no instante tEnd (relógio do AudioContext)
   feed(buf, tEnd) {
     let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
     const rms = Math.sqrt(s / buf.length); this.rms = rms;
+    if (this.calRec) calListen(this.calRec, buf, tEnd, AC.sampleRate);
     const t = tEnd - this.lat;
     // ataque = o volume sobe de repente. A regra nova compara com o volume de 40 ms atrás (uma corda ressoando só cai);
     // a antiga (contra a média) falhava em cordas soltas que ainda soavam quando a palhetada seguinte chegava
@@ -152,15 +204,22 @@ const Mic = {
     while (this.hist.length && this.hist[0].t < cut) this.hist.shift();
     while (this.onsets.length && this.onsets[0].t < cut) this.onsets.shift();
   },
-  // mede a latência aproximada alto-falante -> microfone
-  async calibrate() {
-    const was = this.on; await this.start(); const old = this.lat; this.lat = 0; this.onsets = [];
-    const base = AC.currentTime + 0.5, times = [0, 0.8, 1.6, 2.4].map(x => base + x);
-    times.forEach(t => click(t, true));
-    await new Promise(r => setTimeout(r, 3600));
-    const ds = times.map(t => { const o = this.onsets.find(o => o.t >= t - 0.02); return o ? o.t - t : null; }).filter(x => x != null && x < 0.5);
-    this.lat = old; if (!was) this.stop();
-    if (!ds.length) return null;
-    ds.sort((a, b) => a - b); return ds[ds.length >> 1];
+  // mede o atraso entre o som sair do aparelho e voltar pelo microfone; devolve segundos, ou null e o motivo em calWhy
+  calibrating: false, calRec: null, calWhy: null,
+  async calibrate(beforeStop) {
+    if (this.calibrating) return null;
+    this.calibrating = true; this.calWhy = null; ensureCtx();
+    const was = this.on, wait = ms => new Promise(r => setTimeout(r, ms));
+    try {
+      await this.start();
+      await wait(500);   // o celular troca a saída de som quando o microfone abre
+      if (AC.state !== 'running') { try { await AC.resume(); } catch (e) {} }
+      const times = CAL_AT.map(x => AC.currentTime + 0.5 + x);
+      this.calRec = new Map(); times.forEach(calBeep);
+      await wait((CAL_AT[CAL_AT.length - 1] + 1.4) * 1000);
+      const r = calDelay(this.calRec, times); this.calWhy = r.why;
+      if (r.sec != null && beforeStop) await beforeStop();   // ainda com o microfone aberto
+      return r.sec;
+    } finally { this.calRec = null; if (!was) this.stop(); this.calibrating = false; }
   },
 };

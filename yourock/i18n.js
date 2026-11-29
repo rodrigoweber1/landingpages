@@ -399,6 +399,8 @@ Sem acesso ao microfone|No microphone access|Sin acceso al micrófono
 Esse é o último exercício|That is the last exercise|Es el último ejercicio
 Calibrando… fique em silêncio, sem fones|Calibrating… stay quiet, no headphones|Calibrando… permanece en silencio, sin auriculares
 Não ouvi os cliques. Aumente o volume e tente de novo.|I didn't hear the clicks. Raise the volume and try again.|No oí los clics. Sube el volumen e inténtalo de nuevo.
+Os cliques chegaram irregulares. Fique em silêncio e tente de novo.|The clicks came back uneven. Stay quiet and try again.|Los clics llegaron irregulares. Quédate en silencio e inténtalo de nuevo.
+Calibrando…|Calibrating…|Calibrando…
 Apagar todos os seus dados? Isso não pode ser desfeito.|Delete all your data? This cannot be undone.|¿Borrar todos tus datos? Esto no se puede deshacer.
 permissão negada (libere o microfone no navegador).|permission denied (allow the microphone in the browser).|permiso denegado (permite el micrófono en el navegador).
 nenhum microfone encontrado.|no microphone found.|no se encontró ningún micrófono.
@@ -770,7 +772,7 @@ Vibração da corda 30% mais suave|String vibration 30% gentler|Vibración de la
 Vibração da corda pela metade|String vibration halved|Vibración de la cuerda a la mitad
 Reconhecimento do microfone mais estável (análise fora da thread principal)|More stable microphone recognition (analysis off the main thread)|Reconocimiento del micrófono más estable (análisis fuera del hilo principal)
 Calibrar o microfone|Calibrate the microphone|Calibrar el micrófono
-Leva 4 segundos. Fique em silêncio e sem fones. Só pedimos de novo se o aparelho mudar.|Takes 4 seconds. Stay quiet and without headphones. We only ask again if your device changes.|Dura 4 segundos. Quédate en silencio y sin auriculares. Solo lo pedimos de nuevo si cambia el dispositivo.
+Leva 6 segundos. Fique em silêncio e sem fones. Só pedimos de novo se o aparelho mudar.|Takes 6 seconds. Stay quiet and without headphones. We only ask again if your device changes.|Dura 6 segundos. Quédate en silencio y sin auriculares. Solo lo pedimos de nuevo si cambia el dispositivo.
 Calibrar|Calibrate|Calibrar
 Aviso para calibrar o microfone (guardado; só repete se o aparelho mudar)|Prompt to calibrate the microphone (saved; repeats only if your device changes)|Aviso para calibrar el micrófono (se guarda; solo se repite si cambia el dispositivo)
 Correção: o microfone não ligava em alguns iPhones (InvalidStateError)|Fix: the microphone would not turn on on some iPhones (InvalidStateError)|Corrección: el micrófono no se encendía en algunos iPhone (InvalidStateError)

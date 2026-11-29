@@ -153,7 +153,7 @@
   function audio() {
     if (!AC) {
       var C = root.AudioContext || root.webkitAudioContext; if (!C) return null;
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone: suena con el modo silencio
+      try { if (navigator.audioSession && !(typeof Mic !== 'undefined' && (Mic.on || Mic.opening))) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone: suena con el modo silencio (el micrófono cambia el modo en audio.js)
       AC = new C();
     }
     if (AC.state !== 'running' && AC.resume) AC.resume();
