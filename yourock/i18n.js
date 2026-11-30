@@ -401,6 +401,9 @@ Calibrando… fique em silêncio, sem fones|Calibrating… stay quiet, no headph
 Não ouvi os cliques. Aumente o volume e tente de novo.|I didn't hear the clicks. Raise the volume and try again.|No oí los clics. Sube el volumen e inténtalo de nuevo.
 Os cliques chegaram irregulares. Fique em silêncio e tente de novo.|The clicks came back uneven. Stay quiet and try again.|Los clics llegaron irregulares. Quédate en silencio e inténtalo de nuevo.
 Calibrando…|Calibrating…|Calibrando…
+O microfone está ligado, mas não chega nenhum som. Feche o app, abra de novo e confira a permissão do microfone.|The microphone is on, but no sound arrives. Close the app, open it again and check the microphone permission.|El micrófono está encendido, pero no llega ningún sonido. Cierra la app, ábrela de nuevo y revisa el permiso del micrófono.
+Não ouvi a guitarra: toque uma corda com o celular mais perto.|I can't hear the guitar: play a string with the phone closer.|No oigo la guitarra: toca una cuerda con el móvil más cerca.
+Dados para suporte (mande uma captura desta tela):|Support details (send a screenshot of this screen):|Datos para soporte (envía una captura de esta pantalla):
 Apagar todos os seus dados? Isso não pode ser desfeito.|Delete all your data? This cannot be undone.|¿Borrar todos tus datos? Esto no se puede deshacer.
 permissão negada (libere o microfone no navegador).|permission denied (allow the microphone in the browser).|permiso denegado (permite el micrófono en el navegador).
 nenhum microfone encontrado.|no microphone found.|no se encontró ningún micrófono.

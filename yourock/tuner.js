@@ -181,6 +181,12 @@ function viewTuner() {
       if (buf.length) tuShow([...buf].sort((a, b) => a - b)[buf.length >> 1], now);
       if (now - lastNew > 250) Tuner.hold = null;   // leitura antiga não conta para o ✓
     }
+    // microfone ligado há alguns segundos sem leitura: diz por quê
+    if (!d && Mic.on && !blocked && miss > 360) {
+      const hint = Mic.peak < 1e-5 ? 'O microfone está ligado, mas não chega nenhum som. Feche o app, abra de novo e confira a permissão do microfone.'
+        : Mic.peak < Mic.thr ? 'Não ouvi a guitarra: toque uma corda com o celular mais perto.' : null;
+      if (hint) $('#th').textContent = T(hint);
+    }
     raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);

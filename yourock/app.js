@@ -300,7 +300,7 @@ function frame() {
   if (Mic.on && !Sess.demo) {
     for (const ev of evs) {
       if (ev.res !== null || ev.exp == null && ev.res !== null) continue;
-      if (now < ev.t + 0.9 * ev.dur + 0.06) break;
+      if (now < ev.t + 0.9 * ev.dur + 0.06 + Mic.lat) break;   // espera o atraso do aparelho: o som ainda está chegando
       ev.res = ev.exp == null ? 'skip' : (judge(ev) ? 'hit' : 'miss');
       if (ev.res !== 'skip') paintResult(ev);
       if (ev.last) endPass(ev.pass);
@@ -701,13 +701,15 @@ function viewSettings() {
   <div class="row" style="margin:12px 0"><button class="btn pri" id="mtBtn" data-act="mtest">${ic('i-mic')}Ligar teste</button><span class="mut small" id="mtErr"></span></div>
   <div class="meter" style="height:14px"><b id="mtLvl" style="width:0;background:var(--ok)"></b></div>
   <div class="grid g3" style="margin-top:12px"><div class="card kpi" style="margin:0"><div class="v" id="mtNote">–</div><div class="l">nota detectada</div></div><div class="card kpi" style="margin:0"><div class="v" id="mtHz">–</div><div class="l">frequência</div></div><div class="card kpi" style="margin:0"><div class="v" id="mtOn">0</div><div class="l">ataques (últimos 6 s)</div></div></div>
-  <div class="small mut" id="mtTip" style="margin-top:10px"></div></div>`;
+  <div class="small mut" id="mtTip" style="margin-top:10px"></div>
+  <div class="small mut" style="margin-top:10px">Dados para suporte (mande uma captura desta tela):</div><div class="small mut" id="mtDiag" translate="no" style="overflow-wrap:anywhere">–</div></div>`;
   let raf = 0, n0 = 0;
   const loop = () => {
     if (Mic.on && $('#mtLvl')) {
-      const lv = Math.min(100, Mic.rms * 600); $('#mtLvl').style.width = lv + '%'; $('#mtLvl').style.background = lv < 8 ? 'var(--bad)' : lv > 90 ? 'var(--warn)' : 'var(--ok)';
+      const lv = Math.min(100, Mic.rms * 600 / Mic.k); $('#mtLvl').style.width = lv + '%'; $('#mtLvl').style.background = lv < 8 ? 'var(--bad)' : lv > 90 ? 'var(--warn)' : 'var(--ok)';
       const d = Mic.last; $('#mtNote').textContent = d ? noteName(d.midi) + Math.floor(d.midi / 12 - 1) : '–'; $('#mtHz').textContent = d ? d.f.toFixed(1) + ' Hz' : '–';
       $('#mtOn').textContent = Mic.onsets.length;
+      $('#mtDiag').textContent = Mic.diag();
       $('#mtTip').textContent = lv < 8 ? 'Sinal fraco: aproxime o microfone, aumente o ganho/volume de entrada do sistema ou toque mais forte.' : lv > 90 ? 'Sinal alto demais (pode saturar): afaste um pouco ou reduza o ganho de entrada.' : 'Nível bom.';
     }
     raf = requestAnimationFrame(loop);

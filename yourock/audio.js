@@ -100,6 +100,7 @@ function calDelay(rec, times) {
 const Mic = {
   on: false, an: null, node: null, wlCtx: null, buf: null, stream: null, timer: null,
   hist: [], onsets: [], last: null, lat: 0.09, avg: 0, lastOnset: -1, rms: 0, gate: 0.012, tune: false, r1: 0, r2: 0,
+  frames: 0, peak: 0, noise: 0.0048, k: 1, thr: 0.012,
   // abre o microfone de forma tolerante (Safari/iOS costuma dar InvalidStateError): tenta sem restrições, retoma o contexto
   // e, se o contexto estiver ruim, cria outro. O erro leva a etapa em que falhou (e.stage) para diagnóstico.
   async start() {
@@ -141,6 +142,7 @@ const Mic = {
       stage = 'an';
       this.stream = stream;
       this.an = null; this.node = null;
+      this.frames = 0; this.peak = 0; this.noise = 0.0048; this.k = 1; this.thr = this.gate;
       // caminho preferido: AudioWorklet (análise com o relógio do áudio, sem depender da thread principal);
       // se o navegador não tiver, cai no AnalyserNode com setInterval
       try {
@@ -150,11 +152,8 @@ const Mic = {
         nd.port.postMessage({ n: this.tune ? 4096 : 2048 });
         nd.port.onmessage = e => { if (this.on) this.feed(e.data.b, e.data.t); };
         src.connect(nd); nd.connect(AC.destination); this.node = nd;
-      } catch (e) {
-        this.an = AC.createAnalyser(); this.an.fftSize = this.tune ? 4096 : 2048; this.an.smoothingTimeConstant = 0;
-        this.buf = new Float32Array(this.an.fftSize);
-        src.connect(this.an);
-      }
+      } catch (e) { this.useAnalyser(src); }
+      this.src = src;
     } catch (e) {
       if (stream) stream.getTracks().forEach(t => t.stop());
       this.stream = null; try { e.stage = stage; } catch (_) {}
@@ -163,7 +162,30 @@ const Mic = {
     } finally { this.opening = false; }
     this.hist = []; this.onsets = []; this.on = true;
     if (this.an) this.timer = setInterval(() => this.tick(), 20);
+    // em alguns celulares o worklet não entrega nada: depois de um instante passa para o outro método
+    clearTimeout(this.watch);
+    this.watch = setTimeout(() => {
+      if (!this.on) return;
+      if (AC.state !== 'running') AC.resume();
+      if (!this.node || this.frames) return;
+      try { this.node.port.onmessage = null; this.node.disconnect(); } catch (e) {} this.node = null;
+      this.useAnalyser(this.src); this.timer = setInterval(() => this.tick(), 20);
+    }, 900);
     return true;
+  },
+  // resumo do estado do microfone, para o aluno mandar numa captura de tela quando algo falha no celular
+  diag() {
+    let tr = null, st = {}; try { tr = this.stream.getAudioTracks()[0]; st = tr.getSettings(); } catch (e) {}
+    const n = x => (x || 0).toFixed(4);
+    return ['v' + (typeof APP_VERSION === 'undefined' ? '?' : APP_VERSION), AC ? AC.state + ' ' + AC.sampleRate + ' Hz' : 'sem áudio',
+      'modo ' + ((navigator.audioSession || {}).type || '-'), this.node ? 'worklet' : this.an ? 'analyser' : '-', 'blocos ' + this.frames,
+      'sinal ' + n(this.rms), 'pico ' + n(this.peak), 'limite ' + n(this.thr), 'atraso ' + Math.round(this.lat * 1000) + ' ms',
+      tr ? (tr.label || 'entrada') + (tr.muted ? ' (muda)' : '') + ' ' + tr.readyState : '-', 'eco ' + (st.echoCancellation == null ? '-' : st.echoCancellation ? 'sim' : 'não')].join(' · ');
+  },
+  useAnalyser(src) {
+    this.an = AC.createAnalyser(); this.an.fftSize = this.tune ? 4096 : 2048; this.an.smoothingTimeConstant = 0;
+    this.buf = new Float32Array(this.an.fftSize);
+    src.connect(this.an);
   },
   // afinador: janela maior (4096 amostras) separa melhor as cordas graves; os exercícios continuam com 2048 (resposta rápida)
   setTune(on) {
@@ -173,7 +195,7 @@ const Mic = {
     this.an.fftSize = on ? 4096 : 2048; this.buf = new Float32Array(this.an.fftSize);
   },
   stop() {
-    this.on = false; clearInterval(this.timer);
+    this.on = false; clearInterval(this.timer); clearTimeout(this.watch); this.src = null;
     if (this.node) { try { this.node.port.onmessage = null; this.node.disconnect(); } catch (e) {} this.node = null; }
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
     this.stream = null; this.last = null;
@@ -188,17 +210,23 @@ const Mic = {
     const t = tEnd - this.lat;
     // ataque = o volume sobe de repente. A regra nova compara com o volume de 40 ms atrás (uma corda ressoando só cai);
     // a antiga (contra a média) falhava em cordas soltas que ainda soavam quando a palhetada seguinte chegava
-    const rising = rms > 0.008 && rms > 1.35 * Math.max(this.r2, 0.002) + 0.003;
-    if ((rising || (rms > 0.015 && rms > 1.8 * this.avg && rms - this.avg > 0.01)) && t - this.lastOnset > 0.07) {
+    // o celular entrega o som bem mais baixo (sem ganho automático): em lugar silencioso os limites descem junto com
+    // o ruído do ambiente, até 1/12 dos valores normais (k = 1 é o comportamento de antes). O afinador aceita um som mais
+    // perto do ruído, porque exige uma leitura mais firme. O primeiro meio segundo é ignorado (o microfone sobe aos poucos)
+    this.frames++; if (rms > this.peak) this.peak = rms;
+    if (this.frames > 25 && rms > 1e-6) this.noise = this.frames === 26 || rms < this.noise ? rms : this.noise + (rms - this.noise) * 0.001;
+    const k = this.k = Math.min(1, Math.max(0.08, this.noise * (this.tune ? 1.8 : 2.5) / 0.012)), thr = this.thr = this.gate * k;
+    const rising = rms > 0.008 * k && rms > 1.35 * Math.max(this.r2, 0.002 * k) + 0.003 * k;
+    if ((rising || (rms > 0.015 * k && rms > 1.8 * this.avg && rms - this.avg > 0.01 * k)) && t - this.lastOnset > 0.07) {
       this.onsets.push({ t }); this.lastOnset = t;
     }
     this.avg = this.avg * 0.88 + rms * 0.12; this.r2 = this.r1; this.r1 = rms;
     let det = null;
-    if (rms > this.gate) {
+    if (rms > thr) {
       const r = yin(buf, AC.sampleRate, this.tune ? 60 : 70);   // afinador desce até 60 Hz (Drop C: C2 = 65 Hz)
       if (r && r.conf > (this.tune ? 0.9 : 0.8)) { const m = Math.round(69 + 12 * Math.log2(r.f / 440)); det = { t, midi: m, f: r.f, rms }; }
     }
-    this.last = det ? det : (rms > this.gate ? this.last : null);
+    this.last = det ? det : (rms > thr ? this.last : null);
     if (det) this.hist.push(det);
     const cut = t - 6;
     while (this.hist.length && this.hist[0].t < cut) this.hist.shift();
@@ -223,3 +251,5 @@ const Mic = {
     } finally { this.calRec = null; if (!was) this.stop(); this.calibrating = false; }
   },
 };
+// o celular às vezes pausa o áudio com o microfone aberto: o próximo toque na tela o retoma
+if (typeof document !== 'undefined') document.addEventListener('touchend', () => { if (Mic.on && AC && AC.state !== 'running') AC.resume(); }, true);
