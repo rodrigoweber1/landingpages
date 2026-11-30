@@ -428,6 +428,7 @@
     // planificador: programa los golpes con el reloj de audio (preciso aunque la pantalla vaya lenta)
     function sched() {
       var ac = audio(); if (!ac || !(S.run || S.metro)) return;
+      if (typeof Awake !== 'undefined') Awake.busy();   // tocando: a tela continua ligada
       flush();
       var spb = 60 / S.bpm;
       if (nx < ac.currentTime - 0.1) nx = ac.currentTime + 0.05;

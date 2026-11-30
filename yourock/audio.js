@@ -23,12 +23,84 @@ function yin(buf, sr, fmin = 70) {
 }
 if (typeof module !== 'undefined') module.exports = { yin };
 
+// ---------- nota nova com outras cordas soando ----------
+// cordas soltas continuam soando e confundem a leitura de uma nota só (Si e Mi agudo juntos parecem um Mi grave).
+// Aqui a pergunta é outra: o que apareceu de NOVO no instante do toque é a nota esperada?
+function magnitudes(x, n, bins) {   // espectro de x (janela de Hann, completado com zeros até n)
+  const re = new Float32Array(n), im = new Float32Array(n), L = x.length;
+  for (let i = 0; i < L; i++) re[i] = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (L - 1)));
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a), h = len >> 1;
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let p = i; p < i + h; p++) {
+        const q = p + h, vr = re[q] * cr - im[q] * ci, vi = re[q] * ci + im[q] * cr;
+        re[q] = re[p] - vr; im[q] = im[p] - vi; re[p] += vr; im[p] += vi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+  const m = new Float32Array(bins); for (let k = 0; k < bins; k++) m[k] = Math.hypot(re[k], im[k]);
+  return m;
+}
+// before/after: trechos do mesmo tamanho, antes e depois do toque. A nota vale se explicar o som novo tão bem quanto
+// qualquer outra (as que já soavam só diminuem, então se cancelam na diferença)
+function newNote(before, after, sr, midi) {
+  const n = 16384, hz = sr / n, bins = Math.min(n >> 1, Math.ceil(3200 / hz));
+  const A = magnitudes(after, n, bins), B = magnitudes(before, n, bins), D = new Float32Array(bins);
+  let maxA = 0, maxD = 0;
+  for (let k = Math.floor(60 / hz); k < bins; k++) { D[k] = Math.max(0, A[k] - 1.15 * B[k]); if (A[k] > maxA) maxA = A[k]; if (D[k] > maxD) maxD = D[k]; }
+  if (!maxD || maxD < 0.2 * maxA) return false;   // nada de novo: só o resto do que já soava
+  const peaks = [];
+  for (let k = 2; k < bins - 2; k++) {
+    const v = D[k]; if (v < 0.1 * maxD || v < D[k - 1] || v <= D[k + 1] || v < D[k - 2] || v < D[k + 2]) continue;
+    const a = D[k - 1], c = D[k + 1], den = a - 2 * v + c;
+    peaks.push({ f: (k + (den ? 0.5 * (a - c) / den : 0)) * hz, m: v });
+  }
+  const W = [1, 0.8, 0.6, 0.45, 0.3];
+  const score = note => {
+    const f0 = 440 * Math.pow(2, (note - 69) / 12); let s = 0, low = 0;
+    W.forEach((w, h) => { const f = f0 * (h + 1); let m = 0; peaks.forEach(p => { if (Math.abs(p.f - f) <= f * 0.025 && p.m > m) m = p.m; }); s += w * m; if (h < 2 && m > low) low = m; });
+    return { s, low };
+  };
+  const e = score(midi); if (e.low < 0.3 * maxD) return false;
+  let best = 0; for (let m = 40; m <= 88; m++) best = Math.max(best, score(m).s);
+  return e.s >= 0.9 * best;
+}
+
 // ---------- áudio ----------
 let AC = null;
 function ensureCtx() {
-  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-  if (AC.state === 'suspended') AC.resume();
+  if (!AC || AC.state === 'closed') AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  if (AC.state !== 'running') resumeCtx();   // 'suspended' ou, no iPhone, 'interrupted'
   return AC;
+}
+// o iPhone às vezes nunca responde ao pedido de retomar: não espera mais que 0,4 s
+function resumeCtx() {
+  let p; try { p = AC.resume(); } catch (e) {}
+  return Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, 400))]);
+}
+// o relógio do áudio está andando? (tela bloqueada, ligação ou troca de microfone podem deixá-lo parado)
+async function audioAlive() {
+  if (!AC) return false;
+  if (AC.state !== 'running') await resumeCtx();
+  const t = AC.currentTime;
+  for (let i = 0; i < 6 && AC.currentTime === t; i++) await new Promise(r => setTimeout(r, 50));
+  return AC.state === 'running' && AC.currentTime > t;
+}
+// joga fora o áudio parado; o próximo ensureCtx cria um novo
+function resetAudio() {
+  if (Mic.on) Mic.stop();
+  const old = AC; AC = null; Mic.wlCtx = null;
+  if (old) { try { Promise.resolve(old.close()).catch(() => {}); } catch (e) {} }
+}
+// chamar direto no toque do usuário: cria ou retoma o áudio; se continuar parado, cria outro
+async function audioReady() {
+  ensureCtx();
+  if (await audioAlive()) return true;
+  resetAudio(); ensureCtx();
+  return audioAlive();
 }
 // clique agudo (acima da faixa da guitarra) para não confundir a detecção
 function click(t, accent, vol = 1) {
@@ -101,11 +173,36 @@ const Mic = {
   on: false, an: null, node: null, wlCtx: null, buf: null, stream: null, timer: null,
   hist: [], onsets: [], last: null, lat: 0.09, avg: 0, lastOnset: -1, rms: 0, gate: 0.012, tune: false, r1: 0, r2: 0,
   frames: 0, peak: 0, noise: 0.0048, k: 1, thr: 0.012,
+  ring: null, ringEnd: 0,   // os últimos 8 s de som, para conferir notas quando várias cordas soam juntas
+  keep(buf, tEnd) {
+    const N = Math.round(AC.sampleRate * 8), end = Math.round(tEnd * AC.sampleRate), i0 = end - buf.length;
+    if (!this.ring || this.ring.length !== N || end < this.ringEnd - buf.length) { this.ring = new Float32Array(N); this.ringEnd = Math.max(0, i0); }
+    for (let i = Math.max(this.ringEnd, end - N); i < i0; i++) if (i >= 0) this.ring[i % N] = 0;   // blocos perdidos
+    for (let k = Math.max(0, -i0); k < buf.length; k++) this.ring[(i0 + k) % N] = buf[k];
+    this.ringEnd = end;
+  },
+  segment(from, len) {   // trecho gravado a partir do instante 'from' (relógio do áudio)
+    if (!this.ring) return null;
+    const N = this.ring.length, i0 = Math.round(from * AC.sampleRate), n = Math.round(len * AC.sampleRate), out = new Float32Array(n);
+    if (i0 + n > this.ringEnd || i0 < this.ringEnd - N) return null;
+    for (let k = 0; k < n; k++) out[k] = i0 + k < 0 ? 0 : this.ring[(i0 + k) % N];
+    return out;
+  },
+  // a nota 'midi' foi tocada agora, perto do instante 'at' (já descontado o atraso do aparelho)?
+  heardNew(midi, at, dur) {
+    const start = at + this.lat + 0.005, free = this.ringEnd / AC.sampleRate - start;
+    const len = Math.min(0.17, Math.max(0.085, 0.6 * dur), free);
+    if (len < 0.07) return false;
+    const a = this.segment(start, len), b = this.segment(start - 0.05 - len, len); if (!a || !b) return false;
+    let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i];
+    return Math.sqrt(s / a.length) > this.thr && newNote(b, a, AC.sampleRate, midi);
+  },
   // abre o microfone de forma tolerante (Safari/iOS costuma dar InvalidStateError): tenta sem restrições, retoma o contexto
   // e, se o contexto estiver ruim, cria outro. O erro leva a etapa em que falhou (e.stage) para diagnóstico.
   async start() {
     if (this.on) return true;
     ensureCtx();
+    if (!(await audioAlive())) { resetAudio(); ensureCtx(); }   // áudio parado de antes: começa com um novo
     const gum = c => navigator.mediaDevices.getUserMedia(c);
     let stream, stage = 'mic';
     this.opening = true; AudioMode.rec();
@@ -135,10 +232,11 @@ const Mic = {
         if (st.echoCancellation || st.noiseSuppression) await tr.applyConstraints({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
       } catch (e) {}
       stage = 'ctx';
-      if (AC.state !== 'running') { try { await AC.resume(); } catch (e) {} }
+      // relógio parado (comum no iPhone depois de bloquear a tela): sem ele o microfone não entrega nada. Cria outro áudio
+      if (!(await audioAlive())) { const old = AC; AC = null; this.wlCtx = null; try { Promise.resolve(old.close()).catch(() => {}); } catch (_) {} ensureCtx(); await resumeCtx(); }
       let src;
       try { src = AC.createMediaStreamSource(stream); }
-      catch (e) { try { await AC.close(); } catch (_) {} AC = null; ensureCtx(); try { await AC.resume(); } catch (_) {} src = AC.createMediaStreamSource(stream); }
+      catch (e) { try { await AC.close(); } catch (_) {} AC = null; ensureCtx(); await resumeCtx(); src = AC.createMediaStreamSource(stream); }
       stage = 'an';
       this.stream = stream;
       this.an = null; this.node = null;
@@ -160,7 +258,7 @@ const Mic = {
       AudioMode.back();
       throw e;
     } finally { this.opening = false; }
-    this.hist = []; this.onsets = []; this.on = true;
+    this.hist = []; this.onsets = []; this.ring = null; this.on = true;
     if (this.an) this.timer = setInterval(() => this.tick(), 20);
     // em alguns celulares o worklet não entrega nada: depois de um instante passa para o outro método
     clearTimeout(this.watch);
@@ -207,6 +305,7 @@ const Mic = {
     let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
     const rms = Math.sqrt(s / buf.length); this.rms = rms;
     if (this.calRec) calListen(this.calRec, buf, tEnd, AC.sampleRate);
+    if (!this.tune) this.keep(buf, tEnd);
     const t = tEnd - this.lat;
     // ataque = o volume sobe de repente. A regra nova compara com o volume de 40 ms atrás (uma corda ressoando só cai);
     // a antiga (contra a média) falhava em cordas soltas que ainda soavam quando a palhetada seguinte chegava

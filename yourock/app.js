@@ -162,7 +162,7 @@ function fretboardVSVG(ex, lefty, label) {
   let o = `<svg class="vex" viewBox="0 -6 ${g.W} ${g.H + 6}" xmlns="http://www.w3.org/2000/svg">` + vNeckBase(first, last, lefty, g);
   const seen = new Set();
   notes.forEach(([s, f]) => { const k = s + '_' + f; if (seen.has(k)) return; seen.add(k);
-    if (f === 0) { o += `<g class="dot open" id="d${k}"><circle cx="${g.X(s)}" cy="11" r="13"/><text x="${g.X(s)}" y="11">${'EADGBe'[s]}</text></g>`; return; }
+    if (f === 0) { o += `<g class="dot open" id="d${k}"><circle cx="${g.X(s)}" cy="${g.nameY}" r="13"/><text x="${g.X(s)}" y="${g.nameY}">${'EADGBe'[s]}</text></g>`; return; }
     o += `<g class="dot" id="d${k}"><circle cx="${g.X(s)}" cy="${g.Y(f)}" r="15"/><text x="${g.X(s)}" y="${g.Y(f)}">${label === 'fret' ? f : pcName(OPEN[s] + f)}</text></g>`; });
   return o + '</svg>';
 }
@@ -214,10 +214,12 @@ function strumHTML(ex) {
 }
 
 // ---------- sessão de treino ----------
-const Sess = { queue: [], qi: 0, ex: null, bpm: 80, sub: 2, run: false, demo: false, passes: [], events: [], ui: -1, cleanStreak: 0, elapsed: 0, lastTick: 0, raf: 0, timer: 0, statusKey: {}, passAcc: null, bestClean: 0, offs: [], loop: false, stopAt: null, ended: false, endT: 0, browse: false, secA: 0, secB: null };
+const Sess = { queue: [], qi: 0, ex: null, bpm: 80, sub: 2, run: false, demo: false, passes: [], events: [], ui: -1, cleanStreak: 0, elapsed: 0, lastTick: 0, raf: 0, timer: 0, statusKey: {}, passAcc: null, bestClean: 0, offs: [], loop: false, limit: 0, partAcc: null, ended: false, endT: 0, browse: false, secA: 0, secB: null };
 const secRange = () => { const n = Sess.ex.len, a = Math.max(0, Math.min(n - 1, Sess.secA || 0)), b = Math.max(a, Math.min(n - 1, Sess.secB == null ? n - 1 : Sess.secB)); return [a, b, b - a + 1]; };
 const secOn = () => { if (!Sess.ex) return false; const [a, b] = secRange(); return a > 0 || b < Sess.ex.len - 1; };
 const exSecs = () => (+S().exMin || 2) * 60;
+// onde o relógio deve parar: o próximo múltiplo da duração (quem toca Iniciar depois do tempo ganha mais uma duração inteira)
+const nextLimit = () => (Math.floor((Sess.elapsed + 5) / exSecs()) + 1) * exSecs();
 function setQueue(ids, startAt = 0) {
   stopRun(); Sess.queue = ids.map(id => ({ id, done: false })); Sess.qi = startAt; Sess.ex = null; Sess.browse = false;
   if (location.hash === '#/train') render(); else location.hash = '#/train';
@@ -229,7 +231,7 @@ function dropPass(pass) {
 function loadEx(i) {
   stopRun(); const q = Sess.queue[i]; if (!q) return; Sess.browse = false; Sess.qi = i; const ex = EXMAP[q.id]; Sess.ex = ex;
   Sess.bpm = (DB.best[ex.id] && DB.best[ex.id].last) || ex.bpm; Sess.sub = ex.type === 'rhythm' ? ex.sub : LEVELS[ex.lvl].sub;
-  Sess.passes = []; Sess.cleanStreak = 0; Sess.elapsed = 0; Sess.bestClean = 0; Sess.offs = []; Sess.passAcc = null; Sess.statusKey = {}; Sess.loop = false; Sess.stopAt = null; Sess.ended = false; Sess.secA = 0; Sess.secB = ex.len - 1;
+  Sess.passes = []; Sess.cleanStreak = 0; Sess.elapsed = 0; Sess.bestClean = 0; Sess.offs = []; Sess.passAcc = null; Sess.statusKey = {}; Sess.loop = false; Sess.limit = 0; Sess.partAcc = null; Sess.ended = false; Sess.secA = 0; Sess.secB = ex.len - 1;
 }
 function secUI() {
   const sa = $('#secA'); if (!sa || !Sess.ex) return; const [a, b] = secRange(); sa.value = a; $('#secB').value = b;
@@ -239,13 +241,17 @@ function ensureEx() { if (Sess.queue.length && !Sess.ex) loadEx(Sess.qi); }
 function startRun(demo) {
   ensureCtx(); if (Sess.run) stopRun();
   Sess.run = true; Sess.demo = demo; Sess.events = []; Sess.ui = -1; Sess.step = 0; Sess.nextT = AC.currentTime + 0.2; Sess.countBeats = Math.max(0, Math.min(4, S().count == null ? 4 : +S().count)); Sess.countSteps = Sess.countBeats * Sess.sub; Sess.playStart = null; Sess.beats = [];
-  Sess.curPass = 0; Sess.lastTick = performance.now(); Sess.statusKey = {}; clearBoardStatus(); Sess.stopAt = null; Sess.ended = false; { const dn = $('#done'); if (dn) dn.style.display = 'none'; }
+  Sess.curPass = 0; Sess.lastTick = performance.now(); Sess.statusKey = {}; clearBoardStatus(); Sess.ended = false; if (!demo) Sess.limit = nextLimit();
+  Sess.acT = AC.currentTime; Sess.acAt = Sess.lastTick; { const dn = $('#done'); if (dn) dn.style.display = 'none'; }
   Mic.lat = S().latency / 1000;
   Sess.timer = setInterval(schedule, 25); Sess.raf = requestAnimationFrame(frame); refreshCtl();
 }
 // parou o exercício: o microfone não fica ligado à toa (liga de novo sozinho no próximo Iniciar)
 function micOff() { if (Mic.on) Mic.stop(); refreshCtl(); showRate(false); }
 function runDone() {
+  // o tempo acabou antes de completar a primeira passada: a precisão vem das notas já julgadas (sem contar como passada limpa)
+  const part = Sess.events.filter(e => e.res === 'hit' || e.res === 'miss');
+  if (!Sess.passes.length && !secOn() && part.length) { Sess.passAcc = Sess.partAcc = part.filter(e => e.res === 'hit').length / part.length; updHud(); }
   stopRun(); micOff(); clearBoardStatus();
   const dn = $('#done'); if (dn) dn.style.display = 'flex';
 }
@@ -254,7 +260,8 @@ function schedule() {
   const ex = Sess.ex; if (!Sess.run) return;
   while (Sess.nextT < AC.currentTime + 0.2) {
     const sub = Sess.sub, dur = 60 / Sess.bpm / sub, i = Sess.step, t = Sess.nextT;
-    if (Sess.stopAt != null && i - Sess.countSteps >= Sess.stopAt) { if (!Sess.ended) { Sess.ended = true; Sess.endT = t; } Sess.nextT = Infinity; break; }
+    // duração fixa: nada é marcado depois do tempo escolhido (a menos que o loop esteja ligado)
+    if (!Sess.loop && !Sess.demo && Sess.elapsed + (performance.now() - Sess.lastTick) / 1000 + (t - AC.currentTime) >= Sess.limit - 0.05) { if (!Sess.ended) { Sess.ended = true; Sess.endT = t; } Sess.nextT = Infinity; break; }
     if (i % sub === 0) { const cm = S().clickMode || 'on'; if (cm === 'on' || (cm === 'count' && i < Sess.countSteps)) click(t, S().clickAcc !== false && (i / sub) % 4 === 0, (S().clickVol == null ? 100 : +S().clickVol) / 100); Sess.beats.push({ t, n: (i / sub) % 4, ci: i < Sess.countSteps }); }
     const ni = i - Sess.countSteps;
     if (ni >= 0) {
@@ -274,8 +281,12 @@ function judge(ev) {
     const w0 = ev.t - 0.25 * ev.dur, w1 = ev.t + 0.9 * ev.dur;
     const win = Mic.hist.filter(d => d.t >= w0 && d.t <= w1);
     ev.why = null;
-    if (!win.length) { ev.why = { k: 'silence' }; return false; }
-    if (!win.some(d => d.midi === ev.exp)) {   // o que foi ouvido (a nota mais frequente na janela)
+    if (!win.some(d => d.midi === ev.exp)) {
+      // com outras cordas ainda soando a leitura simples erra: confere se a nota esperada é o som novo desse toque
+      const at = Mic.onsets.filter(o => o.t >= w0 && o.t <= ev.t + 0.6 * ev.dur).map(o => o.t).concat(ev.t);
+      if (at.some(p => Mic.heardNew(ev.exp, p, ev.dur))) return true;
+      if (!win.length) { ev.why = { k: 'silence' }; return false; }
+      // o que foi ouvido (a nota mais frequente na janela)
       const c = {}; win.forEach(d => { c[d.midi] = (c[d.midi] || 0) + 1; });
       ev.why = { k: 'pitch', heard: +Object.keys(c).sort((x, y) => c[y] - c[x])[0] };
       return false;
@@ -308,10 +319,15 @@ function frame() {
   } else if (!Sess.demo) {
     for (const ev of evs) { if (ev.res !== null) continue; if (now < ev.t + ev.dur) break; ev.res = 'unk'; if (ev.last) { Sess.curPass = ev.pass + 1; dropPass(ev.pass); updHud(); showRate(true); break; } }
   }
-  const tn = performance.now(); Sess.elapsed += (tn - Sess.lastTick) / 1000; Sess.lastTick = tn; updHud();
-  // duração fixa: ao acabar o tempo, termina a passada em andamento e para (a menos que o loop esteja ligado)
-  if (!Sess.loop && !Sess.demo && Sess.stopAt == null && Sess.elapsed >= exSecs()) { const ni = Sess.step - Sess.countSteps, len = secRange()[2]; Sess.stopAt = Math.max(len, Math.ceil(Math.max(ni, 1) / len) * len); }
-  if (Sess.ended && now > Sess.endT + 0.3 && (!Sess.events.length || now > Sess.endT + 2)) { runDone(); return; }
+  const tn = performance.now(), gap = tn - Sess.lastTick; if (!Sess.demo) Sess.elapsed += gap / 1000; Sess.lastTick = tn;
+  // o relógio para exatamente no tempo escolhido
+  if (!Sess.loop && !Sess.demo && Sess.elapsed >= Sess.limit) { Sess.elapsed = Sess.limit; if (!Sess.ended) { Sess.ended = true; Sess.endT = now; Sess.nextT = Infinity; } }
+  updHud();
+  // o áudio parou no meio do treino (celular bloqueado, ligação): avisa em vez de ficar sem contagem e sem ouvir
+  if (AC.currentTime !== Sess.acT || gap > 500) { Sess.acT = AC.currentTime; Sess.acAt = tn; }
+  else if (tn - Sess.acAt > 1500) { stopRun(); micOff(); resetAudio(); toast('O áudio do celular parou. Toque em Iniciar de novo.'); return; }
+  // depois do fim, espera só o som das últimas notas chegar (o atraso do aparelho) antes de mostrar o resultado
+  if (Sess.ended && now > Sess.endT + 0.3 && (!Sess.events.some(e => e.res === null) || now > Sess.endT + 3.5)) { runDone(); return; }
   Sess.raf = requestAnimationFrame(frame);
 }
 function endPass(pass) {
@@ -387,7 +403,7 @@ function updHud() {
   g('acc').textContent = Sess.passAcc == null ? '–' : Math.round(Sess.passAcc * 100) + '%';
   g('acc').style.color = Sess.passAcc == null ? '' : Sess.passAcc >= P().thr / 100 ? 'var(--ok)' : Sess.passAcc >= 0.6 ? 'var(--warn)' : 'var(--bad)';
   g('pass').textContent = Sess.passes.length;
-  const m = Math.floor(Sess.elapsed / 60), s = Math.floor(Sess.elapsed % 60); g('timer').textContent = m + ':' + String(s).padStart(2, '0') + (Sess.loop ? '' : ' / ' + Math.floor(exSecs() / 60) + ':' + String(exSecs() % 60).padStart(2, '0'));
+  const m = Math.floor(Sess.elapsed / 60), s = Math.floor(Sess.elapsed % 60); g('timer').textContent = m + ':' + String(s).padStart(2, '0') + (Sess.loop ? '' : ' / ' + Math.floor((Sess.limit || exSecs()) / 60) + ':' + String((Sess.limit || exSecs()) % 60).padStart(2, '0'));
   g('streak').textContent = S().speed ? `${Sess.cleanStreak}/${P().needClean}` : '–';
   if (g('off')) { const o = Sess.offs.slice(-12); g('off').textContent = o.length ? (o.reduce((a, b) => a + b, 0) / o.length * 1000 >= 0 ? '+' : '') + Math.round(o.reduce((a, b) => a + b, 0) / o.length * 1000) + ' ms' : '–'; }
 }
@@ -424,7 +440,7 @@ function refreshCtl() {
 function finishEx(next) {
   const was = Sess.run; stopRun(); if (Mic.on) Mic.stop();
   if (Sess.ex && Sess.elapsed >= 8) {
-    const accs = Sess.passes.map(p => p.acc), acc = accs.length ? accs.reduce((a, b) => a + b, 0) / accs.length : null;
+    const accs = Sess.passes.map(p => p.acc), acc = accs.length ? accs.reduce((a, b) => a + b, 0) / accs.length : Sess.partAcc;
     const clean = Math.max(Sess.bestClean, 0);
     const id = Sess.ex.id, wasM = DB.best[id] ? isMastered(id) : false, wasLv = autoLevel(), wasDue = isDue(id), st0 = starsOf(id), rk0 = rankOf(totalXP()).i, prevClean = (DB.best[id] && DB.best[id].clean) || 0;
     const sess = { t: Date.now(), ex: id, focus: Sess.ex.focus, secs: Math.round(Sess.elapsed), acc, bpm: Sess.bpm, clean, pr: clean > prevClean };
@@ -676,6 +692,7 @@ function viewSettings() {
   const s = S(); view.classList.add('wide', 'ws');
   view.innerHTML = `<h1>Ajustes</h1><div class="card" style="margin-top:12px"><label class="lbl" style="margin-top:0">Tema de cores</label><div class="themes">${themePicker()}</div><label class="lbl">Idioma</label><select id="langSel" aria-label="Idioma">${[['pt', 'Português'], ['en', 'English'], ['es', 'Español']].map(([k, n]) => `<option value="${k}" ${LANG === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div class="card">
   <label class="lbl"><input type="checkbox" data-in="mic" ${micEnabled() ? 'checked' : ''}> Ligar o microfone automaticamente ao iniciar o exercício (o botão 🎤 continua disponível para ligar quando quiser)</label>
+  ${Awake.supported ? `<label class="lbl"><input type="checkbox" data-in="awake" ${s.awake !== false ? 'checked' : ''}> Manter a tela ligada enquanto uso o app</label><div class="mut small" style="margin-top:4px">Depois de 10 minutos sem toque nem som, a tela volta a apagar normalmente. Se ela apagar antes, aumente o bloqueio automático nas configurações do celular.</div>` : '<div class="mut small" style="margin-top:8px">Este aparelho não deixa o app manter a tela ligada. Aumente o bloqueio automático nas configurações do celular.</div>'}
   <label class="lbl">Meu nível</label><select data-in="level"><option value="auto" ${s.level === 'auto' ? 'selected' : ''}>Automático (pelo seu domínio dos exercícios)</option>${Object.entries(LVL).map(([k, v]) => `<option value="${k}" ${String(s.level) === k ? 'selected' : ''}>${v} · ${LEVELS[k].name}</option>`).join('')}</select>
   <div class="row" style="margin-top:8px"><button class="btn sm" data-act="qzStart">Refazer o quiz de nível</button>${DB.placed ? `<span class="mut small">Último resultado: Nível ${LEVELS[DB.placed].roman}</span>` : ''}</div>
   <label class="lbl"><input type="checkbox" data-in="levelParams" ${s.levelParams ? 'checked' : ''}> Usar o ritmo de aprendizado de cada nível (recomendado). Desmarque para usar os valores manuais abaixo.</label>
@@ -753,8 +770,21 @@ const act = {
   async run() {
     ensureEx(); if (!Sess.ex) return;
     if (Sess.run && !Sess.demo) { stopRun(); micOff(); return; }
-    if (micEnabled() && !Mic.on && !Mic.denied) { try { await Mic.start(); refreshCtl(); showRate(false); } catch (e) { micFail(e); } }
-    startRun(false);
+    if (Sess.starting) return; Sess.starting = true;
+    try {
+      const ex = Sess.ex, wantMic = micEnabled() || Mic.on;
+      let ok = false;
+      // sem o relógio do áudio andando não há contagem regressiva nem detecção: confere (e refaz o áudio) antes de começar
+      for (let i = 0; i < 2 && !ok; i++) {
+        if (!(await audioReady())) continue;
+        if (wantMic && !Mic.on && !Mic.denied) { try { await Mic.start(); refreshCtl(); showRate(false); } catch (e) { micFail(e); } }
+        ok = await audioAlive();
+        if (!ok) resetAudio();
+      }
+      if (Sess.ex !== ex || !$('#btnRun')) { micOff(); return; }   // saiu da tela enquanto o áudio ligava
+      if (!ok) { micOff(); toast('O áudio do celular parou. Toque em Iniciar de novo.'); return; }
+      startRun(false);
+    } finally { Sess.starting = false; }
   },
   demo() { if (Sess.run && Sess.demo) stopRun(); else startRun(true); },
   toolsMenu() {
@@ -765,8 +795,8 @@ const act = {
   },
   toolsClose() { closeTools(); },
   async mic() { if (Mic.on) { Mic.stop(); refreshCtl(); showRate(false); return; } try { await Mic.start(); Mic.denied = false; refreshCtl(); showRate(false); toast('Microfone ligado. Use fones para o clique não ser captado.'); } catch (e) { Mic.denied = false; micFail(e); } },
-  loop() { Sess.loop = !Sess.loop; if (Sess.loop) Sess.stopAt = null; refreshCtl(); updHud(); },
-  loopOn() { Sess.loop = true; Sess.stopAt = null; Sess.ended = false; startRun(false); refreshCtl(); updHud(); },
+  loop() { Sess.loop = !Sess.loop; if (!Sess.loop) Sess.limit = nextLimit(); refreshCtl(); updHud(); },
+  loopOn() { Sess.loop = true; Sess.ended = false; { const dn = $('#done'); if (dn) dn.style.display = 'none'; } refreshCtl(); updHud(); return act.run(); },   // como o Iniciar: religa o microfone
   speed() { S().speed = !S().speed; save(); refreshCtl(); updHud(); },
   secAll() { Sess.secA = 0; Sess.secB = Sess.ex.len - 1; stopRun(); secUI(); updHud(); },
   bpm(d) { Sess.bpm = Math.max(30, Math.min(240, Sess.bpm + +d.d)); updHud(); },
@@ -830,6 +860,7 @@ document.addEventListener('input', e => {
   S()[k] = t.type === 'checkbox' ? t.checked : (t.type === 'range' ? +t.value : t.value); save();
   const v = $('#v-' + k); if (v) v.textContent = t.value;
   if (k === 'tunerSens') Mic.gate = TU_GATE[+t.value - 1];
+  if (k === 'awake') Awake.poke();
 });
 
 // aviso de calibração do microfone: pergunta uma vez e guarda o resultado junto com uma "impressão" do aparelho
@@ -891,6 +922,32 @@ const Upd = (() => {
 act.updNow = () => { if (Sess.run) { toast('Termine ou pare o exercício para atualizar'); return; } act.upd(); };
 act.updLater = () => Upd.dismiss();
 act.instOk = () => { S().instOk = true; save(); render(); };
+// mantém a tela ligada enquanto o app está em uso. Depois de 10 minutos sem toque e sem som (exercício, metrônomo,
+// sequência de acordes ou guitarra no microfone), deixa o celular apagar para não gastar a bateria esquecida.
+const Awake = (() => {
+  const IDLE = 10 * 60 * 1000, supported = 'wakeLock' in navigator;
+  let lock = null, asking = false, last = Date.now();
+  const wanted = () => S().awake !== false && document.visibilityState === 'visible' && Date.now() - last < IDLE;
+  async function sync() {
+    if (!supported || asking) return;
+    if (!wanted()) { if (lock) { const l = lock; lock = null; try { await l.release(); } catch (e) {} } return; }
+    if (lock) return;
+    asking = true;
+    // o celular pode recusar (ex.: economia de bateria): tenta de novo no próximo toque
+    try { const l = await navigator.wakeLock.request('screen'); lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); } catch (e) {}
+    asking = false;
+    if (lock && !wanted()) sync();
+  }
+  const busy = () => { last = Date.now(); };
+  const poke = () => { busy(); sync(); };
+  ['pointerdown', 'pointerup', 'keydown'].forEach(k => document.addEventListener(k, poke, true));
+  addEventListener('scroll', busy, { capture: true, passive: true });
+  // o sistema solta o bloqueio quando o app sai da tela: pede de novo na volta
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poke(); });
+  setInterval(() => { if (Sess.run || Metro.run || (Mic.on && Mic.onsets.length)) busy(); sync(); }, 5000);
+  return { supported, sync, busy, poke, get on() { return !!lock; } };
+})();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 render();
 quizWelcome();
+Awake.sync();

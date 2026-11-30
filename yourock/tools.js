@@ -23,15 +23,16 @@ function fretMarks(X, y, from, to) {
 // ---- braço na vertical (celular): cordas em colunas, casas descendo, como nos diagramas de acorde ----
 const useVBoard = () => S().boardV !== false && window.matchMedia && matchMedia('(max-width:759px)').matches;
 function vGeom(first, last, lefty) {
-  const W = 340, mL = 40, mR = 36, SP = (W - mL - mR) / 5, FH = 44, base = first === 0 ? 1 : first, nutY = 34;
-  const X = s => mL + (lefty ? 5 - s : s) * SP, Y = f => (f === 0 ? nutY - 24 : nutY + (f - base + 0.5) * FH);
-  return { W, H: nutY + (last - base + 1) * FH + 12, X, Y, nutY, base, FH, rows: last - base + 1 };
+  const W = 340, mL = 40, mR = 36, SP = (W - mL - mR) / 5, FH = 44, base = first === 0 ? 1 : first, nutY = 12, rows = last - base + 1;
+  const X = s => mL + (lefty ? 5 - s : s) * SP, Y = f => nutY + (f - base + 0.5) * FH;
+  const nameY = nutY + rows * FH + 20;   // os nomes das cordas ficam embaixo, como em todos os diagramas na vertical
+  return { W, H: nameY + 16, X, Y, nameY, nutY, base, FH, rows };
 }
 function vNeckBase(first, last, lefty, g) {
   let o = '';
   const xa = Math.min(g.X(0), g.X(5)) - 8, xb = Math.max(g.X(0), g.X(5)) + 8;
   for (let k = 0; k <= g.rows; k++) o += `<line class="${k === 0 && first === 0 ? 'nut' : 'fret'}" x1="${xa}" x2="${xb}" y1="${g.nutY + k * g.FH}" y2="${g.nutY + k * g.FH}"/>`;
-  for (let s = 0; s < 6; s++) o += `<line class="strg" data-s="${s}" x1="${g.X(s)}" x2="${g.X(s)}" y1="${first === 0 ? 28 : g.nutY}" y2="${g.nutY + g.rows * g.FH}" stroke-width="${1 + (5 - s) * 0.45}"/><text class="slab" x="${g.X(s)}" y="12">${'EADGBe'[s]}</text>`;
+  for (let s = 0; s < 6; s++) o += `<line class="strg" data-s="${s}" x1="${g.X(s)}" x2="${g.X(s)}" y1="${g.nutY}" y2="${g.nutY + g.rows * g.FH}" stroke-width="${1 + (5 - s) * 0.45}"/><text class="slab" x="${g.X(s)}" y="${g.nameY}">${'EADGBe'[s]}</text>`;
   const nx = lefty ? g.W - 16 : 16, mx = lefty ? 16 : g.W - 16;
   for (let f = g.base; f <= last; f++) {
     o += `<text class="fnum${isMark(f) ? ' mk' : ''}" x="${nx}" y="${g.Y(f)}" style="dominant-baseline:middle">${f}</text>`;
@@ -43,7 +44,7 @@ const dotFontV = t => (t.length <= 2 ? 13 : t.length === 3 ? 11 : 10);
 function notesBoardVSVG() {
   const N = NT.frets, g = vGeom(0, N, S().lefty);
   let o = `<svg viewBox="0 0 ${g.W} ${g.H}" xmlns="http://www.w3.org/2000/svg">` + vNeckBase(0, N, S().lefty, g);
-  for (let f = 1; f <= N; f++) for (let s = 0; s < 6; s++) {   // sem bolinhas nas cordas soltas: os nomes das cordas estão no topo
+  for (let f = 1; f <= N; f++) for (let s = 0; s < 6; s++) {   // sem bolinhas nas cordas soltas: ali ficam só os nomes das cordas
     const pc = (OPEN[s] + f) % 12; if (NT.show === 'nat' && !NAT.has(pc)) continue;
     const cls = 'dot' + (NT.sel != null ? (pc === NT.sel ? ' sel' : ' dim') : ''), t = S().label === 'fret' ? String(f) : pcName(pc);
     o += `<g class="${cls}" data-act="nplay" data-s="${s}" data-f="${f}" style="cursor:pointer"><circle cx="${g.X(s)}" cy="${g.Y(f)}" r="17"/><text x="${g.X(s)}" y="${g.Y(f)}" style="font-size:${dotFontV(t)}px">${t}</text></g>`;
@@ -63,6 +64,8 @@ const tempoName = b => (b < 60 ? 'Largo' : b < 76 ? 'Adagio' : b < 108 ? 'Andant
 function metroStart() {
   ensureCtx(); Metro.run = true; Metro.step = 0; Metro.bar = 0; Metro.q = []; Metro.nextT = AC.currentTime + 0.1;
   Metro.timer = setInterval(metroSched, 25); Metro.raf = requestAnimationFrame(metroFrame); mBtn();
+  // relógio do áudio parado (celular bloqueado, ligação): refaz o áudio e avisa
+  audioAlive().then(ok => { if (ok || !Metro.run) return; metroStop(); resetAudio(); toast('O áudio do celular parou. Toque em Iniciar de novo.'); });
 }
 function metroStop() { Metro.run = false; clearInterval(Metro.timer); cancelAnimationFrame(Metro.raf); document.querySelectorAll('#mDots i').forEach(i => i.classList.remove('on')); mBtn(); }
 function metroSched() {
@@ -320,9 +323,9 @@ function chordLite(v, root, big) {
   const fr = v.f.filter(f => f > 0), mn = fr.length ? Math.min(...fr) : 1, base = fr.length && Math.max(...fr) > 4 ? mn : 1;
   const X = s => 27 + s * 16, Y = r => 24 + r * 20, b = v.barre;
   const rows = Math.max(4, fr.length ? Math.max(...fr) - base + 1 : 4);   // posição guardada com a mão mais aberta ganha uma casa
-  let o = `<svg class="chd" viewBox="0 6 118 ${24 + rows * 20}" aria-hidden="true">`;
+  let o = `<svg class="chd" viewBox="0 6 118 ${38 + rows * 20}" aria-hidden="true">`;
   for (let r = 0; r <= rows; r++) o += `<line class="${r === 0 && base === 1 ? 'nt' : 'ln'}" x1="${X(0)}" x2="${X(5)}" y1="${Y(r)}" y2="${Y(r)}"/>`;
-  for (let s = 0; s < 6; s++) o += `<line class="ln" x1="${X(s)}" x2="${X(s)}" y1="${Y(0)}" y2="${Y(rows)}"/>`;
+  for (let s = 0; s < 6; s++) o += `<line class="ln" x1="${X(s)}" x2="${X(s)}" y1="${Y(0)}" y2="${Y(rows)}"/><text class="sl" x="${X(s)}" y="${Y(rows) + 12}">${'EADGBe'[s]}</text>`;
   if (base > 1) o += `<text x="9" y="${Y(0) + 10}" style="font-size:${big ? 11 : 16}px">${base}</text>`;
   if (b) o += `<rect class="b" x="${X(b.from) - 7}" y="${Y(b.fret - base) + 3}" width="${X(b.to) - X(b.from) + 14}" height="14" rx="7"/>`;
   v.f.forEach((f, s) => {

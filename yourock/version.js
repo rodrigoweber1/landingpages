@@ -1,9 +1,13 @@
 // Versão do app: única fonte da verdade (usada pela tela Ajustes e pelo cache do service worker).
 // A cada publicação: aumente APP_VERSION (corrige = 1.0.1, novidade = 1.1.0, mudança grande = 2.0.0) e acrescente uma linha no topo de APP_NOTES.
-var APP_VERSION = '1.22.3';
-var APP_DATE = '2026-11-29';
+var APP_VERSION = '1.23.0';
+var APP_DATE = '2026-11-30';
 var APP_NOTES = [
   // a cada nova versão, acrescente aqui no topo uma linha { pt, en, es }
+  { pt: 'Exercícios com cordas soltas: o app reconhece a nota mesmo com as outras cordas ainda soando', en: 'Open-string exercises: the app recognizes each note even while the other strings are still ringing', es: 'Ejercicios con cuerdas al aire: la app reconoce cada nota aunque las otras cuerdas sigan sonando' },
+  { pt: 'A tela do celular fica ligada enquanto você usa o app (dá para desligar em Ajustes)', en: 'The phone screen stays on while you use the app (you can turn this off in Settings)', es: 'La pantalla del móvil sigue encendida mientras usas la app (puedes desactivarlo en Ajustes)' },
+  { pt: 'Exercícios param no tempo escolhido, e o app refaz o áudio quando o celular o deixa parado (sem contagem e sem ouvir)', en: 'Exercises stop at the chosen time, and the app restarts the audio when the phone leaves it frozen (no countdown, no detection)', es: 'Los ejercicios paran en el tiempo elegido, y la app reinicia el audio cuando el móvil lo deja parado (sin cuenta atrás y sin oír)' },
+  { pt: 'Diagramas na vertical mostram o nome das cordas embaixo, em todo o app', en: 'Vertical diagrams show string names at the bottom, across the whole app', es: 'Los diagramas en vertical muestran el nombre de las cuerdas abajo, en toda la app' },
   { pt: 'Microfone no celular: afinador e exercícios ouvem sons mais baixos e esperam o atraso do aparelho antes de julgar a nota', en: 'Mobile microphone: tuner and exercises hear quieter sounds and wait for your device delay before judging each note', es: 'Micrófono en el móvil: el afinador y los ejercicios oyen sonidos más bajos y esperan el retraso del dispositivo antes de juzgar la nota' },
   { pt: 'Microfone no celular: liga também no iPhone depois de tocar na tela, e a calibração ouve volumes mais baixos', en: 'Mobile microphone: it now turns on on iPhone after tapping the screen, and calibration hears lower volumes', es: 'Micrófono en el móvil: ahora se enciende en iPhone después de tocar la pantalla, y la calibración oye volúmenes más bajos' },
   { pt: 'Mudar o tom: ao copiar de um PDF, os acordes do fim de uma página ficam em cima da letra da página seguinte', en: 'Change key: when you copy from a PDF, chords at the end of a page stay above the lyrics on the next page', es: 'Cambiar tono: al copiar de un PDF, los acordes del final de una página quedan encima de la letra de la página siguiente' },
