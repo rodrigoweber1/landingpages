@@ -6235,7 +6235,7 @@ const PIZ_CAP = { '4/4': 16, '3/4': 12, '2/4': 8, '6/8': 12 }; // bar length in 
 const PIZ_MIN = -8, PIZ_MAX = 16;
 const PIZ_GCLEF = 'M434 2Q464 -103 464 -170Q464 -223 427 -257Q390 -291 337 -291Q287 -291 250 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401 -248Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60Q120 132 120 232Q120 267 131.5 303Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313 839.5Q346 900 379 900Q389 900 401.5 887Q414 874 426 851Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333 748Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466 216Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214Q289 187 289 158Q289 143 295 128.5Q301 114 309.5 104Q318 94 327 86Q336 78 342 74.5Q348 71 348 71L340 66Q307 75 277.5 106Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223 55Q278 6 348 6Q365 6 407 17Z';
 let PIZ = null;
-function pizNew() { return { clef: 'g', bars: 2, ts: '4/4', m: [[], [], [], []], names: false, sound: true, tempo: 80, fig: 4, rest: false, acc: '', dot: false, erase: false, undo: [], redo: [] }; }
+function pizNew() { return { clef: 'g', bars: 2, ts: '4/4', m: [[], [], [], []], names: false, sound: true, tempo: 80, fig: 4, rest: false, acc: '', dot: false, erase: false, undo: [], redo: [], mode: 'menu', guide: false, last: null, ink: { strokes: [], cur: null } }; }
 function pizLoad() {
   const P = pizNew();
   try {
@@ -6244,7 +6244,7 @@ function pizLoad() {
       if (o.clef === 'f') P.clef = 'f';
       if (o.bars === 4) P.bars = 4;
       if (PIZ_CAP[o.ts]) P.ts = o.ts;
-      P.names = !!o.names; P.sound = o.sound !== false;
+      P.names = !!o.names; P.sound = o.sound !== false; if (o.mode === 'pen') P.mode = 'pen';
       if (o.tempo >= 40 && o.tempo <= 200) P.tempo = o.tempo;
       for (let i = 0; i < 4; i++) {
         let sum = 0;
@@ -6258,7 +6258,7 @@ function pizLoad() {
   } catch (e) {}
   return P;
 }
-function pizSave() { try { localStorage.setItem(PIZ_KEY, JSON.stringify({ clef: PIZ.clef, bars: PIZ.bars, ts: PIZ.ts, m: PIZ.m, names: PIZ.names, sound: PIZ.sound, tempo: PIZ.tempo })); } catch (e) {} }
+function pizSave() { try { localStorage.setItem(PIZ_KEY, JSON.stringify({ clef: PIZ.clef, bars: PIZ.bars, ts: PIZ.ts, m: PIZ.m, names: PIZ.names, sound: PIZ.sound, tempo: PIZ.tempo, mode: PIZ.mode })); } catch (e) {} }
 function pizLen(e) { return (16 / e.d) * (e.dot ? 1.5 : 1); }
 function pizUsed(bar) { return bar.reduce((a, e) => a + pizLen(e), 0); }
 // what each pitch of a bar really sounds like: an accidental lasts until the bar line
@@ -6377,7 +6377,7 @@ function pizBarSvg(bar, b, xs, S, Y, ts) {
 // where everything goes for a board of this width (and height, in full screen)
 function pizGeo(W, H) {
   const per = W >= 540 ? 2 : 1, n = Math.ceil(PIZ.bars / per), pre = 7.2, unit = PIZ.names ? 14.6 : 13;
-  let S = W / (pre + per * (per === 1 ? 19 : 22) + 1);
+  let S = W / (pre + per * (per === 1 ? 19 : PIZ.mode === 'pen' ? 18 : 22) + 1);
   if (H) S = Math.min(S * 1.08, H / (n * unit));
   S = Math.max(9.5, Math.min(H ? 34 : 24, S));
   // a crowded bar makes the whole staff a bit smaller, so that its notes do not pile up
@@ -6402,6 +6402,453 @@ function pizXs(bar, B, S) {
   const total = wt.reduce((a, n) => a + n, 0) + (cap - pizUsed(bar)) * 0.54, unit = (w - extra.reduce((a, n) => a + n, 0)) / total;
   let x = x0;
   return bar.map((e, i) => { const at = x + extra[i]; x = at + wt[i] * unit; return at; });
+}
+
+// ----- reading the pen -----
+// Pure geometry, no screen involved. Every coordinate is measured in staff spaces (the gap between two lines), y grows downwards.
+// strokes = [[{x, y}, …], …] · stepOf(y) = diatonic step on that line of the board · marks = the notes already written:
+// { b, i, x, ys: [head y…], d, rest, up, tipX, tipY }
+function pizRSample(pts, gap) {
+  const out = [pts[0]]; let left = gap;
+  for (let k = 1; k < pts.length; k++) {
+    let a = out.length && left === gap ? out[out.length - 1] : pts[k - 1];
+    const b = pts[k]; let d = Math.hypot(b.x - a.x, b.y - a.y);
+    while (d >= left) { const t = left / d; a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; out.push(a); d -= left; left = gap; }
+    left -= d; if (left < 1e-6) left = gap;
+  }
+  const last = pts[pts.length - 1], end = out[out.length - 1];
+  if (Math.hypot(last.x - end.x, last.y - end.y) > gap * 0.3) out.push(last);
+  return out;
+}
+// times the pen turns back along one axis (small tremors do not count)
+function pizRTurns(v, h) {
+  let dir = 0, hi = v[0], lo = v[0], n = 0;
+  v.forEach((x) => {
+    if (dir === 0) { hi = Math.max(hi, x); lo = Math.min(lo, x); if (x - lo > h) { dir = 1; hi = x; } else if (hi - x > h) { dir = -1; lo = x; } }
+    else if (dir === 1) { if (x > hi) hi = x; else if (hi - x > h) { dir = -1; lo = x; n++; } }
+    else if (x < lo) lo = x; else if (x - lo > h) { dir = 1; hi = x; n++; }
+  });
+  return n;
+}
+function pizRBox(list) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  list.forEach((p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+  return { x0, x1, y0, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+// what one piece of ink looks like
+function pizRPiece(raw) {
+  const pts = pizRSample(raw, 0.1), P = pizRBox(pts);
+  let L = 0; for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y);
+  const a = pts[0], z = pts[pts.length - 1], straight = L ? Math.hypot(z.x - a.x, z.y - a.y) / L : 1;
+  const coarse = pizRSample(pts, 0.25);
+  let turn = 0, prev = null;
+  for (let k = 1; k < coarse.length; k++) { const ang = Math.atan2(coarse[k].y - coarse[k - 1].y, coarse[k].x - coarse[k - 1].x); if (prev !== null) { let d = ang - prev; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; turn += d; } prev = ang; }
+  turn = Math.abs(turn);
+  // closed: the end comes back next to the beginning
+  let gap = 1e9; const n = pts.length, third = Math.max(1, Math.floor(n * 0.3));
+  for (let i = 0; i < third; i++) for (let j = n - third; j < n; j++) gap = Math.min(gap, Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y));
+  const rx = pizRTurns(pts.map((p) => p.x), 0.22), ry = pizRTurns(pts.map((p) => p.y), 0.22);
+  Object.assign(P, { pts, L, straight, turn, rx, ry, a, z });
+  P.closed = L > 1.1 && gap < Math.max(0.45, 0.28 * Math.max(P.w, P.h)) && turn > 3.9;
+  if (Math.max(P.w, P.h) <= 0.45) P.k = 'dot';
+  else if (straight >= 0.84 && P.h >= 1.35 && P.w <= 0.46 * P.h && rx < 2) P.k = 'v';
+  else if (straight >= 0.8 && P.w >= 0.55 && P.h <= 0.7 * P.w) P.k = 'h';
+  else if ((rx >= 4 || ry >= 4 || turn > 9.5 || L > 2.45 * (P.w + P.h)) && P.w <= 4.5 && P.h <= 2.4 && P.h <= 1.6 * P.w) P.k = 'fill';
+  else if (P.closed && P.w <= 2.9 && P.h <= 2.3 && P.h <= 1.35 * P.w) P.k = P.w < 0.62 && P.h < 0.62 ? 'fill' : 'loop';
+  else P.k = 'curve';
+  return P;
+}
+// the straight sides of a stroke, cutting it at its corners
+function pizRSides(pts) {
+  const out = [];
+  const cut = (i, j, depth) => {
+    const a = pts[i], z = pts[j], d = Math.hypot(z.x - a.x, z.y - a.y) || 1e-6; let far = 0, at = -1;
+    for (let k = i + 1; k < j; k++) { const p = pts[k], q = Math.abs((z.x - a.x) * (a.y - p.y) - (a.x - p.x) * (z.y - a.y)) / d; if (q > far) { far = q; at = k; } }
+    if (far > 0.2 && depth < 5) { cut(i, at, depth + 1); cut(at, j, depth + 1); }
+    else if (d >= 0.28) out.push(Object.assign(pizRBox([a, z]), { len: d, far }));
+  };
+  cut(0, pts.length - 1, 0);
+  return out;
+}
+function pizRArea(pts) { let n = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; n += p.x * q.y - q.x * p.y; }); return Math.abs(n) / 2; }
+// the longest straight up-or-down run inside a stroke (a stem drawn without lifting the pen)
+function pizRRun(pts) {
+  let best = null, from = -1, sign = 0, miss = 0, last = -1;
+  const close = () => { if (from >= 0) { const len = Math.abs(pts[last].y - pts[from].y); if (!best || len > best.len) best = { from, to: last, len }; } from = -1; miss = 0; };
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[Math.max(0, i - 2)], q = pts[Math.min(pts.length - 1, i + 2)], dx = q.x - p.x, dy = q.y - p.y;
+    const s = Math.abs(dy) > 1.45 * Math.abs(dx) ? Math.sign(dy) : 0;
+    if (from >= 0 && s !== sign) { if (++miss > 2) close(); else continue; }
+    if (s) { if (from < 0) { from = i; sign = s; } last = i; miss = 0; }
+  }
+  close();
+  if (!best) return null;
+  // the run must really be straight, not one side of a round shape
+  const seg = pts.slice(best.from, best.to + 1), a = seg[0], z = seg[seg.length - 1], d = Math.hypot(z.x - a.x, z.y - a.y) || 1;
+  let off = 0; seg.forEach((p) => { off = Math.max(off, Math.abs((z.x - a.x) * (a.y - p.y) - (a.x - p.x) * (z.y - a.y)) / d); });
+  best.off = off;
+  return off < 0.35 ? best : null;
+}
+function pizRSplit(stroke, depth) {
+  const whole = pizRPiece(stroke);
+  if (whole.k === 'v' || whole.k === 'h' || whole.k === 'dot' || whole.k === 'loop' || depth > 2) return [whole];
+  const run = pizRRun(whole.pts);
+  if (!run || run.len < 1.65) return [whole];
+  const pre = whole.pts.slice(0, run.from + 1), mid = whole.pts.slice(run.from, run.to + 1), post = whole.pts.slice(run.to);
+  const stem = pizRPiece(mid); stem.k = 'v';
+  let out = [stem];
+  [pre, post].forEach((part) => { if (part.length < 3) return; const q = pizRPiece(part); if (Math.max(q.w, q.h) >= 0.4 && q.L >= 0.55) out = out.concat(pizRSplit(part, depth + 1)); });
+  return out;
+}
+const pizRDist = (box, x, y) => Math.hypot(Math.max(box.x0 - x, 0, x - box.x1), Math.max(box.y0 - y, 0, y - box.y1));
+// the two ends of a stem, upper first
+function pizREnds(s) { const a = s.pts[0], z = s.pts[s.pts.length - 1]; return a.y <= z.y ? [a, z] : [z, a]; }
+// an oval drawn as two half moons counts as one stroke
+function pizRJoin(strokes) {
+  const list = strokes.slice(), near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 0.45;
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j], A = pizRPiece(a), B = pizRPiece(b);
+    if (A.k !== 'curve' || B.k !== 'curve') continue;
+    const a0 = a[0], a1 = a[a.length - 1], b0 = b[0], b1 = b[b.length - 1];
+    const same = near(a0, b0) && near(a1, b1), cross = near(a0, b1) && near(a1, b0);
+    if (!same && !cross) continue;
+    const joined = a.concat(same ? b.slice().reverse() : b), J = pizRPiece(joined);
+    if (J.k === 'loop' && J.h >= 0.5 && J.turn < 8.5) { list[i] = joined; list.splice(j, 1); j--; }
+  }
+  return list;
+}
+function pizRead(strokes, stepOf, marks) {
+  strokes = strokes.filter((s) => s.length);
+  if (!strokes.length) return [];
+  strokes = pizRJoin(strokes);
+  const raw = strokes.map(pizRPiece), all = pizRBox([].concat.apply([], raw.map((p) => p.pts)));
+  const under = (box, pad) => marks.filter((m) => m.x >= box.x0 - pad && m.x <= box.x1 + pad && (m.rest ? box.y0 - pad <= m.ys[0] && box.y1 + pad >= m.ys[0] : m.ys.some((y) => y >= box.y0 - pad && y <= box.y1 + pad)));
+  // 1 · changes to what is already written, made with a single stroke
+  if (raw.length === 1) {
+    const s = raw[0], hit = under(s, 0.35);
+    const zig = s.rx >= 3 || s.ry >= 4 || s.k === 'fill';
+    if (zig && hit.length) {
+      const m = hit[0];
+      if (hit.length === 1 && !m.rest && (m.d === 1 || m.d === 2) && s.w <= 1.9 && s.h <= 1.5) return [{ t: 'dur', b: m.b, i: m.i, d: 4 }];
+      if (s.w >= 1.5 || s.h >= 1.5 || hit.length > 1) return [{ t: 'erase', list: hit.map((q) => ({ b: q.b, i: q.i })) }];
+    }
+    if (s.k === 'h' && s.w >= 1.5) {
+      const beamed = marks.filter((m) => !m.rest && m.d >= 4 && m.tipX >= s.x0 - 0.8 && m.tipX <= s.x1 + 0.8 && pizRDist(s, m.tipX, m.tipY) <= 1.7);
+      if (beamed.length >= 2) return [{ t: 'beam', list: beamed.map((q) => ({ b: q.b, i: q.i })) }];
+    }
+    if (s.k === 'dot') {
+      const m = marks.find((q) => s.cx - q.x > 0.55 && s.cx - q.x < 2.7 && q.ys.some((y) => Math.abs(y - s.cy) <= 0.95));
+      return m ? [{ t: 'dot', b: m.b, i: m.i }] : [];
+    }
+  }
+  // 2 · sharp and natural: two upright and two flat sides, however the pen joined them
+  if (raw.length >= 2 && raw.length <= 4 && all.w <= 3.2 && all.h <= 4.8) {
+    const sides = [].concat.apply([], raw.map((p) => pizRSides(p.pts)));
+    const upright = sides.filter((q) => q.h > 1.7 * q.w && q.h >= 1.1), flat = sides.filter((q) => q.w >= q.h && q.w >= 0.3);
+    if (sides.length === 4 && upright.length === 2 && flat.length === 2) {
+      const xs = upright.map((p) => p.cx).sort((a, b) => a - b);
+      if (xs[1] - xs[0] >= 0.2 && xs[1] - xs[0] <= 1.9 && flat.every((p) => p.x0 < xs[1] + 0.2 && p.x1 > xs[0] - 0.2)) {
+        const out = flat.every((p) => p.x0 < xs[0] - 0.14 && p.x1 > xs[1] + 0.14);
+        return [{ t: 'acc', a: out ? '#' : 'n', x: all.cx, y: all.cy }];
+      }
+    }
+  }
+  // one movement: a flat (upright on the left, belly below) or an eighth rest shaped like a 7
+  if (raw.length === 1 && (raw[0].k === 'curve' || raw[0].k === 'loop')) {
+    const s = raw[0], pts = s.pts;
+    if (s.h >= 1.15 && s.h <= 3.4 && s.w <= 1.5 && s.h >= 1.25 * s.w && s.turn > 2) {
+      const above = pts.filter((p) => p.y < s.y0 + 0.32 * s.h), low = pts.filter((p) => p.y > s.y0 + 0.5 * s.h);
+      const belly = pts.filter((p) => p.x > s.x0 + 0.4 * s.w);
+      if (above.every((p) => p.x < s.x0 + 0.42 * s.w) && low.some((p) => p.x > s.x0 + 0.75 * s.w) && Math.min(s.a.y, s.z.y) < s.y0 + 0.15 * s.h && belly.length) { const b = pizRBox(belly); return [{ t: 'acc', a: 'b', x: s.x0, y: b.cy }]; }
+    }
+    if (s.h >= 1.2 && s.h <= 2.7 && s.w >= 0.4 && s.w <= 1.8 && s.z.y > s.y1 - 0.2) {
+      let at = 0; pts.forEach((p, i) => { if (p.y < s.y0 + 0.4 * s.h && p.x > pts[at].x) at = i; });
+      const turnAt = pts[at], tail = pts.slice(at), head = pts.slice(0, at + 1);
+      if (head.length > 3 && tail.length > 3) {
+        const T = pizRPiece(tail), H = pizRBox(head);
+        if (T.straight > 0.93 && T.h >= 0.95 && T.h >= 1.1 * T.w && s.z.x < turnAt.x + 0.15 && H.w >= 0.4 && H.y1 < s.y0 + 0.5 * s.h && head[0].x < turnAt.x - 0.35) return [{ t: 'rest', d: 8, x: s.cx, y: s.cy }];
+      }
+    }
+  }
+  // 3 · quarter rest: a tall zigzag
+  if (raw.length <= 2) {
+    const joined = pizRPiece([].concat.apply([], strokes));
+    const straightRun = raw.reduce((n, p) => { const r = pizRRun(p.pts); return Math.max(n, r && r.off < 0.2 ? r.len : 0); }, 0);
+    if (joined.h >= 1.45 && joined.w >= 0.35 && joined.w <= 1.9 && joined.h >= 1.2 * joined.w && joined.rx >= 2 && joined.ry <= 3 && !raw.some((p) => p.k === 'loop' || p.k === 'fill' || p.k === 'v') && straightRun < 1.65) return [{ t: 'rest', d: 4, x: joined.cx, y: joined.cy }];
+  }
+  const pieces = [].concat.apply([], strokes.map((s) => pizRSplit(s, 0)));
+  let stems = pieces.filter((p) => p.k === 'v');
+  // 4 · whole and half rest: a short thick bar in the middle of the staff
+  const oval = pieces.length === 1 && pieces[0].k === 'loop' && pieces[0].turn < 8 && pizRArea(pieces[0].pts) < 0.87 * all.w * all.h;
+  if (!oval && !stems.length && pieces.every((p) => p.k === 'h' || p.k === 'fill' || p.k === 'loop' || p.k === 'curve') && all.w >= 0.7 && all.w <= 3.2 && all.h <= 0.9 && all.w >= 1.45 * all.h) {
+    const st = stepOf(all.cy);
+    if (st >= 3.4 && st <= 6.6) return [{ t: 'rest', d: st >= 5 ? 1 : 2, x: all.cx, y: all.cy }];
+  }
+  // note heads: round shapes (filled by scribbling them)
+  let heads = [];
+  const addHead = (p, filled) => {
+    const h = heads.find((q) => Math.abs(q.cx - p.cx) < 0.75 && Math.abs(q.cy - p.cy) < 0.55);
+    if (h) { h.filled = h.filled || filled; const box = pizRBox(h.pts.concat(p.pts)); Object.assign(h, box, { pts: h.pts.concat(p.pts) }); h.parts.push(p); }
+    else heads.push(Object.assign(pizRBox(p.pts), { pts: p.pts, filled, parts: [p] }));
+  };
+  pieces.forEach((p) => { if (p.k === 'loop') addHead(p, false); else if (p.k === 'fill' && p.w <= 2.6) addHead(p, true); });
+  const used = new Set(); heads.forEach((h) => h.parts.forEach((p) => used.add(p)));
+  // a dot or an open oval at the end of a stem is a head too
+  stems.forEach((s) => {
+    const [top, bot] = pizREnds(s);
+    if (heads.some((h) => pizRDist(h, top.x, top.y) < 1 || pizRDist(h, bot.x, bot.y) < 1)) return;
+    pieces.forEach((p) => {
+      if (used.has(p) || (p.k !== 'curve' && p.k !== 'dot')) return;
+      const atBottom = pizRDist(p, bot.x, bot.y) < 0.9 && p.cx < bot.x + 0.15, atTop = pizRDist(p, top.x, top.y) < 0.9 && p.cx > top.x - 0.15;
+      const roundish = p.k === 'curve' && (p.turn > 3.2 || p.L > 1.3 * (p.w + p.h)) && p.w >= 0.5 && p.h >= 0.4 && p.w <= 2.2 && p.h <= 1.8;
+      if ((atBottom && (roundish || p.k === 'dot')) || (atTop && roundish)) { addHead(p, p.k === 'dot'); used.add(p); }
+    });
+  });
+  // 5 · flat: an upright line with its belly low on the right
+  if (stems.length === 1) {
+    const s = stems[0], [top, bot] = pizREnds(s), rest = pieces.filter((p) => p !== s && p.k !== 'dot');
+    if (rest.length) {
+      const b = pizRBox([].concat.apply([], rest.map((p) => p.pts)));
+      if (b.cx - bot.x > 0.16 && b.cy > (top.y + bot.y) / 2 + 0.15 && b.y1 > bot.y - 0.6 && b.x0 > bot.x - 0.45 && b.w <= 1.5 && b.h >= 0.45 && b.h <= 1.9 && s.h <= 4 && rest.some((p) => p.k === 'loop' || p.k === 'curve' || p.k === 'fill')) return [{ t: 'acc', a: 'b', x: s.cx, y: b.cy }];
+    }
+  }
+  // 6 · eighth and sixteenth rests: a slanted line with one or two hooks to its left
+  if (stems.length === 1) {
+    const s = stems[0], [top, bot] = pizREnds(s), xAt = (y) => top.x + ((bot.x - top.x) * (y - top.y)) / (bot.y - top.y || 1);
+    const marksL = pieces.filter((p) => p !== s);
+    const real = heads.some((h) => h.w >= 0.95 && h.h >= 0.6);
+    if (marksL.length && !real && marksL.every((p) => p.cx < xAt(p.cy) + 0.05 && p.cy < top.y + 0.72 * s.h && p.w <= 1.7 && pizRDist(p, xAt(p.cy), p.cy) < 1.1)) {
+      const ys = marksL.map((p) => p.cy).sort((a, b) => a - b);
+      let n = 1, from = ys[0]; ys.forEach((y) => { if (y - from > 0.65) { n++; from = y; } });
+      return [{ t: 'rest', d: n > 1 ? 16 : 8, x: all.cx, y: all.cy }];
+    }
+  }
+  // 7 · notes
+  const groups = []; // heads that share a stem or stand one above the other
+  const free = new Set(heads);
+  stems.slice().sort((a, b) => a.cx - b.cx).forEach((s) => {
+    const [top, bot] = pizREnds(s);
+    const mine = heads.filter((h) => free.has(h) && h.cy >= top.y - 1.2 && h.cy <= bot.y + 1.2 && pizRDist(h, top.x + ((bot.x - top.x) * (h.cy - top.y)) / (bot.y - top.y || 1), Math.max(top.y, Math.min(bot.y, h.cy))) <= 0.95);
+    if (!mine.length) return;
+    mine.forEach((h) => free.delete(h));
+    const mean = mine.reduce((n, h) => n + h.cy, 0) / mine.length, up = mean > (top.y + bot.y) / 2;
+    groups.push({ stem: s, heads: mine, up, tip: up ? top : bot, flags: 0, x: mine.reduce((n, h) => n + h.cx, 0) / mine.length });
+  });
+  Array.from(free).sort((a, b) => a.cx - b.cx).forEach((h) => {
+    const g = groups.find((q) => !q.stem && Math.abs(q.x - h.cx) < 0.9);
+    if (g) g.heads.push(h); else groups.push({ stem: null, heads: [h], flags: 0, x: h.cx });
+  });
+  groups.sort((a, b) => a.x - b.x);
+  // short lines through a head outside the staff are ledger lines; long ones across several stems are beams
+  pieces.forEach((p) => {
+    if (used.has(p) || p.k === 'v') return;
+    if (p.k === 'h') {
+      if (heads.some((h) => pizRDist(h, p.cx, p.cy) < 0.45 && (stepOf(h.cy) <= -1 || stepOf(h.cy) >= 9))) { used.add(p); return; }
+      const across = groups.filter((g) => g.stem && pizRDist(p, g.tip.x, g.tip.y) <= 1.1);
+      if (across.length >= 2) { across.forEach((g) => { g.flags++; }); used.add(p); return; }
+    }
+    if (p.k === 'dot') return;
+    let best = null, d = 1.35;
+    groups.forEach((g) => { if (!g.stem || p.cx < g.tip.x - 0.35) return; const q = pizRDist(p, g.tip.x, g.tip.y); if (q < d) { d = q; best = g; } });
+    if (best) { best.flags += p.ry >= 2 && p.h >= 1.1 ? 2 : 1; used.add(p); }
+  });
+  if (groups.length) {
+    return groups.map((g) => {
+      const filled = g.heads.some((h) => h.filled) || g.flags > 0;
+      const d = !g.stem ? (filled ? 4 : 1) : !filled ? 2 : g.flags >= 2 ? 16 : g.flags === 1 ? 8 : 4;
+      return { t: 'note', d, x: g.x, heads: g.heads.map((h) => ({ x: h.cx, y: h.cy })) };
+    });
+  }
+  // 8 · a stem or a flag added to a note that is already written
+  if (stems.length === 1 && pieces.length === 1) {
+    const [top, bot] = pizREnds(stems[0]);
+    const m = marks.find((q) => !q.rest && q.d === 1 && [top, bot].some((e) => Math.abs(e.x - q.x) < 1.5 && q.ys.some((y) => Math.abs(y - e.y) < 1.2)));
+    if (m) return [{ t: 'dur', b: m.b, i: m.i, d: 2 }];
+  }
+  const tip = marks.filter((q) => !q.rest && (q.d === 4 || q.d === 8) && pizRDist(all, q.tipX, q.tipY) <= 1.2 && all.cx >= q.tipX - 0.5).sort((a, b) => pizRDist(all, a.tipX, a.tipY) - pizRDist(all, b.tipX, b.tipY))[0];
+  if (tip && all.w <= 2.4 && all.h <= 3) return [{ t: 'dur', b: tip.b, i: tip.i, d: Math.min(16, tip.d * (strokes.length >= 2 ? 4 : 2)) }];
+  return [];
+}
+// ----- end of the reading -----
+
+// ----- pen examples -----
+// The strokes shown in «How to draw». Staff spaces; bottom line at y = 0, up is negative.
+function pizExamples() {
+  const oval = (x, y) => { const o = []; for (let k = 0; k <= 20; k++) { const t = -0.4 - (k / 20) * 6.5; o.push([x + 0.66 * Math.cos(t), y + 0.46 * Math.sin(t)]); } return o; };
+  const fill = (x, y) => [[x - 0.2, y - 0.38], [x + 0.35, y - 0.3], [x - 0.5, y - 0.1], [x + 0.55, y - 0.08], [x - 0.55, y + 0.14], [x + 0.45, y + 0.18], [x - 0.35, y + 0.36], [x + 0.2, y + 0.38]];
+  const stem = [[0.55, -1], [0.55, -4.2]];
+  const flag = (y) => [[0.55, y], [1.0, y + 0.4], [1.4, y + 1.1]];
+  const bar = (y) => [[-0.65, y - 0.2], [0.65, y - 0.18], [-0.65, y], [0.65, y + 0.02], [-0.65, y + 0.2], [0.65, y + 0.2]];
+  const hook = (x, y) => [[x - 0.85, y], [x - 0.65, y + 0.34], [x - 0.3, y + 0.34], [x, y]];
+  const q = { d: 4, p: 1 };
+  return [
+    { es: 'Redonda', en: 'Whole', want: 'note1', s: [oval(0, -1)] },
+    { es: 'Blanca', en: 'Half', want: 'note2', s: [oval(0, -1), stem] },
+    { es: 'Negra', en: 'Quarter', want: 'note4', s: [fill(0, -1), stem] },
+    { es: 'Corchea', en: 'Eighth', want: 'note8', s: [fill(0, -1), stem, flag(-4.2)] },
+    { es: 'Semicorchea', en: 'Sixteenth', want: 'note16', s: [fill(0, -1), stem, flag(-4.2), flag(-3.3)] },
+    { es: 'Plica hacia abajo', en: 'Stem down', want: 'note4', s: [fill(0, -3), [[-0.55, -3], [-0.55, 0.2]]] },
+    { es: 'Unir corcheas: raya sobre las plicas', en: 'Beam: a line across the stems', want: 'beam', old: [[4, 1, -1.9], [4, 1, 1.9]], s: [[[-1.35, -4.5], [2.45, -4.5]]] },
+    { es: 'Silencio de redonda', en: 'Whole rest', want: 'rest1', s: [bar(-2.75)] },
+    { es: 'Silencio de blanca', en: 'Half rest', want: 'rest2', s: [bar(-2.25)] },
+    { es: 'Silencio de negra', en: 'Quarter rest', want: 'rest4', s: [[[-0.25, -3.5], [0.45, -2.7], [-0.35, -2], [0.45, -1.2], [-0.1, -1.25], [-0.45, -0.95], [0.1, -0.5]]] },
+    { es: 'Silencio de corchea', en: 'Eighth rest', want: 'rest8', s: [hook(0.45, -2.9), [[0.45, -2.9], [-0.2, -0.9]]] },
+    { es: 'Silencio de semicorchea', en: 'Sixteenth rest', want: 'rest16', s: [hook(0.55, -3), hook(0.25, -2.05), [[0.55, -3], [-0.35, -0.2]]] },
+    { es: 'Sostenido', en: 'Sharp', want: 'acc#', s: [[[-0.3, -3.2], [-0.33, -0.8]], [[0.3, -3.35], [0.27, -0.95]], [[-0.8, -2.35], [0.8, -2.6]], [[-0.8, -1.45], [0.8, -1.7]]] },
+    { es: 'Becuadro', en: 'Natural', want: 'accn', s: [[[-0.32, -3.55], [-0.32, -1.45], [0.32, -1.65]], [[-0.32, -2.4], [0.32, -2.6], [0.32, -0.45]]] },
+    { es: 'Bemol', en: 'Flat', want: 'accb', s: [[[-0.3, -3.6], [-0.3, -1.1]], [[-0.3, -2.15], [0.15, -2.55], [0.45, -2.2], [0.15, -1.75], [-0.3, -1.15]]] },
+    { es: 'Puntillo: un toque a la derecha', en: 'Dot: a tap on the right', want: 'dot', old: [[4, 1, -0.4]], s: [[[0.85, -1.4], [0.93, -1.33]]] },
+    { es: 'Borrar: zigzag encima', en: 'Erase: zigzag over it', want: 'erase', old: [[4, 1, 0]], s: [[[-1.4, -0.2], [-0.8, -2.2], [-0.3, -0.1], [0.3, -2.3], [0.8, -0.2], [1.4, -2]]] }
+  ];
+}
+// the notes an example starts from, as the reader sees them: [value, step, x]
+function pizExMarks(ex) { return (ex.old || []).map((o, i) => ({ b: 0, i, x: o[2], ys: [-o[1] / 2], d: o[0], rest: false, up: true, tipX: o[2] + 0.56, tipY: -o[1] / 2 - 3.5 })); }
+// ----- end of the pen examples -----
+function pizGuideHtml(es) {
+  return pizExamples().map((ex) => {
+    const wide = ex.old && ex.old.length > 1;
+    let h = '';
+    for (let y = 0; y >= -4; y--) h += '<line x1="' + (wide ? -4 : -2.6) + '" y1="' + y + '" x2="' + (wide ? 4 : 2.6) + '" y2="' + y + '" stroke="#8A8076" stroke-width="0.07"/>';
+    (ex.old || []).forEach((o) => { h += '<g color="#0D0B0A">' + pizNote({ d: o[0], dot: false, p: [{ s: o[1], a: '' }] }, o[2], 1, (s) => -s / 2, 'up') + '</g>'; });
+    ex.s.forEach((st) => { h += '<path d="M' + st.map((p) => pizF(p[0]) + ' ' + pizF(p[1])).join('L') + '" fill="none" stroke="#E31B23" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    return '<figure><svg viewBox="' + (wide ? '-4 -5.4 8 6.4' : '-2.6 -5.4 5.2 6.4') + '" data-fit="1" data-nk="" aria-hidden="true">' + h + '</svg><figcaption>' + (es ? ex.es : ex.en) + '</figcaption></figure>';
+  }).join('');
+}
+
+// ----- writing with the pen -----
+function pizInkBox(strokes) { return pizRBox([].concat.apply([], strokes)); }
+function pizSysAt(y) { const G = PIZ.geo; let s = G.sys[0], best = 1e9; G.sys.forEach((q) => { const d = Math.abs(y - (q.yTop + 2 * G.S)); if (d < best) { best = d; s = q; } }); return s; }
+const pizUnits = (strokes, S) => strokes.map((st) => st.map((p) => ({ x: p.x / S, y: p.y / S })));
+// the written notes of one line of the board, measured like the drawing
+function pizMarks(s) {
+  const S = PIZ.geo.S, Y = pizY(PIZ.geo, s), out = [];
+  s.bars.forEach((B) => {
+    const bar = PIZ.m[B.b], xs = pizXs(bar, B, S), dirs = [];
+    pizBeams(bar, PIZ.ts).forEach((list) => { const dir = pizDir([].concat.apply([], list.map((n) => n.e.p.map((q) => q.s)))); list.forEach((n) => { dirs[n.i] = dir; }); });
+    bar.forEach((e, i) => {
+      const steps = e.rest ? [4] : e.p.map((q) => q.s), dir = dirs[i] || pizDir(steps), up = dir === 'up';
+      const tip = up ? Y(Math.max.apply(null, steps)) - 3.5 * S : Y(Math.min.apply(null, steps)) + 3.5 * S;
+      out.push({ b: B.b, i, x: xs[i] / S, ys: steps.map((n) => Y(n) / S), d: e.d, rest: e.rest, up, tipX: pizStemX(xs[i], S, e.d, dir) / S, tipY: tip / S });
+    });
+  });
+  return out;
+}
+// the ink on top of the staff
+function pizInk() {
+  const root = pizRoot(); if (!root || !PIZ || !PIZ.geo) return;
+  const layer = root.querySelector('.piz-live'); if (!layer) return;
+  const I = PIZ.ink, w = pizF(Math.max(2.5, 0.15 * PIZ.geo.S));
+  layer.innerHTML = I.strokes.concat(I.cur ? [I.cur] : []).map((st) => '<path d="M' + st.map((p) => pizF(p.x) + ' ' + pizF(p.y)).join('L') + (st.length === 1 ? 'l0.1 0' : '') + '" stroke-width="' + w + '"/>').join('');
+  const hint = root.querySelector('.piz-hint'); if (hint && (I.cur || I.strokes.length)) hint.remove();
+}
+function pizDrop() { if (!PIZ) return; const I = PIZ.ink; clearTimeout(I.timer); I.strokes = []; I.cur = null; pizInk(); }
+// does a stroke starting at p belong to a new symbol?
+function pizApart(p) {
+  const I = PIZ.ink, S = PIZ.geo.S, box = pizInkBox(I.strokes);
+  if (Math.max(box.x0 - p.x, 0, p.x - box.x1) > 1.7 * S || pizSysAt(p.y) !== pizSysAt(box.cy)) return true;
+  // a finished accidental is not part of the note that follows it
+  if (p.x > box.x1 + 0.2 * S) { const s = pizSysAt(box.cy), a = pizRead(pizUnits(I.strokes, S), (y) => (s.yBot / S - y) * 2, []); if (a.length === 1 && a[0].t === 'acc') return true; }
+  return false;
+}
+const PIZ_NAMES = { es: { 1: 'Redonda', 2: 'Blanca', 4: 'Negra', 8: 'Corchea', 16: 'Semicorchea' }, en: { 1: 'Whole note', 2: 'Half note', 4: 'Quarter note', 8: 'Eighth note', 16: 'Sixteenth note' }, acc: { es: { '#': 'Sostenido', b: 'Bemol', n: 'Becuadro' }, en: { '#': 'Sharp', b: 'Flat', n: 'Natural' } } };
+function pizDescribe(b, i, es) {
+  const bar = PIZ.m[b], e = bar[i], n = PIZ_NAMES[es ? 'es' : 'en'][e.d], dot = e.dot ? (es ? ' con puntillo' : ' (dotted)') : '';
+  if (e.rest) return (es ? 'Silencio de ' + n.toLowerCase() : n.replace(' note', ' rest')) + dot;
+  const acc = pizBarAcc(bar)[i];
+  return n + dot + ' · ' + e.p.map((q, j) => pizName(q.s, PIZ.clef, acc[j], es)).join(' ');
+}
+const pizFullMsg = (b, es) => (es ? 'No cabe: el compás ' + (b + 1) + ' no tiene sitio para esa figura.' : 'It doesn’t fit: bar ' + (b + 1) + ' has no room for that value.');
+// turns what was read into changes on the staff
+function pizApply(acts, s) {
+  const es = pizRoot()._es, S = PIZ.geo.S, cap = () => PIZ_CAP[PIZ.ts];
+  const clamp = (y) => Math.max(PIZ_MIN, Math.min(PIZ_MAX, Math.round((s.yBot - y * S) / (S / 2))));
+  let say = '', hear = null, after = null;
+  PIZ.last = null;
+  const chosen = (b, i, step) => { const e = PIZ.m[b][i]; PIZ.last = { b, i, s: step !== undefined ? step : e.rest ? 4 : e.p[e.p.length - 1].s }; say = pizDescribe(b, i, es); if (!e.rest) hear = { b, i }; };
+  pizDo(() => {
+    acts.forEach((a) => {
+      if (a.t === 'erase') { a.list.slice().sort((x, y) => y.b - x.b || y.i - x.i).forEach((q) => PIZ.m[q.b].splice(q.i, 1)); say = es ? 'Borrado' : 'Erased'; return; }
+      if (a.t === 'beam') {
+        a.list.forEach((q) => { const e = PIZ.m[q.b][q.i]; e.d = Math.min(16, e.d * 2); if (e.d === 16) e.dot = false; });
+        chosen(a.list[a.list.length - 1].b, a.list[a.list.length - 1].i); say = es ? 'Figuras unidas' : 'Beamed'; return;
+      }
+      if (a.t === 'dot' || a.t === 'dur') {
+        const bar = PIZ.m[a.b], e = bar[a.i], was = { d: e.d, dot: e.dot };
+        if (a.t === 'dur') { e.d = a.d; if (e.d === 16) e.dot = false; } else if (e.d < 16) e.dot = true;
+        if (pizUsed(bar) > cap()) { Object.assign(e, was); say = pizFullMsg(a.b, es); return; }
+        chosen(a.b, a.i); return;
+      }
+      const x = a.x * S;
+      if (x < s.bars[0].x - 0.5 * S) { say = es ? 'Dibuja dentro de un compás.' : 'Draw inside a bar.'; return; }
+      let B = s.bars[0]; s.bars.forEach((q) => { if (x >= q.x) B = q; });
+      const bar = PIZ.m[B.b], xs = pizXs(bar, B, S);
+      if (a.t === 'acc') {
+        const step = clamp(a.y);
+        let done = false;
+        bar.forEach((e, i) => { if (done || e.rest || xs[i] - x < 0.2 * S || xs[i] - x > 3.2 * S) return; const q = e.p.find((o) => Math.abs(o.s - step) <= 1); if (q) { q.a = a.a; done = true; chosen(B.b, i, q.s); } });
+        if (!done) { PIZ.acc = a.a; say = PIZ_NAMES.acc[es ? 'es' : 'en'][a.a] + (es ? ': ahora dibuja la nota.' : ': now draw the note.'); }
+        return;
+      }
+      const rest = a.t === 'rest';
+      let steps = rest ? [] : a.heads.map((h) => clamp(h.y)).filter((v, k, l) => l.indexOf(v) === k).sort((m, n) => m - n);
+      const ev = { d: a.d, dot: false, rest, p: steps.map((v) => ({ s: v, a: '' })) };
+      if (!rest && PIZ.acc) ev.p[0].a = PIZ.acc;
+      // drawn on top of a note: change it, or add to the chord
+      let at = -1, near = 0.9 * S;
+      xs.forEach((ex, i) => { const d = Math.abs(ex - x); if (d <= near && !(after && after.b === B.b && i <= after.i)) { near = d; at = i; } });
+      if (at >= 0) {
+        const old = bar[at];
+        if (!rest && !old.rest && !ev.p.some((q) => old.p.some((o) => Math.abs(o.s - q.s) < 2))) { old.p = old.p.concat(ev.p).sort((m, n) => m.s - n.s); PIZ.acc = ''; after = { b: B.b, i: at }; chosen(B.b, at, steps[steps.length - 1]); return; }
+        if (pizUsed(bar) - pizLen(old) + pizLen(ev) > cap()) { say = pizFullMsg(B.b, es); return; }
+        bar[at] = ev;
+      } else {
+        if (pizUsed(bar) + pizLen(ev) > cap()) { say = pizFullMsg(B.b, es); return; }
+        at = xs.filter((ex) => ex < x).length;
+        if (after && after.b === B.b) at = Math.max(at, after.i + 1);
+        bar.splice(at, 0, ev);
+      }
+      if (!rest) PIZ.acc = '';
+      after = { b: B.b, i: at };
+      chosen(B.b, at, rest ? clamp((s.yTop + 2 * S) / S) : steps[steps.length - 1]);
+    });
+  });
+  pizButtons(); pizDraw();
+  if (say) pizSay(say);
+  if (hear) pizHear(hear.b, hear.i);
+}
+// reads the strokes waiting on the board
+function pizReadInk() {
+  if (!PIZ) return;
+  const I = PIZ.ink; clearTimeout(I.timer);
+  const strokes = I.strokes; if (!strokes.length || !PIZ.geo || !pizRoot()) return;
+  I.strokes = []; pizInk();
+  const es = pizRoot()._es, S = PIZ.geo.S, box = pizInkBox(strokes), s = pizSysAt(box.cy), marks = pizMarks(s);
+  // a tap on a written note chooses it, to correct it with the menu
+  if (strokes.length === 1 && Math.max(box.w, box.h) <= 0.45 * S) {
+    const m = marks.find((q) => Math.abs(q.x - box.cx / S) <= 0.8 && q.ys.some((y) => Math.abs(y - box.cy / S) <= 0.8));
+    if (m) { const step = Math.round((s.yBot - box.cy) / (S / 2)), e = PIZ.m[m.b][m.i], q = e.rest ? null : e.p.slice().sort((a, b) => Math.abs(a.s - step) - Math.abs(b.s - step))[0]; PIZ.last = { b: m.b, i: m.i, s: q ? q.s : 4 }; pizButtons(); pizDraw(); pizSay(pizDescribe(m.b, m.i, es) + (es ? ' · corrígela con el menú' : ' · fix it with the menu')); return; }
+  }
+  const acts = pizRead(pizUnits(strokes, S), (y) => (s.yBot / S - y) * 2, marks);
+  if (!acts.length) { pizDraw(); pizSay(es ? 'No lo he entendido. Prueba otra vez.' : 'I didn’t get that. Try again.'); return; }
+  pizApply(acts, s);
+}
+// in pen mode the menu corrects the chosen note (the last one written, or the one tapped)
+function pizFix(change) {
+  const es = pizRoot()._es, L = PIZ.last, bar = L && PIZ.m[L.b], e = bar && bar[L.i];
+  if (!e) {
+    if (change.acc) { PIZ.acc = PIZ.acc === change.acc ? '' : change.acc; pizButtons(); if (PIZ.acc) pizSay(PIZ_NAMES.acc[es ? 'es' : 'en'][PIZ.acc] + (es ? ': ahora dibuja la nota.' : ': now draw the note.')); return; }
+    pizButtons(); pizSay(es ? 'Dibuja una nota (o tócala) y corrígela con el menú.' : 'Draw a note (or tap one), then fix it with the menu.'); return;
+  }
+  let full = false;
+  pizDo(() => {
+    if (change.acc) { if (e.rest) return; const q = e.p.find((o) => o.s === L.s) || e.p[e.p.length - 1]; q.a = q.a === change.acc ? '' : change.acc; return; }
+    const next = change.dot ? Object.assign({}, e, { dot: !e.dot && e.d < 16 }) : { d: change.d, dot: e.dot && change.d < 16, rest: change.rest, p: change.rest ? [] : e.rest ? [{ s: L.s, a: '' }] : e.p };
+    if (pizUsed(bar) - pizLen(e) + pizLen(next) > PIZ_CAP[PIZ.ts]) { full = true; return; }
+    bar[L.i] = next;
+  });
+  PIZ.acc = ''; pizButtons(); pizDraw();
+  if (full) { pizSay(pizFullMsg(L.b, es)); return; }
+  pizSay(pizDescribe(L.b, L.i, es)); pizHear(L.b, L.i);
 }
 
 // ----- the board on screen -----
@@ -6443,6 +6890,8 @@ function pizDraw() {
       // while a note is being dragged, it is drawn where the pen is
       if (D && D.type === 'move' && D.b === B.b) bar = bar.map((e, i) => (i !== D.i ? e : Object.assign({}, e, { p: e.p.map((q, j) => (j === D.j ? { s: D.step, a: q.a } : q)) })));
       const xs = pizXs(bar, B, S), accs = pizBarAcc(bar);
+      const L = PIZ.mode === 'pen' ? PIZ.last : null;
+      if (L && L.b === B.b && bar[L.i]) h += '<rect class="piz-sel" x="' + pizF(xs[L.i] - 1.1 * S) + '" y="' + pizF(s.yTop - 1.2 * S) + '" width="' + pizF(2.2 * S) + '" height="' + pizF(6.4 * S) + '" rx="' + pizF(0.6 * S) + '"/>';
       h += '<g class="piz-e">' + pizBarSvg(bar, B.b, xs, S, Y, PIZ.ts) + '</g>';
       bar.forEach((e, i) => {
         if (e.rest) return;
@@ -6453,9 +6902,12 @@ function pizDraw() {
       });
     });
   });
-  svg.innerHTML = '<g>' + h + '</g><g class="piz-ghost"></g>';
+  if (PIZ.mode === 'pen' && !PIZ.m.slice(0, PIZ.bars).some((b) => b.length)) { const s = G.sys[0], B = s.bars[0]; h += '<text class="piz-hint" x="' + pizF((B.x + s.bars[s.bars.length - 1].x + B.w) / 2) + '" y="' + pizF(s.yBot + 3.1 * S) + '" text-anchor="middle">' + (es ? 'Dibuja sobre el pentagrama' : 'Draw on the staff') + '</text>'; }
+  const key = pizF(G.W) + ':' + pizF(S);
+  if (PIZ.ink.key !== key) { PIZ.ink.key = key; clearTimeout(PIZ.ink.timer); PIZ.ink.strokes = []; PIZ.ink.cur = null; }
+  svg.innerHTML = '<g>' + h + '</g><g class="piz-ghost"></g><g class="piz-live"></g>';
   svg.setAttribute('aria-label', (es ? 'Pentagrama en clave de ' + (PIZ.clef === 'g' ? 'Sol' : 'Fa') : (PIZ.clef === 'g' ? 'Treble' : 'Bass') + ' clef staff') + ', ' + PIZ.bars + (es ? ' compases. ' : ' bars. ') + said.join(', '));
-  pizGhost();
+  pizGhost(); pizInk();
 }
 // preview of what a tap would do, with the name of the note
 function pizGhost() {
@@ -6588,9 +7040,17 @@ function pizButtons() {
   set('[data-bars]', (b) => +b.getAttribute('data-bars') === PIZ.bars);
   set('[data-ts]', (b) => b.getAttribute('data-ts') === PIZ.ts);
   set('[data-sw]', (b) => !!PIZ[b.getAttribute('data-sw')]);
-  set('[data-fig]', (b) => !PIZ.erase && +b.getAttribute('data-fig') === PIZ.fig && (b.getAttribute('data-rest') === '1') === PIZ.rest);
-  set('[data-acc]', (b) => PIZ.acc === b.getAttribute('data-acc'));
-  set('[data-act="dot"]', () => PIZ.dot);
+  // in pen mode the menu shows the chosen note
+  const pen = PIZ.mode === 'pen', L = pen && !PIZ.erase ? PIZ.last : null, le = L && PIZ.m[L.b][L.i], lq = le && !le.rest ? le.p.find((q) => q.s === L.s) : null;
+  set('[data-mode]', (b) => b.getAttribute('data-mode') === PIZ.mode);
+  set('[data-fig]', (b) => { const d = +b.getAttribute('data-fig'), r = b.getAttribute('data-rest') === '1'; return pen ? !!le && le.d === d && le.rest === r : !PIZ.erase && d === PIZ.fig && r === PIZ.rest; });
+  set('[data-acc]', (b) => { const a = b.getAttribute('data-acc'); return pen ? PIZ.acc === a || (!PIZ.acc && !!lq && lq.a === a) : PIZ.acc === a; });
+  set('[data-act="dot"]', () => (pen ? !!le && le.dot : PIZ.dot));
+  root.classList.toggle('piz-pen', pen);
+  const gb = root.querySelector('[data-act="guide"]'); gb.hidden = !pen; gb.setAttribute('aria-pressed', String(PIZ.guide));
+  root.querySelector('.piz-guide').hidden = !(pen && PIZ.guide);
+  const help = root.querySelector('.piz-help'), say = pen ? (es ? 'Dibuja una figura y espera un instante. Toca una nota para elegirla y corrígela con el menú; un zigzag encima la borra.' : 'Draw a symbol and wait a moment. Tap a note to choose it and fix it with the menu; a zigzag over it erases it.') : root._help;
+  if (help.textContent !== say) help.textContent = say;
   set('[data-act="erase"]', () => PIZ.erase);
   root.querySelector('[data-act="undo"]').disabled = !PIZ.undo.length;
   root.querySelector('[data-act="redo"]').disabled = !PIZ.redo.length;
@@ -6625,12 +7085,14 @@ function pizShell(es) {
   const accIcon = (a) => '<svg viewBox="0 0 24 34" width="24" height="34" data-fit="1" data-nk="" aria-hidden="true">' + pizAcc(12, a === 'b' ? 22 : 17, 9, a) + '</svg>';
   const mod = (attrs, aria, icon, name) => btn('piz-mod', attrs + ' aria-label="' + aria + '"', icon + '<i>' + name + '</i>');
   return '<div class="piz-top">'
+    + seg(es ? 'Entrada' : 'Input', [btn('piz-s', 'data-mode="menu"', es ? 'Menú' : 'Menu'), btn('piz-s', 'data-mode="pen"', es ? 'Lápiz' : 'Pen')])
     + seg(L.clef, [btn('piz-s', 'data-clef="g"', L.g), btn('piz-s', 'data-clef="f"', L.f)])
     + seg(L.bars, [btn('piz-s', 'data-bars="2"', '2'), btn('piz-s', 'data-bars="4"', '4')])
     + seg(L.ts, Object.keys(PIZ_CAP).map((t) => btn('piz-s', 'data-ts="' + t + '"', t)))
-    + '<div class="piz-sws" style="display: flex">' + btn('piz-sw', 'data-sw="names"', L.names) + btn('piz-sw', 'data-sw="sound"', L.sound) + '</div>'
+    + '<div class="piz-sws" style="display: flex">' + btn('piz-sw', 'data-sw="names"', L.names) + btn('piz-sw', 'data-sw="sound"', L.sound) + btn('piz-sw', 'data-act="guide" hidden', es ? '¿Cómo se dibuja?' : 'How to draw') + '</div>'
     + btn('piz-full-b', 'data-act="full"', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-fit="1" data-nk="" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span></span>')
     + '</div>'
+    + '<div class="piz-guide" hidden>' + pizGuideHtml(es) + '</div>'
     + '<div class="piz-board"><svg class="piz-svg" data-fit="1" data-nk="" role="img" width="100%" preserveAspectRatio="xMidYMin meet"></svg><div class="piz-msg" role="status" aria-live="polite"></div></div>'
     + '<div class="piz-pal">'
     + '<div class="piz-figs"><b>' + L.note + '</b><div class="piz-row">' + fig(false) + '</div><b>' + L.rest + '</b><div class="piz-row">' + fig(true) + '</div></div>'
@@ -6643,14 +7105,20 @@ function pizBind(root) {
   root.onclick = (ev) => {
     const b = ev.target.closest && ev.target.closest('button'); if (!b || !root.contains(b)) return;
     const a = b.getAttribute('data-act'), has = (n) => b.hasAttribute(n), get = (n) => b.getAttribute(n);
+    pizReadInk(); // anything still in ink is read first
+    const pen = PIZ.mode === 'pen';
+    if (a === 'guide') { PIZ.guide = !PIZ.guide; pizButtons(); pizDraw(); return; }
+    if (has('data-mode')) { PIZ.mode = get('data-mode'); PIZ.erase = false; PIZ.rest = false; PIZ.acc = ''; PIZ.dot = false; PIZ.last = null; PIZ.hover = null; pizSave(); pizButtons(); pizDraw(); return; }
+    if (pen && (has('data-fig') || has('data-acc') || a === 'dot')) { PIZ.erase = false; pizFix(has('data-fig') ? { d: +get('data-fig'), rest: get('data-rest') === '1' } : has('data-acc') ? { acc: get('data-acc') } : { dot: true }); return; }
     if (a === 'full') { pizFull(!root.classList.contains('piz-full')); return; }
     if (a === 'play') { pizPlayAll(); return; }
     if (has('data-bpm')) { PIZ.tempo = Math.max(40, Math.min(200, PIZ.tempo + +get('data-bpm'))); pizSave(); pizButtons(); return; }
     if (has('data-fig')) { PIZ.fig = +get('data-fig'); PIZ.rest = get('data-rest') === '1'; PIZ.erase = false; if (PIZ.rest) PIZ.acc = ''; pizButtons(); return; }
     if (has('data-acc')) { PIZ.acc = PIZ.acc === get('data-acc') ? '' : get('data-acc'); if (PIZ.acc) { PIZ.erase = false; PIZ.rest = false; } pizButtons(); return; }
     if (a === 'dot') { PIZ.dot = !PIZ.dot; if (PIZ.dot) PIZ.erase = false; pizButtons(); return; }
-    if (a === 'erase') { PIZ.erase = !PIZ.erase; pizButtons(); return; }
+    if (a === 'erase') { PIZ.erase = !PIZ.erase; if (pen) { PIZ.last = null; pizDraw(); } pizButtons(); return; }
     pizStop();
+    if (a === 'undo' || a === 'redo' || a === 'clear' || has('data-ts') || has('data-bars')) PIZ.last = null;
     if (a === 'undo') { pizHistory(PIZ.undo, PIZ.redo); return; }
     if (a === 'redo') { pizHistory(PIZ.redo, PIZ.undo); return; }
     if (a === 'clear') { if (!PIZ.m.some((x) => x.length)) return; pizDo(() => { PIZ.m = [[], [], [], []]; }); PIZ.erase = false; pizButtons(); pizDraw(); pizSay(root._es ? 'Pizarra limpia. «Deshacer» la recupera.' : 'Board cleared. «Undo» brings it back.'); return; }
@@ -6674,14 +7142,34 @@ function pizBind(root) {
     if (PIZ.drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault(); pizStop();
     try { svg.setPointerCapture(e.pointerId); } catch (er) {}
-    const p = point(e), er = erasing(e), A = pizPlan(p.x, p.y, er);
+    const er = erasing(e), I = PIZ.ink;
+    // writing with the stylus: for a minute after its last use, a hand on the screen draws nothing
+    if (PIZ.mode === 'pen' && !er && e.pointerType === 'touch' && Date.now() - (PIZ.penAt || 0) < 60000) return;
+    if (PIZ.mode === 'pen' && !er) {
+      // the pen wins over a hand that touched the screen first
+      if (I.cur) { if (e.pointerType === 'pen' && I.type === 'touch') I.cur = null; else return; }
+      clearTimeout(I.timer);
+      if (I.strokes.length && pizApart(point(e))) pizReadInk();
+      I.cur = [point(e)]; I.id = e.pointerId; I.type = e.pointerType; pizInk();
+      return;
+    }
+    if (PIZ.mode === 'pen') { pizReadInk(); PIZ.last = null; }
+    const p = point(e), A = pizPlan(p.x, p.y, er);
     A.id = e.pointerId; PIZ.drag = A; PIZ.hover = null;
     if (er) { A.before = pizSnap(); A.stroke = true; if (pizErase(A)) { A.i = -1; pizDraw(); } }
     pizGhost();
   });
   svg.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'pen') PIZ.penAt = Date.now(); else if (palm(e)) return;
+    const I = PIZ.ink;
+    if (I.cur && e.pointerId === I.id) {
+      e.preventDefault();
+      const list = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+      (list.length ? list : [e]).forEach((q) => I.cur.push(point(q)));
+      pizInk(); return;
+    }
     const p = point(e), D = PIZ.drag;
+    if (!D && PIZ.mode === 'pen' && !erasing(e)) { if (PIZ.hover) { PIZ.hover = null; pizGhost(); } return; }
     if (!D) { if (e.pointerType !== 'touch') { PIZ.hover = pizPlan(p.x, p.y, erasing(e)); pizGhost(); } return; }
     if (e.pointerId !== D.id) return;
     e.preventDefault();
@@ -6698,13 +7186,27 @@ function pizBind(root) {
     }
   });
   const up = (e, cancel) => {
-    const D = PIZ.drag;
+    const D = PIZ.drag, I = PIZ.ink;
     if (e.pointerType === 'pen') PIZ.penAt = Date.now();
+    if (I.cur && e.pointerId === I.id) { penUp(e, cancel); return; }
     if (!D || e.pointerId !== D.id) return;
     PIZ.drag = null;
     if (D.stroke) { if (pizSnap() !== D.before) { PIZ.undo.push(D.before); PIZ.redo = []; pizSave(); } pizButtons(); pizDraw(); return; }
     if (cancel) { pizDraw(); return; }
     pizCommit(D); pizDraw();
+  };
+  // a stroke ends: wait a moment for the next one of the same symbol
+  const penUp = (e, cancel) => {
+    const I = PIZ.ink, st = I.cur; I.cur = null;
+    if (!cancel) {
+      st.push(point(e));
+      const box = pizInkBox([st]), S = PIZ.geo.S;
+      // a dot on the right of a figure just drawn is its dot
+      if (I.strokes.length && Math.max(box.w, box.h) <= 0.4 * S && box.x0 > pizInkBox(I.strokes).x1 + 0.35 * S) { pizReadInk(); if (PIZ.last) pizFix({ dot: true }); return; }
+      I.strokes.push(st);
+    }
+    pizInk(); clearTimeout(I.timer);
+    if (I.strokes.length) I.timer = setTimeout(pizReadInk, 900);
   };
   svg.addEventListener('pointerup', (e) => up(e, false));
   svg.addEventListener('pointercancel', (e) => up(e, true));
@@ -6722,6 +7224,8 @@ function pizMount(es) {
     pizStop();
     root._es = es; PIZ.drag = null; PIZ.hover = null;
     root.innerHTML = pizShell(es);
+    root._help = root.querySelector('.piz-help').textContent;
+    pizDrop();
     pizBind(root);
   }
   pizButtons(); pizDraw(); setTimeout(pizDraw, 90);
@@ -6729,7 +7233,7 @@ function pizMount(es) {
 // leaving the screen
 function pizLeave() {
   if (!PIZ) return;
-  pizStop(); PIZ.drag = null; PIZ.hover = null;
+  pizStop(); pizDrop(); PIZ.drag = null; PIZ.hover = null;
   document.documentElement.classList.remove('piz-lock');
   if (PIZ.fs) { PIZ.fs = false; try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
 }
@@ -27924,6 +28428,16 @@ html body #app #piz-root.piz-full :is(button.piz-fig,button.piz-mod){min-height:
 html body #app #piz-root button.piz-s{min-width:40px;padding:0 8px}
 #piz-root .piz-top{gap:8px}
 }
+/* pen input */
+html body #app #piz-root button[hidden],#piz-root .piz-guide[hidden]{display:none!important}
+#piz-root .piz-svg .piz-live path{fill:none;stroke:#E31B23;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#piz-root .piz-svg .piz-sel{fill:rgba(255,196,0,.28);stroke:#C99700;stroke-width:1.5}
+#piz-root .piz-svg text.piz-hint{font-size:15px;font-weight:600;fill:#8A8076;pointer-events:none}
+#piz-root .piz-guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;box-sizing:border-box;flex:none;padding:8px;border:1.5px solid #3A302A;border-radius:16px;background:#17120F}
+#piz-root.piz-full .piz-guide{max-height:48vh;overflow:auto}
+#piz-root .piz-guide figure{display:flex;flex-direction:column;gap:4px;margin:0}
+html body #app #piz-root .piz-guide svg{display:block;width:100%!important;height:92px;min-width:0!important;border-radius:10px;background:#F7F2EA}
+#piz-root .piz-guide figcaption{font:600 12px/16px 'Inter',system-ui,sans-serif;color:#F4EEE6;text-align:center}
 /* ===== 5.2 left-hand drills and vibrato ===== */
 .n2-drill{display:flex;flex-direction:column;gap:12px}
 .md-path.n2-path{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -28040,8 +28554,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 dic 2026 · 18:57';
-  var BUILD_ID = '2026-12-01T18:57';
+  var BUILD = '1 dic 2026 · 19:18';
+  var BUILD_ID = '2026-12-01T19:18';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
