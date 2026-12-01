@@ -2922,7 +2922,7 @@ this.paintBtns();
 }
 paintBtns() {
 const c = this._cfg; if (!c) return;
-document.querySelectorAll('#n2-root .rt-play').forEach((b) => { const on = b.getAttribute('data-p') === this._playing; b.textContent = (on ? '■ ' : '▶ ') + (on ? c.stop : c.listen); });
+document.querySelectorAll('#n2-root .rt-play').forEach((b) => { const on = b.getAttribute('data-p') === this._playing; b.textContent = (on ? '■ ' : '▶ ') + (on ? c.stop : (b.getAttribute('data-l') || c.listen)); });
 }
 // events: { at (beats), els, len, v: voices [{ m, vol, dur (beats) or sec, delay (s), beat (later, in beats), fx, up, to, rel, pre, vib }] }
 play(key, evs, beats, click) {
@@ -2951,10 +2951,42 @@ const root = document.getElementById('n2-root');
 if (!root) return;
 this.halt();
 root.innerHTML = n2Build(this._cfg);
+// drills (5.2): only the drill is redrawn, and the neck stays where the finger left it
+const drills = () => Array.prototype.slice.call(root.querySelectorAll('.n2-drill'));
+const show = (d) => { const box = d.querySelector('.n2-pick'), m = box && box.querySelector('.pk-m circle'); if (m) box.scrollLeft = Math.max(0, +m.getAttribute('cx') - box.clientWidth * 0.3); };
+const redraw = (d) => {
+const was = d.querySelector('.n2-pick'), x = was ? was.scrollLeft : null;
+d.innerHTML = n2Drill(this._cfg.entry.blocks[+d.getAttribute('data-card')], this._cfg);
+const box = d.querySelector('.n2-pick');
+if (box) { if (x === null) show(d); else box.scrollLeft = x; }
+};
+drills().forEach(show);
+setTimeout(() => drills().forEach(show), 80); // once the neck has its width
+const choose = (cell) => {
+const d = cell.closest('.n2-drill'), a = cell.getAttribute('data-pk').split(',');
+this.halt();
+this._pk = this._cfg.pk = this._pk || {};
+this._pk[this._cfg.idx] = { s: +a[0], f: +a[1] };
+redraw(d);
+const ac = pAudio(); if (!ac) return;
+try { pUnlock(); } catch (er) {}
+const so = n2Voice({ m: n2Open[+a[0] - 1] + +a[1], vol: 0.4 }, ac.currentTime + 0.03, 1.2); if (so) this._os = (this._os || []).concat(so);
+return d;
+};
+root.onkeydown = (e) => {
+const cell = e.target.closest && e.target.closest('[data-pk]');
+if (!cell || (e.key !== 'Enter' && e.key !== ' ')) return;
+e.preventDefault();
+const key = cell.getAttribute('data-pk'), d = choose(cell), next = d && d.querySelector('[data-pk="' + key + '"]');
+if (next) next.focus({ preventScroll: true });
+};
 root.onclick = (e) => {
+const cell = e.target.closest && e.target.closest('[data-pk]');
+if (cell) { choose(cell); return; }
 const el = e.target.closest && e.target.closest('button');
 if (!el || !root.contains(el)) return;
-if (el.hasAttribute('data-e')) { this.halt(); this.setState({ entry: +el.getAttribute('data-e'), bpm: 0 }); return; }
+if (el.hasAttribute('data-e')) { this.halt(); this._ex = 0; this.setState({ entry: +el.getAttribute('data-e'), bpm: 0 }); return; }
+if (el.hasAttribute('data-ex')) { this.halt(); this._ex = this._cfg.ex = +el.getAttribute('data-ex'); { const d = el.closest('.n2-drill'); redraw(d); show(d); } return; }
 if (el.hasAttribute('data-b')) {
 // the tempo changes in place: no re-render, so the page does not move under the finger
 this.halt();
@@ -2962,7 +2994,8 @@ this.state.bpm = this._cfg.bpm = Math.max(40, Math.min(180, this._cfg.bpm + +el.
 root.querySelectorAll('[data-bpm]').forEach((x) => { x.textContent = this._cfg.bpm + ' BPM'; });
 return;
 }
-const card = el.closest('[data-card]'); if (!card) return;
+// (the drill first: the theme gives its own data-card to the cards inside it)
+const card = el.closest('.n2-drill') || el.closest('[data-card]'); if (!card) return;
 const B = this._cfg.entry.blocks[+card.getAttribute('data-card')];
 if (el.hasAttribute('data-box')) {
 const i = +el.getAttribute('data-box');
@@ -2973,7 +3006,7 @@ n2BoxNotes(B.items[i].f).forEach((m, k) => { const s = n2Voice({ m, vol: 0.4 }, 
 return;
 }
 if (!el.hasAttribute('data-p')) return;
-const P = n2Events(B, card);
+const P = B.t === 'drill' ? n2DrillEvents(B, card, this._cfg, el.getAttribute('data-p')) : n2Events(B, card);
 this.play(el.getAttribute('data-p'), P.evs, P.beats, P.click);
 };
 }
@@ -2981,7 +3014,7 @@ renderVals() {
 const st = this.state, lang = st.lang, es = lang === 'es';
 const L = n2Data(id, (a, b) => (es ? a : b));
 const idx = Math.min(st.entry, L.entries.length - 1), E = L.entries[idx];
-this._cfg = { es, id, entry: E, idx, entries: L.entries.map((x) => x.name), bpm: st.bpm || E.bpm || 70,
+this._cfg = { es, id, entry: E, idx, entries: L.entries.map((x) => x.name), bpm: st.bpm || E.bpm || 70, part: L.part, partsAria: L.partsAria, ex: this._ex || 0, pk: this._pk,
 listen: es ? 'Escuchar' : 'Listen', stop: es ? 'Parar' : 'Stop' };
 setTimeout(() => this.paint(), 0);
 const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
@@ -3005,7 +3038,8 @@ try {
 sampLoad();
 const s = ac.createBufferSource(), g = ac.createGain(), sm = sampFor(v.m);
 let r = 1;
-if (sm) { s.buffer = sm.buf; r = sm.rate; } else s.buffer = pluckBuf(ac, v.m);
+// a long note takes the recording only if it lasts long enough
+if (sm && (!v.long || sm.buf.duration / sm.rate >= sec * 1.5)) { s.buffer = sm.buf; r = sm.rate; } else s.buffer = pluckBuf(ac, v.m, v.long);
 const semi = (n) => r * Math.pow(2, n / 12), p = s.playbackRate, out = [s];
 p.value = r;
 if (v.fx === 'bend') {
@@ -3013,7 +3047,13 @@ const up = semi(v.up);
 if (v.pre) { p.setValueAtTime(up, at); if (v.rel) { p.setValueAtTime(up, at + sec * 0.3); p.linearRampToValueAtTime(r, at + sec * 0.65); } }
 else { p.setValueAtTime(r, at); p.setValueAtTime(r, at + sec * 0.08); p.linearRampToValueAtTime(up, at + sec * 0.35); if (v.rel) { p.setValueAtTime(up, at + sec * 0.6); p.linearRampToValueAtTime(r, at + sec * 0.85); } }
 } else if (v.fx === 'slide') {
-p.setValueAtTime(r, at); p.setValueAtTime(r, at + sec * 0.2); p.exponentialRampToValueAtTime(semi(v.to), at + sec * 0.55);
+if (v.back) { p.setValueAtTime(r, at); p.setValueAtTime(r, at + sec * 0.12); p.exponentialRampToValueAtTime(semi(v.to), at + sec * 0.35); p.setValueAtTime(semi(v.to), at + sec * 0.6); p.exponentialRampToValueAtTime(r, at + sec * 0.83); }
+else { p.setValueAtTime(r, at); p.setValueAtTime(r, at + sec * 0.2); p.exponentialRampToValueAtTime(semi(v.to), at + sec * 0.55); }
+} else if (v.fx === 'vibx') {
+// a controlled vibrato: the pitch only goes up from the note (whichever way the string is moved) and comes back
+const n = Math.max(64, Math.round(sec * 200)), curve = new Float32Array(n);
+for (let i = 0; i < n; i++) { const t = (i / (n - 1)) * sec; curve[i] = r * Math.pow(2, (v.depth * (1 - Math.cos(2 * Math.PI * v.hz * t)) / 2) / 12); }
+p.setValueCurveAtTime(curve, at, sec);
 } else p.setValueAtTime(r, at);
 if (v.vib) {
 const o = ac.createOscillator(), d = ac.createGain(), start = at + sec * (v.fx === 'bend' ? 0.45 : 0.15);
@@ -3041,8 +3081,8 @@ const es = c.es, E = c.entry;
 const h3 = (x) => '<h3 class="bt-h3">' + x + '</h3>';
 const p = (x) => '<p class="pt-p">' + x + '</p>';
 // a lesson with a single part needs no chips
-let h = c.entries.length < 2 ? '' : '<div class="bt-entries" role="group" aria-label="' + (es ? 'Partes de la lección' : 'Parts of the lesson') + '">' + c.entries.map((x, i) => '<button type="button" class="bt-entry' + (i === c.idx ? ' on' : '') + '" data-e="' + i + '" aria-pressed="' + (i === c.idx) + '"><small>' + (i + 1) + '</small>' + x + '</button>').join('') + '</div>';
-h += '<article class="bt-art"><div class="bt-head">' + (c.entries.length < 2 ? '' : '<span class="pz-e">' + (es ? 'Parte ' : 'Part ') + (c.idx + 1) + '</span>') + '<h2 class="cr-h" style="margin:0">' + E.name + '</h2>' + p(E.sub) + '</div>';
+let h = c.entries.length < 2 ? '' : '<div class="bt-entries" role="group" aria-label="' + (c.partsAria || (es ? 'Partes de la lección' : 'Parts of the lesson')) + '">' + c.entries.map((x, i) => '<button type="button" class="bt-entry' + (i === c.idx ? ' on' : '') + '" data-e="' + i + '" aria-pressed="' + (i === c.idx) + '"><small>' + (i + 1) + '</small>' + x + '</button>').join('') + '</div>';
+h += '<article class="bt-art"><div class="bt-head">' + (c.entries.length < 2 ? '' : '<span class="pz-e">' + (c.part || (es ? 'Parte' : 'Part')) + ' ' + (c.idx + 1) + '</span>') + '<h2 class="cr-h" style="margin:0">' + E.name + '</h2>' + p(E.sub) + '</div>';
 const vt = es ? 'Vídeo del profesor' : 'Teacher’s video';
 h += '<div class="rt-video"><b>' + vt + '</b><div class="rt-vbox" role="img" aria-label="' + vt + '"><span class="rt-vplay">▶</span><span>' + (es ? 'Aquí irá el vídeo de esta parte' : 'The video for this part will go here') + '</span></div></div>';
 let tempo = false;
@@ -3052,6 +3092,8 @@ if (timed && !tempo) {
 tempo = true;
 h += '<div class="bt-tempo"><span>Tempo</span><button type="button" class="bt-bpm" data-b="-5" aria-label="' + (es ? 'Más lento' : 'Slower') + '">−</button><b data-bpm>' + c.bpm + ' BPM</b><button type="button" class="bt-bpm" data-b="5" aria-label="' + (es ? 'Más rápido' : 'Faster') + '">+</button></div>';
 }
+if (B.t === 'html') { h += B.x; return; }
+if (B.t === 'drill') { h += '<div class="n2-drill" data-card="' + k + '">' + n2Drill(B, c) + '</div>'; return; }
 if (B.t === 'p') { h += p(B.x); return; }
 if (B.t === 'h') { h += h3(B.x); return; }
 if (B.t === 'list') { h += (B.title ? h3(B.title) : '') + '<ul class="n2-list">' + B.items.map((x) => '<li>' + x + '</li>').join('') + '</ul>'; return; }
@@ -3097,7 +3139,7 @@ return h + '<p class="n2-legend">' + key.filter(Boolean).join(' · ') + '</p>';
 }
 // tab: line 1 (top) = 1st string. step = { n: [[string, fret, label?]], c: count, m: mark, d: beats, fx, up, to, rel, pre, vib }
 function n2Tab(B, es) {
-const per = B.per || 8, rows = Math.ceil(B.steps.length / per), W = 336, x0 = 36, step = (W - x0 - 8) / per, RH = 140;
+const per = B.per || 8, rows = Math.ceil(B.steps.length / per), W = 336, x0 = 36, step = (W - x0 - 8) / per, RH = 150;
 const aria = (es ? 'Tablatura: ' : 'Tab: ') + B.title;
 let h = '<svg class="n2-tab" data-fit="1" viewBox="0 0 ' + W + ' ' + (rows * RH) + '" role="img" aria-label="' + n2Esc(aria) + '">';
 for (let r = 0; r < rows; r++) {
@@ -3112,7 +3154,7 @@ if (st.m) h += '<text class="n2-mk" x="' + x + '" y="' + (r * RH + 17) + '" text
 const lab = nt[2] || String(nt[1]), w = Math.max(20, lab.length * 10 + 6);
 h += '<rect class="n2-bg" x="' + (x - w / 2) + '" y="' + (y(nt[0]) - 8.5) + '" width="' + w + '" height="17" rx="5"/><text class="n2-f" x="' + x + '" y="' + (y(nt[0]) + 6) + '" text-anchor="middle">' + lab + '</text>';
 });
-if (st.c) h += '<text class="rt-cnt" x="' + x + '" y="' + (r * RH + 136) + '" text-anchor="middle">' + st.c + '</text>';
+if (st.c) h += '<text class="rt-cnt" x="' + x + '" y="' + (r * RH + 144) + '" text-anchor="middle">' + st.c + '</text>';
 h += '</g>';
 });
 }
@@ -3217,6 +3259,145 @@ const els = q('.n2-box');
 B.seq.forEach((i, k) => evs.push({ at: k * 2, els: [els[i]], v: n2BoxNotes(B.items[i].f).map((m, n) => ({ m, vol: 0.34, dur: 2, delay: n * 0.02 })), len: 2 }));
 return { evs, beats: B.seq.length * 2, click: true };
 }
+// ----- left-hand drills (5.2): block { t: 'drill', title, sub, pick: { s, f }, ex: [ { kind: 'seq' | 'bend' | 'slide' | 'vib', ... } ] }
+const N2_NN = { es: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'], en: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] };
+const N2_FRETS = 19;
+// the highest fret the exercise can start on
+function n2Max(X) { return N2_FRETS - (X.kind === 'bend' ? X.up : X.kind === 'slide' ? Math.max.apply(null, X.d) : X.kind === 'vib' ? Math.max.apply(null, X.plan.map((p) => p.off || 0)) : 0); }
+// exercise on screen and chosen note
+function n2DrillState(B, c) {
+  const i = Math.min(c.ex || 0, B.ex.length - 1), X = B.ex[i], p = (c.pk && c.pk[c.idx]) || B.pick || { s: 3, f: 5 };
+  return { i: i, X: X, s: p.s, f: Math.max(1, Math.min(p.f, n2Max(X))) };
+}
+// the whole neck, scrollable: tap a spot to choose it. marks = [{ s, f, lab, goal }]
+function n2Picker(marks, max, es) {
+  const W = 34 + N2_FRETS * 40, X = (f) => 34 + (f - 0.5) * 40, Y = (s) => 20 + (s - 1) * 30;
+  let h = '<div class="n2-pick"><svg viewBox="0 0 ' + W + ' 212" width="' + W + '" height="212" data-fit="1" data-nk="" role="group" aria-label="' + (es ? 'Mástil para elegir la nota' : 'Fretboard to choose the note') + '">';
+  [3, 5, 7, 9, 12, 15, 17, 19].forEach((f) => (f === 12 ? [2.5, 4.5] : [3.5]).forEach((s) => { h += '<circle class="pk-in" cx="' + X(f) + '" cy="' + Y(s) + '" r="4"/>'; }));
+  for (let f = 0; f <= N2_FRETS; f++) h += '<line class="pk-ln' + (f === 0 ? ' nut' : '') + '" x1="' + (34 + f * 40) + '" y1="' + Y(1) + '" x2="' + (34 + f * 40) + '" y2="' + Y(6) + '"/>';
+  ['e', 'B', 'G', 'D', 'A', 'E'].forEach((n, i) => { h += '<line class="pk-ln" x1="34" y1="' + Y(i + 1) + '" x2="' + (W - 2) + '" y2="' + Y(i + 1) + '" style="stroke-width:' + (1 + i * 0.3) + '"/><text class="pk-t" x="14" y="' + (Y(i + 1) + 5) + '">' + n + '</text>'; });
+  for (let f = 1; f <= N2_FRETS; f++) h += '<text class="pk-t' + (f > max ? ' off' : '') + '" x="' + X(f) + '" y="206" text-anchor="middle">' + f + '</text>';
+  for (let s = 1; s <= 6; s++) for (let f = 1; f <= max; f++) h += '<rect class="pk-hit" data-pk="' + s + ',' + f + '" x="' + (X(f) - 20) + '" y="' + (Y(s) - 15) + '" width="40" height="30" rx="6" tabindex="0" role="button" aria-label="' + (es ? 'Cuerda ' + s + ', traste ' + f : 'String ' + s + ', fret ' + f) + '"/>';
+  marks.forEach((m, k) => { h += '<g class="pk-m ' + (m.goal ? 'goal' : 'sel') + '" data-m="' + k + '"><circle cx="' + X(m.f) + '" cy="' + Y(m.s) + '" r="13"/><text x="' + X(m.f) + '" y="' + (Y(m.s) + 4.5) + '" text-anchor="middle">' + m.lab + '</text></g>'; });
+  return h + '</svg></div>';
+}
+// pitch against time: segments = [{ from, len (beats), y: (0..1 of the segment) => semitones, lab }]; lines = [{ v, lab, goal }]
+function n2Wave(segs, lines, top, aria) {
+  const x0 = 70, W = 336, total = segs.reduce((a, g) => a + g.len, 0), X = (b) => x0 + (b / total) * (W - x0 - 4), Y = (v) => 104 - (v / top) * 82;
+  let h = '<svg class="n2-wave" viewBox="0 0 ' + W + ' 138" data-fit="1" data-nk="" role="img" aria-label="' + n2Esc(aria) + '">';
+  lines.forEach((l) => { h += '<line class="wv-ln' + (l.goal ? ' goal' : '') + '" x1="' + x0 + '" y1="' + Y(l.v) + '" x2="' + (W - 4) + '" y2="' + Y(l.v) + '"/><text class="wv-t" x="' + (x0 - 6) + '" y="' + (Y(l.v) + 4) + '" text-anchor="end">' + l.lab + '</text>'; });
+  let at = 0;
+  segs.forEach((g, k) => {
+    const n = Math.max(24, Math.round(g.len * 24)); let d = '';
+    for (let i = 0; i <= n; i++) { const u = i / n; d += (i ? 'L' : 'M') + X(at + u * g.len * 0.94).toFixed(1) + ' ' + Y(g.y(u)).toFixed(1); }
+    h += '<g class="wv-seg" data-w="' + k + '"><path d="' + d + '"/><text class="wv-t" x="' + X(at + g.len * 0.47) + '" y="130" text-anchor="middle">' + g.lab + '</text></g>';
+    at += g.len;
+  });
+  return h + '</svg>';
+}
+function n2Drill(B, c) {
+  const es = c.es, S = n2DrillState(B, c), X = S.X, nn = N2_NN[es ? 'es' : 'en'];
+  const name = (m) => nn[((m % 12) + 12) % 12], m = n2Open[S.s - 1] + S.f, str = es ? S.s + 'ª cuerda' : 'string ' + S.s, fr = es ? 'traste' : 'fret';
+  const p = (x, cls) => '<p class="' + (cls || 'pt-p') + '">' + x + '</p>';
+  const play = (key, lab, extra) => '<button type="button" class="rt-play' + (extra || '') + '" data-p="d' + key + '"' + (lab ? ' data-l="' + lab + '"' : '') + '>▶ ' + (lab || c.listen) + '</button>';
+  let h = '<div class="md-route"><div class="md-rtop"><b>' + B.title + '</b><span>' + B.sub + '</span></div><div class="md-path n2-path" role="group" aria-label="' + (es ? 'Ejercicios' : 'Exercises') + '">'
+    + B.ex.map((x, j) => '<button type="button" class="md-step" data-ex="' + j + '" aria-pressed="' + (j === S.i) + '" aria-label="' + n2Esc((es ? 'Ejercicio ' : 'Exercise ') + (j + 1) + ': ' + x.n) + '"><b>' + (j + 1) + '</b><i>' + x.tag + '</i></button>').join('') + '</div></div>';
+  h += '<div class="pt-card rt-card n2-ex"><div class="rt-top"><b>' + X.n + '</b>' + play('all') + '</div>' + p(X.x)
+    + '<div class="bt-tempo"><span>Tempo</span><button type="button" class="bt-bpm" data-b="-5" aria-label="' + (es ? 'Más lento' : 'Slower') + '">−</button><b data-bpm>' + c.bpm + ' BPM</b><button type="button" class="bt-bpm" data-b="5" aria-label="' + (es ? 'Más rápido' : 'Faster') + '">+</button></div>';
+  if (X.kind === 'seq') {
+    h += n2Tab({ steps: X.steps, per: X.per, title: X.n }, es) + n2Neck({ from: X.from, to: X.to, dots: X.dots, title: X.n }, es)
+      + p(es ? '↓: golpe de púa · h: hammer-on · p: pull-off. En el mástil, el número es el dedo (0 = cuerda al aire) y se ilumina la nota que suena.'
+        : '↓: pick stroke · h: hammer-on · p: pull-off. On the neck, the number is the finger (0 = open string) and the note sounding lights up.', 'n2-legend');
+    return h + '</div>';
+  }
+  const hint = es ? 'Desliza el mástil y toca donde quieras para elegir la nota. ' : 'Scroll the neck and tap anywhere to choose the note. ';
+  if (X.kind === 'bend') {
+    const g = S.f + X.up;
+    h += p(es ? 'Pisas <b>' + name(m) + '</b> (' + str + ', ' + fr + ' ' + S.f + ') y empujas hasta que suene <b>' + name(m + X.up) + '</b>, como en el ' + fr + ' ' + g + '.'
+      : 'You fret <b>' + name(m) + '</b> (' + str + ', ' + fr + ' ' + S.f + ') and push until it sounds like <b>' + name(m + X.up) + '</b>, as on ' + fr + ' ' + g + '.', 'n2-sum');
+    h += n2Picker([{ s: S.s, f: S.f, lab: name(m) }, { s: S.s, f: g, lab: name(m + X.up), goal: true }], n2Max(X), es);
+    h += p(hint + (es ? 'Amarillo: donde pisas · Borde rojo: la nota objetivo.' : 'Yellow: where you fret · Red ring: the target note.') + (S.s > 3 ? (es ? ' En las cuerdas 4ª, 5ª y 6ª se tira hacia abajo.' : ' On strings 4, 5 and 6 you pull downwards.') : ''), 'n2-legend');
+    const ramp = (u) => { const k = Math.max(0, Math.min(1, (u - 0.08) / 0.27)); return k * X.up; };
+    const lines = []; for (let k = 0; k <= X.up; k++) lines.push({ v: k, lab: name(m + k) + ' · ' + (S.f + k), goal: k === X.up });
+    h += n2Wave([{ len: 2, y: () => X.up, lab: es ? 'Objetivo' : 'Target' }, { len: 2, y: () => 0, lab: es ? 'Partida' : 'Start' }, { len: 4, y: ramp, lab: 'Bending' }], lines, Math.max(1, X.up),
+      es ? 'Gráfico: primero la nota objetivo, después la de partida y por último el bending' : 'Graph: first the target note, then the starting note and finally the bend');
+    h += '<div class="n2-acts">' + play('goal', es ? 'Nota objetivo' : 'Target note') + play('bend', es ? 'Solo el bending' : 'Bend only') + '</div>';
+    return h + '</div>';
+  }
+  if (X.kind === 'slide') {
+    h += p(es ? '<b>' + name(m) + '</b> · ' + str + ', sales del ' + fr + ' ' + S.f + '.' : '<b>' + name(m) + '</b> · ' + str + ', you start on ' + fr + ' ' + S.f + '.', 'n2-sum');
+    h += n2Picker([{ s: S.s, f: S.f, lab: name(m) }].concat(X.d.map((d) => ({ s: S.s, f: S.f + d, lab: '+' + d, goal: true }))), n2Max(X), es);
+    h += p(hint + (es ? 'Amarillo: salida · Borde rojo: llegadas.' : 'Yellow: start · Red ring: landing frets.'), 'n2-legend');
+    h += '<ol class="n2-steps">' + X.d.map((d, k) => '<li data-w="' + k + '"><b>' + S.f + '/' + (S.f + d) + (X.back ? '\\' + S.f : '') + '</b><small>' + d + (es ? ' trastes' : ' frets') + '</small></li>').join('') + '</ol>';
+    return h + '</div>';
+  }
+  const off = X.plan.map((q) => q.off || 0), spots = off.filter((o, k) => off.indexOf(o) === k);
+  h += p('<b>' + name(m) + '</b> · ' + str + ', ' + fr + ' ' + S.f + '. ' + (es ? 'Vibra sin salir de la nota.' : 'Shake it without leaving the note.'), 'n2-sum');
+  h += n2Picker(spots.map((o) => ({ s: S.s, f: S.f + o, lab: spots.length > 1 ? String(o + 1) : name(m + o) })), n2Max(X), es);
+  h += p(hint + (spots.length > 1 ? (es ? 'El número es el dedo.' : 'The number is the finger.') : ''), 'n2-legend');
+  h += n2Wave(X.plan.map((q) => ({ len: 4, y: (u) => 0.35 * (1 - Math.cos(2 * Math.PI * q.per * 4 * u)) / 2, lab: spots.length > 1 ? (es ? 'Dedo ' : 'Finger ') + ((q.off || 0) + 1) : q.per + (es ? ' por pulso' : ' per beat') })),
+    [{ v: 0, lab: es ? 'Tu nota' : 'Your note' }, { v: 1, lab: es ? 'Otra nota' : 'Next note', goal: true }], 1,
+    es ? 'Gráfico: el sonido sube y baja un poco sin llegar a la nota siguiente' : 'Graph: the pitch wobbles a little without reaching the next note');
+  return h + '</div>';
+}
+// what the buttons of a drill play
+function n2DrillEvents(B, card, c, key) {
+  const S = n2DrillState(B, c), X = S.X, m = n2Open[S.s - 1] + S.f;
+  const q = (sel) => card.querySelector(sel), els = function () { return Array.prototype.slice.call(arguments).map(q).filter(Boolean); };
+  if (X.kind === 'seq') {
+    const R = n2Events({ t: 'tab', steps: X.steps }, card);
+    R.evs.forEach((ev, i) => { const n = X.steps[i].n[0], k = X.dots.findIndex((d) => d[0] === n[0] && d[1] === n[1]), dot = q('.n2-neck .n2-dot[data-s="' + k + '"]'); if (dot) ev.els = ev.els.concat(dot); });
+    return R;
+  }
+  const evs = [];
+  if (X.kind === 'bend') {
+    const parts = [{ len: 2, els: els('[data-w="0"]', '[data-m="1"]'), v: [{ m: m + X.up, dur: 2, long: true }] },
+      { len: 2, els: els('[data-w="1"]', '[data-m="0"]'), v: [{ m: m, dur: 2, long: true }] },
+      { len: 4, els: els('[data-w="2"]', '[data-m="0"]'), v: [{ m: m, fx: 'bend', up: X.up, dur: 4, long: true }] }];
+    let at = 0;
+    (key === 'dgoal' ? [parts[0]] : key === 'dbend' ? [parts[2]] : parts).forEach((x) => { evs.push(Object.assign({ at: at }, x)); at += x.len; });
+    return { evs: evs, beats: at, click: true };
+  }
+  if (X.kind === 'slide') {
+    const len = X.back ? 4 : 2;
+    X.d.forEach((d, k) => evs.push({ at: k * len, len: len, els: els('.n2-steps [data-w="' + k + '"]', '[data-m="0"]', '[data-m="' + (k + 1) + '"]'), v: [{ m: m, fx: 'slide', to: d, back: X.back, dur: len, long: true }] }));
+    return { evs: evs, beats: X.d.length * len, click: true };
+  }
+  const off = X.plan.map((x) => x.off || 0), spots = off.filter((o, k) => off.indexOf(o) === k);
+  X.plan.forEach((x, k) => evs.push({ at: k * 4, len: 4, els: els('[data-w="' + k + '"]', '[data-m="' + spots.indexOf(x.off || 0) + '"]'), v: [{ m: m + (x.off || 0), fx: 'vibx', hz: x.per * c.bpm / 60, depth: 0.35, dur: 4, long: true }] }));
+  return { evs: evs, beats: X.plan.length * 4, click: true };
+}
+// 5.2 vibrato: which way the string moves, and the two usual hand positions (shown after the video)
+function n2VibBlock(_) {
+  const arrow = (x1, y1, x2, y2, cls) => { const a = Math.atan2(y2 - y1, x2 - x1), tip = (x, y, d) => 'M' + (x - 9 * Math.cos(d - 0.55)).toFixed(1) + ' ' + (y - 9 * Math.sin(d - 0.55)).toFixed(1) + 'L' + x + ' ' + y + 'L' + (x - 9 * Math.cos(d + 0.55)).toFixed(1) + ' ' + (y - 9 * Math.sin(d + 0.55)).toFixed(1); return '<path class="' + cls + '" d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + tip(x2, y2, a) + tip(x1, y1, a + Math.PI) + '"/>'; };
+  // the neck as the player sees it: three strings, two frets and the finger on the middle string
+  const way = (good) => {
+    let h = '<svg class="vb-way" viewBox="0 0 160 120" data-fit="1" data-nk="" aria-hidden="true"><rect class="vb-wood" x="8" y="10" width="144" height="100" rx="8"/><line class="vb-fret" x1="40" y1="10" x2="40" y2="110"/><line class="vb-fret" x1="124" y1="10" x2="124" y2="110"/><line class="vb-str" x1="8" y1="30" x2="152" y2="30"/><line class="vb-str" x1="8" y1="90" x2="152" y2="90"/>';
+    h += good ? '<path class="vb-ghost" d="M8 60Q60 60 90 36Q118 60 152 60"/><path class="vb-ghost" d="M8 60Q60 60 90 84Q118 60 152 60"/>' : '';
+    h += '<line class="vb-str" x1="8" y1="60" x2="152" y2="60"/><circle class="vb-dot" cx="90" cy="60" r="13"/>';
+    h += good ? arrow(112, 26, 112, 94, 'vb-ok') : arrow(54, 42, 126, 42, 'vb-no') + '<path class="vb-no" d="M77 66l26 26M103 66l-26 26"/>';
+    return h + '</svg>';
+  };
+  // the neck seen from the headstock: fingerboard to the front (right), thumb side on top
+  const hand = (free, aria) => {
+    let h = '<svg class="vb-hand" viewBox="0 -8 220 198" data-fit="1" data-nk="" role="img" aria-label="' + aria + '"><path class="vb-neck" d="M120 38V118C62 118 62 38 120 38Z"/>';
+    for (let i = 0; i < 6; i++) h += '<circle class="vb-s" cx="123.5" cy="' + (46 + i * 13) + '" r="2.6"/>';
+    h += '<ellipse class="vb-skin" cx="' + (free ? 98 : 94) + '" cy="' + (free ? 152 : 137) + '" rx="31" ry="18"/>';
+    h += '<path class="vb-finger" d="M108 ' + (free ? 152 : 141) + 'C150 ' + (free ? 156 : 148) + ' 170 122 156 94C149 82 140 76 133 73"/>';
+    h += free ? '<path class="vb-thumb" d="M76 152C52 152 34 138 28 116"/><text class="vb-t" x="6" y="98">' + _('Pulgar libre', 'Thumb off') + '</text>' + arrow(66, 176, 140, 176, 'vb-turn') + '<text class="vb-t" x="146" y="180">' + _('Giro', 'Twist') + '</text>'
+      : '<path class="vb-thumb" d="M72 139C48 118 50 58 76 35C86 27 98 26 108 31"/><text class="vb-t" x="6" y="9">' + _('Pulgar apoyado', 'Thumb anchored') + '</text>';
+    h += arrow(184, 44, 184, 104, 'vb-ok') + '<text class="vb-t" x="214" y="124" text-anchor="end">' + _('Cuerda', 'String') + '</text>';
+    return h + '</svg>';
+  };
+  const card = (tag, name, art, text) => '<div class="bt-ref"><div><span class="bt-tag">' + tag + '</span></div><b class="n2-name">' + name + '</b>' + art + '<p class="pt-p">' + text + '</p></div>';
+  return '<h3 class="bt-h3">' + _('La cuerda se mueve arriba y abajo', 'The string moves up and down') + '</h3>'
+    + '<p class="pt-p">' + _('Es la clave del vibrato: mueve la cuerda en paralelo al traste, hacia el techo o hacia el suelo, y devuélvela a su sitio. <b>No la muevas de lado a lado</b>, a lo largo del mástil: es el error más habitual al empezar. La idea es levantar y bajar la cuerda sin llegar a cambiar la nota.', 'This is the key to vibrato: move the string parallel to the fret, towards the ceiling or the floor, and bring it back. <b>Don’t shake it side to side</b> along the neck: it’s the most common beginner mistake. The idea is to lift and lower the string without ever changing the note.') + '</p>'
+    + '<div class="vb-ways"><figure>' + way(true) + '<figcaption class="ok">✓ ' + _('Arriba y abajo', 'Up and down') + '</figcaption></figure><figure>' + way(false) + '<figcaption class="no">✗ ' + _('De lado a lado', 'Side to side') + '</figcaption></figure></div>'
+    + '<h3 class="bt-h3">' + _('Dos formas de hacerlo', 'Two ways to do it') + '</h3><div class="bt-two">'
+    + card(_('Estilo B. B. King', 'B. B. King style'), _('Soltando el pulgar del mástil', 'Thumb off the neck'), hand(true, _('Dibujo: el pulgar separado del mástil y la mano que gira', 'Drawing: thumb away from the neck and the hand twisting')), _('Sueltas el pulgar y la mano gira desde la muñeca, como al mover un pomo. El dedo que pisa queda como único apoyo y los demás van al aire. Suena rápido y nervioso.', 'Let go with your thumb and twist the hand from the wrist, like turning a doorknob. The fretting finger is your only contact and the others float. It sounds quick and nervy.'))
+    + card(_('El más común', 'The most common'), _('Con el pulgar en el mástil', 'Thumb on the neck'), hand(false, _('Dibujo: el pulgar abrazando el mástil por arriba', 'Drawing: thumb wrapped over the top of the neck')), _('El pulgar abraza el mástil por arriba y la base del índice se apoya abajo. La mano pivota sobre ese apoyo y arrastra la cuerda. Es el que más control y fuerza te da.', 'Your thumb wraps over the top of the neck and the base of the index rests underneath. The hand pivots on that anchor and drags the string with it. It gives you the most control and strength.'))
+    + '</div><p class="n2-legend">' + _('Dibujos del mástil visto desde la pala. La flecha amarilla marca hacia dónde se mueve la cuerda.', 'The neck seen from the headstock. The yellow arrow shows which way the string moves.') + '</p>';
+}
 // content of the new Level 2 lessons: _(Spanish, English) picks the text of the current language
 function n2Data(id, _) {
 // one tab step: n = [[string, fret, label?]]
@@ -3268,55 +3449,89 @@ practX: _('Pon un acorde, toca cuerda a cuerda y arregla la que no suene. Suelta
 Tecnicas: () => {
 const TIPT = _('Una a la vez.', 'One at a time.'), TIPX = _('Practica cada técnica sobre una sola cuerda y sin prisas. Cuando te suene limpia, combínala con los riffs del curso.', 'Practice each technique on a single string, nice and slow. Once it sounds clean, mix it into the riffs in this course.');
 const SONGS = (items) => ({ t: 'cards', title: _('Dos canciones donde lo vas a oír', 'Two songs where you’ll hear it'), items: items.map((x) => ({ n: x[0], x: x[1] })) });
-const soft = (s, f, lab, c, m) => T([[s, f, lab]], c, { vol: 0.28, m });
+const DRILL = (ex, pick) => ({ t: 'drill', title: _('Tres ejercicios', 'Three exercises'), sub: _('No hace falta que suenen a canción: son para entrenar los dedos, como La araña.', 'They don’t need to sound like a song: they train your fingers, like the spider.'), pick: pick, ex: ex });
+// exercises with fixed notes: [string, fret, '' (picked) | 'h' | 'p']; finger(fret) is written on the neck
+const SEQ = (tag, n, x, notes, per, from, to, finger) => {
+const dots = [];
+notes.forEach((a) => { if (!dots.some((d) => d[0] === a[0] && d[1] === a[1])) dots.push([a[0], a[1], String(finger(a[1]))]); });
+return { kind: 'seq', tag, n, x, per, from, to, dots, steps: notes.map((a, i) => T([[a[0], a[1], (a[2] || '') + a[1]]], i % 2 ? _('y', '&') : String(Math.floor(i / 2) % 4 + 1), { m: a[2] || '↓', vol: a[2] ? 0.3 : 0.5 })) };
+};
+const PENTA = [[6, 5, 8], [5, 5, 7], [4, 5, 7], [3, 5, 7], [2, 5, 8], [1, 5, 8]];
+const cat = (list, fn) => [].concat.apply([], list.map(fn));
+const box = (f) => f - 4, open = (f) => f;
+const HAMMER = [
+SEQ(_('Pentatónica', 'Pentatonic'), _('Pentatónica con hammer-on', 'Pentatonic with hammer-ons'), _('La pentatónica menor de La, en la posición 1, de la 6ª a la 1ª cuerda. Un solo golpe de púa en cada cuerda y suenan dos notas: la primera con la púa y la segunda con el dedo.', 'The A minor pentatonic, position 1, from string 6 to string 1. One pick stroke per string and you get two notes: the first with the pick, the second with your finger.'), cat(PENTA, (a) => [[a[0], a[1]], [a[0], a[2], 'h']]), 6, 5, 8, box),
+SEQ(_('Al aire', 'Open'), _('Desde la cuerda al aire', 'From the open string'), _('Toca la cuerda al aire y deja caer el dedo en los trastes 1, 2 y 3, uno cada vez. Cuerdas 6ª, 5ª y 4ª.', 'Pick the open string and hammer onto frets 1, 2 and 3, one at a time. Strings 6, 5 and 4.'), cat([6, 5, 4], (s) => cat([1, 2, 3], (f) => [[s, 0], [s, f, 'h']])), 6, 0, 3, open),
+SEQ(_('Cadena', 'Chain'), _('Una púa, cuatro notas', 'One pick, four notes'), _('En cada cuerda, de la 6ª a la 1ª, pica solo el traste 5 y encadena el 6, el 7 y el 8 con un dedo por traste.', 'On each string, from 6 to 1, pick only fret 5 and chain 6, 7 and 8 with one finger per fret.'), cat([6, 5, 4, 3, 2, 1], (s) => [[s, 5], [s, 6, 'h'], [s, 7, 'h'], [s, 8, 'h']]), 8, 5, 8, box)
+];
+const PULL = [
+SEQ(_('Pentatónica', 'Pentatonic'), _('Pentatónica con pull-off', 'Pentatonic with pull-offs'), _('La misma posición, ahora bajando: de la 1ª a la 6ª cuerda. Coloca los dos dedos antes de picar la nota alta y tira para que suene la grave.', 'Same position, now going down: from string 1 to string 6. Place both fingers before picking the high note, then pull off so the low one rings.'), cat(PENTA.slice().reverse(), (a) => [[a[0], a[2]], [a[0], a[1], 'p']]), 6, 5, 8, box),
+SEQ(_('Al aire', 'Open'), _('A la cuerda al aire', 'To the open string'), _('Pisa el traste 3, el 2 o el 1, pica y tira del dedo para que suene la cuerda al aire. Cuerdas 1ª, 2ª y 3ª.', 'Fret 3, 2 or 1, pick, and flick the finger off so the open string rings. Strings 1, 2 and 3.'), cat([1, 2, 3], (s) => cat([3, 2, 1], (f) => [[s, f], [s, 0, 'p']])), 6, 0, 3, open),
+SEQ(_('Cadena', 'Chain'), _('Una púa, cuatro notas', 'One pick, four notes'), _('Coloca los cuatro dedos, pica el traste 8 y ve soltando: 7, 6 y 5. De la 1ª a la 6ª cuerda.', 'Place all four fingers, pick fret 8 and let go one by one: 7, 6 and 5. From string 1 to string 6.'), cat([1, 2, 3, 4, 5, 6], (s) => [[s, 8], [s, 7, 'p'], [s, 6, 'p'], [s, 5, 'p']]), 8, 5, 8, box)
+];
+const BEND = (up, tag, n, x) => ({ kind: 'bend', up, tag, n, x });
+const BENDS = [
+BEND(1, _('½ tono', 'Half'), _('Nivel 1 · Medio tono', 'Level 1 · Half step'), _('Elige en el mástil dónde pisas. Escucha la nota objetivo, grábatela en la cabeza y empuja hasta que suene igual: un traste más agudo.', 'Choose on the neck where you fret. Listen to the target note, keep it in your head and push until you match it: one fret higher.')),
+BEND(2, _('1 tono', 'Whole'), _('Nivel 2 · Un tono', 'Level 2 · Whole step'), _('Dos trastes más agudo. Es el bending que más vas a usar: empuja con varios dedos y aguanta la nota arriba.', 'Two frets higher. It’s the bend you’ll use the most: push with several fingers and hold the note up there.')),
+BEND(3, _('1½ tono', '1½ steps'), _('Nivel 3 · Tono y medio', 'Level 3 · Step and a half'), _('Tres trastes más agudo. Apoya tres dedos, ayúdate del giro de muñeca y empieza en las cuerdas 1ª, 2ª o 3ª.', 'Three frets higher. Back it up with three fingers and a wrist turn, and start on strings 1, 2 or 3.'))
+];
+const SLIDES = [
+{ kind: 'slide', d: [2, 3, 4], tag: _('2 a 4', '2 to 4'), n: _('Saltos cortos: 2, 3 y 4 trastes', 'Short jumps: 2, 3 and 4 frets'), x: _('Elige cuerda y traste de salida. Pica una vez y desliza: primero 2 trastes, luego 3 y luego 4. Las dos notas tienen que oírse claras.', 'Choose a string and a starting fret. Pick once and slide: 2 frets first, then 3, then 4. Both notes have to sound clearly.') },
+{ kind: 'slide', d: [5, 6, 7], back: true, tag: _('5 a 7', '5 to 7'), n: _('Ida y vuelta: 5, 6 y 7 trastes', 'There and back: 5, 6 and 7 frets'), x: _('Ahora más lejos y volviendo: pica, sube, aguanta la nota y baja sin levantar el dedo.', 'Further now, and back again: pick, slide up, hold the note and slide down without lifting your finger.') },
+{ kind: 'slide', d: [8, 10, 12], back: true, tag: _('8 a 12', '8 to 12'), n: _('Largos: 8, 10 y 12 trastes', 'Long ones: 8, 10 and 12 frets'), x: _('El salto grande. Mira el traste de llegada y frena justo ahí. Con 12 trastes llegas a la misma nota, una octava arriba.', 'The big jump. Look at the landing fret and stop right there. Twelve frets takes you to the same note an octave up.') }
+];
+const VIBS = [
+{ kind: 'vib', plan: [{ per: 1 }, { per: 1 }], tag: _('Al pulso', 'On beat'), n: _('Vibrato al pulso', 'Vibrato on the beat'), x: _('Elige cualquier nota. En cada clic, la cuerda se mueve una vez y vuelve a su sitio. Lento y siempre igual de ancho.', 'Pick any note. On every click the string moves once and comes back. Slow, and always the same width.') },
+{ kind: 'vib', plan: [{ per: 1 }, { per: 2 }, { per: 3 }], tag: _('Acelera', 'Speed up'), n: _('De lento a rápido', 'From slow to fast'), x: _('En la misma nota: un movimiento por pulso, luego dos y luego tres. Cambia solo la velocidad, no la anchura.', 'On the same note: one move per beat, then two, then three. Change only the speed, not the width.') },
+{ kind: 'vib', plan: [{ per: 2, off: 0 }, { per: 2, off: 1 }, { per: 2, off: 2 }, { per: 2, off: 3 }], tag: _('4 dedos', '4 fingers'), n: _('Dedo a dedo', 'Finger by finger'), x: _('Índice, corazón, anular y meñique en cuatro trastes seguidos. Un compás cada dedo, con dos movimientos por pulso. Todos tienen que sonar igual.', 'Index, middle, ring and little finger on four frets in a row. One bar each, two moves per beat. They should all sound the same.') }
+];
+const VIBHOW = { t: 'html', x: n2VibBlock(_) };
 return {
-level: 1, mod: 5, title: _('Técnicas de mano izquierda', 'Left-hand techniques'),
-intro: _('Estas cinco técnicas convierten una serie de notas en un riff con carácter. Elige una: tienes la explicación, un ejercicio, el vídeo y dos canciones donde escucharla.', 'These five techniques turn a bunch of notes into a riff with attitude. Pick one: you get the explanation, an exercise, the video and two songs where you can hear it.'),
+level: 1, mod: 5, title: _('Técnicas de mano izquierda', 'Left-hand techniques'), part: _('Técnica', 'Technique'), partsAria: _('Técnicas', 'Techniques'),
+intro: _('Estas técnicas son el secreto para que tus punteos empiecen a sonar a música. Se plantean varios ejemplos para que puedas practicarlos, pero te animo a que crees los tuyos propios y sientas cómo suenan por todo el mástil.', 'These techniques are the secret to making your lead lines start sounding like music. Here are a few examples to practise them with, but I encourage you to make up your own and feel how they sound all over the neck.'),
 entries: [{
-name: 'Hammer-on', bpm: 70,
+name: 'Hammer-on', bpm: 60,
 sub: _('Tocas una nota y dejas caer otro dedo en un traste más alto, sin volver a usar la púa. En la tab, 5h7: del traste 5 al 7.', 'You play one note, then drop another finger onto a higher fret without picking again. In tab, 5h7: from fret 5 to fret 7.'),
 blocks: [
-{ t: 'tab', title: _('5h7, dos veces', '5h7, twice'), per: 4, steps: [T([[2, 5]], '1'), soft(2, 7, 'h7', _('y', '&'), 'h'), T([[2, 5]], '2'), soft(2, 7, 'h7', _('y', '&'), 'h')], x: _('El segundo dedo cae con decisión, como un martillazo corto, y se queda apretando.', 'The second finger comes down firmly, like a quick hammer tap, and stays pressed.') },
+DRILL(HAMMER),
 SONGS([['Wish You Were Here · Pink Floyd', _('Escucha la introducción de guitarra acústica: muchas notas de paso salen sin púa.', 'Listen to the acoustic intro: lots of passing notes come out without the pick.')], ['Nothing Else Matters · Metallica', _('Fíjate en las líneas melódicas de la introducción.', 'Pay attention to the melodic lines in the intro.')]])
 ],
 tipT: TIPT, tipX: TIPX,
 practX: _('Los hammer-on tienen que sonar sólidos: que la segunda nota se oiga casi tanto como la primera. Prueba con los dedos 1-2, 1-3 y 1-4.', 'Hammer-ons need to sound solid: the second note should be almost as loud as the first. Try fingers 1-2, 1-3 and 1-4.')
 }, {
-name: 'Pull-off', bpm: 70,
-sub: _('Con los dos dedos pisando, tocas la nota alta y tiras del dedo hacia abajo para que suene la grave. En la tab, 7p5.', 'With both fingers down, you pick the high note and pull that finger off downwards so the lower note rings. In tab, 7p5.'),
+name: 'Pull-off', bpm: 60,
+sub: _('Con los dos dedos pisando, tocas la nota alta y tiras del dedo hacia abajo para que suene la grave. En la tab, 7p5. No levantes el dedo sin más: tira un poquito, como si pellizcaras la cuerda.', 'With both fingers down, you pick the high note and pull that finger off downwards so the lower note rings. In tab, 7p5. Don’t just lift the finger: flick it slightly, as if you were plucking the string.'),
 blocks: [
-{ t: 'tab', title: _('7p5, dos veces', '7p5, twice'), per: 4, steps: [T([[2, 7]], '1'), soft(2, 5, 'p5', _('y', '&'), 'p'), T([[2, 7]], '2'), soft(2, 5, 'p5', _('y', '&'), 'p')], x: _('No levantes el dedo sin más: tira un poquito hacia abajo, como si pellizcaras la cuerda.', 'Don’t just lift the finger: flick it slightly downwards, as if you were plucking the string.') },
-{ t: 'tab', title: _('Legato: una sola púa', 'Legato: one pick stroke'), per: 8, steps: [T([[3, 4]], '1', { d: 0.5 }), soft(3, 5, 'h5', _('y', '&'), 'h'), soft(3, 6, 'h6', '2', 'h'), soft(3, 7, 'h7', _('y', '&'), 'h'), soft(3, 6, 'p6', '3', 'p'), soft(3, 5, 'p5', _('y', '&'), 'p'), soft(3, 4, 'p4', '4', 'p')], x: _('Toca solo la primera nota con la púa y el resto con hammer-ons y pull-offs. Golpea fuerte con todos los dedos para que las notas suenen parejas.', 'Pick only the first note and play the rest with hammer-ons and pull-offs. Hit hard with every finger so the notes sound even.') },
+DRILL(PULL),
 SONGS([['Free Bird · Lynyrd Skynyrd', _('En los solos oirás ráfagas de notas ligadas.', 'In the solos you’ll hear bursts of slurred notes.')], ['Voodoo Child (Slight Return) · Jimi Hendrix', _('Un buen ejemplo de frases ligadas con mucho carácter.', 'A great example of slurred phrases with loads of character.')]])
 ],
 tipT: TIPT, tipX: TIPX,
 practX: _('Antes de tirar, comprueba que el dedo de abajo ya está pisando su traste.', 'Before you pull off, make sure the lower finger is already holding its fret.')
 }, {
-name: 'Slide', bpm: 75,
+name: 'Slide', bpm: 60,
 sub: _('Deslizas el dedo por la cuerda de un traste a otro sin levantarlo: / sube y \\ baja. En la tab, 5/7 y 7\\5. El secreto está en llegar al traste justo.', 'You slide your finger along the string from one fret to another without lifting it: / goes up and \\ comes down. In tab, 5/7 and 7\\5. The secret is landing on the right fret.'),
 blocks: [
-{ t: 'tab', title: _('Slide corto: de 5 a 7 y de 7 a 5', 'Short slide: 5 to 7 and 7 to 5'), per: 4, steps: [T([[3, 5, '5/7']], '1', { d: 2, fx: 'slide', up: 2, m: '/' }), T([[3, 7, '7\\5']], '3', { d: 2, fx: 'slide', up: -2, m: '\\' })] },
-{ t: 'tab', title: _('Slide largo: de 5 a 12', 'Long slide: 5 to 12'), per: 4, steps: [T([[3, 5, '5/12']], '1', { d: 2, fx: 'slide', up: 7, m: '/' }), T([[3, 12, '12\\5']], '3', { d: 2, fx: 'slide', up: -7, m: '\\' })], x: _('Mira el traste de llegada, no el de salida, y comprueba si has caído donde querías.', 'Watch the fret you’re heading to, not the one you’re leaving, and check you landed where you meant to.') },
+DRILL(SLIDES, { s: 3, f: 5 }),
 SONGS([['My Girl · The Temptations', _('El famoso riff del principio lleva un slide en la quinta cuerda.', 'The famous opening riff has a slide on the A string.')], ['Brown Eyed Girl · Van Morrison', _('Los adornos de la introducción se deslizan por el mástil.', 'The intro fills glide along the neck.')]])
 ],
 tipT: TIPT, tipX: TIPX,
 practX: _('Aprieta lo justo para que la nota no se apague por el camino.', 'Press just enough so the note doesn’t die on the way.')
 }, {
-name: 'Bend', bpm: 65,
-sub: _('Un bend empuja la cuerda hasta que suena la nota de un traste más agudo. Medio tono es 1 traste, un tono son 2 y tono y medio son 3. En la tab, 7b9 es pisar el 7 y empujar hasta que suene como el 9.', 'A bend pushes the string until it sounds the note of a higher fret. A half step is 1 fret, a whole step is 2 and a step and a half is 3. In tab, 7b9 is fret 7 pushed until it sounds like fret 9.'),
+name: 'Bendings', bpm: 60,
+sub: _('El bending consiste en empujar la cuerda hasta que suena la nota de un traste más agudo. Medio tono es 1 traste, un tono son 2 y tono y medio son 3. En la tab, 7b9 es pisar el 7 y empujar hasta que suene como el 9; con r (7b9r7) vuelves a la nota de partida.', 'Bending means pushing the string until it sounds the note of a higher fret. A half step is 1 fret, a whole step is 2 and a step and a half is 3. In tab, 7b9 is fret 7 pushed until it sounds like fret 9; with r (7b9r7) you bring it back to the starting note.'),
 blocks: [
 { t: 'list', title: _('Para que salga afinado', 'To bend in tune'), items: [_('Empuja con varios dedos a la vez, no solo con el que pisa la nota.', 'Push with several fingers at once, not just the one fretting the note.'), _('Sube despacio, aguanta la nota y baja con control.', 'Go up slowly, hold the note and come back down with control.'), _('Compara siempre con la nota objetivo tocada en su traste.', 'Always compare with the target note played on its own fret.')] },
-{ t: 'tab', title: _('Primero la nota objetivo', 'Target note first'), per: 4, steps: [T([[3, 9]], '1', { d: 1, m: _('meta', 'target') }), T([[3, 7, '7b9']], '2', { d: 1, fx: 'bend', up: 2, m: _('tono', 'full') }), T([[3, 7, '7b9r7']], '3', { d: 2, fx: 'bend', up: 2, rel: true, m: 'b + r' })], x: _('Con r (release) vuelves a la nota de partida: 7b9r7.', 'With r (release) you bring it back to the starting note: 7b9r7.') },
-{ t: 'tab', title: _('Medio tono, un tono y tono y medio', 'Half step, whole step, step and a half'), per: 3, steps: [T([[2, 8, '8b9']], '1', { d: 1, fx: 'bend', up: 1, m: '½' }), T([[2, 8, '8b10']], '2', { d: 1, fx: 'bend', up: 2, m: '1' }), T([[2, 8, '8b11']], '3', { d: 2, fx: 'bend', up: 3, m: '1½' })] },
+DRILL(BENDS, { s: 3, f: 7 }),
 SONGS([['Comfortably Numb (solo) · Pink Floyd', _('Bends largos y muy afinados: perfectos para entrenar el oído.', 'Long, dead-on bends: perfect for training your ear.')], ['Another Brick in the Wall (Part 2) · Pink Floyd', _('En el solo hay bends muy amplios. Escúchalos antes de intentarlos.', 'The solo has really wide bends. Listen before you try them.')]])
 ],
 tipT: TIPT, tipX: TIPX,
 practX: _('Usa el afinador de Herramientas para comprobar que llegas a la nota.', 'Use the tuner in Tools to check that you reach the note.')
 }, {
-name: 'Vibrato', bpm: 70,
+name: 'Vibrato', bpm: 60,
 sub: _('Después de tocar la nota, mueve la cuerda con el dedo y la muñeca para que el tono suba y baje un poquito. Alarga la nota y le da vida.', 'After playing the note, shake the string with your finger and wrist so the pitch wobbles up and down a little. It sustains the note and brings it to life.'),
 blocks: [
-{ t: 'tab', title: _('7~: suave y ancho', '7~: gentle and wide'), per: 4, steps: [T([[3, 7, '7~']], '1', { d: 2, vib: true, m: '~' }), T([[3, 7, '7~~']], '3', { d: 2, vib: 'wide', m: '~~~' })], x: _('Es un movimiento pequeño y regular, con el dedo ya apoyado y sin llegar a ser un bend.', 'It’s a small, even movement, with the finger already down and without turning into a bend.') },
+VIBHOW,
+DRILL(VIBS, { s: 3, f: 7 }),
 SONGS([['The Thrill Is Gone · B. B. King', _('Su vibrato es inconfundible: escucha cómo canta cada nota larga.', 'That vibrato is unmistakable: hear how every long note sings.')], ['Still Got the Blues · Gary Moore', _('Un vibrato ancho y muy expresivo en la melodía principal.', 'A wide, very expressive vibrato on the main melody.')]])
 ],
 tipT: TIPT, tipX: TIPX,
@@ -25228,19 +25443,21 @@ function pUnlock() {
 }
 ['touchend', 'pointerup', 'click'].forEach((t) => document.addEventListener(t, () => { if (!pAC || pAC.state !== 'running') pUnlock(); try { sampLoad(); } catch (e) {} }, true));
 // Karplus-Strong plucked string, rendered once per pitch and cached
-function pluckBuf(ac, midi) {
-  if (pBuf[midi]) return pBuf[midi];
+function pluckBuf(ac, midi, long) {
+  // long = a string that keeps ringing, for bends, slides and vibrato
+  const key = long ? 'L' + midi : midi;
+  if (pBuf[key]) return pBuf[key];
   const sr = ac.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
-  const N = Math.max(2, Math.round(sr / f)), len = Math.floor(sr * 1.8);
+  const N = Math.max(2, Math.round(sr / f)), len = Math.floor(sr * (long ? 7 : 1.8));
   const b = ac.createBuffer(1, len, sr), d = b.getChannelData(0), ring = new Float32Array(N);
   let prev = 0;
   for (let i = 0; i < N; i++) { prev = prev * 0.4 + (Math.random() * 2 - 1) * 0.6; ring[i] = prev; }
-  const rho = Math.pow(10, -3 / (1.6 * f));
+  const rho = Math.pow(10, -3 / ((long ? 6 : 1.6) * f));
   let p = 0;
   for (let i = 0; i < len; i++) { const q = (p + 1) % N, v = ring[p]; d[i] = v; ring[p] = rho * 0.5 * (v + ring[q]); p = q; }
   const fade = Math.floor(sr * 0.05);
   for (let i = 0; i < fade; i++) d[len - 1 - i] *= i / fade;
-  return (pBuf[midi] = b);
+  return (pBuf[key] = b);
 }
 // ---------- upright chord box (same drawing as "Entendiendo el mástil", with the note / degree names inside the dots) ----------
 // o = { start (first fret shown), n (rows), marks: [{ s: string 1 (high e) … 6, f, label, bg, bd, fg }], mutes: [string], barre: { f, s1, s2 } }
@@ -27092,6 +27309,62 @@ html body.stage #app #n2-root .n2-neck .n2-dot.rt-on text{fill:#0D0B0A}
 html body.stage #app #n2-root .n2-kb{fill:#1A1512;stroke:#6B5F57}
 html body.stage #app #n2-root .n2-pub{fill:#2A221E;stroke:#6B5F57}
 html body.stage #app #n2-root :is(.n2-pup,.n2-pus){fill:#CFC6BA}
+/* ===== 5.2 left-hand drills and vibrato ===== */
+.n2-drill{display:flex;flex-direction:column;gap:12px}
+.md-path.n2-path{grid-template-columns:repeat(3,minmax(0,1fr))}
+.n2-sum{margin:0;font:500 15px/22px 'Inter',system-ui,sans-serif;color:#F4EEE6}
+.n2-acts{display:flex;flex-wrap:wrap;gap:8px}
+.n2-pick{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-bottom:8px;border:1px solid #3A302A;border-radius:12px;background:#17110E}
+html body #app #n2-root .n2-pick svg{display:block;width:794px;max-width:none!important;height:212px}
+#n2-root .pk-ln{stroke:#6B5F57;stroke-width:1.2}
+#n2-root .pk-ln.nut{stroke:#F4EEE6;stroke-width:4}
+#n2-root .pk-in{fill:#3A302A}
+#n2-root .pk-t{font:600 13px 'Inter',system-ui,sans-serif;fill:#B9B0A6}
+#n2-root .pk-t.off{opacity:.35}
+#n2-root .pk-hit{fill:transparent;cursor:pointer;outline:none}
+#n2-root .pk-hit:focus-visible{stroke:#FFC400;stroke-width:2}
+#n2-root .pk-m{pointer-events:none}
+#n2-root .pk-m text{font:700 12px 'Inter',system-ui,sans-serif}
+#n2-root .pk-m.sel circle{fill:#FFC400}
+#n2-root .pk-m.sel text{fill:#0D0B0A}
+#n2-root .pk-m.goal circle{fill:#17110E;stroke:#E31B23;stroke-width:2.5}
+#n2-root .pk-m.goal text{fill:#F4EEE6}
+#n2-root .pk-m.rt-on circle{fill:#E31B23;stroke:#FFFFFF;stroke-width:2.5}
+#n2-root .pk-m.rt-on text{fill:#FFFFFF}
+#n2-root .n2-wave{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+#n2-root .wv-t{font:600 12.5px 'Inter',system-ui,sans-serif;fill:#B9B0A6}
+#n2-root .wv-ln{stroke:#4A3F38;stroke-width:1}
+#n2-root .wv-ln.goal{stroke:#E31B23;stroke-width:1.5;stroke-dasharray:5 4}
+#n2-root .wv-seg path{fill:none;stroke:#F4EEE6;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#n2-root .wv-seg.rt-on path{stroke:#FFC400;stroke-width:4.5}
+#n2-root .wv-seg.rt-on text{fill:#FFC400}
+.n2-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.n2-steps li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:10px;background:#2A221E;color:#F4EEE6}
+.n2-steps b{font:700 16px/22px 'Inter',system-ui,sans-serif}
+.n2-steps small{font:600 12px/16px 'Inter',system-ui,sans-serif;color:#B9B0A6}
+.n2-steps li.rt-on{background:#E31B23}
+.n2-steps li.rt-on small{color:#FFFFFF}
+.vb-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}
+.vb-ways figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.vb-ways figcaption{font:700 14px/18px 'Inter',system-ui,sans-serif;text-align:center}
+html body #app #n2-root .vb-ways figcaption.ok{color:#6EE7A0}
+html body #app #n2-root .vb-ways figcaption.no{color:#FF6B70}
+#n2-root .vb-way{display:block;width:100%;height:auto}
+#n2-root .vb-hand{display:block;width:100%;max-width:300px;height:auto;align-self:center}
+#n2-root .vb-wood{fill:#3B2517}
+#n2-root .vb-fret{stroke:#B9B0A6;stroke-width:3}
+#n2-root .vb-str{stroke:#E8DFD3;stroke-width:2;fill:none}
+#n2-root .vb-ghost{stroke:#E8DFD3;stroke-width:1.5;stroke-dasharray:4 4;fill:none;opacity:.75}
+#n2-root .vb-dot{fill:#E0AE86}
+#n2-root .vb-ok{fill:none;stroke:#FFC400;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#n2-root .vb-no{fill:none;stroke:#E31B23;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#n2-root .vb-turn{fill:none;stroke:#4CC9F0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#n2-root .vb-neck{fill:#8A5A36;stroke:#C79A72;stroke-width:1.5}
+#n2-root .vb-s{fill:#F4EEE6}
+#n2-root .vb-skin{fill:#D49C74}
+#n2-root .vb-finger{fill:none;stroke:#E0AE86;stroke-width:16;stroke-linecap:round}
+#n2-root .vb-thumb{fill:none;stroke:#B97F58;stroke-width:17;stroke-linecap:round}
+#n2-root .vb-t{font:600 13px 'Inter',system-ui,sans-serif;fill:#F4EEE6}
 /* ===== Conciertos ===== */
 @media (min-width:700px){html body.stage #app .stg-home .tk.tk-co{grid-column:1/-1}}
 html body.stage #app .cnc .cnc-info{display:flex;flex-direction:column;margin:0;padding:4px 16px;border:1px solid #332B26;border-radius:16px;background:#1A1513}
@@ -27152,8 +27425,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 dic 2026 · 18:10';
-  var BUILD_ID = '2026-12-01T18:10';
+  var BUILD = '1 dic 2026 · 18:38';
+  var BUILD_ID = '2026-12-01T18:38';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
