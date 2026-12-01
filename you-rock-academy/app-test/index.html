@@ -8576,8 +8576,8 @@ TPL['QueImprovisar'] = TPL.Relativo.replace('<div id="rl-root"', '<div id="qi-ro
 const BLUES_BARS = [['A', 'I'], ['D', 'IV'], ['A', 'I'], ['A', 'I'], ['D', 'IV'], ['D', 'IV'], ['A', 'I'], ['A', 'I'], ['E', 'V'], ['D', 'IV'], ['A', 'I'], ['E', 'V']];
 // chord shapes (frets of strings 6 → 1): open and barre versions
 const BLUES_SH = { A: [null, 0, 2, 2, 2, 0], D: [null, null, 0, 2, 3, 2], E: [0, 2, 2, 1, 0, 0], 'A-5': [5, 7, 7, 6, 5, 5], 'D-5': [null, 5, 7, 7, 7, 5], 'E-7': [null, 7, 9, 9, 9, 7] };
-// the teacher's 12-bar backing track in A: when the audio arrives, put its URL in src, its tempo in bpm and the second where bar 1 starts in offset
-const BLUES_BASE = { src: '', bpm: 80, offset: 0 };
+// the teacher's 12-bar backing track in A: filled in from sonidos/manifest.json (blues.m4a, or blues-90bpm.m4a if not at 80)
+const BLUES_BASE = { src: '', file: '', bpm: 80 };
 C["BluesImpro"] = (DCLogic) => {
   class Component extends DCLogic {
     constructor(props) {
@@ -8596,6 +8596,12 @@ C["BluesImpro"] = (DCLogic) => {
       if (!root) return;
       if (root._biStop) root._biStop();
       const es = this.state.lang === 'es';
+      if (!BLUES_BASE.src) sndManifest().then((m) => {
+        const f = m.blues;
+        if (!f || BLUES_BASE.src) return;
+        BLUES_BASE.file = f.file; BLUES_BASE.src = 'sonidos/' + f.file; BLUES_BASE.bpm = f.bpm || 80;
+        if (root.isConnected && !(root._bi && root._bi.playing)) this.paint();
+      });
       const T = es ? {
         iT: 'Tu primera improvisación', iX: 'Vamos a improvisar sobre un blues de 12 compases en La. Es el esqueleto de miles de canciones: tres acordes que se repiten en un orden fijo. Fíjate en el grado de cada acorde (I, IV y V): lo que cambia de un blues a otro es el tono, no el orden.',
         pT: 'La progresión · 12 compases', pX: 'Cada casilla es un compás. A – D – E son los acordes; I – IV – V, el grado que ocupan en el tono de La.',
@@ -8639,6 +8645,8 @@ C["BluesImpro"] = (DCLogic) => {
         + '<div class="pt-note"><b class="ea-h">' + T.sT + '</b><p class="pt-p">' + T.sX + '</p></div>'
         + '<h2 class="bt-h3" style="margin:4px 0 0">' + T.tT + '</h2><p class="pt-p">' + T.tX + '</p>' + truBlock(tr[0], 1, es) + truBlock(tr[1], 2, es)
         + '<div class="pt-card bi-reto"><h3 class="bt-h3" style="margin:0">' + T.rT + '</h3><p class="pt-p">' + T.rX + '</p><b class="ea-h">' + T.baseT + '</b>' + base + '<div class="bi-cks">' + checks + '</div><p class="bi-done" data-a="done"' + (ck.every(Boolean) ? '' : ' hidden') + '>✓ ' + T.done + '</p><p class="pt-p">' + T.rec + ' <a href="#/Grabacion" class="bi-link">' + T.recL + '</a></p></div>';
+      const au = root.querySelector('.bi-audio');
+      if (au) window.addEventListener('hashchange', () => au.pause(), { once: true });
       // ----- practise with the backing track: audio (the teacher's) or a provisional strummed base, and the bar that is sounding lights up -----
       const st = root._bi = { playing: false, tm: [], src: [] };
       const setBar = (i) => {
@@ -8649,20 +8657,22 @@ C["BluesImpro"] = (DCLogic) => {
       const stop = root._biStop = () => {
         yrCut(); st.playing = false; clearInterval(st.iv); clearTimeout(st.to); st.tm.forEach(clearTimeout); st.tm = [];
         st.src.forEach((s) => { try { s.stop(); } catch (e) {} }); st.src = [];
-        if (st.au) { try { st.au.pause(); } catch (e) {} }
+        st.run = (st.run || 0) + 1;
         setBar(-1);
         const b = root.querySelector('[data-a="prac"]'); if (b) b.textContent = '▶ ' + T.prac;
       };
       const startAudio = () => {
-        const au = st.au = st.au || new Audio(BLUES_BASE.src);
-        const barLen = 240 / BLUES_BASE.bpm;
-        au.currentTime = 0; au.play().catch(() => {});
-        st.iv = setInterval(() => {
-          if (!root.isConnected) return stop();
-          if (au.ended) return stop();
-          const p = (au.currentTime - BLUES_BASE.offset) / barLen;
-          setBar(p < 0 ? -1 : Math.floor(p) % 12);
-        }, 60);
+        const run = st.run, alive = () => st.playing && st.run === run && root.isConnected;
+        recFetch(BLUES_BASE.file).then((rec) => {
+          if (!alive()) return;
+          const ac = pAudio(), t0 = ac.currentTime + 0.1, barLen = 240 / BLUES_BASE.bpm;
+          st.src.push(recPlay(rec, t0));
+          st.iv = setInterval(() => {
+            const t = ac.currentTime - t0;
+            if (!root.isConnected || t >= rec.len) return stop();
+            setBar(t < 0 ? -1 : Math.floor(t / barLen) % 12);
+          }, 60);
+        }, () => { if (alive()) startSynth(); });
       };
       const startSynth = () => {
         const ac = pAudio(); if (!ac) return stop();
@@ -9651,34 +9661,34 @@ C["RiffsFamosos"] = (DCLogic) => {
 // each column of a riff: frets per string, index 0 = high e ... 5 = low E (null = not played); label on top
 const C5 = (s6, f) => (s6 ? [null, null, null, null, f + 2, f] : [null, null, null, f + 2, f, null]);
 const RIFFS = [
-{ song: 'Highway to Hell', artist: 'AC/DC', year: 1979, tag: ['Acordes abiertos', 'Open chords'], simple: true,
+{ id: 'highway-to-hell', song: 'Highway to Hell', artist: 'AC/DC', year: 1979, tag: ['Acordes abiertos', 'Open chords'], simple: true,
   cols: [['A', [0, 2, 2, 2, 0, null]], ['D/F#', [2, 3, 2, 0, null, 2]], ['G', [3, 3, 0, 0, 2, 3]], ['D/F#', [2, 3, 2, 0, null, 2]], ['A', [0, 2, 2, 2, 0, null]]],
   tip: ['Acordes abiertos con mucho ataque y silencios entre golpe y golpe: deja respirar el riff.', 'Open chords with a lot of attack and gaps between hits: let the riff breathe.'] },
-{ song: 'Smoke on the Water', artist: 'Deep Purple', year: 1972, tag: ['Cuartas en dos cuerdas', 'Fourths on two strings'],
+{ id: 'smoke-on-the-water', song: 'Smoke on the Water', artist: 'Deep Purple', year: 1972, tag: ['Cuartas en dos cuerdas', 'Fourths on two strings'],
   cols: [['', [null, null, 0, 0, null, null]], ['', [null, null, 3, 3, null, null]], ['', [null, null, 5, 5, null, null]], ['|', null], ['', [null, null, 0, 0, null, null]], ['', [null, null, 3, 3, null, null]], ['', [null, null, 6, 6, null, null]], ['', [null, null, 5, 5, null, null]], ['|', null], ['', [null, null, 0, 0, null, null]], ['', [null, null, 3, 3, null, null]], ['', [null, null, 5, 5, null, null]], ['', [null, null, 3, 3, null, null]], ['', [null, null, 0, 0, null, null]]],
   tip: ['Toca las cuerdas 4ª y 3ª a la vez, en el mismo traste, con un solo dedo o con los dedos 1 y 3.', 'Play the 4th and 3rd strings together on the same fret, with one finger or with fingers 1 and 3.'] },
-{ song: 'Seven Nation Army', artist: 'The White Stripes', year: 2003, tag: ['Notas sueltas', 'Single notes'],
+{ id: 'seven-nation-army', song: 'Seven Nation Army', artist: 'The White Stripes', year: 2003, tag: ['Notas sueltas', 'Single notes'],
   cols: [7, 7, 10, 7, 5, 3, 2].map((f) => ['', [null, null, null, null, f, null]]),
   tip: ['Todo en la 5ª cuerda. El original suena una octava más grave gracias a un pedal; en tu guitarra, tócalo así y sin miedo.', 'All on the 5th string. The original sounds an octave lower thanks to a pedal; on your guitar, play it like this and don’t hold back.'] },
-{ song: 'Smells Like Teen Spirit', artist: 'Nirvana', year: 1991, tag: ['Power chords', 'Power chords'],
+{ id: 'smells-like-teen-spirit', song: 'Smells Like Teen Spirit', artist: 'Nirvana', year: 1991, tag: ['Power chords', 'Power chords'],
   cols: [['F5', C5(true, 1)], ['B♭5', C5(false, 1)], ['A♭5', C5(true, 4)], ['D♭5', C5(false, 4)]],
   tip: ['Cuatro power chords que saltan entre la 6ª y la 5ª cuerda. Entre acorde y acorde se oyen golpes apagados.', 'Four power chords jumping between the 6th and 5th strings. Between chords you hear muted hits.'] },
-{ song: 'Back in Black', artist: 'AC/DC', year: 1980, tag: ['Power chord y acordes', 'Power chord and chords'], simple: true,
+{ id: 'back-in-black', song: 'Back in Black', artist: 'AC/DC', year: 1980, tag: ['Power chord y acordes', 'Power chord and chords'], simple: true,
   cols: [['E5', [null, null, null, null, 2, 0]], ['D', [2, 3, 2, 0, null, null]], ['A', [0, 2, 2, 2, 0, null]]],
   tip: ['El E5 se toca rítmico y apagado; el D y el A suenan cortos y secos, como respuestas.', 'The E5 is played rhythmically and muted; the D and A ring short and dry, like answers.'] },
-{ song: 'Iron Man', artist: 'Black Sabbath', year: 1970, tag: ['Power chords', 'Power chords'],
+{ id: 'iron-man', song: 'Iron Man', artist: 'Black Sabbath', year: 1970, tag: ['Power chords', 'Power chords'],
   cols: [['B5', C5(true, 7)], ['D5', C5(true, 10)], ['D5', C5(true, 10)], ['E5', C5(true, 12)], ['E5', C5(true, 12)], ['|', null], ['G5', C5(true, 15)], ['F#5', C5(true, 14)], ['G5', C5(true, 15)], ['F#5', C5(true, 14)], ['G5', C5(true, 15)], ['F#5', C5(true, 14)]],
   tip: ['Un único power chord que se desliza por la 6ª cuerda. Tócalo lento y pesado, sin prisas.', 'A single power chord sliding along the 6th string. Play it slow and heavy, no rush.'] },
-{ song: 'Sunshine of Your Love', artist: 'Cream', year: 1967, tag: ['Notas sueltas', 'Single notes'],
+{ id: 'sunshine-of-your-love', song: 'Sunshine of Your Love', artist: 'Cream', year: 1967, tag: ['Notas sueltas', 'Single notes'],
   cols: [5, 5, 3, 5].map((f) => ['', [null, null, null, null, f, null]]).concat([5, 4, 3].map((f) => ['', [null, null, null, null, null, f]]), [['', [null, null, null, null, 5, null]]]),
   tip: ['Re, Re, Do, Re, La, La♭, Sol, Re: baja por la 6ª cuerda y vuelve a la 5ª.', 'D, D, C, D, A, A♭, G, D: it walks down the 6th string and back to the 5th.'] },
-{ song: '(I Can’t Get No) Satisfaction', artist: 'The Rolling Stones', year: 1965, tag: ['Notas sueltas', 'Single notes'],
+{ id: 'satisfaction', song: '(I Can’t Get No) Satisfaction', artist: 'The Rolling Stones', year: 1965, tag: ['Notas sueltas', 'Single notes'],
   score: true, cols: [],
   tip: ['Tres notas en la 5ª cuerda (Si, Do#, Re). El original usa un pedal de fuzz, así que con distorsión te acercas mucho más.', 'Three notes on the 5th string (B, C#, D). The original uses a fuzz pedal, so add distortion and you’ll get much closer.'] },
-{ song: 'Wild Thing', artist: 'The Troggs', year: 1966, tag: ['Acordes abiertos', 'Open chords'], simple: true,
+{ id: 'wild-thing', song: 'Wild Thing', artist: 'The Troggs', year: 1966, tag: ['Acordes abiertos', 'Open chords'], simple: true,
   cols: [['A', [0, 2, 2, 2, 0, null]], ['D', [2, 3, 2, 0, null, null]], ['E', [0, 0, 1, 2, 2, 0]], ['D', [2, 3, 2, 0, null, null]]],
   tip: ['La, Re, Mi, Re: tres acordes abiertos que suben y bajan. Perfecto para empezar.', 'A, D, E, D: three open chords going up and down. A great one to start with.'] },
-{ song: 'You Really Got Me', artist: 'The Kinks', year: 1964, tag: ['Power chords', 'Power chords'],
+{ id: 'you-really-got-me', song: 'You Really Got Me', artist: 'The Kinks', year: 1964, tag: ['Power chords', 'Power chords'],
   cols: [['F5', C5(true, 1)], ['G5', C5(true, 3)], ['|', null], ['G5', C5(true, 3)], ['A5', C5(true, 5)]],
   tip: ['Dos power chords a un tono de distancia. Cuando el riff se repite, todo sube un tono.', 'Two power chords a whole step apart. When the riff repeats, everything moves up a whole step.'] }
 ];
@@ -9702,7 +9712,56 @@ this.setState({ lang: l });
 try { localStorage.setItem('guitar.lang', l); } catch (e) {}
 }
 resetBtns() { document.querySelectorAll('#rf-root .rt-play[data-stp]').forEach((b) => { b.textContent = b._lab || b.textContent; b.removeAttribute('data-stp'); }); }
-halt() { yrCut(); this.resetBtns(); (this._tm || []).forEach(clearTimeout); this._tm = []; (this._os || []).forEach((o) => { try { o.stop(); } catch (e) {} }); this._os = []; document.querySelectorAll('#rf-root .rf-on').forEach((e) => e.classList.remove('rf-on')); }
+halt() { this._run = (this._run || 0) + 1; yrCut(); this.resetBtns(); (this._tm || []).forEach(clearTimeout); this._tm = []; (this._os || []).forEach((o) => { try { o.stop(); } catch (e) {} }); this._os = []; document.querySelectorAll('#rf-root .rf-on').forEach((e) => e.classList.remove('rf-on')); }
+// Satisfaction has its real rhythm written down: sound(n, i, bar, at, len) is called for each note and the tab follows
+scorePass(card, ac, t0, e8, sound) {
+SAT_BARS.forEach((bar, bi) => bar.forEach((n, i) => {
+if (n.rest || n.tied) return;
+const at = t0 + (bi * 8 + n.p) * e8, len = (n.len + (n.tie ? SAT_BARS[bi + 1][0].len : 0)) * e8;
+if (sound) sound(n, i, bar, at, len);
+const el = card.querySelector('.rf-col[data-i="' + bi + '-' + i + '"]'), tied = n.tie ? card.querySelector('.rf-col[data-i="' + (bi + 1) + '-0"]') : null;
+const ms = (at - ac.currentTime) * 1000;
+this._tm.push(setTimeout(() => el && el.classList.add('rf-on'), ms));
+this._tm.push(setTimeout(() => el && el.classList.remove('rf-on'), ms + (n.tie ? e8 : len) * 950));
+if (tied) { this._tm.push(setTimeout(() => tied.classList.add('rf-on'), ms + e8 * 1000)); this._tm.push(setTimeout(() => tied.classList.remove('rf-on'), ms + len * 950)); }
+}));
+}
+// the recorded riff; the written rhythm (if any) lights up once for every pass the recording holds
+playRec(r, card, rec, bpm) {
+const ac = pAudio(); if (!ac) return;
+const t0 = ac.currentTime + 0.1;
+this._os.push(recPlay(rec, t0));
+if (r.score) {
+const e8 = 30 / (bpm || SAT_BPM), pass = 16 * e8, n = Math.max(1, Math.round(rec.len / pass));
+for (let k = 0; k < n; k++) this.scorePass(card, ac, t0 + k * pass, e8);
+}
+this._tm.push(setTimeout(() => this.resetBtns(), (rec.len + 0.2) * 1000));
+}
+// the app playing the tab note by note (while there is no recording)
+playSynth(r, card) {
+const ac = pAudio(); if (!ac) return;
+const OPEN = [64, 59, 55, 50, 45, 40];
+if (r.score) {
+const e8 = 30 / SAT_BPM;
+this.scorePass(card, ac, ac.currentTime + 0.1, e8, (n, i, bar, at, len) => {
+const pulled = i > 0 && bar[i - 1].pull;
+try { const so = pluck(45 + n.f, at, pulled ? 0.3 : 0.55); if (so) { so.stop(at + len * 0.96); this._os.push(so); } } catch (er) {}
+});
+this._tm.push(setTimeout(() => this.resetBtns(), (16 * e8 + 0.4) * 1000));
+return;
+}
+let at = ac.currentTime + 0.08;
+const step = r.cols.some((c) => c[0] && c[0] !== '|' && c[1].filter((f) => f != null).length > 2) ? 0.62 : 0.32;
+r.cols.forEach((c, i) => {
+if (c[0] === '|') { at += step * 0.6; return; }
+c[1].forEach((f, s) => { if (f != null) { try { const so = pluck(OPEN[s] + f, at + s * 0.012); if (so) this._os.push(so); } catch (er) {} } });
+const el = card.querySelector('.rf-col[data-i="' + i + '"]'), ms = (at - ac.currentTime) * 1000;
+this._tm.push(setTimeout(() => el && el.classList.add('rf-on'), ms));
+this._tm.push(setTimeout(() => el && el.classList.remove('rf-on'), ms + step * 900));
+at += step;
+});
+this._tm.push(setTimeout(() => this.resetBtns(), (at - ac.currentTime + 0.3) * 1000));
+}
 // six-line tab, strings e B G D A E from top to bottom
 tab(cols) {
 const W = 44 + cols.length * 30, y = (s) => 26 + s * 14;
@@ -9731,7 +9790,14 @@ const chipSt = (on) => 'padding:8px 14px;min-height:40px;border-radius:999px;fon
 root.innerHTML = '<div class="rf-chips" role="group" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">' + RIFFS.map((r, i) => '<button type="button" class="rf-chip" data-c="' + i + '" aria-pressed="' + (i === sel) + '" style="' + chipSt(i === sel) + '">' + r.song + '</button>').join('') + '</div>' + RIFFS.map((r, i) => '<div class="pt-card rf-card" data-r="' + i + '"' + (i === sel ? '' : ' style="display:none"') + '><div class="rt-top"><span class="rf-head"><span class="rf-num">' + (i + 1) + '</span><span><b>' + r.song + '</b><small>' + r.artist + ' · ' + r.year + '</small></span></span><button type="button" class="rt-play" data-p="' + i + '">▶ ' + T.listen + '</button></div>'
 + '<span class="rf-tag">' + r.tag[L] + (r.simple ? ' · ' + T.simple : '') + '</span>' + (r.score ? satScore(this._cfg.es) : this.tab(r.cols)) + '<p class="pt-p">' + r.tip[L] + '</p></div>').join('')
 + '<div class="pt-note"><p class="pt-p">' + T.note + '</p></div>';
-const OPEN = [64, 59, 55, 50, 45, 40];
+// cards that already have their recording say so
+sndManifest().then((m) => {
+if (!m.riffs || !root.isConnected) return;
+RIFFS.forEach((r, i) => {
+const tag = m.riffs[r.id] && root.querySelector('.rf-card[data-r="' + i + '"] .rf-tag');
+if (tag && !tag.querySelector('.rf-rec')) tag.insertAdjacentHTML('beforeend', '<span class="rf-rec"> · ' + (this._cfg.es ? 'guitarra real' : 'real guitar') + '</span>');
+});
+});
 root.onclick = (e) => {
 const ch = e.target.closest && e.target.closest('.rf-chip');
 if (ch) {
@@ -9748,34 +9814,14 @@ this.halt();
 b._lab = b.textContent; b.setAttribute('data-stp', '1'); b.textContent = '■ ' + (this._cfg.es ? 'Parar' : 'Stop');
 const r = RIFFS[+b.getAttribute('data-p')];
 const card = root.querySelector('[data-r="' + b.getAttribute('data-p') + '"]');
-const ac = pAudio(); if (!ac) return;
-if (r.score) {
-const e8 = 30 / SAT_BPM, t0 = ac.currentTime + 0.1;
-SAT_BARS.forEach((bar, bi) => bar.forEach((n, i) => {
-if (n.rest || n.tied) return;
-const at = t0 + (bi * 8 + n.p) * e8, len = (n.len + (n.tie ? SAT_BARS[bi + 1][0].len : 0)) * e8;
-const pulled = i > 0 && bar[i - 1].pull;
-try { const so = pluck(45 + n.f, at, pulled ? 0.3 : 0.55); if (so) { so.stop(at + len * 0.96); this._os.push(so); } } catch (er) {}
-const el = card.querySelector('.rf-col[data-i="' + bi + '-' + i + '"]'), tied = n.tie ? card.querySelector('.rf-col[data-i="' + (bi + 1) + '-0"]') : null;
-const ms = (at - ac.currentTime) * 1000;
-this._tm.push(setTimeout(() => el && el.classList.add('rf-on'), ms));
-this._tm.push(setTimeout(() => el && el.classList.remove('rf-on'), ms + (n.tie ? e8 : len) * 950));
-if (tied) { this._tm.push(setTimeout(() => tied.classList.add('rf-on'), ms + e8 * 1000)); this._tm.push(setTimeout(() => tied.classList.remove('rf-on'), ms + len * 950)); }
-}));
-this._tm.push(setTimeout(() => this.resetBtns(), (16 * e8 + 0.4) * 1000));
-return;
-}
-let at = ac.currentTime + 0.08, k = 0;
-const step = r.cols.some((c) => c[0] && c[0] !== '|' && c[1].filter((f) => f != null).length > 2) ? 0.62 : 0.32;
-r.cols.forEach((c, i) => {
-if (c[0] === '|') { at += step * 0.6; return; }
-c[1].forEach((f, s) => { if (f != null) { try { const so = pluck(OPEN[s] + f, at + s * 0.012); if (so) this._os.push(so); } catch (er) {} } });
-const el = card.querySelector('.rf-col[data-i="' + i + '"]'), ms = (at - ac.currentTime) * 1000;
-this._tm.push(setTimeout(() => el && el.classList.add('rf-on'), ms));
-this._tm.push(setTimeout(() => el && el.classList.remove('rf-on'), ms + step * 900));
-at += step; k++;
+if (!pAudio()) return;
+const run = this._run, alive = () => run === this._run && root.isConnected;
+const synth = () => { if (alive()) this.playSynth(r, card); };
+sndManifest().then((m) => {
+const f = m.riffs && m.riffs[r.id];
+if (!f || !alive()) return synth();
+return recFetch(f.file).then((rec) => { if (alive()) this.playRec(r, card, rec, f.bpm); }, synth);
 });
-this._tm.push(setTimeout(() => this.resetBtns(), (at - ac.currentTime + 0.3) * 1000));
 };
 }
 renderVals() {
@@ -9833,7 +9879,9 @@ const EJ_SONGS = [
   { t: 'Dreams', by: 'Fleetwood Mac', key: ['Do mayor', 'C major'], bars: [['F'], ['G']],
     tip: ['Dos acordes toda la canción: Fa y Sol, un compás cada uno.', 'Two chords all song long: F and G, one bar each.'] },
   { t: 'All Along the Watchtower', by: 'Bob Dylan', key: ['La menor (formas)', 'A minor shapes'], bars: [['Am', 'G'], ['F', 'G']],
-    tip: ['La misma vuelta de principio a fin. Para acercarte al tono original, pon la cejilla (el capo) en el traste 4.', 'The same loop from start to finish. To get close to the original key, put a capo on fret 4.'] }
+    tip: ['La misma vuelta de principio a fin. Para acercarte al tono original, pon la cejilla (el capo) en el traste 4.', 'The same loop from start to finish. To get close to the original key, put a capo on fret 4.'] },
+  { t: 'No puedo vivir sin ti', by: 'Los Ronaldos', key: ['Do mayor', 'C major'], bars: [['C'], ['C'], ['E'], ['E'], ['F'], ['F'], ['E'], ['G']],
+    tip: ['Un compás por casilla. El Fa va en su versión fácil, sin cejilla.', 'One bar per box. F is the easy version, no barre.'] }
 ];
 // power chords: root, fifth and octave
 const PW_SH = {
@@ -10407,10 +10455,10 @@ renderVals() {
 const lang = this.state.lang, es = lang === 'es';
 const T = es ? {
 langAria: 'Idioma', backAria: 'Volver a la ruta', title: 'Ejercicio 1: Cambios básicos', eyebrow: 'Módulo 3', cta: 'Volver a la ruta',
-intro: 'Tu primer ejercicio: canciones sencillas para que los dedos se acostumbren a cambiar de acorde y empieces a sentir el pulso de la música. Elige una canción de las 10 y escucha cómo evoluciona la progresión. El objetivo de este reto es conseguir cambiar a tempo, no te preocupes aún por el ritmo de la mano derecha: haz golpes hacia abajo y prueba con diferentes figuras rítmicas (Redonda, blanca, negra y corchea).'
+intro: 'Tu primer ejercicio: canciones sencillas para que los dedos se acostumbren a cambiar de acorde y empieces a sentir el pulso de la música. Elige una canción de las 11 y escucha cómo evoluciona la progresión. El objetivo de este reto es conseguir cambiar a tempo, no te preocupes aún por el ritmo de la mano derecha: haz golpes hacia abajo y prueba con diferentes figuras rítmicas (Redonda, blanca, negra y corchea).'
 } : {
 langAria: 'Language', backAria: 'Back to the path', title: 'Exercise 1: Basic changes', eyebrow: 'Module 3', cta: 'Back to the path',
-intro: 'Your first exercise: easy songs to get your fingers used to changing chords and to start feeling the pulse of the music. Pick one of the 10 songs and listen to how the progression moves. The goal of this challenge is to change in time; don’t worry about the right-hand rhythm yet: strum downwards and try different note values (whole, half, quarter and eighth notes).'
+intro: 'Your first exercise: easy songs to get your fingers used to changing chords and to start feeling the pulse of the music. Pick one of the 11 songs and listen to how the progression moves. The goal of this challenge is to change in time; don’t worry about the right-hand rhythm yet: strum downwards and try different note values (whole, half, quarter and eighth notes).'
 };
 setTimeout(() => this.paint(), 0);
 const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
@@ -25229,13 +25277,46 @@ function cbPaint(o, aria, self) {
 // anything else keeps the synthesised string, so the app works with 0, a few or all of the notes recorded
 const pSamp = {};
 let pSampState = 0;
+// sonidos/manifest.json: { notes: { midi: file }, riffs: { id: { file, bpm? } }, blues: { file, bpm? } }; asked for once
+var pManP = null;
+function sndManifest() {
+  if (!pManP) pManP = fetch('sonidos/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((m) => m || {}).catch(() => { pManP = null; return {}; });
+  return pManP;
+}
+// a whole recording (a riff or a backing track): downloaded and decoded once; the silence before the first note
+// is skipped and the level evened out, so a voice memo can be dropped in as it is
+var recBufs = {};
+function recFetch(file) {
+  if (!recBufs[file]) recBufs[file] = fetch('sonidos/' + file).then((r) => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+    .then((ab) => new Promise((ok, bad) => { const p = pAudio().decodeAudioData(ab, ok, bad); if (p && p.then) p.then(ok, bad); }))
+    .then(recMeasure).catch((e) => { delete recBufs[file]; throw e; });
+  return recBufs[file];
+}
+function recMeasure(buf) {
+  const ch = [];
+  for (let c = 0; c < buf.numberOfChannels; c++) ch.push(buf.getChannelData(c));
+  let peak = 0;
+  ch.forEach((d) => { for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; } });
+  const th = Math.max(0.01, peak * 0.12);
+  let first = buf.length;
+  ch.forEach((d) => { for (let i = 0; i < first; i++) if (Math.abs(d[i]) > th) { first = i; break; } });
+  const from = first < buf.length ? Math.max(0, first / buf.sampleRate - 0.01) : 0;
+  return { buf: buf, from: from, len: buf.duration - from, gain: peak ? Math.min(4, 0.75 / peak) : 1 };
+}
+function recPlay(rec, at) {
+  const ac = pAudio(), s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = rec.buf; g.gain.value = rec.gain;
+  s.connect(g); g.connect(ac.destination);
+  s.start(at, rec.from);
+  return s;
+}
 function sampLoad() {
   if (pSampState) return;
   const ac = pAudio(); if (!ac) return;
   pSampState = 1;
   try {
-    fetch('sonidos/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((m) => {
-      if (!m || !m.notes) return;
+    sndManifest().then((m) => {
+      if (!m.notes) { if (!pManP) pSampState = 0; return; }
       Object.keys(m.notes).forEach((k) => {
         fetch('sonidos/' + m.notes[k]).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => {
           if (!ab) return;
@@ -27071,8 +27152,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '30 nov 2026 · 19:38';
-  var BUILD_ID = '2026-11-30T19:38';
+  var BUILD = '1 dic 2026 · 18:10';
+  var BUILD_ID = '2026-12-01T18:10';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
