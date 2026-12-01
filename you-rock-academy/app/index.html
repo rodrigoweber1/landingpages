@@ -9951,7 +9951,7 @@ C["BluesImpro"] = (DCLogic) => {
         sT: 'Qué tocar', sX: 'Este es un ejercicio para hacer con la pentatónica menor de La, de momento, aunque existen otras opciones que se discutirán en los próximos pasos. Quédate en la posición 1, en el traste 5.',
         tT: 'Dos trucos para empezar', tX: 'De los trucos de improvisación, estos dos son los más básicos. Ponlos en práctica sobre el blues.',
         rT: 'Reto: tu primer solo de blues', rX: 'Grábate tocando 2 vueltas del blues (24 compases) con un solo que aplique la repetición y el silencio.',
-        baseT: 'La base de blues en La', baseS: 'La base llegará pronto. Cuando esté, podrás reproducirla desde aquí.',
+        baseT: 'La base de blues en La', baseS: 'La base llegará pronto. Cuando esté, podrás reproducirla desde aquí.', baseN: 'Dura 24 compases, es decir, las 2 vueltas del reto, a 80 BPM. Dale al play y toca encima.',
         ck: ['Reproduce la base y toca con la pentatónica menor de La, posición 1.', 'Usa una frase que se repita y deja silencios entre frases.', 'Grábate durante 2 vueltas completas (24 compases) y escúchate.'],
         rec: '¿Cómo grabarte? Lo tienes en el cuaderno de ejercicios.', recL: 'Ver «Grabación»', done: 'Reto completado'
       } : {
@@ -9963,7 +9963,7 @@ C["BluesImpro"] = (DCLogic) => {
         sT: 'What to play', sX: 'For now, this exercise is played with the A minor pentatonic, although there are other options that we will discuss in the next steps. Stay in position 1, at fret 5.',
         tT: 'Two tricks to start with', tX: 'Of all the improvisation tricks, these two are the most basic. Put them into practice over the blues.',
         rT: 'Challenge: your first blues solo', rX: 'Record yourself playing 2 choruses of the blues (24 bars) with a solo that applies repetition and silence.',
-        baseT: 'The blues backing track in A', baseS: 'The backing track is coming soon. When it is ready you will be able to play it from here.',
+        baseT: 'The blues backing track in A', baseS: 'The backing track is coming soon. When it is ready you will be able to play it from here.', baseN: 'It lasts 24 bars, which is the 2 choruses of the challenge, at 80 BPM. Press play and jam over it.',
         ck: ['Play the backing track and play along with the A minor pentatonic, position 1.', 'Use a phrase that repeats and leave silences between phrases.', 'Record 2 full choruses (24 bars) and listen back.'],
         rec: 'How to record yourself? It is in the exercise book.', recL: 'See “Recording”', done: 'Challenge completed'
       };
@@ -9984,7 +9984,7 @@ C["BluesImpro"] = (DCLogic) => {
         + '<button type="button" class="bi-tog" data-a="tog" aria-expanded="false">' + T.tog + ' ▾</button>' + chords + '</div>'
         + '<div class="pt-note"><b class="ea-h">' + T.sT + '</b><p class="pt-p">' + T.sX + '</p></div>'
         + '<h2 class="bt-h3" style="margin:4px 0 0">' + T.tT + '</h2><p class="pt-p">' + T.tX + '</p>' + truBlock(tr[0], 1, es) + truBlock(tr[1], 2, es)
-        + '<div class="pt-card bi-reto"><h3 class="bt-h3" style="margin:0">' + T.rT + '</h3><p class="pt-p">' + T.rX + '</p><b class="ea-h">' + T.baseT + '</b>' + base + '<div class="bi-cks">' + checks + '</div><p class="bi-done" data-a="done"' + (ck.every(Boolean) ? '' : ' hidden') + '>✓ ' + T.done + '</p><p class="pt-p">' + T.rec + ' <a href="#/Grabacion" class="bi-link">' + T.recL + '</a></p></div>';
+        + '<div class="pt-card bi-reto"><h3 class="bt-h3" style="margin:0">' + T.rT + '</h3><p class="pt-p">' + T.rX + '</p><b class="ea-h">' + T.baseT + '</b>' + base + (BLUES_BASE.src ? '<p class="pt-p">' + T.baseN + '</p>' : '') + '<div class="bi-cks">' + checks + '</div><p class="bi-done" data-a="done"' + (ck.every(Boolean) ? '' : ' hidden') + '>✓ ' + T.done + '</p><p class="pt-p">' + T.rec + ' <a href="#/Grabacion" class="bi-link">' + T.recL + '</a></p></div>';
       const au = root.querySelector('.bi-audio');
       if (au) window.addEventListener('hashchange', () => au.pause(), { once: true });
       // ----- practise with the backing track: audio (the teacher's) or a provisional strummed base, and the bar that is sounding lights up -----
@@ -18352,7 +18352,7 @@ const D = {
   ],
   "stepsTitle": "Cómo practicarlo",
   "steps": [
-   "Busca una base (backing track) de blues en tu tonalidad y toca los acordes de acompañamiento unas cuantas vueltas.",
+   "Usa la base de blues en La del curso (la tienes en «Tu primera improvisación: el Blues») o busca otra en tu tonalidad, y toca los acordes de acompañamiento unas cuantas vueltas.",
    "Toca la tónica sobre cada acorde, solo para oír cómo cambia.",
    "Improvisa con solo tres notas durante cuatro vueltas.",
    "Añade las notas objetivo al final de cada frase.",
@@ -18400,7 +18400,7 @@ const D = {
   ],
   "stepsTitle": "How to practice it",
   "steps": [
-   "Find a blues backing track in your key and play the accompanying chords for a few rounds.",
+   "Use the course’s blues backing track in A (it is in “Your first improvisation: the Blues”) or find another in your key, and play the accompanying chords for a few rounds.",
    "Play the root over each chord, just to hear how it changes.",
    "Improvise with only three notes for four rounds.",
    "Add the target notes at the end of each phrase.",
@@ -21671,7 +21671,7 @@ const D = {
   "practT": "Cómo practicarlo",
   "prac": [
    {
-    "text": "Usa una base de acordes o un metrónomo lento (por ejemplo, entre 60 y 80 BPM)."
+    "text": "Usa la base de blues del curso (está en «Tu primera improvisación: el Blues») o un metrónomo lento (por ejemplo, entre 60 y 80 BPM)."
    },
    {
     "text": "Empieza con la pentatónica menor y luego pásate a la menor natural."
@@ -21764,7 +21764,7 @@ const D = {
   "practT": "How to practice it",
   "prac": [
    {
-    "text": "Use a chord backing or a slow metronome (say, 60 to 80 BPM)."
+    "text": "Use the course’s blues backing track (it is in “Your first improvisation: the Blues”) or a slow metronome (say, 60 to 80 BPM)."
    },
    {
     "text": "Start with the minor pentatonic, then move on to natural minor."
@@ -28636,8 +28636,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 dic 2026 · 19:27';
-  var BUILD_ID = '2026-12-01T19:27';
+  var BUILD = '1 dic 2026 · 23:24';
+  var BUILD_ID = '2026-12-01T23:24';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
