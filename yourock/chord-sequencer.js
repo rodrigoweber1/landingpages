@@ -10,7 +10,7 @@
  *     seq.add({ root: 'C', q: 'maj' });     // añadir un acorde por código
  *   </script>
  *
- * Qué hace: hasta 8 acordes; cada uno con nota + tipo (21 tipos), diagrama de mástil con digitación,
+ * Qué hace: hasta 12 acordes; cada uno con nota + tipo (21 tipos), diagrama de mástil con digitación,
  * toque en el diagrama = cambiar de posición, arrastrar para reordenar, play/stop con metrónomo,
  * silenciar acordes, 2 o 4 tiempos por acorde, BPM (− / +, mantener pulsado = rápido).
  * Suena con cuerda pulsada sintetizada (Karplus-Strong), sin archivos de audio.
@@ -193,7 +193,7 @@
     pt: {
       title: 'Sequência de prática',
       intro: 'Toque num acorde acima e use o botão Sequência para montar sua progressão. Arraste para mudar a ordem e toque em play.',
-      empty: 'Ainda não há acordes. Toque em «Adicionar acorde».', emptyAdd: 'Ainda não há acordes. Toque num acorde acima e depois em «Sequência».', add: 'Adicionar acorde', full: 'Sequência cheia (8)',
+      empty: 'Ainda não há acordes. Toque em «Adicionar acorde».', emptyAdd: 'Ainda não há acordes. Toque num acorde acima e depois em «Sequência».', add: 'Adicionar acorde', full: 'Sequência cheia (12)',
       drag: 'Arraste para mudar a ordem', rem: 'Remover este acorde', root: 'Nota', type: 'Tipo',
       pos: 'Posição', cycle: 'Trocar de posição', fret: 'casa', open: 'Posição aberta', barre: 'Pestana na casa',
       none: 'Sem posições confortáveis', play: 'Tocar', stop: 'Parar', metro: 'Metrônomo', tempo: 'Velocidade',
@@ -203,7 +203,7 @@
     es: {
       title: 'Secuencia de práctica',
       intro: 'Toca un acorde de arriba y usa el botón Secuencia para montar tu progresión. Arrastra para cambiar el orden y pulsa play.',
-      empty: 'Todavía no hay acordes. Pulsa «Añadir acorde».', emptyAdd: 'Todavía no hay acordes. Toca un acorde de arriba y luego «Secuencia».', add: 'Añadir acorde', full: 'Secuencia llena (8)',
+      empty: 'Todavía no hay acordes. Pulsa «Añadir acorde».', emptyAdd: 'Todavía no hay acordes. Toca un acorde de arriba y luego «Secuencia».', add: 'Añadir acorde', full: 'Secuencia llena (12)',
       drag: 'Arrastra para cambiar el orden', rem: 'Quitar este acorde', root: 'Nota', type: 'Tipo',
       pos: 'Posición', cycle: 'Cambiar de posición', fret: 'traste', open: 'Posición abierta', barre: 'Cejilla en el traste',
       none: 'Sin posiciones cómodas', play: 'Reproducir', stop: 'Parar', metro: 'Metrónomo', tempo: 'Velocidad',
@@ -213,7 +213,7 @@
     en: {
       title: 'Practice sequence',
       intro: 'Tap a chord above and use the Sequence button to build your progression. Drag to reorder and hit play.',
-      empty: 'No chords yet. Tap “Add chord”.', emptyAdd: 'No chords yet. Tap a chord above, then “Sequence”.', add: 'Add chord', full: 'Sequence full (8)',
+      empty: 'No chords yet. Tap “Add chord”.', emptyAdd: 'No chords yet. Tap a chord above, then “Sequence”.', add: 'Add chord', full: 'Sequence full (12)',
       drag: 'Drag to change the order', rem: 'Remove this chord', root: 'Note', type: 'Type',
       pos: 'Position', cycle: 'Change position', fret: 'fret', open: 'Open position', barre: 'Barre at fret',
       none: 'No comfortable shapes', play: 'Play', stop: 'Stop', metro: 'Metronome', tempo: 'Speed',
@@ -296,6 +296,11 @@
     '.cs-tb{flex:0 0 auto;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--bg3);font-size:22px;line-height:1;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
     '.cs-bpm{display:flex;flex-direction:column;align-items:center;min-width:48px}.cs-rb.cs-bt{width:auto;min-width:46px;padding:0 6px;flex-direction:column;gap:0}.cs-rb.cs-bt b{font-size:18px;line-height:20px;color:var(--tx,inherit)}.cs-rb.cs-bt small{font-size:11px;line-height:12px;font-weight:700;letter-spacing:.04em}' +
     '.cs-bpm b{font-size:22px;line-height:24px}.cs-bpm small{font-size:12px;line-height:14px;font-weight:700;letter-spacing:.06em;color:var(--mut)}' +
+    // os números 10 a 12 e o nome do acorde precisam caber na mesma linha das telas estreitas
+    '.cs-drag,.cs-drag svg,.cs-x{flex:none}.cs-drag{white-space:nowrap}.cs-nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
+    '@media(max-width:759px){.cs-drag{gap:2px;padding:0 5px}.cs-x{width:28px}}' +
+    '@media(max-width:384px){.cs-drag{padding:0 6px}.cs-drag svg{display:none}}' +
+    '@media(max-width:359px){.cs-drag{font-size:12px}.cs-x{width:22px}.cs-nm{font-size:13px}}' +
     '@media(max-width:389px){.cs-dock{flex-wrap:wrap;width:fit-content;gap:4px;border-radius:30px}.cs-row+.cs-row{padding-left:0;border-left:0}}';
   function injectCss() {
     if (document.getElementById('cs-css')) return;
@@ -305,9 +310,8 @@
   /* =====================================================================
    * 6. COMPONENTE
    * ===================================================================== */
-  // limite de acordes na sequência: 12 no computador e 9 no celular (o que está salvo é lido até 12)
+  // limite de acordes na sequência, em qualquer tela (o que está salvo também é lido até aqui)
   var MAX = 12;
-  function maxNow() { return window.matchMedia && window.matchMedia('(max-width:759px)').matches ? 9 : MAX; }
   // posição escolhida fora do sequenciador: { frets:[6] (0 = corda 6, -1 = não toca), barre:{fret,from,to} }
   function customFrom(c) {
     if (!c || !Array.isArray(c.frets) || c.frets.length !== 6) return null;
@@ -395,7 +399,7 @@
         h += '<div class="cs-grid">' + S.sl.map(function (x, i) { return slot(i); }).join('') + '</div>';
         h += dock();
       }
-      if (opts.addButton !== false) h += '<button type="button" class="cs-add" data-a="add">+ ' + esc(S.sl.length >= maxNow() ? t.full : t.add) + '</button>';
+      if (opts.addButton !== false) h += '<button type="button" class="cs-add" data-a="add">+ ' + esc(S.sl.length >= MAX ? t.full : t.add) + '</button>';
       host.innerHTML = h;
     }
     function refresh(i) { var d = host.querySelector('.cs-slot[data-i="' + i + '"] .cs-d'); if (d) d.innerHTML = diagram(i); }
@@ -446,9 +450,19 @@
     }
     function flush() {
       if (!hq.length) return;
-      var now = performance.now(), ch = false;
-      while (hq.length && hq[0].w <= now + 10) { var x = hq.shift(); if (S.run && x.ci < S.sl.length && S.cur !== x.ci) { S.cur = x.ci; ch = true; } }
+      var now = performance.now(), ch = false, bar = false;
+      while (hq.length && hq[0].w <= now + 10) { var x = hq.shift(); if (S.run && x.ci < S.sl.length) { bar = true; if (S.cur !== x.ci) { S.cur = x.ci; ch = true; } } }
       if (ch) hl();
+      if (bar) follow();
+    }
+    // com várias fileiras de acordes, a tela acompanha o que está tocando
+    function follow() {
+      var g = host.querySelector('.cs-grid'), el = host.querySelector('.cs-slot[data-i="' + S.cur + '"]'), dk = host.querySelector('.cs-dock');
+      if (!g || !el || !dk || !g.getClientRects().length) return;
+      var gr = g.getBoundingClientRect(); if (gr.bottom < 0 || gr.top > window.innerHeight) return;   // quem rolou para outra parte da tela não é puxado de volta
+      var hd = document.querySelector('header'), top = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0, r = el.getBoundingClientRect(), bot = Math.min(window.innerHeight, dk.getBoundingClientRect().top);
+      var dy = r.bottom > bot - 6 ? Math.min(r.bottom - bot + 6, r.top - top - 6) : r.top < top + 6 ? r.top - top - 6 : 0;
+      if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     function startClock() {
       var ac = audio(); if (!ac) return false;
@@ -528,7 +542,7 @@
     var api = {
       /** añade un acorde: { root: 'C' | 'F#' | 'Bb' | 'Do' | 'Sol'… , q: 'maj'|'min'|'d7'|…, pos: 0 } → false si está llena o no se entiende */
       add: function (c) {
-        if (S.sl.length >= maxNow()) return false;
+        if (S.sl.length >= MAX) return false;
         var r = rootIndex(c && c.root);
         if (r < 0 || !Q[c && c.q || 'maj']) return false;
         S.sl.push({ r: r, q: c.q || 'maj', v: Math.max(0, (c.pos | 0)), cv: customFrom(c) });
@@ -538,8 +552,8 @@
       clear: function () { S.sl = []; S.cur = 0; stop(true); save(); paint(); },
       play: function () { if (!S.run && S.sl.length && startClock()) { S.run = true; hq = []; bt = S.cur * S.beats; sched(); paint(); } },
       stop: function () { stop(); },
-      /** { n: acordes na sequência, max: quantos cabem nesta tela } */
-      size: function () { return { n: S.sl.length, max: maxNow() }; },
+      /** { n: acordes na sequência, max: limite } */
+      size: function () { return { n: S.sl.length, max: MAX }; },
       setBpm: function (v) { setBpm(v); },
       setLang: function (l) { lang = D[l] ? l : 'pt'; paint(); },
       redraw: function () { paint(); },
