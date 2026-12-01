@@ -1127,11 +1127,38 @@ body.dark .ls-sg[aria-pressed="true"]{color:#FFFFFF}
 .cg-staff .cg-n[data-on="true"] .pt-ink{fill:#E31B23}
 .cg-staff .cg-n[data-on="true"] :is(.cg-x,.cg-stem){stroke:#E31B23}
 .cg-staff .cg-n[data-on="true"] .cg-lab{fill:#E31B23;font-weight:700}
-.sm-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.sm-bars .cp-mc{padding:8px 10px;text-align:left;cursor:default}
-.sm-bars .cp-mc small{display:block;font-size:12px;opacity:.7}
-.sm-bars .cp-mc b{font-size:16px}
 .sm-ch{cursor:pointer}
+/* ===== bar chart lead sheet (Something) ===== */
+.lc{display:flex;flex-direction:column;gap:12px;min-width:0;font-family:'Inter',system-ui,sans-serif;color:#F4EEE6}
+.lc-card{display:flex;flex-direction:column;gap:12px;padding:12px;border:1.5px solid #3A302A;border-radius:16px;background:#17120F}
+.lc-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+html body #app .lc .lc-sh :is(h3,h4){margin:0;font-family:'Inter',system-ui,sans-serif!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.06em;color:#F4EEE6}
+html body #app .lc .lc-sh h3{font-size:17px!important;line-height:22px!important}
+html body #app .lc .lc-sh h4{font-size:14px!important;line-height:20px!important;color:#FFC400}
+.lc-sh span{font-size:12px;line-height:18px;color:#A3978A}
+html body #app .lc p:is(.lc-key,.lc-foot){margin:0;font-size:13px!important;line-height:19px!important;color:#CFC5B8!important}
+html body #app .lc p.lc-foot{font-size:12px!important;color:#A3978A!important}
+.lc-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+html body #app .lc button.lc-ch{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-width:0;min-height:0;margin:0;padding:4px 1px;border:1.5px solid transparent!important;border-radius:10px!important;background:#221B17!important;box-shadow:none!important;color:#F4EEE6!important;cursor:pointer}
+html body #app .lc button.lc-ch[data-on="true"]{border-color:#E31B23!important;background:#3A1E20!important}
+.lc-ch b{font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
+html body #app .lc .lc-ch svg{width:100%!important;max-width:68px!important;min-width:0!important;height:auto!important;margin:0 auto}
+.lc-nav{display:flex;flex-wrap:wrap;gap:6px}
+html body #app .lc .lc-nav button{min-width:0;min-height:36px;margin:0;padding:0 12px;border:1.5px solid #3A302A!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#F4EEE6!important;font:600 13px/18px 'Inter',system-ui,sans-serif!important;cursor:pointer}
+.lc-sec{display:flex;flex-direction:column;gap:6px;scroll-margin-top:130px}
+.lc-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html body #app .lc .lc-bar{box-sizing:border-box;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:48px;margin:0!important;padding:6px 0!important;border:0!important;border-left:3px solid #8A8076!important;border-radius:4px 10px 10px 4px!important;background:#221B17!important;box-shadow:none!important}
+html body #app .lc .lc-bar.lc-obl{border-left-color:#FFC400!important;background:#2E2510!important}
+.lc-cs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lc-cs b{padding-left:4px;font-size:14px;line-height:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+html body #app .lc svg.lc-rh{display:block;width:100%!important;max-width:240px!important;min-width:0!important;height:auto!important;margin:0;color:#F4EEE6;overflow:visible}
+.lc-cs+.lc-rh{margin-top:2px}
+.lc-rh text{font:700 11.5px 'Inter',system-ui,sans-serif;fill:#FFC400}
+.lc-tags{display:flex;flex-wrap:wrap;gap:4px;padding:2px 5px 0}
+.lc-tags i{padding:1px 7px;border:1px solid #6B5E54;border-radius:999px;font:600 12px/16px 'Inter',system-ui,sans-serif;font-style:normal;color:#CFC5B8;white-space:nowrap}
+.lc-tags i.lc-t1{border-color:#FFC400;background:#FFC400;color:#1A1200}
+.lc-tags i.lc-t3{border-color:#FF6B70;color:#FF8A8E}
+@media (min-width:700px){.lc-map{grid-template-columns:repeat(10,minmax(0,1fr))}.lc-bars{grid-template-columns:repeat(4,minmax(0,1fr))}.lc-cs b{font-size:16px}}
 .sm-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .sm-map .sm-ch{padding:6px 4px;align-items:center;min-width:0}
 .sm-map .sm-ch b{font-size:14px;line-height:18px;text-align:center}
@@ -9513,16 +9540,83 @@ function leadSong(n) {
   TPL['Lead' + n] = TPL.LeadCeleb.split('Can5.dc.html').join('Can' + n + '.dc.html');
 });
 // ===== fin lead sheets del repertorio =====
-// ===== Something (The Beatles) · módulo 7, paso 2: progresión de acordes y diagramas =====
-// frets of strings 6 → 1 (null = muted)
+// ===== Something (The Beatles) · lead sheet (compases, ritmos, sin letra) y diagramas =====
+// ----- bar chart: the school’s lead sheet format -----
+// One box per bar. A bar is 'C' (the whole bar) or 'F:2 Eb:1> G/D:1>' → chord:beats, '>' = accent.
+// As an object: { s: '…', obl: true (band stop), bass: true (bass line moves), lick: 1,
+//   walk: { n: 1, len: [3, 3, …] sixteenths, notes: ['A', …] } }. A section: { id, es, en, like: [es, en], bars }.
+function lcParse(s) { return s.split(' ').map((k) => { const m = /^([^:>]+)(?::(\d))?(>?)$/.exec(k); return { c: m[1], n: m[2] ? +m[2] : 4, acc: !!m[3] }; }); }
+const lcName = (c) => cpChord(c).replace(/#/g, '♯');
+// the rhythm of a bar in real figures, over one line; x follows the beats
+function lcRhythm(list, names, aria) {
+  const S = 7, Y = (s) => 30 - ((s - 4) * S) / 2, X = (at) => at * 10 + 10;
+  const ev = (q) => ({ d: q.len >= 16 ? 1 : q.len >= 8 ? 2 : q.len >= 4 ? 4 : 8, dot: q.len === 12 || q.len === 6 || q.len === 3, rest: false, p: [{ s: 4, a: '' }] });
+  let at = 0;
+  const all = list.map((q) => { const o = { at, e: ev(q), acc: q.acc }; at += q.len; return o; });
+  // two plain eighths in the same beat share a beam
+  const pair = [];
+  all.forEach((o, i) => { const z = all[i + 1]; if (z && o.e.d === 8 && z.e.d === 8 && !o.e.dot && !z.e.dot && Math.floor(o.at / 4) === Math.floor(z.at / 4)) pair.push(i, i + 1); });
+  let h = '<line x1="0" y1="30" x2="160" y2="30" stroke="#5A4E45" stroke-width="1"/>';
+  all.forEach((o, i) => {
+    if (pair.indexOf(i) < 0) h += pizNote(o.e, X(o.at), S, Y, 'up');
+    if (o.acc) h += '<path d="M' + (X(o.at) - 5) + ' 38l11 3.5l-11 3.5" fill="none" stroke="#FFC400" stroke-width="2"/>';
+  });
+  // the beam goes above, so the note names below stay clear
+  const tip = Y(4) - 3.4 * S;
+  for (let k = 0; k < pair.length; k += 2) {
+    const two = [all[pair[k]], all[pair[k + 1]]], x = two.map((o) => pizStemX(X(o.at), S, 8, 'up'));
+    two.forEach((o) => { h += pizNote(o.e, X(o.at), S, Y, 'up', tip); });
+    h += '<rect x="' + pizF(x[0] - 0.45) + '" y="' + pizF(tip) + '" width="' + pizF(x[1] - x[0] + 0.9) + '" height="' + pizF(0.5 * S) + '" fill="currentColor"/>';
+  }
+  if (names) h += all.map((o, i) => '<text x="' + (X(o.at) + 1) + '" y="48" text-anchor="middle">' + names[i] + '</text>').join('');
+  return '<svg class="lc-rh" viewBox="0 0 160 ' + (names ? 52 : 48) + '" data-fit="1" data-nk="" role="img" aria-label="' + aria + '">' + h + '</svg>';
+}
+function lcBar(bar, es) {
+  const B = typeof bar === 'string' ? { s: bar } : bar, list = lcParse(B.s);
+  let h = '<div class="lc-bar' + (B.obl ? ' lc-obl' : '') + '"><div class="lc-cs">' + list.map((q) => '<b style="grid-column:span ' + q.n + '">' + lcName(q.c) + '</b>').join('') + '</div>';
+  const fig = (len) => ({ 16: es ? 'redonda' : 'whole', 8: es ? 'blanca' : 'half', 4: es ? 'negra' : 'quarter', 3: es ? 'corchea con puntillo' : 'dotted eighth', 2: es ? 'corchea' : 'eighth' }[len] || '');
+  if (B.walk) {
+    const w = B.walk.len.map((len) => ({ len }));
+    h += lcRhythm(w, B.walk.notes, 'Walkdown ' + B.walk.n + ': ' + B.walk.len.map((len, i) => B.walk.notes[i] + ' ' + fig(len)).join(', '));
+  } else if (list.length > 1) {
+    const r = list.map((q) => ({ len: q.n * 4, acc: q.acc }));
+    h += lcRhythm(r, null, (es ? 'Ritmo: ' : 'Rhythm: ') + r.map((q) => fig(q.len) + (q.acc ? (es ? ' con acento' : ' accented') : '')).join(', '));
+  }
+  const tags = (B.obl ? '<i class="lc-t1">' + (es ? 'Obligado' : 'Band stop') + '</i>' : '')
+    + (B.bass ? '<i class="lc-t2">' + (es ? 'Bajo · 3 y 4' : 'Bass · 3 & 4') + '</i>' : '')
+    + (B.walk ? '<i class="lc-t3">Walkdown ' + B.walk.n + '</i>' : '')
+    + (B.lick ? '<i class="lc-t3">Lick ' + B.lick + '</i>' : '');
+  return h + (tags ? '<div class="lc-tags">' + tags + '</div>' : '') + '</div>';
+}
+function lcChart(parts, es) {
+  const li = es ? 0 : 1;
+  return '<div class="lc-nav" role="group" aria-label="' + (es ? 'Ir a una parte' : 'Jump to a section') + '">' + parts.map((P) => '<button type="button" data-go="' + P.id + '">' + (es ? P.es : P.en) + '</button>').join('') + '</div>'
+    + parts.map((P) => '<section class="lc-sec" id="lc-' + P.id + '"><div class="lc-sh"><h4>' + (es ? P.es : P.en) + '</h4><span>' + P.bars.length + ' ' + (es ? (P.bars.length > 1 ? 'compases' : 'compás') : (P.bars.length > 1 ? 'bars' : 'bar')) + (P.like ? ' · ' + P.like[li] : '') + '</span></div><div class="lc-bars">' + P.bars.map((b) => lcBar(b, es)).join('') + '</div></section>').join('');
+}
+
+// ----- Something -----
+// frets of strings 6 → 1 (null = muted), in order of appearance
 const SM_SH = {
-  C: [null, 3, 2, 0, 1, 0], Cmaj7: [null, 3, 2, 0, 0, 0], C7: [null, 3, 2, 3, 1, 0], F: [1, 3, 3, 2, 1, 1], D7: [null, null, 0, 2, 1, 2], G: [3, 2, 0, 0, 0, 3],
-  Am: [null, 0, 2, 2, 1, 0], 'Am(maj7)': [null, 0, 2, 1, 1, 0], Am7: [null, 0, 2, 0, 1, 0], Eb: [null, 6, 8, 8, 8, 6], 'G/D': [null, 5, 5, 4, 3, 3],
-  A: [null, 0, 2, 2, 2, 0], 'C#m/G#': [4, null, 6, 6, 5, 4], 'F#m': [2, 4, 4, 2, 2, 2], 'A/E': [0, 0, 2, 2, 2, 0], D: [null, null, 0, 2, 3, 2]
+  F: [1, 3, 3, 2, 1, 1], Eb: [null, 6, 8, 8, 8, 6], 'G/D': [null, 5, 5, 4, 3, 3], C: [null, 3, 2, 0, 1, 0], Cmaj7: [null, 3, 2, 0, 0, 0], C7: [null, 3, 2, 3, 1, 0], 'F/E': [null, null, 2, 2, 1, 1],
+  D7: [null, null, 0, 2, 1, 2], G: [3, 2, 0, 0, 0, 3], 'G/A': [null, 0, 0, 0, 0, 3], 'G7/B': [null, 2, 0, 0, 0, 1], Am: [null, 0, 2, 2, 1, 0], Ammaj7: [null, 0, 2, 1, 1, 0], Am7: [null, 0, 2, 0, 1, 0], D9: [null, 5, 4, 5, 5, null],
+  A: [null, 0, 2, 2, 2, 0], 'C#m/G#': [4, null, 6, 6, 5, 4], 'F#m7': [2, 4, 2, 2, 2, 2], 'A/E': [0, 0, 2, 2, 2, 0], D: [null, null, 0, 2, 3, 2]
 };
-// each bar is a list of chords
-const SM_VERSE = [['C'], ['Cmaj7'], ['C7'], ['F'], ['D7'], ['G'], ['Am', 'Am(maj7)'], ['Am7', 'D7'], ['F', 'Eb', 'G/D']];
-const SM_BRIDGE = [['A', 'C#m/G#'], ['F#m', 'A/E'], ['D', 'G'], ['A'], ['A', 'C#m/G#'], ['F#m', 'A/E'], ['D', 'G'], ['A']];
+const SM_OBL = { s: 'F:2 Eb:1> G/D:1>', obl: true };
+const SM_OBL1 = Object.assign({ lick: 1 }, SM_OBL);
+// the eight bars every verse shares
+const SM_V = ['C', 'Cmaj7', 'C7', { s: 'F:2 F:1 F/E:1', bass: true }, 'D7', { s: 'G:2 G/A:1 G7/B:1', bass: true }, 'Am:2 Ammaj7:2', 'Am7:2 D9:2'];
+const SM_LEN = [3, 3, 3, 3, 2, 2];
+const SM_HALF = (end, n, notes) => ['A:2 C#m/G#:2', 'F#m7:2 A/E:2', 'D:2 G:2', { s: end, walk: { n, len: SM_LEN, notes } }];
+const SM_SAME = ['igual que la estrofa 1', 'same as verse 1'];
+const SM_CHART = [
+  { id: 'intro', es: 'Intro', en: 'Intro', bars: [SM_OBL1] },
+  { id: 'v1', es: 'Estrofa 1', en: 'Verse 1', bars: SM_V.concat([SM_OBL1]) },
+  { id: 'v2', es: 'Estrofa 2', en: 'Verse 2', like: SM_SAME, bars: SM_V.concat([SM_OBL, { s: 'A', lick: 2 }]) },
+  { id: 'mid', es: 'Puente', en: 'Middle 8', bars: SM_HALF('A', 1, ['A', 'G♯', 'G', 'F♯', 'F', 'E']).concat(SM_HALF('C', 2, ['C', 'B', 'B♭', 'A', 'A♭', 'G'])) },
+  { id: 'solo', es: 'Solo', en: 'Solo', like: SM_SAME, bars: SM_V.concat([SM_OBL1]) },
+  { id: 'v4', es: 'Estrofa 4', en: 'Verse 4', like: SM_SAME, bars: SM_V },
+  { id: 'out', es: 'Outro', en: 'Outro', like: ['como la intro', 'like the intro'], bars: [SM_OBL, { s: 'A', lick: 2 }, SM_OBL, { s: 'C', lick: 1 }] }
+];
 C["Something"] = (DCLogic) => {
   class Component extends DCLogic {
     constructor(props) {
@@ -9541,38 +9635,26 @@ C["Something"] = (DCLogic) => {
       if (!root) return;
       const es = this.state.lang === 'es';
       const T = es ? {
-        card: 'Una de las canciones más versionadas de los Beatles, escrita por George Harrison. Aquí tienes, de momento, los acordes y su orden; la partitura y el ritmo llegarán más adelante.',
-        meta: [['Artista', 'The Beatles'], ['Álbum', 'Abbey Road · 1969'], ['Tonalidad', 'Do mayor (el puente, en La mayor)']],
-        chT: 'Los acordes', chX: 'Toca un diagrama para oír el acorde.',
-        vT: 'La estrofa · 9 compases', vX: 'Empieza con una bajada cromática: Do – Do maj7 – Do7, donde una nota va bajando un semitono por compás (Do, Si, Si♭). La segunda mitad hace lo mismo sobre La menor (Am – Am maj7 – Am7: La, Sol♯, Sol), y el compás 9 es el riff de la introducción.',
-        iT: 'Introducción', iX: 'Un compás: Fa (2 tiempos), Mi♭ (1) y Sol/Re (1). Es el riff deslizante de la canción; en el disco se toca como una frase de notas sueltas, que veremos más adelante.',
-        bT: 'El puente · 8 compases', bX: 'El puente se va a La mayor. Fíjate en la mitad de cada compás con dos acordes: se cambia a mitad de compás. El último compás es una bajada cromática (La – Sol♯ – Sol – Fa♯ – Fa – Mi); la segunda vez baja hasta Do (Do – Si – La – Sol – Mi – Re) y entra la estrofa.',
-        bar: 'Compás', note: 'Las fuentes no coinciden al 100 % en algún compás (por ejemplo, el Re de la estrofa puede ser Re o Re7). Compara con tu oído y con la versión de tu profesor.', hear: 'Escuchar el acorde ', aria: 'Diagrama del acorde '
+        by: 'The Beatles · 4/4 · Do mayor (el puente, en La mayor)', chT: 'Los acordes', chX: 'Toca un diagrama para oírlo.',
+        key: 'Cada recuadro es un compás de 4 tiempos y el ancho de cada acorde es lo que dura. Debajo tienes las figuras cuando hay más de un acorde. El obligado lo toca toda la banda, con acento en las dos negras.',
+        hear: 'Escuchar el acorde ', aria: 'Diagrama del acorde ', foot: 'Hoja de acordes, compases y ritmos, sin la letra.'
       } : {
-        card: 'One of the most covered Beatles songs, written by George Harrison. For now you get the chords and their order; the score and the rhythm will come later.',
-        meta: [['Artist', 'The Beatles'], ['Album', 'Abbey Road · 1969'], ['Key', 'C major (the bridge, in A major)']],
-        chT: 'The chords', chX: 'Tap a diagram to hear the chord.',
-        vT: 'The verse · 9 bars', vX: 'It starts with a chromatic drop: C – Cmaj7 – C7, where one note falls a semitone every bar (C, B, B♭). The second half does the same over A minor (Am – Am maj7 – Am7), and bar 9 is the intro riff.',
-        iT: 'Intro', iX: 'One bar: F (2 beats), E♭ (1) and G/D (1). It is the song’s sliding riff; on the record it is played as a phrase of single notes, which we will cover later.',
-        bT: 'The bridge · 8 bars', bX: 'The bridge moves to A major. Notice the bars with two chords: you change halfway through the bar. The last bar is a chromatic walk-down (A – G♯ – G – F♯ – F – E); the second time it walks down to C (C – B – A – G – E – D) and the verse comes back in.',
-        bar: 'Bar', note: 'Sources do not agree 100 % on a few bars (for example, the D in the verse may be D or D7). Check it with your ear and your teacher’s version.', hear: 'Hear the chord ', aria: 'Diagram of the chord '
+        by: 'The Beatles · 4/4 · C major (the middle 8, in A major)', chT: 'The chords', chX: 'Tap a diagram to hear it.',
+        key: 'Each box is a bar of 4 beats, and the width of a chord is how long it lasts. The note values sit below whenever there is more than one chord. The whole band plays the stop, accenting both quarter notes.',
+        hear: 'Hear the chord ', aria: 'Diagram of the chord ', foot: 'Chord, bar and rhythm chart, without the lyrics.'
       };
-      const nm = (c) => cpChord(c).replace(/#/g, '♯');
-      const uniq = []; SM_VERSE.concat(SM_BRIDGE).forEach((b) => b.forEach((c) => { if (uniq.indexOf(c) < 0) uniq.push(c); }));
-      const bars = (arr) => '<div class="sm-bars">' + arr.map((b, i) => '<div class="cp-mc"><small>' + T.bar + ' ' + (i + 1) + '</small><b>' + b.map(nm).join(' · ') + '</b></div>').join('') + '</div>';
-      const H = (t) => '<h3 class="bt-h3" style="margin:0">' + t + '</h3>';
-      root.innerHTML = '<div class="pt-card"><p class="pt-p">' + T.card + '</p><div class="cf-grid">' + T.meta.map((m) => '<div class="cf-row"><span>' + m[0] + '</span><b>' + m[1] + '</b></div>').join('') + '</div></div>'
-        + '<div class="pt-card cp-card">' + H(T.chT) + '<p class="pt-p">' + T.chX + '</p><div class="cp-map sm-map">' + uniq.map((c) => '<button type="button" class="cp-mc sm-ch" data-ch="' + c + '" aria-label="' + T.hear + nm(c) + '"><b>' + nm(c) + '</b>' + lsGuitarSvg(SM_SH[c], T.aria + nm(c)) + '</button>').join('') + '</div></div>'
-        + '<div class="pt-card cp-card">' + H(T.iT) + '<p class="pt-p">' + T.iX + '</p></div>'
-        + '<div class="pt-card cp-card">' + H(T.vT) + '<p class="pt-p">' + T.vX + '</p>' + bars(SM_VERSE) + '</div>'
-        + '<div class="pt-card cp-card">' + H(T.bT) + '<p class="pt-p">' + T.bX + '</p>' + bars(SM_BRIDGE) + '</div>'
-        + '<div class="pt-note"><p class="pt-p">' + T.note + '</p></div>';
+      root.innerHTML = '<div class="lc" data-own-theme="">'
+        + '<div class="lc-card"><div class="lc-sh"><h3>' + T.chT + '</h3><span>' + T.chX + '</span></div><div class="lc-map">' + Object.keys(SM_SH).map((c) => '<button type="button" class="lc-ch" data-ch="' + c + '" aria-label="' + T.hear + lcName(c) + '"><b>' + lcName(c) + '</b>' + lsGuitarSvg(SM_SH[c], T.aria + lcName(c)) + '</button>').join('') + '</div></div>'
+        + '<div class="lc-card"><div class="lc-sh"><h3>Lead sheet</h3><span>' + T.by + '</span></div><p class="lc-key">' + T.key + '</p>' + lcChart(SM_CHART, es) + '<p class="lc-foot">' + T.foot + '</p></div>'
+        + '</div>';
       root.onclick = (e) => {
+        const go = e.target.closest && e.target.closest('[data-go]');
+        if (go) { const s = document.getElementById('lc-' + go.getAttribute('data-go')); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
         const b = e.target.closest && e.target.closest('[data-ch]'); if (!b) return;
         const fr = SM_SH[b.getAttribute('data-ch')], ac = pAudio(); if (!ac || !fr) return;
         try { pUnlock(); } catch (x) {}
         lsStrum(ac, fr, ac.currentTime + 0.05, 1.8, 0.5, false, 0);
-        root.querySelectorAll('.sm-ch[data-on]').forEach((x) => x.removeAttribute('data-on'));
+        root.querySelectorAll('.lc-ch[data-on]').forEach((x) => x.removeAttribute('data-on'));
         b.setAttribute('data-on', 'true'); setTimeout(() => b.removeAttribute('data-on'), 900);
       };
     }
@@ -28554,8 +28636,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 dic 2026 · 19:18';
-  var BUILD_ID = '2026-12-01T19:18';
+  var BUILD = '1 dic 2026 · 19:27';
+  var BUILD_ID = '2026-12-01T19:27';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
