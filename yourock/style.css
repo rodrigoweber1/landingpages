@@ -95,7 +95,18 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .g3m{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g3m .lvl{padding:12px 8px;text-align:center}.g3m .lvl>b{display:block;font-size:13px;line-height:1.3}
 @media(min-width:760px){.g3m .lvl{padding:16px}.g3m .lvl>b{font-size:16px}}
-@media(max-width:389px){.g3m{gap:6px}.g3m .lvl{padding:10px 3px}.g3m .lvl>b{font-size:12px}}
+/* celular (em pé ou deitado): os níveis numa linha só; o progresso do nível escolhido vai para o quadro de baixo */
+.lvaqui,.lvst{display:none}
+@media(max-width:759px),(orientation:landscape) and (max-height:500px){
+.g3m{gap:4px;padding:4px;margin-bottom:10px;border-radius:var(--r);background:var(--bg2)}
+.g3m .lvl{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 2px;border:0;border-radius:10px;background:none;box-shadow:none;opacity:1;color:var(--mut)}
+.g3m .lvl.on{background:var(--bg3);box-shadow:inset 0 0 0 1px var(--c);color:var(--tx)}
+.g3m .lvl>.lvi{width:20px;height:20px}.g3m .lvl>b{font-size:12px}
+.g3m .lvl>.meter,.g3m .lvl>.small,#lvlDetail .lvhead{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lvaqui{display:block;position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.lvst{display:block}.lvst b{font-size:15px}.lvst .meter{margin-top:8px}.lvcur{color:var(--acc);font-weight:600}.lvcur::before{content:'● ';font-size:9px;vertical-align:1px}
+}
+@media(max-width:359px){.g3m .lvl{flex-direction:column;gap:1px;min-height:52px}.g3m .lvl>b{font-size:11px}}
 .beats{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}.beats i{width:14px;height:14px;border-radius:50%;background:var(--bg3);border:1px solid var(--line);transition:background .06s}
 .beats i.on{background:var(--acc);box-shadow:0 0 10px var(--acc)}.beats i:first-child.on{background:var(--down);box-shadow:0 0 10px var(--down)}
 @keyframes pop{from{transform:scale(1.35)}to{transform:scale(1)}}

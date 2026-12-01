@@ -680,8 +680,9 @@ function viewTrilha() {
   view.innerHTML = `<h1>Treinar</h1><div class="mut" style="margin:4px 0 14px">Siga a trilha em ordem. Um nível é recomendado como concluído quando você domina ${Math.round(UNLOCK_AT * 100)}% dos exercícios (BPM limpo ≥ ${Math.round(MASTER_AT * 100)}% da meta).</div>
   ${Sess.queue.length && Sess.ex ? `<div class="card row sp" style="margin:0 0 12px"><div><div class="mut small">Exercício em andamento</div><b>${esc(Sess.ex.name)}</b></div><button class="btn pri" data-act="resumeEx">▶ Continuar</button></div>` : ''}
   <div class="grid g3m">${[1, 2, 3].map(l => { const x = LEVELS[l], p = lvlProgress(l);
-    return `<div class="card lvl ${TL === l ? 'on' : ''} ${l > cur ? 'lock' : ''}" role="button" tabindex="0" aria-pressed="${TL === l}" data-act="tl" data-l="${l}" style="--c:${x.color}">${lvlIcon(l, 'lvbig')}<b>${LVL[l]}</b><div class="meter" style="margin:8px 0 4px"><b style="width:${Math.round(100 * p.pct)}%;background:${x.color}"></b></div><div class="small mut">${p.mastered}/${p.total} dominados${l === cur ? ' · <b style="color:var(--acc)">você está aqui</b>' : l > cur ? ' · 🔒 recomendado depois' : ' · ✓'}</div></div>`; }).join('')}</div>
+    return `<div class="card lvl ${TL === l ? 'on' : ''} ${l > cur ? 'lock' : ''}" role="button" tabindex="0" aria-pressed="${TL === l}" data-act="tl" data-l="${l}" style="--c:${x.color}">${l === cur ? '<i class="lvaqui" aria-hidden="true"></i>' : ''}${lvlIcon(l, 'lvbig')}<b>${LVL[l]}</b><div class="meter" style="margin:8px 0 4px"><b style="width:${Math.round(100 * p.pct)}%;background:${x.color}"></b></div><div class="small mut">${p.mastered}/${p.total} dominados${l === cur ? ' · <b style="color:var(--acc)">você está aqui</b>' : l > cur ? ' · 🔒 recomendado depois' : ' · ✓'}</div></div>`; }).join('')}</div>
   <div class="card" id="lvlDetail" style="--c:${L.color};border-left:4px solid ${L.color};scroll-margin-top:70px"><h2 class="lvhead">${lvlIcon(TL, 'lvmid')}<span>${LVL[TL]}</span></h2>
+    <div class="lvst small"><div class="row sp"><span><b>${pr.mastered}/${pr.total}</b> dominados</span>${TL === cur ? '<span class="lvcur">você está aqui</span>' : `<span class="mut">${TL > cur ? '🔒 recomendado depois' : '✓'}</span>`}</div><div class="meter"><b style="width:${Math.round(100 * pr.pct)}%;background:${L.color}"></b></div></div>
     <p class="mut" style="margin:8px 0">${L.desc}</p>
     <div class="row small"><span class="chip">⏱ ${L.session}</span><span class="chip">🎯 precisão ≥ ${L.thr}%</span><span class="chip">✔ ${L.needClean} passadas limpas para subir</span><span class="chip">↑ passo de ${L.step} BPM</span></div>
     ${TL > cur ? `<div class="ins warn" style="margin-top:12px">Este nível é mais avançado que o seu momento. Recomendo dominar antes ${Math.round(UNLOCK_AT * 100)}% do nível ${LVL[TL - 1]} (hoje: ${Math.round(100 * prev.pct)}%). Você pode treinar mesmo assim.</div>` : ''}
@@ -777,7 +778,7 @@ const act = {
     try { const reg = await navigator.serviceWorker.getRegistration(); reg && await reg.update(); } catch (e) {}
     location.reload();
   },
-  tl(d) { TL = +d.l; const y = scrollY; viewTrilha(); if (innerWidth >= 760) { scrollTo(0, y); return; } const c = $('#lvlDetail'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); },   // celular: rola até o nível escolhido; computador: a tela fica onde está
+  tl(d) { TL = +d.l; const y = scrollY; viewTrilha(); scrollTo(0, y); },   // a tela fica onde está: os três níveis continuam à vista
   guided(d) { setQueue(guided(+d.l)); },
   addR(d) { const r = DB.routines.find(x => x.id === DB.active); if (!r) return toast('Crie uma rotina primeiro'); r.items.push(d.id); save(); toast('Adicionado a "' + r.name + '"'); },
   fav(d) { const i = DB.fav.indexOf(d.id); i >= 0 ? DB.fav.splice(i, 1) : DB.fav.push(d.id); save(); vaultList(); },
