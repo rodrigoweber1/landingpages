@@ -62,6 +62,7 @@ const Acct = (() => {
 
   // ---------- sincronização do progresso ----------
   function merge(a, b) {
+    a = migrateLevels(Object.assign({}, a)); b = migrateLevels(Object.assign({}, b));   // um dos lados pode estar ainda nos quatro níveis
     const newer = (a.uat || 0) >= (b.uat || 0) ? a : b, older = newer === a ? b : a;
     const m = Object.assign({}, older, newer);
     const ss = new Map(); [].concat(a.sessions || [], b.sessions || []).forEach(s => ss.set(s.t + '|' + s.ex, s));
@@ -74,6 +75,7 @@ const Acct = (() => {
     const rs = new Map(); [].concat(older.routines || [], newer.routines || []).forEach(r => rs.set(r.id, r)); m.routines = [...rs.values()];
     m.bonus = Math.max(a.bonus || 0, b.bonus || 0); m.misCount = Math.max(a.misCount || 0, b.misCount || 0);
     m.placed = newer.placed || older.placed;
+    if (a.minLevel || b.minLevel) m.minLevel = Math.max(a.minLevel || 0, b.minLevel || 0);
     m.settings = Object.assign({}, older.settings, newer.settings, { latency: (a.settings || {}).latency });   // latência é do aparelho
     m.uat = Math.max(a.uat || 0, b.uat || 0);
     return m;

@@ -15,19 +15,24 @@ const FOCUS = {
   chords: { n: 'Acordes',   c: 'var(--f-chords)' },
   rhythm: { n: 'Ritmo',     c: 'var(--f-rhythm)' },
 };
-const LVL = { 1: 'Nível I', 2: 'Nível II', 3: 'Nível III', 4: 'Nível IV' };
+// Três níveis, cada um com a palheta do logo e uma, duas ou três barras dentro
+const LVL = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced' };
 // Ritmo de aprendizado de cada nível: precisão exigida, passadas limpas seguidas antes de subir o BPM e tamanho do passo.
-// Níveis iniciais priorizam consolidar (mais repetições limpas, passos pequenos); os avançados exigem mais precisão.
+// O nível inicial prioriza consolidar (mais repetições limpas, passos pequenos); o avançado exige mais precisão.
 const LEVELS = {
-  1: { roman: 'I',   name: 'Fundamentos',  color: 'var(--lv1)', sub: 1, thr: 80, needClean: 3, step: 3, session: '10–15 min por dia, 5×/semana',
-       desc: 'Coordenação das duas mãos, palhetada alternada e os primeiros acordes. Uma nota por clique do metrônomo, em andamento lento. O objetivo é soar limpo, não rápido.' },
-  2: { roman: 'II',  name: 'Consolidação', color: 'var(--lv2)', sub: 2, thr: 85, needClean: 3, step: 4, session: '15–25 min por dia, 5×/semana',
-       desc: 'Troca de cordas com palhetada alternada, digitações menos óbvias, primeiro legato, primeiros arpejos de acordes e rasgueados com síncopa. A partir daqui, duas notas por clique (colcheias).' },
-  3: { roman: 'III', name: 'Técnica',      color: 'var(--lv3)', sub: 2, thr: 85, needClean: 2, step: 5, session: '25–40 min por dia, 5–6×/semana',
-       desc: 'Contratempo, saltos de terça e de corda, trinados com abertura maior e tremolo. Exige relaxamento e controle em velocidades médias.' },
-  4: { roman: 'IV',  name: 'Domínio',      color: 'var(--lv4)', sub: 2, thr: 90, needClean: 2, step: 5, session: '40–60 min por dia, 6×/semana',
-       desc: 'Primeiro sweep, economy picking, sequências longas, outras posições do braço e funk em semicolcheias. Pede precisão de 90% ou mais.' },
+  1: { color: 'var(--lv1)', thr: 80, needClean: 3, step: 3, session: '10–20 min por dia, 5×/semana',
+       desc: 'Coordenação das duas mãos, palhetada alternada, primeiros acordes, trocas, rasgueados e arpejos abertos. O objetivo é soar limpo, não rápido.' },
+  2: { color: 'var(--lv3)', thr: 85, needClean: 3, step: 4, session: '20–35 min por dia, 5×/semana',
+       desc: 'Troca de cordas com palhetada alternada, legato, acordes com pestana, síncopa e contratempo, saltos de corda, tremolo e o primeiro sweep.' },
+  3: { color: 'var(--lv4)', thr: 90, needClean: 2, step: 5, session: '40–60 min por dia, 6×/semana',
+       desc: 'Sweep de várias cordas, economy picking, sequências longas, outras posições do braço, trocas com pestana e funk em semicolcheias. Pede precisão de 90% ou mais.' },
 };
+const PICK = 'M16 3.5C23.2 3.5 26.71 5.27 26.71 9.95C26.71 16.59 18.82 28.8 16 28.8C13.18 28.8 5.29 16.59 5.29 9.95C5.29 5.27 8.8 3.5 16 3.5Z';   // contorno da palheta do logo
+// barras dentro da palheta: [x, topo] para 0 (vazia, usada no quiz), 1, 2 e 3
+const BARRAS = [[], [[16, 12]], [[13.8, 12.6], [18.2, 10.4]], [[11.6, 13], [16, 10.7], [20.4, 8.4]]];
+const pickSVG = (n, cls, estilo = '') => `<svg class="${cls}"${estilo} viewBox="0 0 32 32" aria-hidden="true" data-n="${n}"><path class="o" d="${PICK}"/>${BARRAS[n].map(([x, y]) => `<path d="M${x} 17.6V${y}"/>`).join('')}</svg>`;
+const lvlIcon = (l, cls = '') => pickSVG(l, ('lvi ' + cls).trim(), ` style="color:${LEVELS[l].color}"`);
+const lvlTag = l => `<span class="tag lvtag">${lvlIcon(l)}${LVL[l]}</span>`;
 const MASTER_AT = 0.9;   // exercício dominado = BPM limpo ≥ 90% da meta
 const UNLOCK_AT = 0.7;   // próximo nível recomendado quando 70% do nível atual estiver dominado
 
@@ -128,7 +133,7 @@ R('rTrans4', 'Troca de acordes Am–C–G–Em', 'int', 50, 100, ['D','-','-','-
 // degrau 1 da palhetada alternada: só a mão da palheta, sem mão esquerda nem troca de corda
 add({ id: 'altOpen', name: 'Palhetada alternada em corda solta', focus: 'pick', rep: true, notes: Array(32).fill([4, 0]),
   desc: 'Repita a corda Si solta com palhetadas ↓↑ constantes. Só a mão da palheta trabalha: pulso relaxado, movimento pequeno.' });
-// novos exercícios para o Nível IV
+// exercícios avançados
 add({ id: 'spMix', name: 'Spider Walk misto (1-3-2-4 + 4-2-3-1)', focus: 'mech', notes: [].concat(spider([1,3,2,4]), spider([4,2,3,1])),
   desc: 'Duas digitações alternadas na mesma passada, sem perder o tempo.' });
 add({ id: 'econ4', name: 'Economy em grupos de 4', focus: 'pick', notes: groups(flat(SH3), 4),
@@ -266,18 +271,17 @@ R('rMixDmBbG5C5', 'Troca mista: Dm · Bb · G5 · C5 (aberto, pestana e power ch
 // Currículo: [id, nível, BPM inicial, BPM meta]. A ordem aqui é a ordem pedagógica dentro do nível.
 // Regra: cada exercício acrescenta uma única dificuldade nova (ver revisao-niveis/reference/auditoria-niveis.html).
 const CURR = [
-  // Nível I: mão da palheta isolada, depois mão esquerda, depois troca de corda e ritmo (rasgueio em um acorde). Arpejos só a partir do Nível II
-  // (Nível I usa 1 nota por clique: 50–100 BPM = 50–100 notas/min, que fecha com o início do Nível II, 60 BPM × 2 = 120 notas/min)
-  ['pDownOpen', 1, 60, 100], ['altOpen', 1, 60, 100], ['pAltTwo', 1, 55, 100], ['pAltThree', 1, 55, 100], ['pPairs', 1, 50, 100], ['pAltSix', 1, 50, 100], ['pAlt12', 1, 50, 100], ['pSkipOpen', 1, 50, 90], ['chrom', 1, 50, 100], ['sp1-2-3-4', 1, 50, 100], ['rQ', 1, 60, 100], ['rHalf', 1, 60, 100], ['rDU1', 1, 60, 100], ['rUp3', 1, 60, 100], ['r8', 1, 60, 90], ['sp4-3-2-1', 1, 50, 100], ['pent', 1, 50, 100], ['pent2', 1, 50, 100], ['pent3', 1, 50, 100], ['blues', 1, 50, 100], ['rTrans', 1, 50, 80], ['rTransGC', 1, 50, 80], ['rTransDA', 1, 50, 80], ['rTransCAm', 1, 50, 80], ['rTransEA', 1, 50, 80], ['rTransAmE', 1, 50, 80], ['rTransGEm', 1, 50, 80], ['rTransDG', 1, 50, 80], ['rTransAD', 1, 50, 80], ['rTransCG', 1, 50, 80], ['rTransEmD', 1, 50, 80], ['rPwEA', 1, 50, 80], ['rPwAD', 1, 50, 80],
-  // Nível II: troca de cordas com palhetada alternada, digitações salteadas, primeiro legato, síncopa, 4 acordes
-  ['alt', 2, 60, 100], ['down', 2, 60, 100], ['sp1-2-4-3', 2, 60, 100], ['sp2-1-3-4', 2, 60, 100], ['sp1-3-2-4', 2, 60, 100], ['ham', 2, 60, 100], ['slide', 2, 60, 100], ['legPent', 2, 60, 100], ['sp1-3-4-2', 2, 60, 100], ['sp2-3-4-1', 2, 60, 100], ['sp3-4-2-1', 2, 60, 100], ['sp4-3-1-2', 2, 60, 100], ['sp2-4-1-3', 2, 60, 100], ['nps3', 2, 60, 100], ['tr1', 2, 60, 100], ['pent4', 2, 70, 110], ['pent3g', 2, 70, 110], ['pentM', 2, 60, 110], ['rBasic', 2, 70, 100], ['rTrans4', 2, 50, 100], ['rFolk2', 2, 60, 100], ['rOff', 2, 60, 100], ['rCountry', 2, 60, 100], ['rTransGDEmC', 2, 50, 100], ['rTransADE', 2, 50, 100], ['rTransAmDmE', 2, 50, 100], ['rTransDGA', 2, 50, 100], ['rTransEmCD', 2, 50, 100], ['rTransCAmDmG', 2, 50, 100], ['rPM', 2, 70, 110], ['arpAmC', 2, 50, 100], ['arpEmAm', 2, 50, 100], ['arp4', 2, 50, 100], ['arpAmDmE', 2, 50, 100], ['power', 2, 50, 100], ['power2', 2, 50, 90], ['barreF', 2, 50, 90], ['barreBm', 2, 50, 90], ['rBarreAmF', 2, 50, 80], ['rBarreBmA', 2, 50, 80], ['rPwADE', 2, 50, 100], ['rPwEGA', 2, 50, 100], ['power3', 3, 60, 100],
-  // Nível III: contratempo, saltos de terça e de corda, aberturas maiores, tremolo
-  ['rReg', 3, 70, 110], ['rSync', 3, 70, 110], ['r16Pop', 3, 60, 90], ['rBallad', 3, 55, 85], ['rSync2', 3, 60, 100], ['rGallop', 3, 70, 110], ['r16', 3, 60, 90], ['pent3rd', 3, 80, 120], ['nps3rd', 3, 70, 115], ['licks', 3, 60, 110], ['tr2', 3, 70, 110], ['leg3', 3, 60, 110], ['legChrom', 3, 60, 110], ['skip', 3, 70, 110], ['sp1-4-3-2', 3, 70, 115], ['sp2-1-4-3', 3, 70, 115], ['sp2-4-3-1', 3, 70, 115], ['sp3-1-2-4', 3, 70, 115], ['sp3-2-1-4', 3, 70, 115], ['sp3-4-1-2', 3, 70, 115], ['sp4-1-2-3', 3, 70, 115], ['sp4-2-1-3', 3, 70, 115], ['sp3-1-4-2', 3, 70, 115], ['trem', 3, 70, 110], ['inout', 3, 70, 115], ['pedal', 3, 70, 115], ['sp4-2-3-1', 3, 70, 115], ['sweep3', 3, 40, 80], ['arpF', 3, 50, 100], ['arpBm', 3, 50, 100], ['rBarreFC', 3, 50, 90], ['rBarreFBbC', 3, 50, 90], ['moveE', 3, 50, 100], ['moveA', 3, 50, 100], ['rBarreStrum', 3, 60, 100], ['rTransCGAmEm', 3, 60, 100], ['rTransGEmCD', 3, 60, 100], ['rTransDAEmG', 3, 60, 100], ['rPwRock', 3, 60, 100], ['rPwPM', 3, 70, 110], ['rBarreFAmDmC', 3, 50, 90], ['rBarreBmGDA', 3, 50, 90], ['rBarreCAmFG', 3, 50, 90],
-  // Nível IV: sweep, economy, sequências longas, funk em semicolcheias
-  ['sweep4', 4, 40, 80], ['sweepAm', 4, 40, 80], ['sweep5', 4, 40, 80], ['sweepC', 4, 40, 80], ['leg6', 4, 70, 110], ['arpCaged', 4, 50, 100], ['nps3g', 4, 90, 140], ['diag', 4, 80, 130], ['dor', 4, 80, 130], ['harm', 4, 70, 120], ['econ', 4, 90, 140], ['econ4', 4, 90, 150], ['tr3', 4, 80, 130], ['sweep2', 4, 80, 130], ['sp1-4-2-3', 4, 80, 120], ['sp2-3-1-4', 4, 80, 120], ['sp3-2-4-1', 4, 80, 120], ['sp4-1-3-2', 4, 80, 120], ['spMix', 4, 90, 140], ['rFunk', 4, 80, 110], ['rFunk2', 4, 70, 100], ['rMetal', 4, 70, 110], ['rBarreProg', 4, 60, 100], ['rBarreGmCmD', 4, 60, 100], ['rBarreDmBbFC', 4, 60, 100], ['rBarreF#mDAE', 4, 60, 100], ['rPwGal', 4, 70, 110], ['rMixGEmBmC', 4, 60, 100], ['rMixE5A5CG', 4, 60, 100], ['rMixFG5A5Dm', 4, 60, 100], ['rMixBmE5GD', 4, 60, 100], ['rMixA5F#mDE', 4, 60, 100], ['rMixDmBbG5C5', 4, 60, 100],
+  // Beginner: mão da palheta, mão esquerda, troca de corda, primeiros acordes, rasgueados e arpejos abertos. Os 33 primeiros são o antigo Nível I (a ordem importa: ver migrateLevels em app.js)
+  ['pDownOpen', 1, 60, 100], ['altOpen', 1, 60, 100], ['pAltTwo', 1, 55, 100], ['pAltThree', 1, 55, 100], ['pPairs', 1, 50, 100], ['pAltSix', 1, 50, 100], ['pAlt12', 1, 50, 100], ['pSkipOpen', 1, 50, 90], ['chrom', 1, 50, 100], ['sp1-2-3-4', 1, 50, 100], ['rQ', 1, 60, 100], ['rHalf', 1, 60, 100], ['rDU1', 1, 60, 100], ['rUp3', 1, 60, 100], ['r8', 1, 60, 90], ['sp4-3-2-1', 1, 50, 100], ['pent', 1, 50, 100], ['pent2', 1, 50, 100], ['pent3', 1, 50, 100], ['blues', 1, 50, 100], ['rTrans', 1, 50, 80], ['rTransGC', 1, 50, 80], ['rTransDA', 1, 50, 80], ['rTransCAm', 1, 50, 80], ['rTransEA', 1, 50, 80], ['rTransAmE', 1, 50, 80], ['rTransGEm', 1, 50, 80], ['rTransDG', 1, 50, 80], ['rTransAD', 1, 50, 80], ['rTransCG', 1, 50, 80], ['rTransEmD', 1, 50, 80], ['rPwEA', 1, 50, 80], ['rPwAD', 1, 50, 80], ['rBasic', 1, 70, 100], ['rTrans4', 1, 50, 100], ['rFolk2', 1, 60, 100], ['rCountry', 1, 60, 100], ['rTransGDEmC', 1, 50, 100], ['rTransADE', 1, 50, 100], ['rTransAmDmE', 1, 50, 100], ['rTransDGA', 1, 50, 100], ['rTransEmCD', 1, 50, 100], ['rTransCAmDmG', 1, 50, 100], ['rPM', 1, 70, 110], ['arpAmC', 1, 50, 100], ['arpEmAm', 1, 50, 100], ['arp4', 1, 50, 100], ['arpAmDmE', 1, 50, 100], ['power', 1, 50, 100], ['power2', 1, 50, 90], ['rPwADE', 1, 50, 100], ['rPwEGA', 1, 50, 100], ['power3', 1, 60, 100],
+  // Intermediate: troca de cordas, digitações salteadas, legato, pestana, contratempo, saltos de corda, tremolo e o primeiro sweep
+  ['alt', 2, 60, 100], ['down', 2, 60, 100], ['sp1-2-4-3', 2, 60, 100], ['sp2-1-3-4', 2, 60, 100], ['sp1-3-2-4', 2, 60, 100], ['ham', 2, 60, 100], ['slide', 2, 60, 100], ['legPent', 2, 60, 100], ['sp1-3-4-2', 2, 60, 100], ['sp2-3-4-1', 2, 60, 100], ['sp3-4-2-1', 2, 60, 100], ['sp4-3-1-2', 2, 60, 100], ['sp2-4-1-3', 2, 60, 100], ['nps3', 2, 60, 100], ['tr1', 2, 60, 100], ['pent4', 2, 70, 110], ['pent3g', 2, 70, 110], ['pentM', 2, 60, 110], ['rOff', 2, 60, 100], ['barreF', 2, 50, 90], ['barreBm', 2, 50, 90], ['rBarreAmF', 2, 50, 80], ['rBarreBmA', 2, 50, 80], ['rReg', 2, 70, 110], ['rSync', 2, 70, 110], ['r16Pop', 2, 60, 90], ['rBallad', 2, 55, 85], ['rSync2', 2, 60, 100], ['rGallop', 2, 70, 110], ['r16', 2, 60, 90], ['pent3rd', 2, 80, 120], ['nps3rd', 2, 70, 115], ['licks', 2, 60, 110], ['tr2', 2, 70, 110], ['leg3', 2, 60, 110], ['legChrom', 2, 60, 110], ['skip', 2, 70, 110], ['sp1-4-3-2', 2, 70, 115], ['sp2-1-4-3', 2, 70, 115], ['sp2-4-3-1', 2, 70, 115], ['sp3-1-2-4', 2, 70, 115], ['sp3-2-1-4', 2, 70, 115], ['sp3-4-1-2', 2, 70, 115], ['sp4-1-2-3', 2, 70, 115], ['sp4-2-1-3', 2, 70, 115], ['sp3-1-4-2', 2, 70, 115], ['trem', 2, 70, 110], ['inout', 2, 70, 115], ['pedal', 2, 70, 115], ['sp4-2-3-1', 2, 70, 115], ['sweep3', 2, 40, 80], ['arpF', 2, 50, 100], ['arpBm', 2, 50, 100], ['rBarreFC', 2, 50, 90], ['rBarreFBbC', 2, 50, 90], ['moveE', 2, 50, 100], ['moveA', 2, 50, 100], ['rBarreStrum', 2, 60, 100], ['rTransCGAmEm', 2, 60, 100], ['rTransGEmCD', 2, 60, 100], ['rTransDAEmG', 2, 60, 100], ['rPwRock', 2, 60, 100], ['rPwPM', 2, 70, 110], ['rBarreFAmDmC', 2, 50, 90], ['rBarreBmGDA', 2, 50, 90], ['rBarreCAmFG', 2, 50, 90], ['arpCaged', 2, 50, 100], ['rMetal', 2, 70, 110], ['rPwGal', 2, 70, 110],
+  // Advanced: sweep de várias cordas, economy, sequências longas, outras posições do braço, trocas com pestana e funk
+  ['sweep4', 3, 40, 80], ['sweepAm', 3, 40, 80], ['sweep5', 3, 40, 80], ['sweepC', 3, 40, 80], ['leg6', 3, 70, 110], ['nps3g', 3, 90, 140], ['diag', 3, 80, 130], ['dor', 3, 80, 130], ['harm', 3, 70, 120], ['econ', 3, 90, 140], ['econ4', 3, 90, 150], ['tr3', 3, 80, 130], ['sweep2', 3, 80, 130], ['sp1-4-2-3', 3, 80, 120], ['sp2-3-1-4', 3, 80, 120], ['sp3-2-4-1', 3, 80, 120], ['sp4-1-3-2', 3, 80, 120], ['spMix', 3, 90, 140], ['rFunk', 3, 80, 110], ['rFunk2', 3, 70, 100], ['rBarreProg', 3, 60, 100], ['rBarreGmCmD', 3, 60, 100], ['rBarreDmBbFC', 3, 60, 100], ['rBarreF#mDAE', 3, 60, 100], ['rMixGEmBmC', 3, 60, 100], ['rMixE5A5CG', 3, 60, 100], ['rMixFG5A5Dm', 3, 60, 100], ['rMixBmE5GD', 3, 60, 100], ['rMixA5F#mDE', 3, 60, 100], ['rMixDmBbG5C5', 3, 60, 100],
 ];
-const LV_EX = { 1: [], 2: [], 3: [], 4: [] };
-CURR.forEach(([id, l, b, t], i) => { const e = EX.find(x => x.id === id); e.lvl = l; e.bpm = b; e.target = t; e.ord = i; LV_EX[l].push(id); });
+// exercícios de notas com uma nota por clique; os demais têm duas (o nível não muda a velocidade de cada exercício)
+const UMA_POR_CLIQUE = new Set(['pDownOpen', 'altOpen', 'pAltTwo', 'pAltThree', 'pPairs', 'pAltSix', 'pAlt12', 'pSkipOpen', 'chrom', 'sp1-2-3-4', 'sp4-3-2-1', 'pent', 'pent2', 'pent3', 'blues']);
+const LV_EX = { 1: [], 2: [], 3: [] };
+CURR.forEach(([id, l, b, t], i) => { const e = EX.find(x => x.id === id); e.lvl = l; e.bpm = b; e.target = t; e.ord = i; if (e.type === 'notes') e.sub = UMA_POR_CLIQUE.has(id) ? 1 : 2; LV_EX[l].push(id); });
 EX.sort((a, b) => a.ord - b.ord);
 EX.forEach(e => { e.len = e.type === 'notes' ? e.notes.length : e.pattern.length; });
 const EXMAP = Object.fromEntries(EX.map(e => [e.id, e]));

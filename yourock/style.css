@@ -85,7 +85,17 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .needle::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ok);opacity:.7}
 .needle i{position:absolute;top:6px;bottom:6px;width:6px;margin-left:-3px;border-radius:4px;background:var(--acc);transition:left .08s}
 .lvl{cursor:pointer;margin:0;border-top:3px solid var(--c);transition:.15s}.lvl.on{background:linear-gradient(180deg,var(--bg3),var(--bg2b));box-shadow:0 0 0 1px var(--c)}.lvl.lock{opacity:.7}
-.lvl .roman{font-size:30px;font-weight:800;color:var(--c);line-height:1}
+/* símbolo do nível: a palheta com uma, duas ou três barras */
+.lvi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.lvi .o{stroke-width:2}.lvi path:not(.o){stroke-width:2.4}
+.lvi.lvmid{width:36px;height:36px}.lvi.lvbig{width:46px;height:46px}
+.lvtag{display:inline-flex;align-items:center;gap:4px}
+.lvhead{display:flex;align-items:center;gap:10px}.lvsum{display:inline-flex;align-items:center;gap:6px}
+.lvkpi{display:flex;align-items:center;gap:10px;margin-top:4px}.lvkpi b{font-size:20px;line-height:1.2}
+.g3m{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g3m .lvl{padding:12px 8px;text-align:center}.g3m .lvl>b{display:block;font-size:13px;line-height:1.3}
+@media(min-width:760px){.g3m .lvl{padding:16px}.g3m .lvl>b{font-size:16px}}
+@media(max-width:389px){.g3m{gap:6px}.g3m .lvl{padding:10px 3px}.g3m .lvl>b{font-size:12px}}
 .beats{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}.beats i{width:14px;height:14px;border-radius:50%;background:var(--bg3);border:1px solid var(--line);transition:background .06s}
 .beats i.on{background:var(--acc);box-shadow:0 0 10px var(--acc)}.beats i:first-child.on{background:var(--down);box-shadow:0 0 10px var(--down)}
 @keyframes pop{from{transform:scale(1.35)}to{transform:scale(1)}}
@@ -449,20 +459,18 @@ html.chw .cmini{width:156px}
 @keyframes qFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.qprog i.cur::after{animation:none}}
 /* resultado do quiz: os quatro níveis. Cada coluna tem no mínimo a largura do nome; em telas estreitas, duas por linha */
-.qlvls{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:6px;margin:12px 0 6px}
+.qlvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 6px}
 .qlvls>div{text-align:center;padding:8px 4px;border-radius:12px;border:1px solid var(--line);opacity:.4}
 .qlvls>div.on{opacity:1;border-color:var(--lv);background:color-mix(in srgb,var(--lv) 14%,transparent)}
-.qlvls b{display:block;font-size:20px;font-weight:800;line-height:1;color:var(--lv)}
+.qlvls .lvi{display:block;width:36px;height:36px;margin:0 auto}
 .qlvls span{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--mut)}
 .qlvls>div.on span{color:var(--tx)}
 @media(min-width:600px){.qlvls{gap:8px}.qlvls span{font-size:13px}}
-@media(max-width:389px){.qlvls{grid-template-columns:repeat(2,minmax(0,1fr))}.qlvls span{font-size:13px}}
 /* quiz: palheta de nível ao lado de cada resposta */
 .qopt{display:flex;align-items:center;gap:14px;text-align:left;padding:9px 16px 9px 13px;min-height:56px}
 .qlv{width:38px;height:38px;flex:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .qlv .o{stroke:var(--acc);stroke-width:1.7}
 .qlv path:not(.o){stroke:var(--tx);stroke-width:2.1}
-.qlv path.off{opacity:.24}
 /* depois do resultado do quiz: "personalizando", com a palheta da abertura tocando duas vezes */
 #perso{--eo:cubic-bezier(.23,1,.32,1);position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;background:var(--bg);text-align:center;animation:inFade .25s ease-out both;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #perso .in-mark{margin:0}

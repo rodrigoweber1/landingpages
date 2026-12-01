@@ -144,7 +144,6 @@ Fazer o quiz|Take the quiz|Hacer el quiz
 Refazer o quiz de nível|Retake the level quiz|Repetir el quiz de nivel
 Idioma|Language|Idioma
 Alto contraste|High contrast|Alto contraste
-Biblioteca|Library|Biblioteca
 Exercício em andamento|Exercise in progress|Ejercicio en curso
 ▶ Continuar|▶ Resume|▶ Continuar
 Ligar o microfone automaticamente ao iniciar o exercício (o botão 🎤 continua disponível para ligar quando quiser)|Turn the microphone on automatically when an exercise starts (the 🎤 button is always available)|Encender el micrófono automáticamente al iniciar el ejercicio (el botón 🎤 siempre está disponible)
@@ -301,7 +300,7 @@ Todos|All|Todos
 ★ Favoritos|★ Favorites|★ Favoritos
 Todos os níveis|All levels|Todos los niveles
 Nada encontrado.|Nothing found.|No se encontró nada.
-Vazia: adicione exercícios na Biblioteca.|Empty: add exercises from the Library.|Vacía: añade ejercicios desde la Biblioteca.
+Vazia: adicione exercícios em Explore.|Empty: add exercises from Explore.|Vacía: añade ejercicios desde Explore.
 Adicionar na rotina:|Add to routine:|Añadir a la rutina:
 ▶ Treinar|▶ Train|▶ Entrenar
 + Rotina|+ Routine|+ Rutina
@@ -392,6 +391,7 @@ Nome da rotina:|Routine name:|Nombre de la rutina:
 Rotina salva|Routine saved|Rutina guardada
 Apagar esta rotina?|Delete this routine?|¿Borrar esta rutina?
 Novo nome:|New name:|Nuevo nombre:
+Renomear|Rename|Renombrar
 Crie uma rotina primeiro|Create a routine first|Crea una rutina primero
 Microfone ligado. Use fones para o clique não ser captado.|Microphone on. Use headphones so the click isn't picked up.|Micrófono activado. Usa auriculares para que no se capte el clic.
 Não consegui acessar o microfone. Dá para treinar com autoavaliação.|Couldn't access the microphone. You can still practice with self-rating.|No pude acceder al micrófono. Puedes practicar con autoevaluación.
@@ -418,22 +418,13 @@ Solo|Solo|Solo
 Legato|Legato|Legato
 Sweep|Sweep|Sweep
 Ritmo|Rhythm|Ritmo
-Nível I|Level I|Nivel I
-Nível II|Level II|Nivel II
-Nível III|Level III|Nivel III
-Nível IV|Level IV|Nivel IV
-Fundamentos|Fundamentals|Fundamentos
-Consolidação|Consolidation|Consolidación
-Técnica|Technique|Técnica
-Domínio|Mastery|Dominio
-10–15 min por dia, 5×/semana|10–15 min a day, 5×/week|10–15 min al día, 5×/semana
-15–25 min por dia, 5×/semana|15–25 min a day, 5×/week|15–25 min al día, 5×/semana
-25–40 min por dia, 5–6×/semana|25–40 min a day, 5–6×/week|25–40 min al día, 5–6×/semana
+10–20 min por dia, 5×/semana|10–20 min a day, 5×/week|10–20 min al día, 5×/semana
+20–35 min por dia, 5×/semana|20–35 min a day, 5×/week|20–35 min al día, 5×/semana
 40–60 min por dia, 6×/semana|40–60 min a day, 6×/week|40–60 min al día, 6×/semana
-Coordenação das duas mãos, palhetada alternada e os primeiros acordes. Uma nota por clique do metrônomo, em andamento lento. O objetivo é soar limpo, não rápido.|Two-hand coordination, alternate picking and the first chords. One note per metronome click, at a slow tempo. The goal is to sound clean, not fast.|Coordinación de las dos manos, púa alterna y los primeros acordes. Una nota por clic del metrónomo, a tempo lento. El objetivo es sonar limpio, no rápido.
-Troca de cordas com palhetada alternada, digitações menos óbvias, primeiro legato, primeiros arpejos de acordes e rasgueados com síncopa. A partir daqui, duas notas por clique (colcheias).|String changes with alternate picking, less obvious fingerings, first legato, first chord arpeggios and syncopated strumming. From here on, two notes per click (eighth notes).|Cambios de cuerda con púa alterna, digitaciones menos obvias, primer legato, primeros arpegios de acordes y rasgueos con síncopa. A partir de aquí, dos notas por clic (corcheas).
-Contratempo, saltos de terça e de corda, trinados com abertura maior e tremolo. Exige relaxamento e controle em velocidades médias.|Offbeats, thirds and string skipping, trills with a wider stretch and tremolo. Demands relaxation and control at medium speeds.|Contratiempo, saltos de tercera y de cuerda, trinos con mayor abertura y trémolo. Exige relajación y control a velocidades medias.
-Primeiro sweep, economy picking, sequências longas, outras posições do braço e funk em semicolcheias. Pede precisão de 90% ou mais.|First sweep, economy picking, long sequences, other positions on the neck and sixteenth-note funk. Calls for 90% accuracy or more.|Primer sweep, economy picking, secuencias largas, otras posiciones del mástil y funk en semicorcheas. Pide una precisión del 90 % o más.
+Coordenação das duas mãos, palhetada alternada, primeiros acordes, trocas, rasgueados e arpejos abertos. O objetivo é soar limpo, não rápido.|Two-hand coordination, alternate picking, first chords, chord changes, strumming and open-chord arpeggios. The goal is to sound clean, not fast.|Coordinación de las dos manos, púa alterna, primeros acordes, cambios, rasgueos y arpegios abiertos. El objetivo es sonar limpio, no rápido.
+Troca de cordas com palhetada alternada, legato, acordes com pestana, síncopa e contratempo, saltos de corda, tremolo e o primeiro sweep.|String crossing with alternate picking, legato, barre chords, syncopation and offbeats, string skipping, tremolo and your first sweep.|Cambios de cuerda con púa alterna, legato, acordes con cejilla, síncopa y contratiempo, saltos de cuerda, trémolo y el primer sweep.
+Sweep de várias cordas, economy picking, sequências longas, outras posições do braço, trocas com pestana e funk em semicolcheias. Pede precisão de 90% ou mais.|Multi-string sweeps, economy picking, long sequences, other positions on the neck, barre chord changes and sixteenth-note funk. Calls for 90% accuracy or more.|Sweeps de varias cuerdas, economy picking, secuencias largas, otras posiciones del mástil, cambios con cejilla y funk en semicorcheas. Pide una precisión del 90 % o más.
+Último resultado:|Last result:|Último resultado:
 Um dedo por casa, subindo corda por corda. Mantenha a mão relaxada e as notas limpas.|One finger per fret, climbing string by string. Keep your hand relaxed and the notes clean.|Un dedo por traste, subiendo cuerda por cuerda. Mantén la mano relajada y las notas limpias.
 Cromático ida e volta|Chromatic there and back|Cromático ida y vuelta
 Quatro casas, quatro dedos, em todas as cordas.|Four frets, four fingers, on every string.|Cuatro trastes, cuatro dedos, en todas las cuerdas.
@@ -891,10 +882,11 @@ Falhou:|Failed:|Falló:
 permissão negada (libere o microfone no navegador).|permission denied (allow the microphone in the browser).|permiso denegado (permite el micrófono en el navegador).
 nenhum microfone encontrado.|no microphone found.|no se encontró ningún micrófono.
 use localhost ou HTTPS.|use localhost or HTTPS.|usa localhost o HTTPS.
-. Pronto para avançar para o Nível|. Ready to move on to Level|. Listo para avanzar al Nivel
 exercícios dominados. Faltam|exercises mastered. Still needed:|ejercicios dominados. Faltan
 para liberar o próximo nível.|to unlock the next level.|para desbloquear el siguiente nivel.
-do Nível|of Level|del Nivel
+% do nível|% of level|% del nivel
+recomendado depois|recommended later|recomendado después
+dominados|mastered|dominados
 Sequência de|Streak of|Racha de
 dias seguidos. Consistência vale mais que sessões longas e raras.|days in a row. Consistency beats long, rare sessions.|días seguidos. La constancia vale más que sesiones largas y raras.
 Ponto fraco:|Weak spot:|Punto débil:
@@ -944,7 +936,6 @@ pestana|barre|cejilla
 baixo em|bass on|bajo en
 dedos|fingers|dedos
 dedo|finger|dedo
-Domínio|Mastery|Dominio
 `;
 const FRAG = F_RAW.trim().split('\n').map(l => { const p = l.split('|'); return [p[0], p[1], p[2]]; }).sort((a, b) => b[0].length - a[0].length);
 
@@ -953,13 +944,12 @@ const RULES = [
   [/^Sequência: (\d+) de (\d+)$/, 'Sequence: $1 of $2', 'Secuencia: $1 de $2'],
   [/^meta (\d+) BPM$/, 'target $1 BPM', 'meta $1 BPM'],  [/^Arpejo Am \| C dedilhado$/, 'Fingerpicked Am | C arpeggio', 'Arpegio Am | C con los dedos'],
   [/^Meta semanal: (\d+) de (\d+) min \((\d+)%\)\.$/, 'Weekly goal: $1 of $2 min ($3%).', 'Meta semanal: $1 de $2 min ($3 %).'],
-  [/^Nível (\w+) \((.+)\): (\d+\/\d+) exercícios dominados\. Faltam (\d+) para liberar o próximo nível\.$/, 'Level $1 ($2): $3 exercises mastered. $4 more to unlock the next level.', 'Nivel $1 ($2): $3 ejercicios dominados. Faltan $4 para desbloquear el siguiente nivel.'],
-  [/^Nível (\w+) \((.+)\)$/, 'Level $1 ($2)', 'Nivel $1 ($2)'],
+  [/^Você dominou (\d+\/\d+) do nível (\w+)\. Pronto para avançar para o nível (\w+)\.$/, 'You mastered $1 of $2. Ready to move on to $3.', 'Has dominado $1 de $2. Listo para avanzar a $3.'],
+  [/^Nível (\w+): (\d+\/\d+) exercícios dominados\. Faltam (\d+) para liberar o próximo nível\.$/, '$1: $2 exercises mastered. $3 more to unlock the next level.', '$1: $2 ejercicios dominados. Faltan $3 para desbloquear el siguiente nivel.'],
+  [/^Nível (\w+): (\d+\/\d+) exercícios dominados\.$/, '$1: $2 exercises mastered.', '$1: $2 ejercicios dominados.'],
   [/^(\d+) exercícios$/, '$1 exercises', '$1 ejercicios'],
-  [/^Exercícios do Nível (\w+) \((\d+)\)$/, 'Level $1 exercises ($2)', 'Ejercicios del Nivel $1 ($2)'],
   [/^Pergunta (\d+) de (\d+)$/, 'Question $1 of $2', 'Pregunta $1 de $2'],
   [/^Pontuação: (\d+) de (\d+)\. Você pode mudar o nível quando quiser em Ajustes\.$/, 'Score: $1 of $2. You can change your level whenever you want in Settings.', 'Puntuación: $1 de $2. Puedes cambiar el nivel cuando quieras en Ajustes.'],
-  [/^Último resultado: Nível (\w+)$/, 'Last result: Level $1', 'Último resultado: Nivel $1'],
   [/^1 tempo \((.+)\)$/, '1 beat ($1)', '1 tiempo ($1)'],
   [/^(\d+) tempos \((.+)\)$/, '$1 beats ($2)', '$1 tiempos ($2)'],
   [/^0 a (\d+)$/, '0 to $1', '0 a $1'],

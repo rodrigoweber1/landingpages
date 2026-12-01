@@ -7,11 +7,26 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // ---------- persistência ----------
 const KEY = 'fretforge.v1';
 function fresh() {
-  return { v: 1, sessions: [], routines: seedRoutines(), active: 'r1', fav: [], best: {},
+  return { v: 1, lv3: 1, sessions: [], routines: seedRoutines(), active: 'r1', fav: [], best: {},
     settings: { latency: 90, step: 5, needClean: 2, thr: 85, sub: 0, subAuto: 1, count: 4, lefty: false, label: 'note', goal: 120, level: 'auto', levelParams: true, planMin: 20, speed: true } };
 }
+// 1.24.0: os quatro níveis (I–IV) viraram três. Converte o que estava salvo (neste aparelho ou na nuvem), uma única vez
+const NIVEL_ANTIGO = { 1: 1, 2: 2, 3: 2, 4: 3 };
+function migrateLevels(d) {
+  if (!d) return d;
+  const conv = v => Math.min(3, (d.lv3 ? v : NIVEL_ANTIGO[v]) || v);   // o Math.min cobre um aparelho ainda na versão antiga
+  if (d.placed) d.placed = conv(+d.placed);
+  if (d.placement && d.placement.level) d.placement = Object.assign({}, d.placement, { level: conv(+d.placement.level) });
+  if (d.settings && d.settings.level && d.settings.level !== 'auto') d.settings = Object.assign({}, d.settings, { level: String(conv(+d.settings.level)) });
+  if (!d.lv3) {   // quem já tinha dominado 70% do antigo Nível I (os 33 primeiros de Beginner) não volta para o começo
+    const ids = LV_EX[1].slice(0, 33), n = ids.filter(id => (((d.best || {})[id] || {}).clean || 0) >= MASTER_AT * EXMAP[id].target).length;
+    if (n >= UNLOCK_AT * ids.length) d.minLevel = 2;
+    d.lv3 = 1;
+  }
+  return d;
+}
 function loadDB() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 1) { d.settings = Object.assign(fresh().settings, d.settings); if (!d.settings.subAuto) { d.settings.sub = 0; d.settings.subAuto = 1; } if (!['auto', '1', '2', '3', '4'].includes(String(d.settings.level))) d.settings.level = 'auto'; return d; } } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 1) { d.settings = Object.assign(fresh().settings, d.settings); if (!d.settings.subAuto) { d.settings.sub = 0; d.settings.subAuto = 1; } try { migrateLevels(d); } catch (e) {} if (!['auto', '1', '2', '3'].includes(String(d.settings.level))) d.settings.level = 'auto'; return d; } } catch (e) {}
   return fresh();
 }
 let DB = loadDB();
@@ -44,8 +59,8 @@ function insights(st) {
   const out = [], ss = DB.sessions;
   if (!ss.length) return [{ t: 'warn', m: 'Ainda sem dados. Faça seu primeiro treino para eu começar a analisar seus pontos fortes e fracos.' }];
   const cl = curLevel(), lp = lvlProgress(cl);
-  if (cl < 4 && lp.pct >= UNLOCK_AT) out.push({ t: 'good', m: `Você dominou ${lp.mastered}/${lp.total} do Nível ${LEVELS[cl].roman}. Pronto para avançar para o Nível ${LEVELS[cl + 1].roman}.` });
-  else out.push({ t: '', m: `Nível ${LEVELS[cl].roman} (${LEVELS[cl].name}): ${lp.mastered}/${lp.total} exercícios dominados. Faltam ${Math.max(0, Math.ceil(UNLOCK_AT * lp.total) - lp.mastered)} para liberar o próximo nível.` });
+  if (cl < 3 && lp.pct >= UNLOCK_AT) out.push({ t: 'good', m: `Você dominou ${lp.mastered}/${lp.total} do nível ${LVL[cl]}. Pronto para avançar para o nível ${LVL[cl + 1]}.` });
+  else out.push({ t: '', m: cl < 3 ? `Nível ${LVL[cl]}: ${lp.mastered}/${lp.total} exercícios dominados. Faltam ${Math.max(0, Math.ceil(UNLOCK_AT * lp.total) - lp.mastered)} para liberar o próximo nível.` : `Nível ${LVL[cl]}: ${lp.mastered}/${lp.total} exercícios dominados.` });
   if (st.streak >= 3) out.push({ t: 'good', m: `Sequência de ${st.streak} dias seguidos. Consistência vale mais que sessões longas e raras.` });
   else if (!st.perDay[dkey(Date.now())]) out.push({ t: 'warn', m: 'Você ainda não treinou hoje. Dez minutos já mantêm o hábito.' });
   const fa = Object.entries(st.focus).filter(([, f]) => f.accN >= 2).sort((a, b) => a[1].acc - b[1].acc);
@@ -81,7 +96,7 @@ function lvlProgress(l) {
   ids.forEach(id => { if (DB.best[id]) s++; if (isMastered(id)) m++; });
   return { total: ids.length, mastered: m, started: s, pct: m / ids.length };
 }
-function autoLevel() { let r = 4; for (let l = 1; l < 4; l++) if (lvlProgress(l).pct < UNLOCK_AT) { r = l; break; } return Math.max(r, DB.placed || 1); }
+function autoLevel() { let r = 3; for (let l = 1; l < 3; l++) if (lvlProgress(l).pct < UNLOCK_AT) { r = l; break; } return Math.min(3, Math.max(r, DB.placed || 1, DB.minLevel || 1)); }
 function curLevel() { const v = S().level; return v === 'auto' ? autoLevel() : +v; }
 // parâmetros de ritmo de aprendizado do exercício em treino (ou do nível atual)
 function P() {
@@ -230,7 +245,7 @@ function dropPass(pass) {
 }
 function loadEx(i) {
   stopRun(); const q = Sess.queue[i]; if (!q) return; Sess.browse = false; Sess.qi = i; const ex = EXMAP[q.id]; Sess.ex = ex;
-  Sess.bpm = (DB.best[ex.id] && DB.best[ex.id].last) || ex.bpm; Sess.sub = ex.type === 'rhythm' ? ex.sub : LEVELS[ex.lvl].sub;
+  Sess.bpm = (DB.best[ex.id] && DB.best[ex.id].last) || ex.bpm; Sess.sub = ex.sub;
   Sess.passes = []; Sess.cleanStreak = 0; Sess.elapsed = 0; Sess.bestClean = 0; Sess.offs = []; Sess.passAcc = null; Sess.statusKey = {}; Sess.loop = false; Sess.limit = 0; Sess.partAcc = null; Sess.ended = false; Sess.secA = 0; Sess.secB = ex.len - 1;
 }
 function secUI() {
@@ -454,7 +469,7 @@ function finishEx(next) {
     if (starsOf(id) > st0) msg = '⭐'.repeat(starsOf(id)) + ' ' + msg;
     if (reviewed) msg = '🔁 ' + T('Revisão concluída') + '. ' + msg;
     if (!wasM && isMastered(id)) msg = `🏆 Exercício dominado (${clean}/${Sess.ex.target} BPM)! ` + msg;
-    if (autoLevel() > wasLv) msg = `🎉 Nível ${LEVELS[autoLevel()].roman} liberado! ` + msg;
+    if (autoLevel() > wasLv) msg = `🎉 Nível ${LVL[autoLevel()]} liberado! ` + msg;
     const mm = checkMission(); if (mm) msg = mm + ' ' + msg;
     if (rankOf(totalXP()).i > rk0) msg = '🎸 ' + T('Novo rank') + ': ' + T(rankOf(totalXP()).name) + '! ' + msg;
     toast(msg);
@@ -466,11 +481,11 @@ function finishEx(next) {
 }
 
 // ---------- views ----------
-const NAV = [['home', 'Hoje', 'i-home'], ['vault', 'Biblioteca', 'i-vault'], ['train', 'Treinar', 'i-play'], ['stats', 'Progresso', 'i-stats'], ['metro', 'Metrônomo', 'i-metro'], ['notes', 'Notas', 'i-note'], ['chords', 'Acordes', 'i-chord'], ['tuner', 'Afinador', 'i-tuner'], ['transpose', 'Mudar tom', 'i-transpose'], ['settings', 'Ajustes', 'i-gear']];
+const NAV = [['home', 'Hoje', 'i-home'], ['vault', 'Explore', 'i-vault'], ['train', 'Treinar', 'i-play'], ['stats', 'Progresso', 'i-stats'], ['metro', 'Metrônomo', 'i-metro'], ['notes', 'Notas', 'i-note'], ['chords', 'Acordes', 'i-chord'], ['tuner', 'Afinador', 'i-tuner'], ['transpose', 'Mudar tom', 'i-transpose'], ['settings', 'Ajustes', 'i-gear']];
 const micEnabled = () => S().mic !== false;   // Ajustes: liga o microfone sozinho ao iniciar (padrão: sim); o botão 🎤 funciona sempre
 function navHTML(cur) { return NAV.map(([k, n, i]) => `<a href="#/${k}" title="${n}" class="${k === cur ? 'on' : ''}"><svg><use href="#${i}"/></svg><span>${n}</span></a>`).join(''); }
 const TOOLS = [['metro', 'Metrônomo', 'i-metro'], ['notes', 'Notas', 'i-note'], ['chords', 'Acordes', 'i-chord'], ['tuner', 'Afinador', 'i-tuner'], ['transpose', 'Mudar tom', 'i-transpose']];
-const NAVB = [['home', 'Hoje', 'i-home'], ['train', 'Treinar', 'i-play'], ['vault', 'Biblioteca', 'i-vault'], ['tools', 'Ferramentas', 'i-tools'], ['stats', 'Progresso', 'i-stats']];
+const NAVB = [['home', 'Hoje', 'i-home'], ['train', 'Treinar', 'i-play'], ['vault', 'Explore', 'i-vault'], ['tools', 'Ferramentas', 'i-tools'], ['stats', 'Progresso', 'i-stats']];
 const IOS = document.documentElement.classList.contains('ios');   // barra de abas no padrão do iPhone (ver style.css)
 function navBotHTML(cur) {
   const inTools = TOOLS.some(t => t[0] === cur);
@@ -550,14 +565,14 @@ function viewHome() {
   <div class="db"><div class="grid g3 kg">
     <div class="card kpi row"><div class="ring" style="--p:${pct}" data-t="${pct}%"></div><div><div class="l">Meta semanal</div><div class="v" style="font-size:22px">${Math.round(st.week / 60)} / ${S().goal} min</div></div></div>
     <div class="card kpi"><div class="l">Sequência</div><div class="v">🔥 ${st.streak} <span class="mut" style="font-size:14px">dia${st.streak === 1 ? '' : 's'}</span></div></div>
-    <a href="#/train" class="card kpi" style="display:block"><div class="l">Nível atual</div><div class="v" style="color:${LEVELS[curLevel()].color}">${LEVELS[curLevel()].roman} <span class="mut" style="font-size:14px">${LEVELS[curLevel()].name} · ${lvlProgress(curLevel()).mastered}/${lvlProgress(curLevel()).total} dominados</span></div></a>
+    <a href="#/train" class="card kpi" style="display:block"><div class="l">Nível atual</div><div class="lvkpi">${lvlIcon(curLevel(), 'lvmid')}<div><b style="color:${LEVELS[curLevel()].color}">${LVL[curLevel()]}</b><div class="mut small">${lvlProgress(curLevel()).mastered}/${lvlProgress(curLevel()).total} dominados</div></div></div></a>
   </div>
   ${Reminder.bannerHTML()}${gameHTML()}</div>
   <div class="dc"><div class="card">
     <div class="row sp"><div><h2>Treino de hoje</h2><div class="mut small">Escolhido pelos seus pontos fracos e pelo que você não pratica há mais tempo.</div></div>
       <div class="row"><select id="planMin" style="width:auto">${[10, 20, 30, 45, 60].map(m => `<option value="${m}" ${m === S().planMin ? 'selected' : ''}>${m} min</option>`).join('')}</select>
       <button class="btn sm" data-act="regen">↻ Gerar outro</button></div></div>
-    <div class="grid tlist" style="margin-top:12px">${TODAY.map((p, i) => { const e = EXMAP[p.id]; return `<div class="ex card" style="margin:0"><div class="meta">${pill(e.focus)}<b>${i + 1}. ${esc(e.name)}</b><span class="tag">${LVL[e.lvl]} · ${(DB.best[e.id] && DB.best[e.id].last) || e.bpm} BPM</span></div><div><span class="reason">${esc(p.why)}</span></div></div>`; }).join('')}</div>
+    <div class="grid tlist" style="margin-top:12px">${TODAY.map((p, i) => { const e = EXMAP[p.id]; return `<div class="ex card" style="margin:0"><div class="meta">${pill(e.focus)}<b>${i + 1}. ${esc(e.name)}</b><span class="tag lvtag">${lvlIcon(e.lvl)}${LVL[e.lvl]} · ${(DB.best[e.id] && DB.best[e.id].last) || e.bpm} BPM</span></div><div><span class="reason">${esc(p.why)}</span></div></div>`; }).join('')}</div>
     <div class="row" style="margin-top:14px"><button class="btn pri" data-act="startToday">▶ Começar treino (${TODAY.length} exercícios)</button><button class="btn" data-act="saveToday">Salvar como rotina</button></div>
   </div>
   <div class="grid g2"><div class="card"><h2>Insights</h2>${ins.map(i => `<div class="ins ${i.t}">${esc(i.m)}</div>`).join('')}<a class="btn sm" href="#/stats" style="display:inline-block;margin-top:6px">Ver progresso completo</a></div>
@@ -570,10 +585,10 @@ let editR = null;
 function routinesHTML() {
   return DB.routines.map(r => `<div class="card" style="margin:8px 0;padding:12px"><div class="row sp"><div><b>${esc(r.name)}</b> <span class="tag">${r.items.length} exerc. · ~${estMin(r.items)} min</span></div>
     <div class="row"><button class="btn sm pri" data-act="playR" data-id="${r.id}" ${r.items.length ? '' : 'disabled'}>▶</button><button class="btn sm" data-act="editR" data-id="${r.id}">✎</button><button class="btn sm danger" data-act="delR" data-id="${r.id}">🗑</button></div></div>
-    ${editR === r.id ? `<div class="qlist" style="margin-top:8px">${r.items.map((id, i) => `<div class="qi"><span style="flex:1">${esc(EXMAP[id].name)}</span><button class="btn sm" data-act="mvR" data-id="${r.id}" data-i="${i}" data-d="-1">↑</button><button class="btn sm" data-act="mvR" data-id="${r.id}" data-i="${i}" data-d="1">↓</button><button class="btn sm danger" data-act="rmR" data-id="${r.id}" data-i="${i}">✕</button></div>`).join('') || '<div class="mut small">Vazia: adicione exercícios na Biblioteca.</div>'}<button class="btn sm" data-act="renR" data-id="${r.id}">Renomear</button></div>` : ''}</div>`).join('');
+    ${editR === r.id ? `<div class="qlist" style="margin-top:8px">${r.items.map((id, i) => `<div class="qi"><span style="flex:1">${esc(EXMAP[id].name)}</span><button class="btn sm" data-act="mvR" data-id="${r.id}" data-i="${i}" data-d="-1">↑</button><button class="btn sm" data-act="mvR" data-id="${r.id}" data-i="${i}" data-d="1">↓</button><button class="btn sm danger" data-act="rmR" data-id="${r.id}" data-i="${i}">✕</button></div>`).join('') || '<div class="mut small">Vazia: adicione exercícios em Explore.</div>'}<button class="btn sm" data-act="renR" data-id="${r.id}">Renomear</button></div>` : ''}</div>`).join('');
 }
 const VF = { q: '', focus: 'all', lvl: 'all', fav: false };
-// a área Acordes se divide em três filtros na Biblioteca (não existe mais um filtro só "Acordes")
+// a área Acordes se divide em três filtros na tela Explore (não existe mais um filtro só "Acordes")
 const CHKIND = { chOpen: 'Acordes abertos', chBarre: 'Acordes com pestana', chPower: 'Power chords' };
 const CH_BARRE = new Set(['F', 'Bb', 'Bm', 'F#m', 'Gm', 'Cm']);
 const chordKinds = e => e.kinds || [chordKind(e)];   // trocas mistas aparecem em mais de um filtro
@@ -584,7 +599,7 @@ function chordKind(e) {
   return 'chOpen';
 }
 function viewVault() {
-  view.innerHTML = `<div class="row sp"><h1>Biblioteca</h1><span class="mut small" id="vcount"></span></div>
+  view.innerHTML = `<div class="row sp"><h1>Explore</h1><span class="mut small" id="vcount"></span></div>
   <div class="vlay"><aside class="vside"><div class="card"><input type="search" id="vq" aria-label="Buscar exercício" placeholder="Buscar exercício…" value="${esc(VF.q)}">
   <div class="row chips" style="margin-top:10px" id="vfocus"></div>
   <div class="row" style="margin-top:10px"><select id="vlvl" aria-label="Nível" style="width:auto">${['all', 1, 2, 3, 4].map(k => `<option value="${k}" ${VF.lvl === k ? 'selected' : ''}>${k === 'all' ? 'Todos os níveis' : LVL[k]}</option>`).join('')}</select><label class="small mut vr" for="vact">Adicionar na rotina:</label><select id="vact" style="width:auto" aria-label="Adicionar na rotina" title="Adicionar na rotina">${DB.routines.map(r => `<option value="${r.id}" ${r.id === DB.active ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div></div>
@@ -603,15 +618,15 @@ function vaultList() {
   const hay = e => nrm([e.name, e.desc, FOCUS[e.focus].n, LVL[e.lvl], T(e.name), T(e.desc), T(FOCUS[e.focus].n), T(LVL[e.lvl])].join(' '));
   const l = EX.filter(e => (VF.focus === 'all' || (CHKIND[VF.focus] ? chordKinds(e).includes(VF.focus) : e.focus === VF.focus)) && (VF.lvl === 'all' || e.lvl === VF.lvl) && (!VF.fav || DB.fav.includes(e.id)) && (!words.length || (h => words.every(w => h.includes(w)))(hay(e))));
   $('#vcount').textContent = l.length + ' exercícios';
-  $('#vlist').innerHTML = l.map(e => { const b = DB.best[e.id]; return `<div class="card ex" style="margin:0"><div class="meta">${pill(e.focus)}<span class="tag">${LVL[e.lvl]}</span><span class="tag">${e.type === 'rhythm' ? 'ritmo (por ataque)' : e.len + ' notas'}</span>${b ? starsHTML(e.id) : ''}</div>
-    <h3>${esc(e.name)}</h3><div class="mut small">${esc(e.desc)}</div><div class="small">Sugerido: ${e.bpm}–${e.target} BPM · ${subText(e, e.type === 'rhythm' ? e.sub : LEVELS[e.lvl].sub)}${b && b.clean ? ` · seu melhor limpo: <b style="color:var(--ok)">${b.clean}</b>` : ''}</div>
+  $('#vlist').innerHTML = l.map(e => { const b = DB.best[e.id]; return `<div class="card ex" style="margin:0"><div class="meta">${pill(e.focus)}${lvlTag(e.lvl)}<span class="tag">${e.type === 'rhythm' ? 'ritmo (por ataque)' : e.len + ' notas'}</span>${b ? starsHTML(e.id) : ''}</div>
+    <h3>${esc(e.name)}</h3><div class="mut small">${esc(e.desc)}</div><div class="small">Sugerido: ${e.bpm}–${e.target} BPM · ${subText(e, e.sub)}${b && b.clean ? ` · seu melhor limpo: <b style="color:var(--ok)">${b.clean}</b>` : ''}</div>
     <div class="row"><button class="btn sm pri" data-act="train1" data-id="${e.id}">▶ Treinar</button><button class="btn sm" data-act="addR" data-id="${e.id}">+ Rotina</button><button class="btn sm ${DB.fav.includes(e.id) ? 'on' : ''}" data-act="fav" data-id="${e.id}">${DB.fav.includes(e.id) ? '★' : '☆'}</button><button class="btn sm ghost" data-act="prev" data-id="${e.id}">Ver</button></div><div id="pv-${e.id}"></div></div>`; }).join('') || '<div class="mut">Nada encontrado.</div>';
 }
 function viewTrain() {
   ensureEx(); const ex = Sess.ex;
   if (!ex || Sess.browse) return viewTrilha();
   const lefty = S().lefty;
-  view.innerHTML = `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="backTrail">← Voltar</button></div><div class="row sp"><div><div class="meta row">${pill(ex.focus)}<span class="tag">${LVL[ex.lvl]}</span><span class="tag">meta ${ex.target} BPM</span></div><h2 style="margin-top:6px">${esc(ex.name)}</h2><div class="mut small">${esc(ex.desc)}</div><div class="small" id="durInfo" style="margin-top:6px"></div></div>
+  view.innerHTML = `<div style="margin-bottom:10px"><button class="btn sm ghost" data-act="backTrail">← Voltar</button></div><div class="row sp"><div><div class="meta row">${pill(ex.focus)}${lvlTag(ex.lvl)}<span class="tag">meta ${ex.target} BPM</span></div><h2 style="margin-top:6px">${esc(ex.name)}</h2><div class="mut small">${esc(ex.desc)}</div><div class="small" id="durInfo" style="margin-top:6px"></div></div>
     <div class="tag">${Sess.qi + 1} / ${Sess.queue.length}</div></div>
   <div class="dsk"><div class="da">
   ${ex.type === 'notes' ? `<div class="orow vonly">${orientHTML('ex')}</div>` : ''}
@@ -664,16 +679,16 @@ function viewTrilha() {
   const L = LEVELS[TL], pr = lvlProgress(TL), prev = TL > 1 ? lvlProgress(TL - 1) : null, gs = guided(TL);
   view.innerHTML = `<h1>Treinar</h1><div class="mut" style="margin:4px 0 14px">Siga a trilha em ordem. Um nível é recomendado como concluído quando você domina ${Math.round(UNLOCK_AT * 100)}% dos exercícios (BPM limpo ≥ ${Math.round(MASTER_AT * 100)}% da meta).</div>
   ${Sess.queue.length && Sess.ex ? `<div class="card row sp" style="margin:0 0 12px"><div><div class="mut small">Exercício em andamento</div><b>${esc(Sess.ex.name)}</b></div><button class="btn pri" data-act="resumeEx">▶ Continuar</button></div>` : ''}
-  <div class="grid g4m">${[1, 2, 3, 4].map(l => { const x = LEVELS[l], p = lvlProgress(l);
-    return `<div class="card lvl ${TL === l ? 'on' : ''} ${l > cur ? 'lock' : ''}" role="button" tabindex="0" aria-pressed="${TL === l}" data-act="tl" data-l="${l}" style="--c:${x.color}"><div class="roman">${x.roman}</div><b>${x.name}</b><div class="meter" style="margin:8px 0 4px"><b style="width:${Math.round(100 * p.pct)}%;background:${x.color}"></b></div><div class="small mut">${p.mastered}/${p.total} dominados${l === cur ? ' · <b style="color:var(--acc)">você está aqui</b>' : l > cur ? ' · 🔒 recomendado depois' : ' · ✓'}</div></div>`; }).join('')}</div>
-  <div class="card" id="lvlDetail" style="--c:${L.color};border-left:4px solid ${L.color};scroll-margin-top:70px"><div class="row sp"><h2>Nível ${L.roman} · ${L.name}</h2><span class="tag">${LVL[TL]}</span></div>
+  <div class="grid g3m">${[1, 2, 3].map(l => { const x = LEVELS[l], p = lvlProgress(l);
+    return `<div class="card lvl ${TL === l ? 'on' : ''} ${l > cur ? 'lock' : ''}" role="button" tabindex="0" aria-pressed="${TL === l}" data-act="tl" data-l="${l}" style="--c:${x.color}">${lvlIcon(l, 'lvbig')}<b>${LVL[l]}</b><div class="meter" style="margin:8px 0 4px"><b style="width:${Math.round(100 * p.pct)}%;background:${x.color}"></b></div><div class="small mut">${p.mastered}/${p.total} dominados${l === cur ? ' · <b style="color:var(--acc)">você está aqui</b>' : l > cur ? ' · 🔒 recomendado depois' : ' · ✓'}</div></div>`; }).join('')}</div>
+  <div class="card" id="lvlDetail" style="--c:${L.color};border-left:4px solid ${L.color};scroll-margin-top:70px"><h2 class="lvhead">${lvlIcon(TL, 'lvmid')}<span>${LVL[TL]}</span></h2>
     <p class="mut" style="margin:8px 0">${L.desc}</p>
     <div class="row small"><span class="chip">⏱ ${L.session}</span><span class="chip">🎯 precisão ≥ ${L.thr}%</span><span class="chip">✔ ${L.needClean} passadas limpas para subir</span><span class="chip">↑ passo de ${L.step} BPM</span></div>
-    ${TL > cur ? `<div class="ins warn" style="margin-top:12px">Este nível é mais avançado que o seu momento. Recomendo dominar antes ${Math.round(UNLOCK_AT * 100)}% do Nível ${LEVELS[TL - 1].roman} (hoje: ${Math.round(100 * prev.pct)}%). Você pode treinar mesmo assim.</div>` : ''}
+    ${TL > cur ? `<div class="ins warn" style="margin-top:12px">Este nível é mais avançado que o seu momento. Recomendo dominar antes ${Math.round(UNLOCK_AT * 100)}% do nível ${LVL[TL - 1]} (hoje: ${Math.round(100 * prev.pct)}%). Você pode treinar mesmo assim.</div>` : ''}
     <div class="row" style="margin:14px 0"><button class="btn pri" data-act="guided" data-l="${TL}">▶ Sessão guiada (${gs.length} exercícios, ~${gs.length * 4} min)</button><button class="btn" data-act="startToday2">Treino de hoje</button>${DB.routines.map(r => `<button class="btn sm" data-act="playR" data-id="${r.id}">${esc(r.name)}</button>`).join('')}</div>
-    <details class="exdd"${TLOPEN || innerWidth >= 1100 ? ' open' : ''} ontoggle="TLOPEN = this.open"><summary><span>Nível ${L.roman} · ${L.name}</span><span class="mut small">${LV_EX[TL].length} exercícios</span></summary>
+    <details class="exdd"${TLOPEN || innerWidth >= 1100 ? ' open' : ''} ontoggle="TLOPEN = this.open"><summary><span class="lvsum">${lvlIcon(TL)}${LVL[TL]}</span><span class="mut small">${LV_EX[TL].length} exercícios</span></summary>
     <div class="qlist">${LV_EX[TL].map((id, i) => { const e = EXMAP[id], b = DB.best[id], m = isMastered(id), clean = (b && b.clean) || 0;
-      return `<div class="qi" style="flex-wrap:wrap"><span style="width:52px;font-size:14px">${starsHTML(id)}</span><div style="flex:1;min-width:160px"><b>${i + 1}. ${esc(e.name)}</b> ${pill(e.focus)}<div class="mut small">${esc(e.desc)}</div><div class="meter" style="margin-top:6px;max-width:260px"><b style="width:${Math.min(100, Math.round(100 * clean / e.target))}%;background:${m ? 'var(--ok)' : L.color}"></b></div><div class="small mut">${clean ? clean + ' BPM limpos' : 'não iniciado'} · começar em ${e.bpm} · meta ${e.target} BPM · ${subText(e, e.type === 'rhythm' ? e.sub : LEVELS[e.lvl].sub)}</div></div><button class="btn sm pri" data-act="train1" data-id="${id}">▶</button></div>`; }).join('')}</div></details></div>`;
+      return `<div class="qi" style="flex-wrap:wrap"><span style="width:52px;font-size:14px">${starsHTML(id)}</span><div style="flex:1;min-width:160px"><b>${i + 1}. ${esc(e.name)}</b> ${pill(e.focus)}<div class="mut small">${esc(e.desc)}</div><div class="meter" style="margin-top:6px;max-width:260px"><b style="width:${Math.min(100, Math.round(100 * clean / e.target))}%;background:${m ? 'var(--ok)' : L.color}"></b></div><div class="small mut">${clean ? clean + ' BPM limpos' : 'não iniciado'} · começar em ${e.bpm} · meta ${e.target} BPM · ${subText(e, e.sub)}</div></div><button class="btn sm pri" data-act="train1" data-id="${id}">▶</button></div>`; }).join('')}</div></details></div>`;
   view.classList.add('wide');
 }
 function viewStats() {
@@ -693,8 +708,8 @@ function viewSettings() {
   view.innerHTML = `<h1>Ajustes</h1><div class="card" style="margin-top:12px"><label class="lbl" style="margin-top:0">Tema de cores</label><div class="themes">${themePicker()}</div><label class="lbl">Idioma</label><select id="langSel" aria-label="Idioma">${[['pt', 'Português'], ['en', 'English'], ['es', 'Español']].map(([k, n]) => `<option value="${k}" ${LANG === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div class="card">
   <label class="lbl"><input type="checkbox" data-in="mic" ${micEnabled() ? 'checked' : ''}> Ligar o microfone automaticamente ao iniciar o exercício (o botão 🎤 continua disponível para ligar quando quiser)</label>
   ${Awake.supported ? `<label class="lbl"><input type="checkbox" data-in="awake" ${s.awake !== false ? 'checked' : ''}> Manter a tela ligada enquanto uso o app</label><div class="mut small" style="margin-top:4px">Depois de 10 minutos sem toque nem som, a tela volta a apagar normalmente. Se ela apagar antes, aumente o bloqueio automático nas configurações do celular.</div>` : '<div class="mut small" style="margin-top:8px">Este aparelho não deixa o app manter a tela ligada. Aumente o bloqueio automático nas configurações do celular.</div>'}
-  <label class="lbl">Meu nível</label><select data-in="level"><option value="auto" ${s.level === 'auto' ? 'selected' : ''}>Automático (pelo seu domínio dos exercícios)</option>${Object.entries(LVL).map(([k, v]) => `<option value="${k}" ${String(s.level) === k ? 'selected' : ''}>${v} · ${LEVELS[k].name}</option>`).join('')}</select>
-  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="qzStart">Refazer o quiz de nível</button>${DB.placed ? `<span class="mut small">Último resultado: Nível ${LEVELS[DB.placed].roman}</span>` : ''}</div>
+  <label class="lbl">Meu nível</label><select data-in="level"><option value="auto" ${s.level === 'auto' ? 'selected' : ''}>Automático (pelo seu domínio dos exercícios)</option>${Object.entries(LVL).map(([k, v]) => `<option value="${k}" ${String(s.level) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="qzStart">Refazer o quiz de nível</button>${DB.placed ? `<span class="mut small">Último resultado:</span> ${lvlTag(DB.placed)}` : ''}</div>
   <label class="lbl"><input type="checkbox" data-in="levelParams" ${s.levelParams ? 'checked' : ''}> Usar o ritmo de aprendizado de cada nível (recomendado). Desmarque para usar os valores manuais abaixo.</label>
   <label class="lbl">Meta semanal: <b id="v-goal">${s.goal}</b> min</label><input type="range" min="0" max="600" step="10" value="${s.goal}" data-in="goal">
   <label class="lbl">Precisão para a passada contar como limpa: <b id="v-thr">${s.thr}</b>%</label><input type="range" min="60" max="100" step="1" value="${s.thr}" data-in="thr">

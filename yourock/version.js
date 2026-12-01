@@ -1,9 +1,12 @@
 // Versão do app: única fonte da verdade (usada pela tela Ajustes e pelo cache do service worker).
 // A cada publicação: aumente APP_VERSION (corrige = 1.0.1, novidade = 1.1.0, mudança grande = 2.0.0) e acrescente uma linha no topo de APP_NOTES.
-var APP_VERSION = '1.23.0';
+var APP_VERSION = '1.24.0';
 var APP_DATE = '2026-11-30';
 var APP_NOTES = [
   // a cada nova versão, acrescente aqui no topo uma linha { pt, en, es }
+  { pt: 'Os exercícios agora têm três níveis (Beginner, Intermediate e Advanced), cada um com uma palheta de uma, duas ou três barras', en: 'Exercises now come in three levels (Beginner, Intermediate and Advanced), each shown as a pick with one, two or three bars', es: 'Los ejercicios ahora tienen tres niveles (Beginner, Intermediate y Advanced), cada uno con una púa de una, dos o tres barras' },
+  { pt: 'O botão "Renomear" das rotinas aparece no idioma escolhido', en: 'The routine "Rename" button now shows in your language', es: 'El botón "Renombrar" de las rutinas aparece en tu idioma' },
+  { pt: 'A Biblioteca agora se chama Explore', en: 'The Library is now called Explore', es: 'La Biblioteca ahora se llama Explore' },
   { pt: 'Exercícios com cordas soltas: o app reconhece a nota mesmo com as outras cordas ainda soando', en: 'Open-string exercises: the app recognizes each note even while the other strings are still ringing', es: 'Ejercicios con cuerdas al aire: la app reconoce cada nota aunque las otras cuerdas sigan sonando' },
   { pt: 'A tela do celular fica ligada enquanto você usa o app (dá para desligar em Ajustes)', en: 'The phone screen stays on while you use the app (you can turn this off in Settings)', es: 'La pantalla del móvil sigue encendida mientras usas la app (puedes desactivarlo en Ajustes)' },
   { pt: 'Exercícios param no tempo escolhido, e o app refaz o áudio quando o celular o deixa parado (sem contagem e sem ouvir)', en: 'Exercises stop at the chosen time, and the app restarts the audio when the phone leaves it frozen (no countdown, no detection)', es: 'Los ejercicios paran en el tiempo elegido, y la app reinicia el audio cuando el móvil lo deja parado (sin cuenta atrás y sin oír)' },
