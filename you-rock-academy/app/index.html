@@ -3168,20 +3168,46 @@ return h + '<p class="n2-legend">' + key.filter(Boolean).join(' · ') + '</p>';
 }
 // tab: line 1 (top) = 1st string. step = { n: [[string, fret, label?]], c: count, m: mark, d: beats, fx, up, to, rel, pre, vib }
 function n2Tab(B, es) {
-const per = B.per || 8, rows = Math.ceil(B.steps.length / per), W = 336, x0 = 36, step = (W - x0 - 8) / per, RH = 150;
-const aria = (es ? 'Tablatura: ' : 'Tab: ') + B.title;
+const W = 336, x0 = 36, RH = 150, aria = (es ? 'Tablatura: ' : 'Tab: ') + B.title;
+const lab = (nt) => nt[2] || String(nt[1]), glue = B.steps.some((st) => st.g);
+// with linked notes the boxes are as wide as their text, so 5h8 reads as one word
+const wd = (st) => glue ? Math.max(11, Math.max.apply(null, (st.n || [[0, 0]]).map((nt) => lab(nt).replace(/~/g, '').length * 9.6 + (lab(nt).match(/~/g) || []).length * 9))) : Math.max(20, Math.max.apply(null, (st.n || [[0, 0]]).map((nt) => lab(nt).length * 10 + 6)));
+// where every step goes: row, centre and width of its box
+const pos = [];
+let rows;
+if (glue) {
+  // a step with g follows the previous one with no gap (5h8); the groups are spread over as few, as even rows as they fit
+  const groups = [];
+  B.steps.forEach((st, i) => { if (st.g && groups.length) groups[groups.length - 1].push(i); else groups.push([i]); });
+  const gw = groups.map((g) => g.reduce((a, i) => a + wd(B.steps[i]), 0)), GAP = 22, avail = W - x0 - 8;
+  let n = 1, cur = 0;
+  gw.forEach((w) => { if (cur && cur + GAP + w > avail) { n++; cur = w; } else cur += (cur ? GAP : 0) + w; });
+  const per = Math.ceil(groups.length / n);
+  rows = Math.ceil(groups.length / per);
+  groups.forEach((g, gi) => {
+    const r = Math.floor(gi / per);
+    if (gi % per === 0) pos.cur = x0 + 6;
+    else pos.cur += GAP;
+    g.forEach((i) => { const w = wd(B.steps[i]); pos[i] = { r: r, x: pos.cur + w / 2, w: w }; pos.cur += w; });
+  });
+} else {
+  const per = B.per || 8, step = (W - x0 - 8) / per;
+  rows = Math.ceil(B.steps.length / per);
+  B.steps.forEach((st, i) => { pos[i] = { r: Math.floor(i / per), x: x0 + step * ((i % per) + 0.5), w: 0 }; });
+}
 let h = '<svg class="n2-tab" data-fit="1" viewBox="0 0 ' + W + ' ' + (rows * RH) + '" role="img" aria-label="' + n2Esc(aria) + '">';
 for (let r = 0; r < rows; r++) {
 const y = (s) => r * RH + 34 + (s - 1) * 17;
 ['e', 'B', 'G', 'D', 'A', 'E'].forEach((n, i) => { h += '<line class="n2-ln" x1="22" y1="' + y(i + 1) + '" x2="' + (W - 4) + '" y2="' + y(i + 1) + '"/><text class="n2-s" x="6" y="' + (y(i + 1) + 5) + '">' + n + '</text>'; });
 h += '<line class="n2-ln" x1="22" y1="' + y(1) + '" x2="22" y2="' + y(6) + '"/><line class="n2-ln" x1="' + (W - 4) + '" y1="' + y(1) + '" x2="' + (W - 4) + '" y2="' + y(6) + '"/>';
-B.steps.slice(r * per, (r + 1) * per).forEach((st, j) => {
-const i = r * per + j, x = x0 + step * (j + 0.5);
-h += '<g class="rt-n" data-s="' + i + '">';
-if (st.m) h += '<text class="n2-mk" x="' + x + '" y="' + (r * RH + 17) + '" text-anchor="middle">' + st.m + '</text>';
+B.steps.forEach((st, i) => {
+if (pos[i].r !== r) return;
+const x = pos[i].x;
+h += '<g class="rt-n' + (st.cur ? ' n2-cur' : '') + '" data-s="' + i + '">';
+if (st.m && !(glue && st.g)) h += '<text class="n2-mk" x="' + x + '" y="' + (r * RH + 17) + '" text-anchor="middle">' + st.m + '</text>';
 (st.n || []).forEach((nt) => {
-const lab = nt[2] || String(nt[1]), w = Math.max(20, lab.length * 10 + 6);
-h += '<rect class="n2-bg" x="' + (x - w / 2) + '" y="' + (y(nt[0]) - 8.5) + '" width="' + w + '" height="17" rx="5"/><text class="n2-f" x="' + x + '" y="' + (y(nt[0]) + 6) + '" text-anchor="middle">' + lab + '</text>';
+const w = pos[i].w || Math.max(20, lab(nt).length * 10 + 6);
+h += '<rect class="n2-bg" x="' + (x - w / 2) + '" y="' + (y(nt[0]) - 8.5) + '" width="' + w + '" height="17" rx="' + (glue ? 3 : 5) + '"/><text class="n2-f" x="' + x + '" y="' + (y(nt[0]) + 6) + '" text-anchor="middle">' + lab(nt) + '</text>';
 });
 if (st.c) h += '<text class="rt-cnt" x="' + x + '" y="' + (r * RH + 144) + '" text-anchor="middle">' + st.c + '</text>';
 h += '</g>';
@@ -3335,8 +3361,8 @@ function n2Drill(B, c) {
     + '<div class="bt-tempo"><span>Tempo</span><button type="button" class="bt-bpm" data-b="-5" aria-label="' + (es ? 'Más lento' : 'Slower') + '">−</button><b data-bpm>' + c.bpm + ' BPM</b><button type="button" class="bt-bpm" data-b="5" aria-label="' + (es ? 'Más rápido' : 'Faster') + '">+</button></div>';
   if (X.kind === 'seq') {
     h += n2Tab({ steps: X.steps, per: X.per, title: X.n }, es) + n2Neck({ from: X.from, to: X.to, dots: X.dots, title: X.n }, es)
-      + p(es ? '↓: golpe de púa · h: hammer-on · p: pull-off. En el mástil, el número es el dedo (0 = cuerda al aire) y se ilumina la nota que suena.'
-        : '↓: pick stroke · h: hammer-on · p: pull-off. On the neck, the number is the finger (0 = open string) and the note sounding lights up.', 'n2-legend');
+      + p(es ? '↓: golpe de púa · h: hammer-on (5h8: pica el 5 y deja caer el dedo en el 8) · p: pull-off (8p5: pica el 8 y tira para que suene el 5). En el mástil, el número es el dedo (0 = cuerda al aire) y se ilumina la nota que suena.'
+        : '↓: pick stroke · h: hammer-on (5h8: pick fret 5 and drop a finger onto 8) · p: pull-off (8p5: pick fret 8 and pull off so 5 rings). On the neck, the number is the finger (0 = open string) and the note sounding lights up.', 'n2-legend');
     return h + '</div>';
   }
   const hint = es ? 'Desliza el mástil y toca donde quieras para elegir la nota. ' : 'Scroll the neck and tap anywhere to choose the note. ';
@@ -3344,6 +3370,7 @@ function n2Drill(B, c) {
     const g = S.f + X.up;
     h += p(es ? 'Pisas <b>' + name(m) + '</b> (' + str + ', ' + fr + ' ' + S.f + ') y empujas hasta que suene <b>' + name(m + X.up) + '</b>, como en el ' + fr + ' ' + g + '.'
       : 'You fret <b>' + name(m) + '</b> (' + str + ', ' + fr + ' ' + S.f + ') and push until it sounds like <b>' + name(m + X.up) + '</b>, as on ' + fr + ' ' + g + '.', 'n2-sum');
+    h += n2DTab(B, S, es);
     h += n2Picker([{ s: S.s, f: S.f, lab: name(m) }, { s: S.s, f: g, lab: name(m + X.up), goal: true }], n2Max(X), es);
     h += p(hint + (es ? 'Amarillo: donde pisas · Borde rojo: la nota objetivo.' : 'Yellow: where you fret · Red ring: the target note.') + (S.s > 3 ? (es ? ' En las cuerdas 4ª, 5ª y 6ª se tira hacia abajo.' : ' On strings 4, 5 and 6 you pull downwards.') : ''), 'n2-legend');
     const ramp = (u) => { const k = Math.max(0, Math.min(1, (u - 0.08) / 0.27)); return k * X.up; };
@@ -3355,6 +3382,7 @@ function n2Drill(B, c) {
   }
   if (X.kind === 'slide') {
     h += p(es ? '<b>' + name(m) + '</b> · ' + str + ', sales del ' + fr + ' ' + S.f + '.' : '<b>' + name(m) + '</b> · ' + str + ', you start on ' + fr + ' ' + S.f + '.', 'n2-sum');
+    h += n2DTab(B, S, es);
     h += n2Picker([{ s: S.s, f: S.f, lab: name(m) }].concat(X.d.map((d) => ({ s: S.s, f: S.f + d, lab: '+' + d, goal: true }))), n2Max(X), es);
     h += p(hint + (es ? 'Amarillo: salida · Borde rojo: llegadas.' : 'Yellow: start · Red ring: landing frets.'), 'n2-legend');
     h += '<ol class="n2-steps">' + X.d.map((d, k) => '<li data-w="' + k + '"><b>' + S.f + '/' + (S.f + d) + (X.back ? '\\' + S.f : '') + '</b><small>' + d + (es ? ' trastes' : ' frets') + '</small></li>').join('') + '</ol>';
@@ -3362,12 +3390,40 @@ function n2Drill(B, c) {
   }
   const off = X.plan.map((q) => q.off || 0), spots = off.filter((o, k) => off.indexOf(o) === k);
   h += p('<b>' + name(m) + '</b> · ' + str + ', ' + fr + ' ' + S.f + '. ' + (es ? 'Vibra sin salir de la nota.' : 'Shake it without leaving the note.'), 'n2-sum');
+  h += n2DTab(B, S, es);
   h += n2Picker(spots.map((o) => ({ s: S.s, f: S.f + o, lab: spots.length > 1 ? String(o + 1) : name(m + o) })), n2Max(X), es);
   h += p(hint + (spots.length > 1 ? (es ? 'El número es el dedo.' : 'The number is the finger.') : ''), 'n2-legend');
   h += n2Wave(X.plan.map((q) => ({ len: 4, y: (u) => 0.35 * (1 - Math.cos(2 * Math.PI * q.per * 4 * u)) / 2, lab: spots.length > 1 ? (es ? 'Dedo ' : 'Finger ') + ((q.off || 0) + 1) : q.per + (es ? ' por pulso' : ' per beat') })),
     [{ v: 0, lab: es ? 'Tu nota' : 'Your note' }, { v: 1, lab: es ? 'Otra nota' : 'Next note', goal: true }], 1,
     es ? 'Gráfico: el sonido sube y baja un poco sin llegar a la nota siguiente' : 'Graph: the pitch wobbles a little without reaching the next note');
   return h + '</div>';
+}
+// tablature of a slide, bend or vibrato drill on the string and fret that were chosen: 5/7, 7b9, 7~
+function n2DTab(B, S, es) {
+  const X = S.X, s = S.s, f = S.f, nt = (fr, lab) => [[s, fr, lab]];
+  const st = [];
+  if (X.kind === 'slide') {
+    X.d.forEach((d) => {
+      st.push({ n: nt(f, String(f)), c: '', m: '↓' });
+      st.push({ n: nt(f + d, '/' + (f + d)), c: '', g: true });
+      if (X.back) st.push({ n: nt(f, '\\' + f), c: '', g: true });
+    });
+    return n2Tab({ steps: st, title: X.n }, es)
+      + '<p class="n2-legend">' + (es ? '5/7: pica el 5 y desliza hasta el 7' + (X.back ? ' · 7\\5: desliza de vuelta al 5' : '') + '. Cambia con la nota que elijas debajo.' : '5/7: pick fret 5 and slide up to 7' + (X.back ? ' · 7\\5: slide back down to 5' : '') + '. It follows the note you choose below.') + '</p>';
+  }
+  if (X.kind === 'bend') {
+    const names = es ? ['½ tono', '1 tono', '1½ tonos'] : ['½ step', 'whole step', '1½ steps'];
+    B.ex.forEach((e) => {
+      if (f + e.up > N2_FRETS) return;
+      st.push({ n: nt(f, String(f)), c: '', m: '↓', cur: e.up === X.up });
+      st.push({ n: nt(f + e.up, 'b' + (f + e.up)), c: names[e.up - 1], g: true, cur: e.up === X.up });
+    });
+    return n2Tab({ steps: st, title: es ? 'Los tres niveles de bending' : 'The three bend levels' }, es)
+      + '<p class="n2-legend">' + (es ? '7b9: pisa el 7 y empuja hasta que suene como el 9. Debajo, el nivel; el borde amarillo marca el ejercicio en el que estás.' : '7b9: fret 7 and push until it sounds like 9. The level is below; the yellow outline marks the exercise you are on.') + '</p>';
+  }
+  X.plan.forEach((q) => { const fr = f + (q.off || 0); st.push({ n: nt(fr, fr + '~'.repeat(q.per)), c: '', m: '↓' }); });
+  return n2Tab({ steps: st, per: Math.min(4, st.length), title: X.n }, es)
+    + '<p class="n2-legend">' + (es ? '7~: vibrato sobre el traste 7. Cada ~ es un movimiento por pulso: ~ uno, ~~ dos, ~~~ tres.' : '7~: vibrato on fret 7. Each ~ is one move per beat: ~ one, ~~ two, ~~~ three.') + '</p>';
 }
 // what the buttons of a drill play
 function n2DrillEvents(B, card, c, key) {
@@ -3389,11 +3445,12 @@ function n2DrillEvents(B, card, c, key) {
   }
   if (X.kind === 'slide') {
     const len = X.back ? 4 : 2;
-    X.d.forEach((d, k) => evs.push({ at: k * len, len: len, els: els('.n2-steps [data-w="' + k + '"]', '[data-m="0"]', '[data-m="' + (k + 1) + '"]'), v: [{ m: m, fx: 'slide', to: d, back: X.back, dur: len, long: true }] }));
+    const gl = X.back ? 3 : 2, tabEls = (k) => { const out = []; for (let j = 0; j < gl; j++) out.push(q('.n2-tab [data-s="' + (k * gl + j) + '"]')); return out.filter(Boolean); };
+    X.d.forEach((d, k) => evs.push({ at: k * len, len: len, els: els('.n2-steps [data-w="' + k + '"]', '[data-m="0"]', '[data-m="' + (k + 1) + '"]').concat(tabEls(k)), v: [{ m: m, fx: 'slide', to: d, back: X.back, dur: len, long: true }] }));
     return { evs: evs, beats: X.d.length * len, click: true };
   }
   const off = X.plan.map((x) => x.off || 0), spots = off.filter((o, k) => off.indexOf(o) === k);
-  X.plan.forEach((x, k) => evs.push({ at: k * 4, len: 4, els: els('[data-w="' + k + '"]', '[data-m="' + spots.indexOf(x.off || 0) + '"]'), v: [{ m: m + (x.off || 0), fx: 'vibx', hz: x.per * c.bpm / 60, depth: 0.35, dur: 4, long: true }] }));
+  X.plan.forEach((x, k) => evs.push({ at: k * 4, len: 4, els: els('[data-w="' + k + '"]', '[data-m="' + spots.indexOf(x.off || 0) + '"]', '.n2-tab [data-s="' + k + '"]'), v: [{ m: m + (x.off || 0), fx: 'vibx', hz: x.per * c.bpm / 60, depth: 0.35, dur: 4, long: true }] }));
   return { evs: evs, beats: X.plan.length * 4, click: true };
 }
 // 5.2 vibrato: which way the string moves, and the two usual hand positions (shown after the video)
@@ -3483,7 +3540,7 @@ const DRILL = (ex, pick) => ({ t: 'drill', title: _('Tres ejercicios', 'Three ex
 const SEQ = (tag, n, x, notes, per, from, to, finger) => {
 const dots = [];
 notes.forEach((a) => { if (!dots.some((d) => d[0] === a[0] && d[1] === a[1])) dots.push([a[0], a[1], String(finger(a[1]))]); });
-return { kind: 'seq', tag, n, x, per, from, to, dots, steps: notes.map((a, i) => T([[a[0], a[1], (a[2] || '') + a[1]]], i % 2 ? _('y', '&') : String(Math.floor(i / 2) % 4 + 1), { m: a[2] || '↓', vol: a[2] ? 0.3 : 0.5 })) };
+return { kind: 'seq', tag, n, x, per, from, to, dots, steps: notes.map((a, i) => T([[a[0], a[1], (a[2] || '') + a[1]]], i % 2 ? _('y', '&') : String(Math.floor(i / 2) % 4 + 1), { m: a[2] || '↓', vol: a[2] ? 0.3 : 0.5, g: !!a[2] })) };
 };
 const PENTA = [[6, 5, 8], [5, 5, 7], [4, 5, 7], [3, 5, 7], [2, 5, 8], [1, 5, 8]];
 const cat = (list, fn) => [].concat.apply([], list.map(fn));
@@ -26824,7 +26881,8 @@ function styleNeck(svg, nk) {
 // the fretboard goes first: on screens where a neck sits below the options that change it (key, notes,
 // fingers…), the block holding the neck moves up, right above the first of those options
 // Buscador: the diagrams appear after choosing a chord and must always stay below the options (moving them up only for the first chord made the page jump)
-const NECK_FIRST_SKIP = ['Hotel', 'Buscador'];
+// Tecnicas (5.2): the technique chips stay at the top, right under the intro, and each drill keeps its own order (tab, then neck)
+const NECK_FIRST_SKIP = ['Hotel', 'Buscador', 'Tecnicas'];
 function isNeckEl(e) {
   if (e.tagName.toLowerCase() === 'svg') { if (e.classList.contains('rf-tab')) return false; try { return !!neckInfo(e); } catch (er) { return false; } }
   // a fretboard drawn with HTML cells (a group labelled as the neck)
@@ -28402,6 +28460,7 @@ body.dark #hs-root .hs{--ink:#F4EEE6;--hs-on:#FFC400;--hs-ok:#34C46A}
 #n2-root .n2-dot.root circle{fill:#E31B23}
 #n2-root .n2-dot.open circle{fill:none;stroke:#0F172A;stroke-width:1.5}
 #n2-root .n2-dot.open text{fill:#0F172A}
+#n2-root .n2-cur .n2-bg{stroke:#FFC400;stroke-width:2}
 #n2-root .rt-n.rt-on .n2-bg{fill:#E31B23}
 #n2-root .rt-n.rt-on .n2-f{fill:#FFFFFF}
 #n2-root .n2-neck .n2-dot.rt-on circle{fill:#FFC400}
@@ -28647,8 +28706,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 dic 2026 · 17:59';
-  var BUILD_ID = '2026-12-02T17:59';
+  var BUILD = '2 dic 2026 · 18:09';
+  var BUILD_ID = '2026-12-02T18:09';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
