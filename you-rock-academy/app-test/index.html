@@ -15924,7 +15924,7 @@ return h + '</svg>';
 // generic bar: notes [{ s: start slot, k: 'q'|'e'|'s'|'r', beam, sb, acc }]; one slot = 1/sub of a click
 bar2(E) {
 const g = 9, yT = 36, yM = yT + 2 * g, x0 = 78, W = 360, N = E.clicks * E.spc;
-const step = (W - x0 - 18) / N, X = (s) => x0 + step * (s + 0.5);
+const gap = E.spc >= 4 ? 7 : 0, step = (W - x0 - 18 - gap * E.clicks) / N, X = (s) => x0 + step * (s + 0.5) + gap * Math.floor(s / E.spc);
 const accAt = {}; E.strokes.forEach((st) => { if (st.a) accAt[st.s] = 1; });
 const noteAt = {}; E.notes.forEach((n) => { noteAt[n.s] = 1; });
 const num = E.meter.split('/');
@@ -16091,12 +16091,12 @@ progs: [['Sol', 'Mi m', 'Do', 'Re'], ['Do', 'La m', 'Fa', 'Sol'], ['Do', 'Fa', '
 songs: ['Nada de esto fue un error · Coti', 'Shape of You · Ed Sheeran', 'Despacito · Luis Fonsi']
 }, {
 vid: 'videos/ritmo-4-country-rock', name: 'Country-rock', sub: 'El «ritmo del tren»: boom-chicka-boom. Es el patrón de la música country de Johnny Cash y se parece al traqueteo de las ruedas de un tren.',
-meter: '4/4', clicks: 4, spc: 2, full: CM, up: CT,
-counts: ['1', 'y', '2', 'y', '3', 'y', '4', 'y'],
-strokes: [{ s: 0, d: 'D', a: 1 }, { s: 2, d: 'D' }, { s: 3, d: 'U' }, { s: 4, d: 'D', a: 1 }, { s: 6, d: 'D' }, { s: 7, d: 'U' }],
-notes: [{ s: 0, k: 'q', acc: 1 }, { s: 2, k: 'e', beam: 'a' }, { s: 3, k: 'e', beam: 'a' }, { s: 4, k: 'q', acc: 1 }, { s: 6, k: 'e', beam: 'b' }, { s: 7, k: 'e', beam: 'b' }],
-scoreT: 'En la partitura', scoreX: 'Un compás de 4/4: negra, dos corcheas, negra y dos corcheas. Se cuenta «1 · 2 y · 3 · 4 y». Los tiempos 1 y 3 llevan el acento (el «boom») y los dos golpes siguientes son el «chicka».',
-pickT: 'La púa', pickX: 'Abajo con acento en el 1 y en el 3. En el 2 y en el 4, abajo y arriba seguidos (el «chicka»). Entre un golpe y otro la mano sigue moviéndose para mantener el pulso.',
+meter: '4/4', clicks: 4, spc: 4, full: CM, up: CT,
+counts: ['1', '', '', '', '2', '', 'y', 'a', '3', '', '', '', '4', '', 'y', 'a'],
+strokes: [{ s: 0, d: 'D', a: 1 }, { s: 4, d: 'D' }, { s: 6, d: 'D' }, { s: 7, d: 'U' }, { s: 8, d: 'D', a: 1 }, { s: 12, d: 'D' }, { s: 14, d: 'D' }, { s: 15, d: 'U' }],
+notes: [{ s: 0, k: 'q', acc: 1 }, { s: 4, k: 'e', beam: 'a' }, { s: 6, k: 's', beam: 'a', sb: 1 }, { s: 7, k: 's', beam: 'a' }, { s: 8, k: 'q', acc: 1 }, { s: 12, k: 'e', beam: 'b' }, { s: 14, k: 's', beam: 'b', sb: 1 }, { s: 15, k: 's', beam: 'b' }],
+scoreT: 'En la partitura', scoreX: 'Un compás de 4/4: negra, corchea y dos semicorcheas, negra, corchea y dos semicorcheas. Se cuenta «1 · 2 y a · 3 · 4 y a». Los tiempos 1 y 3 llevan el acento (el «boom»); en el 2 y en el 4, la corchea y las dos semicorcheas son el «chicka».',
+pickT: 'La púa', pickX: 'Abajo con acento en el 1 y en el 3. En el 2 y en el 4, la corchea va abajo, y las dos semicorcheas siguientes, abajo y arriba (el «chicka»). Entre un golpe y otro la mano sigue moviéndose, abajo y arriba, para mantener el pulso.',
 progs: [['Sol', 'Mi m', 'Do', 'Re'], ['Do', 'La m', 'Fa', 'Sol'], ['Do', 'Fa', 'Do', 'Sol'], ['La', 'Si m', 'Re', 'Re m'], ['La', 'Si m', 'Re', 'Mi'], ['Re', 'Fa♯ m', 'Sol', 'La']],
 songs: ['Folsom Prison Blues · Johnny Cash', 'I Walk the Line · Johnny Cash', 'Jackson · Johnny Cash y June Carter']
 }, {
@@ -16156,9 +16156,9 @@ progs: [['G', 'Em', 'C', 'D'], ['C', 'Am', 'F', 'G'], ['C', 'F', 'C', 'G'], ['A'
 songs: ['Nada de esto fue un error · Coti', 'Shape of You · Ed Sheeran', 'Despacito · Luis Fonsi']
 }), Object.assign({}, NEW_ES[2], {
 name: 'Country-rock', sub: 'The “train rhythm”: boom-chicka-boom. It is the Johnny Cash country pattern and sounds like the clatter of train wheels.',
-counts: ['1', '&', '2', '&', '3', '&', '4', '&'],
-scoreX: 'One 4/4 bar: quarter note, two eighth notes, quarter note and two eighth notes. You count “1 · 2 & · 3 · 4 &”. Beats 1 and 3 carry the accent (the “boom”) and the next two strokes are the “chicka”.',
-pickT: 'The pick', pickX: 'Down with an accent on 1 and on 3. On 2 and on 4, down and up one after the other (the “chicka”). Between strokes your hand keeps moving to hold the pulse.',
+counts: ['1', '', '', '', '2', '', '&', 'a', '3', '', '', '', '4', '', '&', 'a'],
+scoreX: 'One 4/4 bar: quarter note, eighth note and two sixteenth notes, quarter note, eighth note and two sixteenth notes. You count “1 · 2 & a · 3 · 4 & a”. Beats 1 and 3 carry the accent (the “boom”); on 2 and 4, the eighth note and the two sixteenth notes are the “chicka”.',
+pickT: 'The pick', pickX: 'Down with an accent on 1 and on 3. On 2 and on 4, the eighth note goes down, then the two sixteenth notes go down and up (the “chicka”). Between strokes your hand keeps moving, down and up, to hold the pulse.',
 progs: [['G', 'Em', 'C', 'D'], ['C', 'Am', 'F', 'G'], ['C', 'F', 'C', 'G'], ['A', 'Bm', 'D', 'Dm'], ['A', 'Bm', 'D', 'E'], ['D', 'F♯m', 'G', 'A']],
 songs: ['Folsom Prison Blues · Johnny Cash', 'I Walk the Line · Johnny Cash', 'Jackson · Johnny Cash & June Carter']
 }), Object.assign({}, NEW_ES[3], {
@@ -28926,8 +28926,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 dic 2026 · 18:33';
-  var BUILD_ID = '2026-12-02T18:33';
+  var BUILD = '2 dic 2026 · 19:14';
+  var BUILD_ID = '2026-12-02T19:14';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
