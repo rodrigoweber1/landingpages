@@ -26655,22 +26655,33 @@ function recPlay(rec, at) {
   s.start(at, rec.from);
   return s;
 }
+// decoded in an offline context: it does not depend on the state of the live one (iPhone leaves it suspended until a tap
+// has gone through), and the buffer plays in any context
+function sampDecode(ab) {
+  return new Promise((ok, bad) => {
+    let ctx = null;
+    try { const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OAC) ctx = new OAC(1, 1, 44100); } catch (e) {}
+    if (!ctx) ctx = pAudio();
+    if (!ctx) return bad(new Error('no audio'));
+    try { const p = ctx.decodeAudioData(ab, ok, bad); if (p && p.then) p.then(ok, bad); } catch (e) { bad(e); }
+  });
+}
+let pSampTry = 0;
 function sampLoad() {
   if (pSampState) return;
   const ac = pAudio(); if (!ac) return;
-  pSampState = 1;
+  pSampState = 1; pSampTry++;
   try {
     sndManifest().then((m) => {
       if (!m.notes) { if (!pManP) pSampState = 0; return; }
-      Object.keys(m.notes).forEach((k) => {
-        fetch('sonidos/' + m.notes[k]).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => {
-          if (!ab) return;
-          const ok = (buf) => { pSamp[+k] = buf; }, bad = () => {};
-          try { const pr = ac.decodeAudioData(ab, ok, bad); if (pr && pr.then) pr.then(ok, bad); } catch (e) {}
-        }).catch(() => {});
-      });
-    }).catch(() => {});
-  } catch (e) {}
+      const keys = Object.keys(m.notes);
+      Promise.all(keys.map((k) => {
+        if (pSamp[+k]) return 1;
+        return fetch('sonidos/' + m.notes[k]).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => (ab ? sampDecode(ab) : null))
+          .then((buf) => { if (buf && buf.length) { pSamp[+k] = buf; return 1; } return 0; }).catch(() => 0);
+      })).then((r) => { if (r.indexOf(0) >= 0 && pSampTry < 4) pSampState = 0; }); // a note that did not load is asked for again on the next tap
+    }).catch(() => { pSampState = 0; });
+  } catch (e) { pSampState = 0; }
 }
 // nearest recorded note to this midi (null if none within 2 semitones)
 function sampFor(midi) {
@@ -28639,8 +28650,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 dic 2026 · 23:36';
-  var BUILD_ID = '2026-12-01T23:36';
+  var BUILD = '2 dic 2026 · 08:18';
+  var BUILD_ID = '2026-12-02T08:18';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
