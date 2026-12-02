@@ -896,6 +896,8 @@ body.dark .qe-blue .ea-chip{background:#272727}
 .em2-stf .use .dg{fill:#FF6B70}
 .em2-sn{cursor:pointer}
 .em2-sn.on .ink{fill:#E31B23}
+body.yr-solo #app :is(.bt-entries,.md-blocks,.md-route){display:none!important}
+body.yr-solo #ej-root>.pt-card:first-child .ej-chips,body.yr-solo #ej-root>.pt-card:first-child .ej-h{display:none!important}
 .rf-sc .rf-ks{font:700 15px 'Inter',system-ui,sans-serif;fill:currentColor}
 .rf-sc .rf-ac2{fill:currentColor}
 .rf-sc .rf-col.rf-on .pt-ink{fill:#E31B23!important}
@@ -4282,14 +4284,15 @@ const D = {
       ],
       [
         "¿Qué son las escalas?",
-        "¿Qué es improvisar?",
+        "¿Qué escala uso?",
+        "Trucos de improvisación",
         "Tu primera improvisación: el Blues",
         "Improvisación guiada"
       ],
       [
         "Plan de práctica",
         "Grabación y autoevaluación",
-        "Bonus Track: Entendiendo el mástil"
+        "Progresiones: Entendiendo el mástil"
       ]
     ],
     "modWord": "Módulo ",
@@ -4435,14 +4438,15 @@ const D = {
       ],
       [
         "What are scales?",
-        "What is improvising?",
+        "Which scale do I use?",
+        "Improvisation tricks",
         "Your first improvisation: the Blues",
         "Guided improvisation"
       ],
       [
         "Practice plan",
         "Recording and self-review",
-        "Bonus Track: Understanding the neck"
+        "Progressions: Understanding the neck"
       ]
     ],
     "modWord": "Module ",
@@ -8321,7 +8325,8 @@ super(props);
 let lang = 'es';
 try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
 const q = (props && props.q) || {}, block = q.b === 'sil' ? 'sil' : 'acc';
-this.state = { lang, block, lv: this.firstOpen(block), bpm: 0, tick: 0 };
+const lq = parseInt(q.l, 10);
+this.state = { lang, block, lv: lq >= 0 && lq < 6 ? lq : this.firstOpen(block), bpm: 0, tick: 0 };
 }
 firstOpen(block) { const i = mdLoad()[block].indexOf(0); return i < 0 ? 5 : i; }
 componentDidMount() {
@@ -12201,6 +12206,7 @@ function ejEngine(songs, shapes, opts) {
   // playback lives here: a beat never redraws the screen
   const ej = { song: 0, fig: 'w', bpm: 70, mute: false, k: -8, run: false, paused: false };
   const E = { gen: 0, tm: null, os: [] };
+  E.pick = (i) => { if (i >= 0 && i < songs.length) ej.song = i; };
   E.halt = () => {
     yrCut();
     E.gen++;
@@ -12638,6 +12644,8 @@ super(props);
 let lang = 'es';
 try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
 this.state = { lang };
+const sq = parseInt(((props && props.q) || {}).s, 10);
+if (sq >= 0) EJ_E.pick(sq);
 }
 componentDidMount() {
 try {
@@ -12672,6 +12680,41 @@ return { t: T, langs };
 }
  return Component; };
 /* ===== fin Cuaderno de ejercicios ===== */
+// ===== Cuaderno de ejercicios: un hito por ejercicio (8.4 …). Cada hito es una pantalla propia que abre un solo ejercicio de una lección. =====
+const YR_HITO = {};
+(function () {
+  const L = (a, b) => ({ es: a, en: b });
+  const H = [];
+  EJ_SONGS.forEach((s, i) => H.push({ id: 'EjCamb' + (i + 1), base: 'Ejercicios1', q: { s: i }, t: L('Cambios básicos: ' + s.t, 'Basic changes: ' + s.t) }));
+  [['acc', 'A', 'Acentos', 'Accents'], ['sil', 'S', 'Silencios', 'Rests']].forEach((b) => MD_LV[b[0]].forEach((lv, i) => H.push({ id: 'EjMd' + b[1] + (i + 1), base: 'ManoDerecha', q: { b: b[0], l: i }, t: L(b[2] + ': ' + lv.n[0], b[3] + ': ' + lv.n[1]) })));
+  H.push({ id: 'EjDoble', base: 'DoubleStops', q: {}, t: L('Double-stops y blues de 12 compases', 'Double-stops and the 12-bar blues') });
+  [['Básico', 'Basic'], ['Corcheas rock', 'Rock eighths'], ['Acento desplazado', 'Displaced accent'], ['Country-rock', 'Country-rock'], ['Ritmo de 6/8', '6/8 rhythm'], ['Vals', 'Waltz'], ['Contratiempo (reggae)', 'Offbeat (reggae)'], ['Shuffle', 'Shuffle']]
+    .forEach((r, i) => H.push({ id: 'EjBat' + (i + 1), base: 'Batidas', q: { e: i }, t: L('Ritmo: ' + r[0], 'Rhythm: ' + r[1]) }));
+  [['Ascendente', 'Ascending'], ['Ida y vuelta', 'Up and back'], ['Bajo y acorde', 'Bass and chord']]
+    .forEach((r, i) => H.push({ id: 'EjArp' + (i + 1), base: 'ArpAcomp', q: { e: i }, t: L('Arpegio: ' + r[0], 'Arpeggio: ' + r[1]) }));
+  H.push({ id: 'EjAranha', base: 'Aranha', q: {}, t: L('La Araña', 'The Spider') });
+  const mod = (lang) => NAV[lang].mods.filter((m) => m.steps.some((s) => s.href === 'EntMastil'))[0];
+  H.forEach((h) => {
+    YR_HITO[h.id] = 1;
+    C[h.id] = (DCLogic) => {
+      const B = C[h.base](DCLogic);
+      class Component extends B {
+        constructor(props) { super(Object.assign({}, props, { q: Object.assign({}, (props && props.q) || {}, h.q) })); }
+        renderVals() {
+          const o = super.renderVals(), es = this.state.lang === 'es';
+          o.t = Object.assign({}, o.t, { title: h.t[es ? 'es' : 'en'], eyebrow: es ? 'Módulo 8 · Ejercicio' : 'Module 8 · Exercise' });
+          return o;
+        }
+      }
+      return Component;
+    };
+    Object.defineProperty(TPL, h.id, { get: () => TPL[h.base], configurable: true, enumerable: true });
+    KIND[h.id] = 'p';
+    ORDER.push(h.id);
+    SEQS.ruta.push(h.id);
+    ['es', 'en'].forEach((lang) => mod(lang).steps.push({ label: h.t[lang], href: h.id }));
+  });
+})();
 
 // ===== Canciones de estilo (9.5): riffs y canciones originales con acompañamiento sintetizado. Bloque independiente: para quitar la lección borra este bloque y los marcados "Estilo" =====
 C["Estilo"] = (DCLogic) => {
@@ -16857,7 +16900,8 @@ constructor(props) {
 super(props);
 let lang = 'es';
 try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
-this.state = { lang, entry: 0, bpm: 70, ch: 0 };
+const e0 = parseInt(((props && props.q) || {}).e, 10);
+this.state = { lang, entry: e0 > 0 ? e0 : 0, bpm: 70, ch: 0 };
 }
 componentDidMount() {
 try {
@@ -28996,6 +29040,7 @@ function route() {
   if (Object.prototype.hasOwnProperty.call(MOVED, name)) { location.replace('#/' + MOVED[name]); return; }
   if (!C[name]) name = 'Inicio';
   yrSeen(name);
+  try { document.body.classList.toggle('yr-solo', !!YR_HITO[name]); } catch (e) {}
   const q = {};
   const qs = raw.indexOf('?') >= 0 ? raw.slice(raw.indexOf('?') + 1) : '';
   qs.split('&').forEach((kv) => { if (kv) { const p = kv.split('='); q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); } });
@@ -29601,8 +29646,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 dic 2026 · 23:20';
-  var BUILD_ID = '2026-12-02T23:20';
+  var BUILD = '2 dic 2026 · 23:59';
+  var BUILD_ID = '2026-12-02T23:59';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
