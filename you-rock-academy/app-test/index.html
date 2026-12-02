@@ -637,12 +637,28 @@ body.dark .pt-card.md-exam.ok{border-color:#4FD08A}
 body.dark .md-song{border-color:#3A3A3A}
 body.dark .md-ch{border-color:#444444}
 body.dark .md-ch.on{background:#FFC400;border-color:#FFC400;color:#121212}
+.lk-ic{opacity:.9}
+a:has(>.lk-ic:not(.lk-open)),.sl-step a:has(.lk-ic:not(.lk-open)){opacity:.6}
+.lk-open{color:#FFC400}
+.yl-wrap{display:flex;justify-content:center;padding:40px 16px}
+.yl-card{max-width:420px;width:100%;box-sizing:border-box;padding:28px 24px;border-radius:20px;background:#1C1A12;border:1px solid #34312A;color:#F2EDE4;font-family:'Inter',system-ui,sans-serif;text-align:center}
+.yl-card h1{font:400 22px/1.2 'Archivo Black',sans-serif;text-transform:uppercase;margin:10px 0 8px}
+.yl-card p{font:500 15px/22px 'Inter',sans-serif;color:#D9D2C5;margin:0 0 14px}
+.yl-l{list-style:none;margin:0 0 18px;padding:0;text-align:left}
+.yl-i a{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 6px;color:#F2EDE4;text-decoration:none;font:600 15px 'Inter',sans-serif;border-top:1px solid #34312A}
+.yl-ok a{color:#6EE7A0}
+.yl-b{display:inline-block;padding:12px 22px;border-radius:999px;background:#E31B23;color:#fff;font:700 15px 'Inter',sans-serif;text-decoration:none}
 .knd{display:inline-block;vertical-align:-2px;margin-left:2px;line-height:0}
 .knd-leg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:12px 2px 8px;font:600 12px/16px 'Inter',system-ui,sans-serif}
 .knd-leg span{display:inline-flex;align-items:center;gap:6px}
 #sl-root .knd-leg{padding:4px 2px 12px}
-html body #app .knd-leg .k-t,html body #side .knd-leg .k-t,html body #sl-root .knd-leg .k-t,html body.stage #side .sd-nav a.it.k-t,html body.stage #sl-root .sl-step.k-t .sl-t{color:#4CC9F0!important}
-html body #app .knd-leg .k-p,html body #side .knd-leg .k-p,html body #sl-root .knd-leg .k-p,html body.stage #side .sd-nav a.it.k-p,html body.stage #sl-root .sl-step.k-p .sl-t{color:#6EE7A0!important}
+html body #app .knd-leg .k-t,html body #side .knd-leg .k-t,html body #sl-root .knd-leg .k-t,html body.stage #side .sd-nav a.it.k-t,html body.stage #sl-root .sl-step.k-t .sl-t{color:#FFC400!important}
+html body #app .knd-leg .k-p,html body #side .knd-leg .k-p,html body #sl-root .knd-leg .k-p,html body.stage #side .sd-nav a.it.k-p,html body.stage #sl-root .sl-step.k-p .sl-t{color:#FF4D55!important}
+html body #app .knd-leg .k-r,html body #side .knd-leg .k-r,html body #sl-root .knd-leg .k-r,html body.stage #side .sd-nav a.it.k-r,html body.stage #sl-root .sl-step.k-r .sl-t{color:#6EE7A0!important}
+.knd-leg{position:sticky;top:0;z-index:5;background:inherit}
+#side .sd-nav{background:inherit}
+#side .sd-nav .knd-leg{top:-4px;margin:-4px -12px 0;padding:10px 14px 8px;border-bottom:1px solid rgba(128,128,128,.25)}
+#sl-root .knd-leg{background:var(--sl-paper,#F7F4EF)}
 .ep-songtop{display:flex;gap:12px;align-items:center}
 .ep-oct{flex:none;width:150px;height:auto}
 .ep-accs{display:flex;flex-wrap:wrap;gap:6px}
@@ -2512,15 +2528,15 @@ const NAV = {"es": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿
 const SEQS = {"ruta": ["QueGuitarra", "ControlesTono", "Afinacion", "Postura", "ComoPracticar", "Sonido", "RecAfinador", "Partitura", "Tablatura", "Cifras", "Braco", "TeoImp", "Abiertos", "Ejercicios1", "PowerChord", "Septimas", "Barre", "Buscador", "QueRitmo", "Subdivision", "ManoDerecha", "Aranha", "ManoDer", "Batidas", "ArpAcomp", "Posicion", "Tecnicas", "Pentatonica", "HacerMusica", "RiffsFamosos", "Something", "Hotel", "Can10", "Escalas", "QueImprovisar", "BluesImpro", "ImproEj", "Plan", "Grabacion", "EntMastil"], "curso": ["Pentatonica", "Posiciones?scale=pmin&root=9", "Sistema32", "Arpegios", "Septimas", "ModosCurso", "Modos", "ImproEj", "Improvisacion", "Blues", "Tecnicas", "TecnicaPro", "Caged", "Barre", "ArmoniaMov", "Reducida", "ManoDerecha", "Aranha", "RitmoAvanzado", "Batidas", "ManoDer", "MenoresAv", "Hotel"], "musica": ["Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10"], "n2": ["N2Ritmos", "N2ManoDer", "BarreDos", "ArmoniaMov", "Reducida", "N2Arpegios", "N2Triadas", "Caged", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales"]};
 // Level 1 index: theory screens and pure practice screens stand out (colour + icon, explained in a legend)
 const KIND = { QueGuitarra: 't', Partitura: 't', Tablatura: 't', Cifras: 't', TeoImp: 't', QueRitmo: 't', Subdivision: 't', Escalas: 't', QueImprovisar: 't', HacerMusica: 't',
-  Ejercicios1: 'p', ManoDerecha: 'p', Aranha: 'p', RiffsFamosos: 'p', Something: 'p', Hotel: 'p', Can10: 'p', BluesImpro: 'p', ImproEj: 'p', Grabacion: 'p' };
-const KIND_D = { t: 'M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-2H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-2h6z', p: 'M12 3c5 0 8.5 1.7 8.5 5C20.500 12.500 15 21 12 21S3.500 12.500 3.500 8C3.500 4.700 7 3 12 3z' };
+  RecAfinador: 'r', ComoPracticar: 'r', Braco: 'r', Buscador: 'r', Ejercicios1: 'p', ManoDerecha: 'p', Aranha: 'p', RiffsFamosos: 'p', Something: 'p', Hotel: 'p', Can10: 'p', BluesImpro: 'p', ImproEj: 'p', Grabacion: 'p' };
+const KIND_D = { t: 'M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-2H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-2h6z', r: 'M14.5 6.5a4 4 0 0 0-5.3 5.300L3 18l3 3 6.200-6.200a4 4 0 0 0 5.300-5.300L14.500 12 12 9.500z', p: 'M12 3c5 0 8.5 1.7 8.5 5C20.500 12.500 15 21 12 21S3.500 12.500 3.500 8C3.500 4.700 7 3 12 3z' };
 const kindSvg = (k) => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="' + KIND_D[k] + '"/></svg>';
 function kindMark(href, en) {
   const k = KIND[href];
-  return k ? '<span class="knd" role="img" aria-label="' + (k === 't' ? (en ? 'theory' : 'teoría') : (en ? 'practice' : 'práctica')) + '">' + kindSvg(k) + '</span>' : '';
+  return k ? '<span class="knd" role="img" aria-label="' + (k === 't' ? (en ? 'theory' : 'teoría') : k === 'r' ? (en ? 'resource' : 'recurso') : (en ? 'practice' : 'práctica')) + '">' + kindSvg(k) + '</span>' : '';
 }
 function kindLegend(en) {
-  return '<p class="knd-leg"><span class="k-t">' + kindSvg('t') + (en ? 'Theory' : 'Teoría') + '</span><span class="k-p">' + kindSvg('p') + (en ? 'Practice' : 'Práctica') + '</span></p>';
+  return '<p class="knd-leg"><span class="k-t">' + kindSvg('t') + (en ? 'Theory' : 'Teoría') + '</span><span class="k-p">' + kindSvg('p') + (en ? 'Practice' : 'Práctica') + '</span><span class="k-r">' + kindSvg('r') + (en ? 'Resources' : 'Recursos') + '</span></p>';
 }
 (function () {
 'use strict';
@@ -10910,7 +10926,7 @@ function rutaSetlist(root, lang, level) {
           const btn = cur ? '<button type="button" class="sl-mark" data-h="' + esc(s.href) + '" aria-label="' + esc(T.markAria(s.label)) + '">' + T.mark + '</button>'
             : ok ? '<button type="button" class="sl-tag' + (st.stamp === s.href ? ' sl-pop' : '') + '" data-h="' + esc(s.href) + '" aria-pressed="true" aria-label="' + esc(T.unAria(s.label)) + '">' + T.tag + '</button>' : '';
           const kd = two ? '' : KIND[s.href];
-          return '<li class="sl-step' + (ok ? ' sl-ok' : '') + (cur ? ' sl-cur' : '') + (kd ? ' k-' + kd : '') + '"><a href="#/' + esc(s.href) + '"><span class="sl-n">' + (i + 1) + '.' + (j + (m.z ? 0 : 1)) + '</span><span class="sl-t">' + esc(s.label) + (kd ? ' ' + kindMark(s.href, !es) : '') + '</span></a>' + btn + '</li>';
+          return '<li class="sl-step' + (ok ? ' sl-ok' : '') + (cur ? ' sl-cur' : '') + (kd ? ' k-' + kd : '') + '"><a href="#/' + esc(s.href) + '"><span class="sl-n">' + (i + 1) + '.' + (j + (m.z ? 0 : 1)) + '</span><span class="sl-t">' + esc(s.label) + (kd ? ' ' + kindMark(s.href, !es) : '') + (two ? '' : yrLock(s.href, !es)) + '</span></a>' + btn + '</li>';
         }).join('') + '</ol>';
       }
       h += '</li>';
@@ -10918,6 +10934,8 @@ function rutaSetlist(root, lang, level) {
     h += '</ol><p class="sl-foot">' + T.foot + '</p>';
     root.innerHTML = h;
     st.stamp = null;
+    // the legend sticks under the fixed top bar of the phone layout
+    try { const lg = root.querySelector('.knd-leg'); let hb = 0; let p = document.querySelector('.ym-logo'); while (p && p !== document.body) { if (getComputedStyle(p).position === 'fixed') { hb = p.getBoundingClientRect().bottom; break; } p = p.parentElement; } if (lg) lg.style.top = Math.max(0, hb) + 'px'; } catch (e) {}
   };
   root._slLang = lang;
   paint();
@@ -26200,7 +26218,7 @@ function renderSide(name, lang) {
   if (customRows !== null) h += customRows; else nav.mods.forEach((m, i) => {
     const mCls = dn ? ((m.steps.every((s) => dn.has(s.href)) ? 'sd-mdone' : '') + (i === nowMod ? ' sd-mnow' : '')).trim() : '';
     h += '<details data-i="' + i + '"' + (mCls ? ' class="' + mCls + '"' : '') + (opens.has(i) ? ' open' : '') + '><summary><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(m.title) + '<small class="sm">' + esc(isRuta ? slSideMeta(m, i, dn || new Set(), en) : (m.steps.length + (menu === 'musica' ? (en ? (m.steps.length === 1 ? ' song' : ' songs') : (m.steps.length === 1 ? ' canción' : ' canciones')) : (en ? (m.steps.length === 1 ? ' screen' : ' screens') : (m.steps.length === 1 ? ' pantalla' : ' pantallas'))))) + '</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>';
-    m.steps.forEach((st, si) => { const on = base(st.href) === name || (st.href === 'ArmoniaAv' && AV_SUBS.indexOf(name) >= 0); const kd = menu === 'ruta' ? KIND[st.href] : ''; h += '<a class="it' + (on ? ' on' : '') + (dn && dn.has(st.href) ? ' dn' : '') + (kd ? ' k-' + kd : '') + '" href="#/' + st.href + '"' + (on ? ' aria-current="page"' : '') + '>' + (isRuta ? '<b class="sn">' + (i + 1) + '.' + (si + (m.z ? 0 : 1)) + '</b> ' : '') + esc(st.label) + (kd ? ' ' + kindMark(st.href, en) : '') + '</a>'; });
+    m.steps.forEach((st, si) => { const on = base(st.href) === name || (st.href === 'ArmoniaAv' && AV_SUBS.indexOf(name) >= 0); const kd = menu === 'ruta' ? KIND[st.href] : ''; h += '<a class="it' + (on ? ' on' : '') + (dn && dn.has(st.href) ? ' dn' : '') + (kd ? ' k-' + kd : '') + '" href="#/' + st.href + '"' + (on ? ' aria-current="page"' : '') + '>' + (isRuta ? '<b class="sn">' + (i + 1) + '.' + (si + (m.z ? 0 : 1)) + '</b> ' : '') + esc(st.label) + (kd ? ' ' + kindMark(st.href, en) : '') + (isRuta && menu === 'ruta' ? yrLock(st.href, en) : '') + '</a>'; });
     h += '</details>';
   });
   h += hubKey ? '</div><div class="sd-foot" style="display:none">' : '</div><div class="sd-foot">'
@@ -28376,6 +28394,36 @@ function labelBack(lang) {
 }
 // screens that were merged into another one: old links and saved addresses keep working
 const MOVED = { Acentos: 'ManoDerecha', EjPua: 'ManoDerecha?b=sil', Bending: 'Tecnicas' };
+// 1.6 «Sonido y equipo» is a special slide: locked until the other screens of module 1 have been opened once
+const YR_M1 = ['QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'ComoPracticar', 'RecAfinador'];
+function yrSeenGet() { try { const v = JSON.parse(localStorage.getItem('yr.seen') || '[]'); return new Set(Array.isArray(v) ? v : []); } catch (e) { return new Set(); } }
+function yrSeen(name) {
+  if (YR_M1.indexOf(name) < 0) return;
+  try { const s = yrSeenGet(); if (!s.has(name)) { s.add(name); localStorage.setItem('yr.seen', JSON.stringify(Array.from(s))); } } catch (e) {}
+}
+function yrSonidoOpen() {
+  try {
+    if (localStorage.getItem('yr.sonidoOpen') === '1') return true;
+    const s = yrSeenGet();
+    if (YR_M1.every((h) => s.has(h))) { localStorage.setItem('yr.sonidoOpen', '1'); return true; }
+    return false;
+  } catch (e) { return true; }
+}
+const YR_LOCK_D = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z';
+function yrLock(href, en) {
+  if (href !== 'Sonido') return '';
+  if (yrSonidoOpen()) return ' <span class="knd lk-ic lk-open" role="img" aria-label="' + (en ? 'special' : 'especial') + '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.700z"/></svg></span>';
+  return ' <span class="knd lk-ic" role="img" aria-label="' + (en ? 'locked' : 'bloqueada') + '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="' + YR_LOCK_D + '"/></svg></span>';
+}
+function yrLockScreen() {
+  let en = false; try { en = localStorage.getItem('guitar.lang') === 'en'; } catch (e) {}
+  const nav = NAV[en ? 'en' : 'es'], seen = yrSeenGet(), left = nav.mods[0].steps.filter((s) => YR_M1.indexOf(s.href) >= 0);
+  const li = left.map((s) => '<li class="yl-i' + (seen.has(s.href) ? ' yl-ok' : '') + '"><a href="#/' + s.href + '"><span class="yl-c" aria-hidden="true">' + (seen.has(s.href) ? '✓' : '○') + '</span>' + s.label + '</a></li>').join('');
+  app.innerHTML = '<div class="yl-wrap"><div class="yl-card"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="' + YR_LOCK_D + '"/></svg>'
+    + '<h1>' + (en ? 'Sound and gear' : 'Sonido y equipo') + '</h1>'
+    + '<p>' + (en ? 'This is a special lesson. It unlocks the first time you finish module 1: open every screen on this list.' : 'Esta es una lección especial. Se desbloquea la primera vez que terminas el módulo 1: abre todas las pantallas de esta lista.') + '</p>'
+    + '<ul class="yl-l">' + li + '</ul><a class="yl-b" href="#/Main">' + (en ? 'Back to Level 1' : 'Volver al Nivel 1') + '</a></div></div>';
+}
 function route() {
   const hadState = !!(history.state && typeof history.state.i === 'number');
   trackNav();
@@ -28384,6 +28432,7 @@ function route() {
   if (!name) name = 'Inicio';
   if (Object.prototype.hasOwnProperty.call(MOVED, name)) { location.replace('#/' + MOVED[name]); return; }
   if (!C[name]) name = 'Inicio';
+  yrSeen(name);
   const q = {};
   const qs = raw.indexOf('?') >= 0 ? raw.slice(raw.indexOf('?') + 1) : '';
   qs.split('&').forEach((kv) => { if (kv) { const p = kv.split('='); q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); } });
@@ -28402,6 +28451,7 @@ function route() {
     }
     try { hm[navI] = toolsMode ? 1 : 0; sessionStorage.setItem('guitar.hubMode', JSON.stringify(hm)); } catch (e) {}
     currentKey = k; mount(name, q);
+    if (name === 'Sonido' && !yrSonidoOpen()) yrLockScreen();
   }
 }
 function fail(e) {
@@ -28988,8 +29038,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 dic 2026 · 21:53';
-  var BUILD_ID = '2026-12-02T21:53';
+  var BUILD = '2 dic 2026 · 21:56';
+  var BUILD_ID = '2026-12-02T21:56';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
