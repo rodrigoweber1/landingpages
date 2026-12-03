@@ -523,13 +523,14 @@ if (IOS) {
   nb.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) abrir(); });
 }
 function closeTools() { const e = $('#toolsSheet'); if (e) e.remove(); }
-const routes = { home: viewHome, vault: viewVault, train: viewTrain, stats: viewStats, metro: viewMetro, notes: viewNotes, chords: viewChords, tuner: viewTuner, transpose: viewTranspose, settings: viewSettings, quiz: viewQuiz, account: () => Acct.viewAccount() };
+const routes = { home: viewHome, vault: viewVault, train: viewTrain, stats: viewStats, metro: viewMetro, notes: viewNotes, chords: viewChords, tuner: viewTuner, transpose: viewTranspose, settings: viewSettings, quiz: viewQuiz, plano: viewPlano, paywall: viewPaywall, vencido: viewVencido, account: () => Acct.viewAccount() };
 let cleanup = () => {};
 function render() {
   cleanup(); cleanup = () => {}; stopRun();
   const h = (location.hash || '#/home').slice(2).split('?')[0], r = routes[h] ? h : 'home';
   if (r === 'train') TLOPEN = false;   // dropdown de exercícios sempre começa fechado
   if (r === 'home' && !DB.placed && !DB.placeSkip && !DB.sessions.length) { location.hash = '#/quiz'; return; }
+  const gt = pwGate(r); if (gt) { location.hash = '#/' + gt; return; }
   closeTools(); $('#navTop').innerHTML = navHTML(r); $('#navBot').innerHTML = navBotHTML(r); navMark(r); const gb = $('#gearBtn'); if (gb) gb.classList.toggle('on', r === 'settings');
   orientApply(); view.innerHTML = ''; view.classList.remove('wide', 'wm', 'ws', 'wt'); routes[r](); window.scrollTo(0, 0);
 }
@@ -852,7 +853,7 @@ const act = {
   export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' })); a.download = 'superpick-backup.json'; a.click(); },
   wipe() { if (!confirm('Apagar todos os seus dados? Isso não pode ser desfeito.')) return; DB = fresh(); save(); Acct.forcePush(); TODAY = null; Sess.queue = []; Sess.ex = null; render(); },
 };
-Object.assign(act, toolActs, quizActs, accActs, tunerActs, trActs);
+Object.assign(act, toolActs, quizActs, pwActs, accActs, tunerActs, trActs);
 act.theme = d => { S().theme = d.k; save(); applyTheme(); document.querySelectorAll('.th').forEach(b => b.classList.toggle('on', b.dataset.k === d.k)); };
 applyTheme();
 // teclado: tudo que tem data-act e não é botão/link/campo vira controle focável (Tab) e responde a Enter/Espaço; Esc fecha o menu de Ferramentas

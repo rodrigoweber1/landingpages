@@ -554,3 +554,14 @@ html.chw .cmini{width:156px}
   .in-card .row{flex-direction:row;max-width:400px;margin-top:10px!important}
   .in-card .btn{flex:1}
 }
+/* paywall (interface; desligada por padrão) */
+.pwv{max-width:460px;margin:0 auto;padding-top:8px}.pwv h1{font-size:25px;line-height:1.15;margin:14px 0 6px}
+.pwv .card .row{padding:9px 0;border-bottom:1px solid var(--line)}.pwv .card .row:last-child{border:0}
+.pwgo{width:100%;padding:14px;font-size:16px;justify-content:center;text-align:center}.pwv .row:has(>.pwgo){margin-top:16px}.pwv .row:has(>.pwgo)+.row:has(>.pwgo){margin-top:8px}
+.pwlv b{font-size:13px;color:var(--mut)}.pwlv b.on{color:var(--acc)}
+.pwben{list-style:none;padding:0;margin:14px 0 4px}.pwben li{padding:5px 0 5px 26px;position:relative;font-size:14.5px}.pwben li::before{content:'✓';position:absolute;left:4px;color:var(--acc);font-weight:700}
+.pwplan{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;color:var(--tx);background:var(--bg2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:12px;position:relative;cursor:pointer;font:inherit}
+.pwplan.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg2))}
+.pwplan small{display:block;font-size:12.5px;color:var(--mut);font-weight:400}.pwp{text-align:right;font-size:17px}
+.pwtag{position:absolute;top:-10px;left:12px;background:var(--acc2);color:#150c33;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px}
+.pwlock{width:60px;height:60px;border-radius:18px;background:var(--bg3);border:1px solid var(--line);display:grid;place-items:center;font-size:26px;margin-top:18px}

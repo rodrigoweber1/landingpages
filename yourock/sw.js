@@ -1,6 +1,6 @@
 importScripts('version.js');
 const CACHE = 'yourock-' + APP_VERSION;
-const FILES = ['./', 'index.html', 'version.js', 'style.css', 'data.js', 'audio.js', 'mic-worklet.js', 'tools.js', 'transpose.js', 'tuner.js', 'quiz.js', 'chord-sequencer.js', 'account.js', 'reminder.js', 'i18n.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const FILES = ['./', 'index.html', 'version.js', 'style.css', 'data.js', 'audio.js', 'mic-worklet.js', 'tools.js', 'transpose.js', 'tuner.js', 'quiz.js', 'paywall.js', 'chord-sequencer.js', 'account.js', 'reminder.js', 'i18n.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 // a cópia guardada é sempre um conjunto inteiro de UMA versão, baixado do servidor na instalação
 // (cache:'reload' ignora a memória do navegador: o GitHub Pages manda guardar por 10 minutos)
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });

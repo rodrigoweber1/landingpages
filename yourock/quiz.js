@@ -114,6 +114,6 @@ const quizActs = {
     viewQuiz(); window.scrollTo(0, 0);
   },
   qzBack() { if (QZ.i > 0) QZ.i--; viewQuiz(); },
-  qzGo() { const ids = TODAY.map(p => p.id); qzPersonalize(() => setQueue(ids)); },
-  qzHome() { qzPersonalize(() => { location.hash = '#/home'; }); },
+  qzGo() { const ids = TODAY.map(p => p.id); qzPersonalize(() => { if (pwOn() && pwState() === 'none') location.hash = '#/plano'; else setQueue(ids); }); },
+  qzHome() { qzPersonalize(() => { location.hash = pwOn() && pwState() === 'none' ? '#/plano' : '#/home'; }); },
 };

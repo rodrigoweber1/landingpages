@@ -854,6 +854,37 @@ Abre em tela cheia, com ícone próprio, e funciona sem internet.|Opens full scr
 Entendi|Got it|Entendido
 Sem conexão: o app continua como está. Atualize quando a internet voltar.|No connection: the app stays as it is. Update when you are back online.|Sin conexión: la app sigue como está. Actualiza cuando vuelva internet.
 App instalável (ícone no iPhone e guia de instalação), uso sem internet mais seguro e abertura mais longa|Installable app (iPhone icon and install guide), safer offline use and a longer opening animation|App instalable (icono en iPhone y guía de instalación), uso sin internet más seguro y animación de apertura más larga
+Seu plano está pronto|Your plan is ready|Tu plan está listo
+Montado com as suas respostas, não é genérico.|Built from your answers, not generic.|Armado con tus respuestas, no genérico.
+Objetivo|Goal|Objetivo
+Primeiro exercício|First exercise|Primer ejercicio
+Sua rota|Your path|Tu ruta
+Desbloquear meu plano|Unlock my plan|Desbloquear mi plan
+Teste grátis por|Free trial for|Prueba gratis por
+Hoje nada é cobrado.|Nothing is charged today.|Hoy no se cobra nada.
+Todos os exercícios, sem limite por dia|All exercises, no daily limit|Todos los ejercicios, sin límite diario
+Beginner, Intermediate e Advanced|Beginner, Intermediate and Advanced|Beginner, Intermediate y Advanced
+Afinador, metrônomo, acordes e escalas|Tuner, metronome, chords and scales|Afinador, metrónomo, acordes y escalas
+Acesso completo|Full access|Acceso completo
+Dia|Day|Día
+Aviso antes de cobrar|Reminder before charging|Aviso antes de cobrar
+Começa o plano escolhido|Your chosen plan starts|Empieza el plan elegido
+Economize 41%|Save 41%|Ahorras 41%
+Anual|Yearly|Anual
+Mensal|Monthly|Mensual
+5,83 € por mês|5.83 € per month|5,83 € al mes
+depois do teste|after the trial|después de la prueba
+por ano|per year|al año
+por mês|per month|al mes
+Começar teste|Start trial|Empezar prueba
+Teste começou|Trial started|La prueba empezó
+Seu acesso terminou|Your access has ended|Tu acceso terminó
+Seu progresso continua guardado.|Your progress is still saved.|Tu progreso sigue guardado.
+Sessões de treino|Practice sessions|Sesiones de práctica
+Tempo total|Total time|Tiempo total
+Dias seguidos|Days in a row|Días seguidos
+Reativar meu plano|Reactivate my plan|Reactivar mi plan
+Ver meu progresso|See my progress|Ver mi progreso
 `;
 const DICT = {};
 D_RAW.trim().split('\n').forEach(l => { const p = l.split('|'); if (p.length >= 3) { const k = p[0]; DICT[k] = [k, p[p.length - 2], p[p.length - 1]]; } });
