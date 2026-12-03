@@ -102,11 +102,11 @@ function qzPersonalize(go) {
   setTimeout(go, 280);   // troca de tela só depois que esta página já cobriu tudo
 }
 const quizActs = {
-  qzStart() { welcomeClose(); QZ = { i: 0, a: [] }; if (location.hash !== '#/quiz') location.hash = '#/quiz'; else viewQuiz(); },
+  qzStart() { welcomeClose(); if (pwOn() && pwState() === 'none') { if (location.hash !== '#/jornada') location.hash = '#/jornada'; else jrOpen(); return; } QZ = { i: 0, a: [] }; if (location.hash !== '#/quiz') location.hash = '#/quiz'; else viewQuiz(); },
   qzSkip() {
     const abertura = !!welcomeEl(); welcomeClose();
     if (!DB.placed && !DB.placeSkip) { DB.placeSkip = true; save(); }   // grava só na primeira vez: pular de novo não mexe nos dados (nem na sincronização)
-    if (!abertura || location.hash === '#/quiz') location.hash = '#/home';   // pulando na abertura, a pessoa continua onde estava
+    if (!abertura || location.hash === '#/quiz') location.hash = '#/home'; else if (pwOn()) render();   // pulando na abertura, a pessoa continua onde estava
   },
   qzAns(d) {
     QZ.a[QZ.i] = +d.v; QZ.i++;

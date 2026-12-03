@@ -523,7 +523,7 @@ if (IOS) {
   nb.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) abrir(); });
 }
 function closeTools() { const e = $('#toolsSheet'); if (e) e.remove(); }
-const routes = { home: viewHome, vault: viewVault, train: viewTrain, stats: viewStats, metro: viewMetro, notes: viewNotes, chords: viewChords, tuner: viewTuner, transpose: viewTranspose, settings: viewSettings, quiz: viewQuiz, plano: viewPlano, paywall: viewPaywall, vencido: viewVencido, account: () => Acct.viewAccount() };
+const routes = { home: viewHome, vault: viewVault, train: viewTrain, stats: viewStats, metro: viewMetro, notes: viewNotes, chords: viewChords, tuner: viewTuner, transpose: viewTranspose, settings: viewSettings, quiz: viewQuiz, jornada: jrOpen, plano: viewPlano, paywall: viewPaywall, vencido: viewVencido, account: () => Acct.viewAccount() };
 let cleanup = () => {};
 function render() {
   cleanup(); cleanup = () => {}; stopRun();

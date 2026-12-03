@@ -885,6 +885,105 @@ Tempo total|Total time|Tiempo total
 Dias seguidos|Days in a row|Días seguidos
 Reativar meu plano|Reactivate my plan|Reactivar mi plan
 Ver meu progresso|See my progress|Ver mi progreso
+Qual é a sua idade?|How old are you?|¿Qué edad tienes?
+Menos de 18 anos|Under 18|Menos de 18 años
+18 a 24 anos|18 to 24|18 a 24 años
+25 a 34 anos|25 to 34|25 a 34 años
+35 a 44 anos|35 to 44|35 a 44 años
+45 a 54 anos|45 to 54|45 a 54 años
+55 anos ou mais|55 or older|55 años o más
+Qual é o seu objetivo principal com a guitarra?|What is your main goal with the guitar?|¿Cuál es tu objetivo principal con la guitarra?
+Tocar por prazer|Play for fun|Tocar por placer
+Compor as minhas músicas|Write my own music|Componer mis canciones
+Tocar em uma banda|Play in a band|Tocar en una banda
+Tocar profissionalmente|Play professionally|Tocar profesionalmente
+Outro|Something else|Otro
+Você já sentiu que travou na guitarra?|Have you ever felt stuck on guitar?|¿Alguna vez sentiste que te estancaste con la guitarra?
+Sim, várias vezes|Yes, many times|Sí, muchas veces
+Às vezes|Sometimes|A veces
+Ainda não|Not yet|Todavía no
+Você sabe se está praticando as coisas certas, na ordem certa?|Do you know if you are practicing the right things, in the right order?|¿Sabes si estás practicando lo correcto, en el orden correcto?
+Não tenho certeza|I am not sure|No estoy seguro
+Mais ou menos|Sort of|Más o menos
+Sim, tenho um plano|Yes, I have a plan|Sí, tengo un plan
+Quais destes hábitos são seus?|Which of these habits are yours?|¿Cuáles de estos hábitos son tuyos?
+Pratico sem metrônomo|I practice without a metronome|Practico sin metrónomo
+Não me gravo nem me escuto|I never record or listen back to myself|No me grabo ni me escucho
+Pulo o básico para tocar músicas|I skip the basics to play songs|Me salto lo básico para tocar canciones
+Repito sempre as mesmas coisas|I always repeat the same things|Repito siempre lo mismo
+Não sei o que praticar hoje|I do not know what to practice today|No sé qué practicar hoy
+Quais estilos você quer tocar?|Which styles do you want to play?|¿Qué estilos quieres tocar?
+Folk e acústico|Folk and acoustic|Folk y acústico
+Funk|Funk|Funk
+Rock|Rock|Rock
+Blues|Blues|Blues
+Metal|Metal|Metal
+Pop|Pop|Pop
+Jazz|Jazz|Jazz
+Country|Country|Country
+O que mais atrapalha o seu som hoje?|What gets in the way of your sound most today?|¿Qué más estorba tu sonido hoy?
+Acordes com pestana|Barre chords|Acordes con cejilla
+Tensão na mão ou no pulso|Tension in the hand or wrist|Tensión en la mano o la muñeca
+Cordas abafadas ou com ruído|Muted or noisy strings|Cuerdas apagadas o con ruido
+Dedos lentos|Slow fingers|Dedos lentos
+Bends e vibrato|Bends and vibrato|Bends y vibrato
+Troca de acordes lenta|Slow chord changes|Cambios de acorde lentos
+Quantos dias por semana você pode praticar?|How many days a week can you practice?|¿Cuántos días a la semana puedes practicar?
+1 ou 2 dias|1 or 2 days|1 o 2 días
+3 ou 4 dias|3 or 4 days|3 o 4 días
+5 ou 6 dias|5 or 6 days|5 o 6 días
+Todos os dias|Every day|Todos los días
+Quanto tempo por dia?|How much time per day?|¿Cuánto tiempo al día?
+10 minutos|10 minutes|10 minutos
+20 minutos|20 minutes|20 minutos
+30 minutos|30 minutes|30 minutos
+45 minutos ou mais|45 minutes or more|45 minutos o más
+Quando você perde a constância?|When do you lose consistency?|¿Cuándo pierdes la constancia?
+Quando não sei o que treinar|When I do not know what to practice|Cuando no sé qué entrenar
+Quando não vejo progresso|When I do not see progress|Cuando no veo progreso
+Quando falta tempo|When I run out of time|Cuando me falta tiempo
+Eu mantenho a rotina|I keep my routine|Mantengo mi rutina
+Escolha até 3|Choose up to 3|Elige hasta 3
+Pode marcar mais de um|You can pick more than one|Puedes marcar más de uno
+A forma mais eficaz de praticar guitarra todos os dias|The most effective way to practice guitar every day|La forma más eficaz de practicar guitarra todos los días
+O SuperPick escuta você tocar, ajusta a velocidade e mostra onde você melhora.|SuperPick listens to you play, adjusts the speed and shows where you improve.|SuperPick te escucha tocar, ajusta la velocidad y te muestra dónde mejoras.
+Começar|Start|Empezar
+Continuar|Continue|Continuar
+Praticar sem direção dá resultados aleatórios|Practicing without direction gives random results|Practicar sin dirección da resultados aleatorios
+Quem toca de tudo um pouco, sem ordem, costuma ficar parado no mesmo ponto. Com um plano, cada minuto leva ao próximo passo.|People who play a bit of everything, in no order, tend to stay stuck at the same point. With a plan, every minute leads to the next step.|Quien toca de todo un poco, sin orden, suele quedarse en el mismo punto. Con un plan, cada minuto lleva al siguiente paso.
+Com um plano, cada sessão tem um motivo|With a plan, every session has a purpose|Con un plan, cada sesión tiene un motivo
+O SuperPick escolhe o próximo exercício, escuta a sua execução e só recomenda o nível seguinte quando você domina o atual.|SuperPick picks the next exercise, listens to your playing and only recommends the next level when you have mastered the current one.|SuperPick elige el próximo ejercicio, escucha tu ejecución y solo recomienda el siguiente nivel cuando dominas el actual.
+Como o SuperPick ajuda você|How SuperPick helps you|Cómo te ayuda SuperPick
+Escuta você tocar|Listens to you play|Te escucha tocar
+Detecta as notas pelo microfone e mostra onde você errou.|Detects the notes through the microphone and shows where you slipped.|Detecta las notas con el micrófono y te muestra dónde fallaste.
+Ajusta a velocidade|Adjusts the speed|Ajusta la velocidad
+No modo de velocidade, o andamento sobe conforme você acerta.|In speed mode, the tempo goes up as you get it right.|En el modo velocidad, el tempo sube a medida que aciertas.
+Mostra o seu progresso|Shows your progress|Muestra tu progreso
+Níveis, sequência de dias e missões do dia.|Levels, day streak and daily missions.|Niveles, racha de días y misiones del día.
+Feito por um professor de guitarra do curso YOU ROCK|Made by a guitar teacher from the YOU ROCK course|Hecho por un profesor de guitarra del curso YOU ROCK
+Treino solto ou treino guiado|Loose practice or guided practice|Práctica suelta o práctica guiada
+Sem plano|No plan|Sin plan
+Com o SuperPick|With SuperPick|Con SuperPick
+Exercícios aleatórios|Random exercises|Ejercicios aleatorios
+Sem saber se melhorou|Never knowing if you improved|Sin saber si mejoraste
+Parar no primeiro obstáculo|Stopping at the first obstacle|Parar en el primer obstáculo
+Exercícios na ordem certa|Exercises in the right order|Ejercicios en el orden correcto
+Feedback a cada tentativa|Feedback on every attempt|Feedback en cada intento
+Próximo passo sempre claro|The next step is always clear|El siguiente paso siempre está claro
+Vamos montar o seu plano|Let us build your plan|Vamos a armar tu plan
+Com base nas suas respostas.|Based on your answers.|Según tus respuestas.
+Estilos|Styles|Estilos
+Dias por semana|Days per week|Días por semana
+Minutos por dia|Minutes per day|Minutos por día
+Meta semanal|Weekly goal|Meta semanal
+Montar meu plano|Build my plan|Armar mi plan
+Analisando as suas respostas|Analyzing your answers|Analizando tus respuestas
+Seu nível|Your level|Tu nivel
+Pontos fortes e pontos a reforçar|Strengths and areas to improve|Puntos fuertes y puntos a reforzar
+Primeiros exercícios|First exercises|Primeros ejercicios
+Ver meu plano|See my plan|Ver mi plan
+Sair da prévia|Leave preview|Salir de la vista previa
+Voltar|Back|Volver
 `;
 const DICT = {};
 D_RAW.trim().split('\n').forEach(l => { const p = l.split('|'); if (p.length >= 3) { const k = p[0]; DICT[k] = [k, p[p.length - 2], p[p.length - 1]]; } });

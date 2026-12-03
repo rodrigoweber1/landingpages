@@ -16,17 +16,18 @@ function pwState() {
 function pwGate(r) {
   if (!pwOn() || pwPrev()) return null;
   const s = pwState(); if (s === 'paid' || s === 'trial') return null;
-  const free = s === 'none' ? ['quiz', 'plano', 'paywall', 'settings', 'account'] : ['vencido', 'paywall', 'stats', 'settings', 'account'];
-  return free.includes(r) ? null : s === 'none' ? (DB.placed ? 'plano' : 'paywall') : 'vencido';
+  const free = s === 'none' ? ['quiz', 'jornada', 'plano', 'paywall', 'settings', 'account'] : ['vencido', 'paywall', 'stats', 'settings', 'account'];
+  return free.includes(r) ? null : s === 'none' ? (DB.profile ? (DB.placed ? 'plano' : 'paywall') : 'jornada') : 'vencido';
 }
 const pwLegal = () => '';   // Termos e Privacidade: só quando as páginas existirem (nada de link morto)
 function viewPlano() {
-  const a = (DB.placement && DB.placement.a) || [], L = DB.placed || 1, plan = typeof quizPlan === 'function' && a.length ? quizPlan(a, L) : [];
+  const a = (JR.res && JR.res.a) || (DB.placement && DB.placement.a) || [], L = (JR.res && JR.res.L) || DB.placed || 1, plan = typeof quizPlan === 'function' && a.length ? quizPlan(a, L) : [];
   const goal = a[7] != null ? QZ_Q[7].o[a[7]] : '', first = plan[0] && EXMAP[plan[0].id];
   view.innerHTML = `<div class="pwv"><h1>Seu plano está pronto</h1><p class="mut">Montado com as suas respostas, não é genérico.</p>
     <div class="card"><div class="row sp"><span class="mut">Nível</span><b>${LVL[L]}</b></div>
     ${goal ? `<div class="row sp"><span class="mut">Objetivo</span><b>${esc(goal)}</b></div>` : ''}
-    ${first ? `<div class="row sp"><span class="mut">Primeiro exercício</span><b>${esc(first.name)}</b></div>` : ''}</div>
+    ${first ? `<div class="row sp"><span class="mut">Primeiro exercício</span><b>${esc(first.name)}</b></div>` : ''}
+    ${(() => { const pr = DB.profile || {}, st = (JR.ans.styles || pr.styles || []).map(k => JRQ.styles[1][k]).join(', '), fr = JR.ans.freq != null ? JR.ans.freq : pr.freq, mi = JR.ans.mins != null ? JR.ans.mins : pr.mins, wk = fr != null && mi != null ? JR_FREQ[fr] * JR_MINS[mi] : 0; return (st ? `<div class="row sp"><span class="mut">Estilos</span><b>${esc(st)}</b></div>` : '') + (wk ? `<div class="row sp"><span class="mut">Meta semanal</span><b translate="no">${wk} min</b></div>` : ''); })()}</div>
     <div class="card"><div class="mut small">Sua rota</div><div class="row sp pwlv">${[1, 2, 3].map(n => `<b class="${n === L ? 'on' : ''}">${LVL[n]}</b>`).join('')}</div>
     <div class="meter"><b style="width:${Math.round(100 * L / 3)}%"></b></div></div>
     <div class="row"><button class="btn pri pwgo" data-act="pwTo" data-r="paywall">Desbloquear meu plano</button></div></div>`;
@@ -59,7 +60,7 @@ const pwPrev = () => { try { return sessionStorage.getItem('yr.pwprev') === '1';
   if (!pwOn()) return;
   const el = document.createElement('div'); el.id = 'pwdev'; el.setAttribute('translate', 'no');
   const item = (a, t) => `<button type="button" data-d="${a}">${t}</button>`;
-  el.innerHTML = `<div class="pwdm" hidden>${item('plano', '1 · Plano pronto')}${item('paywall', '2 · Paywall (teste grátis)')}${item('vencido', '3 · Acesso vencido')}${item('zerar', 'Zerar teste e sair da prévia')}${item('desligar', 'Desligar paywall')}</div><button type="button" class="pwdb" aria-label="Prévia da paywall">Paywall</button>`;
+  el.innerHTML = `<div class="pwdm" hidden>${item('jornada', '1 · Jornada (26 telas)')}${item('plano', '2 · Plano pronto')}${item('paywall', '3 · Paywall (teste grátis)')}${item('vencido', '4 · Acesso vencido')}${item('zerar', 'Zerar teste e sair da prévia')}${item('desligar', 'Desligar paywall')}</div><button type="button" class="pwdb" aria-label="Prévia da paywall">Paywall</button>`;
   document.body.appendChild(el);
   const menu = el.querySelector('.pwdm');
   el.addEventListener('click', e => {
