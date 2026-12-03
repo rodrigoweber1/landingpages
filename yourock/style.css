@@ -565,3 +565,8 @@ html.chw .cmini{width:156px}
 .pwplan small{display:block;font-size:12.5px;color:var(--mut);font-weight:400}.pwp{text-align:right;font-size:17px}
 .pwtag{position:absolute;top:-10px;left:12px;background:var(--acc2);color:#150c33;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px}
 .pwlock{width:60px;height:60px;border-radius:18px;background:var(--bg3);border:1px solid var(--line);display:grid;place-items:center;font-size:26px;margin-top:18px}
+#pwdev{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pwdb{background:var(--acc2);color:#150c33;border:0;border-radius:99px;padding:9px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}
+.pwdm{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:230px}.pwdm[hidden]{display:none}
+.pwdm button{background:none;border:0;color:var(--tx);text-align:left;padding:10px 12px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer}.pwdm button:hover{background:var(--bg3)}
+@media(min-width:760px){#pwdev{bottom:20px}}

@@ -14,7 +14,7 @@ function pwState() {
 }
 // telas que continuam abertas em cada situação; o resto leva à tela certa
 function pwGate(r) {
-  if (!pwOn()) return null;
+  if (!pwOn() || pwPrev()) return null;
   const s = pwState(); if (s === 'paid' || s === 'trial') return null;
   const free = s === 'none' ? ['quiz', 'plano', 'paywall', 'settings', 'account'] : ['vencido', 'paywall', 'stats', 'settings', 'account'];
   return free.includes(r) ? null : s === 'none' ? (DB.placed ? 'plano' : 'paywall') : 'vencido';
@@ -50,5 +50,24 @@ function viewVencido() {
 const pwActs = {
   pwTo(d) { location.hash = '#/' + d.r; },
   pwPlan(d) { PW.plan = d.k; viewPaywall(); },
-  pwStart() { DB.trial = { t0: Date.now(), plan: PW.plan }; save(); toast('Teste começou'); location.hash = '#/home'; },
+  pwStart() { if (pwPrev()) { toast('Prévia: o teste não foi iniciado'); return; } DB.trial = { t0: Date.now(), plan: PW.plan }; save(); toast('Teste começou'); location.hash = '#/home'; },
 };
+
+// BOTÃO PROVISÓRIO de prévia: só aparece com a paywall ligada (?paywall=1). Mostra cada tela sem mexer no teste real.
+const pwPrev = () => { try { return sessionStorage.getItem('yr.pwprev') === '1'; } catch (e) { return false; } };
+(function () {
+  if (!pwOn()) return;
+  const el = document.createElement('div'); el.id = 'pwdev'; el.setAttribute('translate', 'no');
+  const item = (a, t) => `<button type="button" data-d="${a}">${t}</button>`;
+  el.innerHTML = `<div class="pwdm" hidden>${item('plano', '1 · Plano pronto')}${item('paywall', '2 · Paywall (teste grátis)')}${item('vencido', '3 · Acesso vencido')}${item('zerar', 'Zerar teste e sair da prévia')}${item('desligar', 'Desligar paywall')}</div><button type="button" class="pwdb" aria-label="Prévia da paywall">Paywall</button>`;
+  document.body.appendChild(el);
+  const menu = el.querySelector('.pwdm');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('pwdb')) { menu.hidden = !menu.hidden; return; }
+    const a = b.dataset.d; menu.hidden = true;
+    if (a === 'desligar') { try { localStorage.setItem('yr.pw', '0'); sessionStorage.removeItem('yr.pwprev'); } catch (x) {} location.hash = '#/home'; location.reload(); return; }
+    if (a === 'zerar') { delete DB.trial; save(); sessionStorage.removeItem('yr.pwprev'); toast('Teste zerado'); location.hash = '#/home'; render(); return; }
+    sessionStorage.setItem('yr.pwprev', '1'); if (location.hash === '#/' + a) render(); else location.hash = '#/' + a;
+  });
+})();

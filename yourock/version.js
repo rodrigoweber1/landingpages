@@ -1,9 +1,10 @@
 // Versão do app: única fonte da verdade (usada pela tela Ajustes e pelo cache do service worker).
 // A cada publicação: aumente APP_VERSION (corrige = 1.0.1, novidade = 1.1.0, mudança grande = 2.0.0) e acrescente uma linha no topo de APP_NOTES.
-var APP_VERSION = '1.26.0';
+var APP_VERSION = '1.26.1';
 var APP_DATE = '2026-12-03';
 var APP_NOTES = [
   // a cada nova versão, acrescente aqui no topo uma linha { pt, en, es }
+  { pt: 'Bastidores: botão provisório para ver as telas de planos (só com a prévia ligada)', en: 'Behind the scenes: temporary button to preview the plans screens (only with the preview on)', es: 'Entre bambalinas: botón provisional para ver las pantallas de planes (solo con la vista previa activada)' },
   { pt: 'Bastidores: base da tela de planos com teste grátis de 7 dias (ainda desligada, nada muda para você)', en: 'Behind the scenes: groundwork for the plans screen with a 7-day free trial (still switched off, nothing changes for you)', es: 'Entre bambalinas: base de la pantalla de planes con prueba gratis de 7 días (aún desactivada, nada cambia para ti)' },
   { pt: 'Acordes: a sequência de prática aceita até 12 acordes também no celular', en: 'Chords: the practice sequence now takes up to 12 chords on phones too', es: 'Acordes: la secuencia de práctica acepta hasta 12 acordes también en el celular' },
   { pt: 'No celular, os três níveis da tela Treinar ocupam uma só linha', en: 'On phones, the three levels on the Train screen now fit in a single row', es: 'En el celular, los tres niveles de la pantalla Entrenar ocupan una sola línea' },
