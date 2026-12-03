@@ -901,6 +901,16 @@ body.dark .qe-blue .ea-chip{background:#272727}
 .em2-sn.on .ink{fill:#E31B23}
 body.yr-solo #app :is(.bt-entries,.md-blocks,.md-route){display:none!important}
 body.yr-solo #ej-root>.pt-card:first-child .ej-chips,body.yr-solo #ej-root>.pt-card:first-child .ej-h{display:none!important}
+.pl-cat{display:flex;flex-direction:column;gap:2px}
+.pl-all{align-self:flex-start;margin-top:8px;padding:8px 0;border:0;background:none;color:var(--st-red,#E31B23);font:700 14px 'Inter',sans-serif;cursor:pointer}
+.pl-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;border-top:1px solid #E6E6E6;padding-top:10px}
+.pl-list li{display:flex;flex-direction:column;gap:4px;font:400 14px/20px 'Inter',sans-serif}
+.pl-list li span{opacity:.8}.pl-list li em{opacity:.6}
+.pl-list li.pl-ok b{opacity:.75}
+.pl-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pl-go{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pl-mark{min-height:44px;padding:0 14px;border:1px solid #D9D9D9;border-radius:999px;background:transparent;color:inherit;font:600 14px 'Inter',sans-serif;cursor:pointer}
+.pl-mark.on{background:#16A34A;border-color:#16A34A;color:#fff}
 .rf-sc .rf-ks{font:700 15px 'Inter',system-ui,sans-serif;fill:currentColor}
 .rf-sc .rf-ac2{fill:currentColor}
 .rf-sc .rf-col.rf-on .pt-ink{fill:#E31B23!important}
@@ -2578,12 +2588,12 @@ const TPL = {
 "Estilo": "<div style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"height: 56px; box-sizing: border-box; padding: 0 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; align-items: center; border-bottom: 1px solid #E6E6E6\">\n<div style=\"display: flex; align-items: center; gap: 4px\"><a href=\"Main.dc.html\" aria-label=\"{{t.backAria}}\" style=\"width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #121212\">\n<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/><\/svg>\n<\/a><img src=\"@@U0@@\" alt=\"You Rock\" style=\"height: 40px; width: auto; display: block\"><\/div>\n<h1 style=\"margin: 0; text-align: center; font-size: 16px; line-height: 1.33; font-weight: 700; color: #121212\">{{t.title}}<\/h1>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"justify-self: end; display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/header>\n\n<main style=\"padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px\">\n<div style=\"display: flex; flex-direction: column; gap: 4px\">\n<span style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span>\n<p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.intro}}<\/p>\n<\/div>\n<div id=\"cs-root\" style=\"display: flex; flex-direction: column; gap: 14px\"><\/div>\n<a class=\"cta\" href=\"Grabacion.dc.html\" style=\"height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #E31B23; color: #FFFFFF; font-size: 16px; line-height: 1.3; font-weight: 500\">{{t.cta}}<\/a>\n<\/main>\n<\/div>"
 };
 
-const ORDER = ["Inicio", "Herramientas", "Avanzada", "N2Ritmos", "N2ManoDer", "N2Arpegios", "N2Triadas", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales", "Main", "TeoImp", "RiffsFamosos", "Relativo", "QueEscala", "ManoDerecha", "QueRitmo", "Subdivision", "QueGuitarra", "ControlesTono", "Partitura", "Braco", "Quiz", "Abiertos", "CambioAcordes", "TeoriaAcordes", "BarreDos", "EntMastil", "Canciones", "Buscador", "PowerChord", "Shapes", "Barre", "PowerQuiz", "Afinacion", "OtrasAfinaciones", "Postura", "ComoPracticar", "Pulso", "Batidas", "ArpAcomp", "Tablatura", "Cifras", "Posicion", "Tecnicas", "Escalas", "Pentatonica", "Progresiones", "Plan", "Teoria", "Caged", "Septimas", "Blues", "Sistema32", "Improvisacion", "Modos", "RitmoAvanzado", "TecnicaPro", "Oido", "Sonido", "RecAfinador", "Repertorio", "Grabacion", "Posiciones", "Arpegios", "ModosCurso", "MenoresAv", "ImproEj", "ArmoniaMov", "Reducida", "ManoDer", "Hotel", "Aranha", "Cancionero", "Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10", "Estilo", "Ejercicios1", "QueImprovisar", "BluesImpro", "Trucos", "Conciertos"];
-const NAV = {"es": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿Qué es una guitarra?", "href": "QueGuitarra"}, {"label": "Tu guitarra", "href": "ControlesTono"}, {"label": "Afinación de una guitarra", "href": "Afinacion"}, {"label": "Postura y manos", "href": "Postura"}, {"label": "El metrónomo", "href": "ComoPracticar"}, {"label": "Sonido y equipo", "href": "Sonido"}, {"label": "Recurso: Afinador", "href": "RecAfinador"}]}, {"title": "Leer música", "steps": [{"label": "La Partitura", "href": "Partitura"}, {"label": "La Tablatura", "href": "Tablatura"}, {"label": "Cifrado Americano", "href": "Cifras"}, {"label": "Las notas en la guitarra", "href": "Braco"}]}, {"title": "Acordes", "steps": [{"label": "Teoría imprescindible", "href": "TeoImp"}, {"label": "Los primeros acordes", "href": "Abiertos"}, {"label": "Ejercicio 1: Cambios básicos", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Acordes con séptima", "href": "Septimas"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Recurso: Buscador de acordes", "href": "Buscador"}]}, {"title": "Mano derecha y Riffs", "steps": [{"label": "¿Qué es el ritmo?", "href": "QueRitmo"}, {"label": "Cómo se siente el ritmo", "href": "Subdivision"}, {"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "El primer riff: Double-stops", "href": "DoubleStops"}, {"label": "Ritmos de acompañamiento", "href": "Batidas"}, {"label": "Arpegios de acompañamiento", "href": "ArpAcomp"}, {"label": "Ejercicios: La Araña", "href": "Aranha"}]}, {"title": "Mano izquierda", "steps": [{"label": "Posición", "href": "Posicion"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Hacer música con la pentatónica", "href": "HacerMusica"}]}, {"title": "Repertorio y práctica", "steps": [{"label": "Riffs famosos", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Ritmo Country-Rock: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solo e improvisación", "steps": [{"label": "¿Qué son las escalas?", "href": "Escalas"}, {"label": "¿Qué escala uso?", "href": "QueEscala"}, {"label": "Trucos de improvisación", "href": "QueImprovisar"}, {"label": "Tu primera improvisación: el Blues", "href": "BluesImpro"}, {"label": "Improvisación guiada", "href": "ImproEj"}]}, {"title": "Cuaderno de ejercicios", "steps": [{"label": "Plan de práctica", "href": "Plan"}, {"label": "Grabación y autoevaluación", "href": "Grabacion"}, {"label": "Progresiones: Entendiendo el mástil", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatónica en 5 posiciones", "steps": [{"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Escalas en posiciones", "href": "Posiciones?scale=pmin&root=9"}, {"label": "Sistema 3:2", "href": "Sistema32"}]}, {"title": "Escala mayor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Escala menor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Arpegios mayores y menores", "steps": [{"label": "Arpegios", "href": "Arpegios"}]}, {"title": "Arpegios de 7ª mayor y menor", "steps": [{"label": "Arpegios", "href": "Arpegios"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Los modos como concepto", "steps": [{"label": "Modos como concepto", "href": "ModosCurso"}, {"label": "Mixolidio y dórico", "href": "Modos"}]}, {"title": "Improvisación I", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Improvisar sobre 12 compases", "href": "Improvisacion"}]}, {"title": "Improvisación II", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Pentatónica y blues", "href": "Blues"}]}, {"title": "Mano izquierda I: bending y vibrato", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Mano izquierda II: slides y ligados", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "Técnica refinada", "href": "TecnicaPro"}]}, {"title": "Armonía I: cejilla, 7ª y 9ª", "steps": [{"label": "Sistema CAGED", "href": "Caged"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Armonía II: sus2, sus4 y guitarra reducida", "steps": [{"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}]}, {"title": "Mano derecha I: acentuación y ritmos", "steps": [{"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "La araña", "href": "Aranha"}, {"label": "Ritmo avanzado", "href": "RitmoAvanzado"}, {"label": "Patrones de ritmo", "href": "Batidas"}]}, {"title": "Mano derecha II: arpegios y palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Avanzado y repertorio", "steps": [{"label": "Menor armónica y melódica", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Cancionero esencial", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Mano derecha", "steps": [{"label": "Ritmos avanzados", "href": "N2Ritmos"}, {"label": "Arpegios avanzados", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano derecha: trémolo y armónicos de púa", "href": "N2ManoDer"}]}, {"title": "Acordes avanzados", "steps": [{"label": "Acordes con cejilla (D y C)", "href": "BarreDos"}, {"label": "Otros tipos de acordes", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}, {"label": "Arpegios avanzados", "href": "N2Arpegios"}, {"label": "Inversiones y tríadas", "href": "N2Triadas"}, {"label": "Sistema CAGED", "href": "Caged"}]}, {"title": "Mano izquierda", "steps": [{"label": "La escala mayor y la escala menor", "href": "N2Escalas"}, {"label": "Técnicas de mano izquierda: vibrato, bends agresivos y slide", "href": "N2ManoIzq"}]}, {"title": "Sonido", "steps": [{"label": "Tipos de guitarra", "href": "N2Guitarras"}, {"label": "Las pastillas de la guitarra", "href": "N2Pastillas"}, {"label": "La importancia del ampli", "href": "N2Ampli"}, {"label": "Pedales básicos", "href": "N2Pedales"}]}]}}, "en": {"mods": [{"title": "First steps", "steps": [{"label": "What is a guitar?", "href": "QueGuitarra"}, {"label": "Your guitar", "href": "ControlesTono"}, {"label": "Tuning a guitar", "href": "Afinacion"}, {"label": "Posture and hands", "href": "Postura"}, {"label": "The metronome", "href": "ComoPracticar"}, {"label": "Sound and gear", "href": "Sonido"}, {"label": "Resource: Tuner", "href": "RecAfinador"}]}, {"title": "Reading music", "steps": [{"label": "Sheet music", "href": "Partitura"}, {"label": "Tablature", "href": "Tablatura"}, {"label": "Chord symbols", "href": "Cifras"}, {"label": "Notes on the guitar", "href": "Braco"}]}, {"title": "Chords", "steps": [{"label": "Must-Know Theory", "href": "TeoImp"}, {"label": "The first chords", "href": "Abiertos"}, {"label": "Exercise 1: Basic changes", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Seventh chords", "href": "Septimas"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Resource: Chord finder", "href": "Buscador"}]}, {"title": "Right hand and riffs", "steps": [{"label": "What is rhythm?", "href": "QueRitmo"}, {"label": "Feeling the rhythm", "href": "Subdivision"}, {"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The first riff: Double-stops", "href": "DoubleStops"}, {"label": "Accompaniment rhythms", "href": "Batidas"}, {"label": "Accompaniment arpeggios", "href": "ArpAcomp"}, {"label": "Exercises: The Spider", "href": "Aranha"}]}, {"title": "Left hand", "steps": [{"label": "Hand position", "href": "Posicion"}, {"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Making music with the pentatonic", "href": "HacerMusica"}]}, {"title": "Repertoire and practice", "steps": [{"label": "Famous riffs", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Country-Rock rhythm: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solos and improvisation", "steps": [{"label": "What are scales?", "href": "Escalas"}, {"label": "Which scale do I use?", "href": "QueEscala"}, {"label": "Improvisation tricks", "href": "QueImprovisar"}, {"label": "Your first improvisation: the Blues", "href": "BluesImpro"}, {"label": "Guided improvisation", "href": "ImproEj"}]}, {"title": "Exercise book", "steps": [{"label": "Practice plan", "href": "Plan"}, {"label": "Recording and self-review", "href": "Grabacion"}, {"label": "Progressions: Understanding the neck", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatonic in 5 positions", "steps": [{"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Scales in positions", "href": "Posiciones?scale=pmin&root=9"}, {"label": "3:2 system", "href": "Sistema32"}]}, {"title": "Major scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Minor scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Major and minor arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}]}, {"title": "Major and minor 7th arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Modes as a concept", "steps": [{"label": "Modes as a concept", "href": "ModosCurso"}, {"label": "Mixolydian and Dorian", "href": "Modos"}]}, {"title": "Improvisation I", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Improvising over 12 bars", "href": "Improvisacion"}]}, {"title": "Improvisation II", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Pentatonic and blues", "href": "Blues"}]}, {"title": "Left hand I: bending and vibrato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Left hand II: slides and legato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "Refined technique", "href": "TecnicaPro"}]}, {"title": "Harmony I: barre, 7th and 9th", "steps": [{"label": "CAGED system", "href": "Caged"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Harmony II: sus2, sus4 and reduced guitar", "steps": [{"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}]}, {"title": "Right hand I: accents and rhythms", "steps": [{"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The spider", "href": "Aranha"}, {"label": "Advanced rhythm", "href": "RitmoAvanzado"}, {"label": "Rhythm patterns", "href": "Batidas"}]}, {"title": "Right hand II: arpeggios and palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Advanced and repertoire", "steps": [{"label": "Harmonic and melodic minor", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Essential songbook", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Right hand", "steps": [{"label": "Advanced rhythms", "href": "N2Ritmos"}, {"label": "Advanced arpeggios", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Right-hand techniques: tremolo picking and pinch harmonics", "href": "N2ManoDer"}]}, {"title": "Advanced chords", "steps": [{"label": "Barre chords (D and C)", "href": "BarreDos"}, {"label": "Other chord types", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}, {"label": "Advanced arpeggios", "href": "N2Arpegios"}, {"label": "Inversions and triads", "href": "N2Triadas"}, {"label": "CAGED system", "href": "Caged"}]}, {"title": "Left hand", "steps": [{"label": "The major and minor scales", "href": "N2Escalas"}, {"label": "Left-hand techniques: vibrato, aggressive bends and slide", "href": "N2ManoIzq"}]}, {"title": "Sound", "steps": [{"label": "Types of guitar", "href": "N2Guitarras"}, {"label": "Guitar pickups", "href": "N2Pastillas"}, {"label": "Why the amp matters", "href": "N2Ampli"}, {"label": "Basic pedals", "href": "N2Pedales"}]}]}}};
-const SEQS = {"ruta": ["QueGuitarra", "ControlesTono", "Afinacion", "Postura", "ComoPracticar", "Sonido", "RecAfinador", "Partitura", "Tablatura", "Cifras", "Braco", "TeoImp", "Abiertos", "Ejercicios1", "PowerChord", "Septimas", "Barre", "Buscador", "QueRitmo", "Subdivision", "ManoDerecha", "DoubleStops", "Batidas", "ArpAcomp", "Aranha", "Posicion", "Tecnicas", "Pentatonica", "HacerMusica", "RiffsFamosos", "Something", "Hotel", "Can10", "Escalas", "QueEscala", "QueImprovisar", "BluesImpro", "ImproEj", "Plan", "Grabacion", "EntMastil"], "curso": ["Pentatonica", "Posiciones?scale=pmin&root=9", "Sistema32", "Arpegios", "Septimas", "ModosCurso", "Modos", "ImproEj", "Improvisacion", "Blues", "Tecnicas", "TecnicaPro", "Caged", "Barre", "ArmoniaMov", "Reducida", "ManoDerecha", "Aranha", "RitmoAvanzado", "Batidas", "ManoDer", "MenoresAv", "Hotel"], "musica": ["Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10"], "n2": ["N2Ritmos", "N2ArpAv", "ManoDer", "N2ManoDer", "BarreDos", "ArmoniaMov", "Reducida", "N2Arpegios", "N2Triadas", "Caged", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales"]};
+const ORDER = ["Inicio", "Herramientas", "Avanzada", "N2Ritmos", "N2ManoDer", "N2Arpegios", "N2Triadas", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales", "Main", "TeoImp", "RiffsFamosos", "Relativo", "QueEscala", "PrimerEj", "ManoDerecha", "QueRitmo", "Subdivision", "QueGuitarra", "ControlesTono", "Partitura", "Braco", "Quiz", "Abiertos", "CambioAcordes", "TeoriaAcordes", "BarreDos", "EntMastil", "Canciones", "Buscador", "PowerChord", "Shapes", "Barre", "PowerQuiz", "Afinacion", "OtrasAfinaciones", "Postura", "ComoPracticar", "Pulso", "Batidas", "ArpAcomp", "Tablatura", "Cifras", "Posicion", "Tecnicas", "Escalas", "Pentatonica", "Progresiones", "Plan", "Teoria", "Caged", "Septimas", "Blues", "Sistema32", "Improvisacion", "Modos", "RitmoAvanzado", "TecnicaPro", "Oido", "Sonido", "RecAfinador", "Repertorio", "Grabacion", "Posiciones", "Arpegios", "ModosCurso", "MenoresAv", "ImproEj", "ArmoniaMov", "Reducida", "ManoDer", "Hotel", "Aranha", "Cancionero", "Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10", "Estilo", "Ejercicios1", "QueImprovisar", "BluesImpro", "Trucos", "Conciertos"];
+const NAV = {"es": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿Qué es una guitarra?", "href": "QueGuitarra"}, {"label": "Tu guitarra", "href": "ControlesTono"}, {"label": "Afinación de una guitarra", "href": "Afinacion"}, {"label": "Postura y manos", "href": "Postura"}, {"label": "Tu primer ejercicio: Coordinación", "href": "PrimerEj"}, {"label": "El metrónomo", "href": "ComoPracticar"}, {"label": "Sonido y equipo", "href": "Sonido"}, {"label": "Recurso: Afinador", "href": "RecAfinador"}]}, {"title": "Leer música", "steps": [{"label": "La Partitura", "href": "Partitura"}, {"label": "La Tablatura", "href": "Tablatura"}, {"label": "Cifrado Americano", "href": "Cifras"}, {"label": "Las notas en la guitarra", "href": "Braco"}]}, {"title": "Acordes", "steps": [{"label": "Teoría imprescindible", "href": "TeoImp"}, {"label": "Los primeros acordes", "href": "Abiertos"}, {"label": "Ejercicio 1: Cambios básicos", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Acordes con séptima", "href": "Septimas"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Recurso: Buscador de acordes", "href": "Buscador"}]}, {"title": "Mano derecha y Riffs", "steps": [{"label": "¿Qué es el ritmo?", "href": "QueRitmo"}, {"label": "Cómo se siente el ritmo", "href": "Subdivision"}, {"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "El primer riff: Double-stops", "href": "DoubleStops"}, {"label": "Ritmos de acompañamiento", "href": "Batidas"}, {"label": "Arpegios de acompañamiento", "href": "ArpAcomp"}, {"label": "Ejercicios: La Araña", "href": "Aranha"}]}, {"title": "Mano izquierda", "steps": [{"label": "Posición", "href": "Posicion"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Hacer música con la pentatónica", "href": "HacerMusica"}]}, {"title": "Repertorio y práctica", "steps": [{"label": "Riffs famosos", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Ritmo Country-Rock: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solo e improvisación", "steps": [{"label": "¿Qué son las escalas?", "href": "Escalas"}, {"label": "¿Qué escala uso?", "href": "QueEscala"}, {"label": "Trucos de improvisación", "href": "QueImprovisar"}, {"label": "Tu primera improvisación: el Blues", "href": "BluesImpro"}, {"label": "Improvisación guiada", "href": "ImproEj"}]}, {"title": "Cuaderno de ejercicios", "steps": [{"label": "Plan de práctica", "href": "Plan"}, {"label": "Grabación y autoevaluación", "href": "Grabacion"}, {"label": "Progresiones: Entendiendo el mástil", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatónica en 5 posiciones", "steps": [{"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Escalas en posiciones", "href": "Posiciones?scale=pmin&root=9"}, {"label": "Sistema 3:2", "href": "Sistema32"}]}, {"title": "Escala mayor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Escala menor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Arpegios mayores y menores", "steps": [{"label": "Arpegios", "href": "Arpegios"}]}, {"title": "Arpegios de 7ª mayor y menor", "steps": [{"label": "Arpegios", "href": "Arpegios"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Los modos como concepto", "steps": [{"label": "Modos como concepto", "href": "ModosCurso"}, {"label": "Mixolidio y dórico", "href": "Modos"}]}, {"title": "Improvisación I", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Improvisar sobre 12 compases", "href": "Improvisacion"}]}, {"title": "Improvisación II", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Pentatónica y blues", "href": "Blues"}]}, {"title": "Mano izquierda I: bending y vibrato", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Mano izquierda II: slides y ligados", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "Técnica refinada", "href": "TecnicaPro"}]}, {"title": "Armonía I: cejilla, 7ª y 9ª", "steps": [{"label": "Sistema CAGED", "href": "Caged"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Armonía II: sus2, sus4 y guitarra reducida", "steps": [{"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}]}, {"title": "Mano derecha I: acentuación y ritmos", "steps": [{"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "La araña", "href": "Aranha"}, {"label": "Ritmo avanzado", "href": "RitmoAvanzado"}, {"label": "Patrones de ritmo", "href": "Batidas"}]}, {"title": "Mano derecha II: arpegios y palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Avanzado y repertorio", "steps": [{"label": "Menor armónica y melódica", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Cancionero esencial", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Mano derecha", "steps": [{"label": "Ritmos avanzados", "href": "N2Ritmos"}, {"label": "Arpegios avanzados", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano derecha: trémolo y armónicos de púa", "href": "N2ManoDer"}]}, {"title": "Acordes avanzados", "steps": [{"label": "Acordes con cejilla (D y C)", "href": "BarreDos"}, {"label": "Otros tipos de acordes", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}, {"label": "Arpegios avanzados", "href": "N2Arpegios"}, {"label": "Inversiones y tríadas", "href": "N2Triadas"}, {"label": "Sistema CAGED", "href": "Caged"}]}, {"title": "Mano izquierda", "steps": [{"label": "La escala mayor y la escala menor", "href": "N2Escalas"}, {"label": "Técnicas de mano izquierda: vibrato, bends agresivos y slide", "href": "N2ManoIzq"}]}, {"title": "Sonido", "steps": [{"label": "Tipos de guitarra", "href": "N2Guitarras"}, {"label": "Las pastillas de la guitarra", "href": "N2Pastillas"}, {"label": "La importancia del ampli", "href": "N2Ampli"}, {"label": "Pedales básicos", "href": "N2Pedales"}]}]}}, "en": {"mods": [{"title": "First steps", "steps": [{"label": "What is a guitar?", "href": "QueGuitarra"}, {"label": "Your guitar", "href": "ControlesTono"}, {"label": "Tuning a guitar", "href": "Afinacion"}, {"label": "Posture and hands", "href": "Postura"}, {"label": "Your first exercise: Coordination", "href": "PrimerEj"}, {"label": "The metronome", "href": "ComoPracticar"}, {"label": "Sound and gear", "href": "Sonido"}, {"label": "Resource: Tuner", "href": "RecAfinador"}]}, {"title": "Reading music", "steps": [{"label": "Sheet music", "href": "Partitura"}, {"label": "Tablature", "href": "Tablatura"}, {"label": "Chord symbols", "href": "Cifras"}, {"label": "Notes on the guitar", "href": "Braco"}]}, {"title": "Chords", "steps": [{"label": "Must-Know Theory", "href": "TeoImp"}, {"label": "The first chords", "href": "Abiertos"}, {"label": "Exercise 1: Basic changes", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Seventh chords", "href": "Septimas"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Resource: Chord finder", "href": "Buscador"}]}, {"title": "Right hand and riffs", "steps": [{"label": "What is rhythm?", "href": "QueRitmo"}, {"label": "Feeling the rhythm", "href": "Subdivision"}, {"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The first riff: Double-stops", "href": "DoubleStops"}, {"label": "Accompaniment rhythms", "href": "Batidas"}, {"label": "Accompaniment arpeggios", "href": "ArpAcomp"}, {"label": "Exercises: The Spider", "href": "Aranha"}]}, {"title": "Left hand", "steps": [{"label": "Hand position", "href": "Posicion"}, {"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Making music with the pentatonic", "href": "HacerMusica"}]}, {"title": "Repertoire and practice", "steps": [{"label": "Famous riffs", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Country-Rock rhythm: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solos and improvisation", "steps": [{"label": "What are scales?", "href": "Escalas"}, {"label": "Which scale do I use?", "href": "QueEscala"}, {"label": "Improvisation tricks", "href": "QueImprovisar"}, {"label": "Your first improvisation: the Blues", "href": "BluesImpro"}, {"label": "Guided improvisation", "href": "ImproEj"}]}, {"title": "Exercise book", "steps": [{"label": "Practice plan", "href": "Plan"}, {"label": "Recording and self-review", "href": "Grabacion"}, {"label": "Progressions: Understanding the neck", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatonic in 5 positions", "steps": [{"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Scales in positions", "href": "Posiciones?scale=pmin&root=9"}, {"label": "3:2 system", "href": "Sistema32"}]}, {"title": "Major scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Minor scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Major and minor arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}]}, {"title": "Major and minor 7th arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Modes as a concept", "steps": [{"label": "Modes as a concept", "href": "ModosCurso"}, {"label": "Mixolydian and Dorian", "href": "Modos"}]}, {"title": "Improvisation I", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Improvising over 12 bars", "href": "Improvisacion"}]}, {"title": "Improvisation II", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Pentatonic and blues", "href": "Blues"}]}, {"title": "Left hand I: bending and vibrato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Left hand II: slides and legato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "Refined technique", "href": "TecnicaPro"}]}, {"title": "Harmony I: barre, 7th and 9th", "steps": [{"label": "CAGED system", "href": "Caged"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Harmony II: sus2, sus4 and reduced guitar", "steps": [{"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}]}, {"title": "Right hand I: accents and rhythms", "steps": [{"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The spider", "href": "Aranha"}, {"label": "Advanced rhythm", "href": "RitmoAvanzado"}, {"label": "Rhythm patterns", "href": "Batidas"}]}, {"title": "Right hand II: arpeggios and palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Advanced and repertoire", "steps": [{"label": "Harmonic and melodic minor", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Essential songbook", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Right hand", "steps": [{"label": "Advanced rhythms", "href": "N2Ritmos"}, {"label": "Advanced arpeggios", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Right-hand techniques: tremolo picking and pinch harmonics", "href": "N2ManoDer"}]}, {"title": "Advanced chords", "steps": [{"label": "Barre chords (D and C)", "href": "BarreDos"}, {"label": "Other chord types", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}, {"label": "Advanced arpeggios", "href": "N2Arpegios"}, {"label": "Inversions and triads", "href": "N2Triadas"}, {"label": "CAGED system", "href": "Caged"}]}, {"title": "Left hand", "steps": [{"label": "The major and minor scales", "href": "N2Escalas"}, {"label": "Left-hand techniques: vibrato, aggressive bends and slide", "href": "N2ManoIzq"}]}, {"title": "Sound", "steps": [{"label": "Types of guitar", "href": "N2Guitarras"}, {"label": "Guitar pickups", "href": "N2Pastillas"}, {"label": "Why the amp matters", "href": "N2Ampli"}, {"label": "Basic pedals", "href": "N2Pedales"}]}]}}};
+const SEQS = {"ruta": ["QueGuitarra", "ControlesTono", "Afinacion", "Postura", "PrimerEj", "ComoPracticar", "Sonido", "RecAfinador", "Partitura", "Tablatura", "Cifras", "Braco", "TeoImp", "Abiertos", "Ejercicios1", "PowerChord", "Septimas", "Barre", "Buscador", "QueRitmo", "Subdivision", "ManoDerecha", "DoubleStops", "Batidas", "ArpAcomp", "Aranha", "Posicion", "Tecnicas", "Pentatonica", "HacerMusica", "RiffsFamosos", "Something", "Hotel", "Can10", "Escalas", "QueEscala", "QueImprovisar", "BluesImpro", "ImproEj", "Plan", "Grabacion", "EntMastil"], "curso": ["Pentatonica", "Posiciones?scale=pmin&root=9", "Sistema32", "Arpegios", "Septimas", "ModosCurso", "Modos", "ImproEj", "Improvisacion", "Blues", "Tecnicas", "TecnicaPro", "Caged", "Barre", "ArmoniaMov", "Reducida", "ManoDerecha", "Aranha", "RitmoAvanzado", "Batidas", "ManoDer", "MenoresAv", "Hotel"], "musica": ["Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10"], "n2": ["N2Ritmos", "N2ArpAv", "ManoDer", "N2ManoDer", "BarreDos", "ArmoniaMov", "Reducida", "N2Arpegios", "N2Triadas", "Caged", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales"]};
 // Level 1 index: theory screens and pure practice screens stand out (colour + icon, explained in a legend)
 const KIND = { QueGuitarra: 't', Partitura: 't', Tablatura: 't', Cifras: 't', TeoImp: 't', QueRitmo: 't', Subdivision: 't', Escalas: 't', QueImprovisar: 't', HacerMusica: 't',
-  RecAfinador: 'r', ComoPracticar: 'r', Braco: 'r', Buscador: 'r', DoubleStops: 'p', QueEscala: 't', Ejercicios1: 'p', ManoDerecha: 'p', Aranha: 'p', RiffsFamosos: 'p', Something: 'p', Hotel: 'p', Can10: 'p', BluesImpro: 'p', ImproEj: 'p', Grabacion: 'p' };
+  RecAfinador: 'r', ComoPracticar: 'r', Braco: 'r', Buscador: 'r', DoubleStops: 'p', PrimerEj: 'p', QueEscala: 't', Ejercicios1: 'p', ManoDerecha: 'p', Aranha: 'p', RiffsFamosos: 'p', Something: 'p', Hotel: 'p', Can10: 'p', BluesImpro: 'p', ImproEj: 'p', Grabacion: 'p' };
 const KIND_D = { t: 'M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-2H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-2h6z', r: 'M14.5 6.5a4 4 0 0 0-5.3 5.300L3 18l3 3 6.200-6.200a4 4 0 0 0 5.300-5.300L14.500 12 12 9.500z', p: 'M12 3c5 0 8.5 1.7 8.5 5C20.500 12.500 15 21 12 21S3.500 12.500 3.500 8C3.500 4.700 7 3 12 3z' };
 const kindSvg = (k) => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="' + KIND_D[k] + '"/></svg>';
 function kindMark(href, en) {
@@ -4245,6 +4255,7 @@ const D = {
         "Tu guitarra",
         "Afinación de una guitarra",
         "Postura y manos",
+        "Tu primer ejercicio: Coordinación",
         "El metrónomo",
         "Sonido y equipo",
         "Recurso: Afinador"
@@ -4305,6 +4316,7 @@ const D = {
         "ControlesTono",
         "Afinacion",
         "Postura",
+        "PrimerEj",
         "ComoPracticar",
         "Sonido",
         "RecAfinador"
@@ -4399,6 +4411,7 @@ const D = {
         "Your guitar",
         "Tuning a guitar",
         "Posture and hands",
+        "Your first exercise: Coordination",
         "The metronome",
         "Sound and gear",
         "Resource: Tuner"
@@ -4459,6 +4472,7 @@ const D = {
         "ControlesTono",
         "Afinacion",
         "Postura",
+        "PrimerEj",
         "ComoPracticar",
         "Sonido",
         "RecAfinador"
@@ -12718,6 +12732,217 @@ const YR_HITO = {};
   });
 })();
 
+// ===== 1.5 Tu primer ejercicio: Coordinación = La Araña 1-2-3-4, de la 6.ª a la 1.ª cuerda y vuelta =====
+C["PrimerEj"] = (DCLogic) => {
+  const B = C["Aranha"](DCLogic);
+  class Component extends B {
+    constructor(props) {
+      super(props);
+      this.state = Object.assign({}, this.state, { pat: 0, hardOpen: false, dir: 2, mov: 0, start: 5, sub: 2, bpm: 60 });
+    }
+    renderVals() {
+      const o = super.renderVals(), es = this.state.lang === 'es';
+      o.t = Object.assign({}, o.t, es ? {
+        title: 'Tu primer ejercicio: Coordinación', eyebrow: 'Módulo 1',
+        intro: 'Ya sabes cómo coger la guitarra y dónde van las manos. Toca empezar a tocar. Este es el ejercicio clave para que tus dos manos empiecen a entenderse: La Araña, 1-2-3-4. No va de sonar bonito, va de coordinar.',
+        vidT: 'Vídeo: La Araña, paso a paso', vidSoon: 'Aquí irá el vídeo del profesor',
+        vidX: 'Mira primero cómo se hace y luego prueba tú, despacio.',
+        c1T: 'Cómo funciona',
+        c1X: 'Un dedo por traste: el índice (1) en el traste 5, el corazón (2) en el 6, el anular (3) en el 7 y el meñique (4) en el 8. Empiezas en la 6.ª cuerda (la más grave), subes cuerda a cuerda hasta la 1.ª (la más aguda) y vuelves a bajar. Con la mano derecha, púa alternada: abajo, arriba, abajo, arriba, sin saltarte ningún golpe.',
+        practT: 'Cómo practicarlo',
+        prac: [{ text: 'Empieza a 60 BPM, con una nota por clic. Si te cuesta, baja a 50.' }, { text: 'Mantén los dedos cerca de las cuerdas y la mano relajada.' }, { text: 'La púa siempre alterna: abajo-arriba, aunque no suene ninguna nota.' }, { text: 'Cuando suene limpio, sube el tempo de 5 en 5 BPM.' }],
+        tipT: 'Calidad antes que velocidad', tipX: 'Si una nota suena sucia o pierdes el pulso, baja el tempo. Mejor limpio a 60 BPM que sucio a 120.',
+        linkA: '', cta: 'Siguiente: el metrónomo'
+      } : {
+        title: 'Your first exercise: Coordination', eyebrow: 'Module 1',
+        intro: 'You already know how to hold the guitar and where your hands go. Time to start playing. This is the key exercise to get your two hands working together: The Spider, 1-2-3-4. It is not about sounding pretty, it is about coordination.',
+        vidT: 'Video: The Spider, step by step', vidSoon: 'The teacher’s video will go here',
+        vidX: 'Watch how it is done first, then try it yourself, slowly.',
+        c1T: 'How it works',
+        c1X: 'One finger per fret: index (1) on fret 5, middle (2) on 6, ring (3) on 7 and pinky (4) on 8. You start on the 6th string (the lowest), climb string by string up to the 1st (the highest) and come back down. With your right hand, alternate picking: down, up, down, up, without skipping any stroke.',
+        practT: 'How to practise it',
+        prac: [{ text: 'Start at 60 BPM, one note per click. If it is hard, drop to 50.' }, { text: 'Keep your fingers close to the strings and your hand relaxed.' }, { text: 'The pick always alternates: down-up, even when no note sounds.' }, { text: 'When it sounds clean, raise the tempo 5 BPM at a time.' }],
+        tipT: 'Quality before speed', tipX: 'If a note sounds dirty or you lose the pulse, slow down. Clean at 60 BPM beats messy at 120.',
+        linkA: '', cta: 'Next: the metronome'
+      });
+      return o;
+    }
+  }
+  return Component;
+};
+(function () {
+  let t = TPL.Aranha;
+  const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b); return (i < 0 || j < 0 || j <= i) ? s : s.slice(0, i) + s.slice(j); };
+  // the pickers (variation, strings, along the neck, start fret, notes per click) go away: the exercise is fixed
+  const divBefore = (s, marker, k) => { let i = s.indexOf(marker); for (let n = 0; n < k; n++) i = s.lastIndexOf('<div', i - 1); return i; };
+  const i0 = divBefore(t, '{{t.patT}}', 1), i1 = divBefore(t, '{{t.bpmT}}', 2);
+  if (i0 > 0 && i1 > i0) t = t.slice(0, i0) + t.slice(i1);
+  const a0 = t.lastIndexOf('<a ', t.indexOf('ManoDerecha.dc.html')), a1 = t.indexOf('<\/a>', a0) + 4;
+  if (a0 > 0 && a1 > a0) t = t.slice(0, a0) + t.slice(a1);
+  TPL['PrimerEj'] = t;
+})();
+
+// ===== Plan de práctica: 4 retos (mano izquierda, mano derecha, repertorio, teoría) con el progreso del alumno =====
+const PLAN_RITMOS = [['Básico', 'Basic', 90], ['Corcheas rock', 'Rock eighths', 100], ['Acento desplazado', 'Displaced accent', 90], ['Country-rock', 'Country-rock', 80], ['Ritmo de 6/8', '6/8 rhythm', 70], ['Vals', 'Waltz', 90], ['Contratiempo (reggae)', 'Offbeat (reggae)', 80], ['Shuffle', 'Shuffle', 80]];
+const PLAN_RETOS = (function () {
+  const L = (a, b) => ({ es: a, en: b });
+  const it = (id, t, x, test, go, kind) => ({ id, t, x, test, go, kind: kind || 'self' });
+  return [
+    { id: 'mi', t: L('Mano izquierda', 'Left hand'), items: [
+      it('mi1', L('Hammer-on', 'Hammer-on'), L('Hacer un hammer-on.', 'Play a hammer-on.'), L('Toca la pentatónica entera haciendo hammer-ons.', 'Play the whole pentatonic scale using hammer-ons.'), 'Pentatonica'),
+      it('mi2', L('Pull-off', 'Pull-off'), L('Hacer un pull-off.', 'Play a pull-off.'), L('Toca la pentatónica entera haciendo pull-offs.', 'Play the whole pentatonic scale using pull-offs.'), 'Pentatonica'),
+      it('mi3', L('Vibrato', 'Vibrato'), L('Hacer un vibrato.', 'Play a vibrato.'), L('Test por definir.', 'Test to be defined.'), 'Tecnicas'),
+      it('mi4', L('Bending', 'Bend'), L('Hacer un bend.', 'Play a bend.'), L('Realiza tres bends exactos: de medio tono, de un tono y de tono y medio.', 'Play three exact bends: a half step, a whole step and a step and a half.'), 'Tecnicas'),
+      it('mi5', L('Memorizar la pentatónica', 'Memorise the pentatonic'), L('Aprenderte la pentatónica de memoria.', 'Learn the pentatonic scale by heart.'), L('Tócala bien, de arriba a abajo, 3 veces seguidas.', 'Play it cleanly, top to bottom, 3 times in a row.'), 'Pentatonica')
+    ] },
+    { id: 'md', t: L('Mano derecha', 'Right hand'), items: [
+      it('md1', L('Coordinación básica', 'Basic coordination'), L('Coordinar la mano derecha y la izquierda.', 'Coordinate your right and left hand.'), L('Toca el ejercicio sencillo de La Araña: 1-2-3-4.', 'Play the simple Spider exercise: 1-2-3-4.'), 'PrimerEj'),
+      it('md2', L('Corcheas en las 6 cuerdas', 'Eighth notes on the 6 strings'), L('Corcheas constantes con púa alternada.', 'Steady eighth notes with alternate picking.'), L('Toca corcheas en las 6 cuerdas, de la más grave a la más aguda.', 'Play eighth notes on all 6 strings, from the lowest to the highest.'), 'ManoDerecha'),
+      it('md3', L('Progresión con palm-mute', 'Palm-mute progression'), L('Acompañar con palm-mute.', 'Accompany with palm muting.'), L('Toca una progresión de acordes con palm-mute.', 'Play a chord progression with palm muting.'), 'ManoDerecha')
+    ].concat(PLAN_RITMOS.map((r, i) => it('md' + (4 + i), L('Ritmo: ' + r[0], 'Rhythm: ' + r[1]), L('Dominar este ritmo de acompañamiento.', 'Master this accompaniment rhythm.'), L('Toca el ritmo a ' + r[2] + ' BPM durante 16 compases.', 'Play the rhythm at ' + r[2] + ' BPM for 16 bars.'), 'EjBat' + (i + 1)))) },
+    { id: 'rp', t: L('Repertorio', 'Repertoire'), items: [
+      it('rp1', L('Satisfaction', 'Satisfaction'), L('Tu primera canción de verdad.', 'Your first real song.'), L('Toca el riff de Satisfaction.', 'Play the Satisfaction riff.'), 'RiffsFamosos'),
+      { id: 'rp2', t: L('Reto 2', 'Challenge 2'), x: L('Próximamente.', 'Coming soon.'), test: L('Por definir.', 'To be defined.'), go: '', kind: 'soon' }
+    ] },
+    { id: 'te', t: L('Teoría', 'Theory'), items: [
+      it('te1', L('Los relativos', 'The relatives'), L('Saber el relativo de cada nota.', 'Know the relative of every note.'), L('Test de 5 preguntas: 3 notas mayores y 2 menores al azar. Con 4 aciertos lo superas.', 'A 5-question test: 3 major and 2 minor notes at random. 4 correct answers to pass.'), '', 'quiz'),
+      it('te2', L('Notas en el mástil', 'Notes on the neck'), L('Reconocer las notas sobre el mástil.', 'Recognise the notes on the neck.'), L('Test de 5 notas al azar, en cualquier cuerda o traste. Con 4 aciertos lo superas.', 'A test of 5 random notes, on any string or fret. 4 correct answers to pass.'), '', 'quiz')
+    ] }
+  ];
+})();
+function planGet() { try { const o = JSON.parse(localStorage.getItem('yr.retos') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function planSet(id, on) { const o = planGet(); if (on) o[id] = 1; else delete o[id]; try { localStorage.setItem('yr.retos', JSON.stringify(o)); } catch (e) {} }
+function planFret(dots, es) {
+  const X0 = 30, FW = 24, Y0 = 14, SP = 16, W = X0 + 12 * FW + 12, H = Y0 + 5 * SP + 24;
+  let g = '';
+  for (let f = 0; f <= 12; f++) g += '<line x1="' + (X0 + f * FW) + '" y1="' + Y0 + '" x2="' + (X0 + f * FW) + '" y2="' + (Y0 + 5 * SP) + '" stroke="' + (f === 0 ? '#121212' : '#BDBDBD') + '" stroke-width="' + (f === 0 ? 3 : 1) + '"/>';
+  for (let s = 0; s < 6; s++) g += '<line x1="' + X0 + '" y1="' + (Y0 + s * SP) + '" x2="' + (X0 + 12 * FW) + '" y2="' + (Y0 + s * SP) + '" stroke="#9A9A9A" stroke-width="' + (1 + s * 0.25) + '"/>';
+  [3, 5, 7, 9, 12].forEach((f) => { g += '<text x="' + (X0 + (f - 0.5) * FW) + '" y="' + (Y0 + 5 * SP + 16) + '" text-anchor="middle" font-size="10" fill="#6B6B6B" font-family="Inter,sans-serif">' + f + '</text>'; });
+  dots.forEach((d) => { const x = d.f === 0 ? X0 - 11 : X0 + (d.f - 0.5) * FW, y = Y0 + (5 - d.s) * SP; g += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#E31B23"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="Inter,sans-serif">?</text>'; });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;max-width:' + W + 'px;height:auto;margin:8px 0" role="img" aria-label="' + (es ? 'Mástil de la guitarra con la nota marcada' : 'Guitar neck with the marked note') + '">' + g + '</svg>';
+}
+C["Plan"] = (DCLogic) => {
+  class Component extends DCLogic {
+    constructor(props) {
+      super(props);
+      let lang = 'es';
+      try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
+      this.state = { lang };
+      this._open = {}; this._qz = null;
+    }
+    componentDidMount() {
+      try { window.addEventListener('storage', (e) => { if (e.key === 'guitar.lang' && (e.newValue === 'es' || e.newValue === 'en')) this.setState({ lang: e.newValue }); }); } catch (e) {}
+    }
+    setLang(l) { this.setState({ lang: l }); try { localStorage.setItem('guitar.lang', l); } catch (e) {} }
+    shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    makeQuiz(id, es) {
+      const L = es ? 'es' : 'en', sh = (a) => this.shuffle(a.slice());
+      const NM = QE_SHARP[L], OPENPG = [4, 9, 2, 7, 11, 4], qs = [];
+      if (id === 'te1') {
+        const maj = sh([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).slice(0, 3).map((k) => ({ k, isMaj: true })), mi = sh([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).slice(0, 2).map((k) => ({ k, isMaj: false }));
+        sh(maj.concat(mi)).forEach((q) => {
+          const P = QE_PAIRS[q.k], pcm = (q.k + 9) % 12; // k = major pitch class; the minor one is 9 semitones above
+          const from = q.isMaj ? P.M[L] + ' ' + (es ? 'mayor' : 'major') : P.m[L] + ' ' + (es ? 'menor' : 'minor');
+          const ans = q.isMaj ? P.m[L] + ' ' + (es ? 'menor' : 'minor') : P.M[L] + ' ' + (es ? 'mayor' : 'major');
+          const pool = sh([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((x) => x !== q.k)).slice(0, 3).map((x) => q.isMaj ? QE_PAIRS[x].m[L] + ' ' + (es ? 'menor' : 'minor') : QE_PAIRS[x].M[L] + ' ' + (es ? 'mayor' : 'major'));
+          const rootPc = q.isMaj ? q.k : pcm, fr = (rootPc - 4 + 12) % 12;
+          qs.push({ q: q.isMaj ? (es ? '¿Cuál es el relativo menor de ' + from + '?' : 'What is the relative minor of ' + from + '?') : (es ? '¿Cuál es el relativo mayor de ' + from + '?' : 'What is the relative major of ' + from + '?'), dots: [{ s: 0, f: fr }], ans, opts: sh(pool.concat([ans])) });
+        });
+      } else {
+        for (let i = 0; i < 5; i++) {
+          const s = Math.floor(Math.random() * 6), f = Math.floor(Math.random() * 13), pc = (OPENPG[s] + f) % 12, ans = NM[pc];
+          const pool = sh([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((x) => x !== pc)).slice(0, 3).map((x) => NM[x]);
+          qs.push({ q: es ? '¿Qué nota es esta?' : 'Which note is this?', dots: [{ s, f }], ans, opts: sh(pool.concat([ans])), cap: (es ? 'Cuerda ' : 'String ') + (6 - s) + ' · ' + (es ? 'traste ' : 'fret ') + f });
+        }
+      }
+      return { id, qs, i: 0, ok: 0, pick: null, done: false };
+    }
+    paint() {
+      const root = document.getElementById('pl-root');
+      if (!root) return;
+      const es = this.state.lang === 'es', L = es ? 'es' : 'en', self = this;
+      const done = planGet();
+      const TX = es ? {
+        sum: (a, b) => 'Has superado ' + a + ' de ' + b + ' retos.', cur: 'Tu reto ahora', all: 'Ver todos los retos', hide: 'Ocultar', test: 'Para superarlo', go: 'Ir a practicarlo', mark: 'Marcar como superado', unmark: 'Quitar la marca', ok: 'Superado', quiz: 'Hacer el test', complete: '¡Categoría completada!', soon: 'Próximamente',
+        back: 'Volver al plan', next: 'Siguiente pregunta', fin: 'Ver resultado', right: '¡Correcto!', wrong: (a) => 'No. La respuesta es ' + a + '.', qn: (i, n) => 'Pregunta ' + i + ' de ' + n, score: (a) => 'Has acertado ' + a + ' de 5.', pass: '¡Reto superado!', fail: 'Casi. Necesitas 4 aciertos: repasa y prueba otro test.', again: 'Otro test'
+      } : {
+        sum: (a, b) => 'You have passed ' + a + ' of ' + b + ' challenges.', cur: 'Your challenge now', all: 'See all challenges', hide: 'Hide', test: 'To pass it', go: 'Go and practise', mark: 'Mark as passed', unmark: 'Remove the mark', ok: 'Passed', quiz: 'Take the test', complete: 'Category completed!', soon: 'Coming soon',
+        back: 'Back to the plan', next: 'Next question', fin: 'See result', right: 'Correct!', wrong: (a) => 'No. The answer is ' + a + '.', qn: (i, n) => 'Question ' + i + ' of ' + n, score: (a) => 'You got ' + a + ' of 5.', pass: 'Challenge passed!', fail: 'Almost. You need 4 correct: review and try another test.', again: 'Another test'
+      };
+      // ---- a test in progress
+      if (this._qz) {
+        const z = this._qz, name = PLAN_RETOS.map((c) => c.items).reduce((a, b) => a.concat(b), []).filter((x) => x.id === z.id)[0].t[L];
+        let h = '<div class="pt-card"><h2 class="bt-h3" style="margin:0">' + name + '</h2>';
+        if (z.done) {
+          const win = z.ok >= 4;
+          h += '<p class="pt-p"><b>' + TX.score(z.ok) + '</b> ' + (win ? TX.pass : TX.fail) + '</p><div class="ds-ctl"><button type="button" class="rt-play" data-pl="again">' + TX.again + '</button> <button type="button" class="rt-play" data-pl="back">' + TX.back + '</button></div>';
+        } else {
+          const q = z.qs[z.i];
+          h += '<small class="qz-n">' + TX.qn(z.i + 1, z.qs.length) + '</small><p class="pt-p qz-q"><b>' + q.q + '</b></p>' + planFret(q.dots, es) + (q.cap ? '<p class="pt-p" style="margin:0 0 8px">' + q.cap + '</p>' : '')
+            + '<div class="qz-opts">' + q.opts.map((o, i) => '<button type="button" class="ej-chip qz-o' + (z.pick != null ? (o === q.ans ? ' qz-ok' : (i === z.pick ? ' qz-ko' : '')) : '') + '" data-qa="' + i + '"' + (z.pick != null ? ' disabled' : '') + '>' + o + '</button>').join('') + '</div>';
+          if (z.pick != null) h += '<p class="pt-p qz-f"><b>' + (q.opts[z.pick] === q.ans ? TX.right : TX.wrong(q.ans)) + '</b></p><div class="ds-ctl"><button type="button" class="rt-play" data-pl="next">' + (z.i === z.qs.length - 1 ? TX.fin : TX.next) + '</button></div>';
+        }
+        root.innerHTML = h + '</div>';
+        return;
+      }
+      const items = PLAN_RETOS.map((c) => c.items.filter((x) => x.kind !== 'soon')).reduce((a, b) => a.concat(b), []);
+      const nDone = items.filter((x) => done[x.id]).length;
+      let h = '<p class="pt-p"><b>' + TX.sum(nDone, items.length) + '</b></p>';
+      PLAN_RETOS.forEach((c) => {
+        const real = c.items.filter((x) => x.kind !== 'soon'), nd = real.filter((x) => done[x.id]).length;
+        const cur = c.items.filter((x) => x.kind === 'soon' ? false : !done[x.id])[0];
+        const soon = c.items.filter((x) => x.kind === 'soon')[0];
+        h += '<div class="pt-card pl-cat"><span class="qe-tag">' + c.t[L] + ' · ' + nd + '/' + real.length + '</span>';
+        if (cur) {
+          const idx = c.items.indexOf(cur) + 1;
+          h += '<small class="qz-n" style="display:block;margin-top:6px">' + TX.cur + ' · ' + (es ? 'Reto ' : 'Challenge ') + idx + '</small><h3 class="bt-h3" style="margin:2px 0 6px">' + cur.t[L] + '</h3><p class="pt-p">' + cur.x[L] + '</p><p class="pt-p"><b>' + TX.test + ':</b> ' + cur.test[L] + '</p>' + self.btns(cur, TX, done);
+        } else if (soon) h += '<h3 class="bt-h3" style="margin:6px 0">' + soon.t[L] + '</h3><p class="pt-p">' + soon.x[L] + '</p>';
+        else h += '<h3 class="bt-h3" style="margin:6px 0">' + TX.complete + '</h3>';
+        h += '<button type="button" class="pl-all" data-pl="tog" data-c="' + c.id + '" aria-expanded="' + (!!self._open[c.id]) + '">' + (self._open[c.id] ? TX.hide : TX.all) + ' ▾</button>';
+        if (self._open[c.id]) h += '<ul class="pl-list">' + c.items.map((x, i) => '<li class="' + (done[x.id] ? 'pl-ok' : '') + '"><b>' + (done[x.id] ? '✓ ' : '') + (es ? 'Reto ' : 'Challenge ') + (i + 1) + ': ' + x.t[L] + '</b><span>' + x.test[L] + '</span>' + (x.kind === 'soon' ? '<em>' + TX.soon + '</em>' : self.btns(x, TX, done)) + '</li>').join('') + '</ul>';
+        h += '</div>';
+      });
+      root.innerHTML = h;
+    }
+    btns(x, TX, done) {
+      const ok = !!done[x.id];
+      return '<div class="ds-ctl pl-btns">'
+        + (x.kind === 'quiz' ? '<button type="button" class="rt-play" data-pl="quiz" data-id="' + x.id + '">' + TX.quiz + '</button>' : (x.go ? '<a class="rt-play pl-go" href="#/' + x.go + '">' + TX.go + '</a>' : ''))
+        + '<button type="button" class="pl-mark' + (ok ? ' on' : '') + '" data-pl="mark" data-id="' + x.id + '" aria-pressed="' + ok + '">' + (ok ? '✓ ' + TX.ok : TX.mark) + '</button></div>';
+    }
+    renderVals() {
+      const lang = this.state.lang, es = lang === 'es';
+      const T = { langAria: es ? 'Idioma' : 'Language', backAria: es ? 'Volver a la ruta' : 'Back to the path', title: es ? 'Plan de práctica' : 'Practice plan', eyebrow: es ? 'Módulo 8' : 'Module 8',
+        intro: es ? 'Tu plan de práctica está siempre aquí, para que veas cómo avanzas en la academia. Son cuatro retos, uno por categoría: ve superándolos uno a uno y vuelve cuando quieras a ver dónde estás.' : 'Your practice plan is always here, so you can see how you are doing in the academy. There are four challenges, one per category: pass them one by one and come back whenever you want to see where you are.',
+        cta: es ? 'Siguiente: grabarte' : 'Next: record yourself' };
+      setTimeout(() => this.paint(), 0);
+      const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
+      return { t: T, langs };
+    }
+    componentDidUpdate() {}
+  }
+  const proto = Component.prototype, orig = proto.paint;
+  proto.paint = function () {
+    orig.call(this);
+    const root = document.getElementById('pl-root'); if (!root) return;
+    const self = this;
+    root.onclick = (e) => {
+      const b = e.target.closest && e.target.closest('[data-pl],[data-qa]');
+      if (!b) return;
+      if (b.hasAttribute('data-qa')) { const z = self._qz; if (z && z.pick == null) { z.pick = +b.getAttribute('data-qa'); if (z.qs[z.i].opts[z.pick] === z.qs[z.i].ans) z.ok++; self.paint(); } return; }
+      const a = b.getAttribute('data-pl'), es = self.state.lang === 'es';
+      if (a === 'tog') { const c = b.getAttribute('data-c'); self._open[c] = !self._open[c]; self.paint(); return; }
+      if (a === 'mark') { const id = b.getAttribute('data-id'); planSet(id, !planGet()[id]); self.paint(); return; }
+      if (a === 'quiz') { self._qz = self.makeQuiz(b.getAttribute('data-id'), es); self.paint(); window.scrollTo({ top: 0 }); return; }
+      if (a === 'again') { self._qz = self.makeQuiz(self._qz.id, es); self.paint(); return; }
+      if (a === 'back') { self._qz = null; self.paint(); return; }
+      if (a === 'next') { const z = self._qz; if (z.i === z.qs.length - 1) { z.done = true; if (z.ok >= 4) planSet(z.id, true); } else { z.i++; z.pick = null; } self.paint(); }
+    };
+  };
+  return Component;
+};
+TPL['Plan'] = TPL.Escalas.replace('id="ea-root"', 'id="pl-root"').replace('Pentatonica.dc.html', 'Grabacion.dc.html');
+
 // ===== Canciones de estilo (9.5): riffs y canciones originales con acompañamiento sintetizado. Bloque independiente: para quitar la lección borra este bloque y los marcados "Estilo" =====
 C["Estilo"] = (DCLogic) => {
 // riffs: each column = frets per string, index 0 = high e ... 5 = low E (null = not played); d = length in eighths
@@ -18229,7 +18454,7 @@ return Object.assign({ t, langs }, out);
 }
 
  return Component; };
-C["Plan"] = (DCLogic) => { 
+C["PlanOld"] = (DCLogic) => { 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -29757,8 +29982,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '3 dic 2026 · 09:59';
-  var BUILD_ID = '2026-12-03T09:59';
+  var BUILD = '3 dic 2026 · 10:04';
+  var BUILD_ID = '2026-12-03T10:04';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
