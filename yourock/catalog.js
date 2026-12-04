@@ -1,9 +1,9 @@
 'use strict';
 // Categorias do Explore: Mão esquerda, Mão direita e Repertório (músicas ligadas aos exercícios).
-// Fica DESLIGADO para todo mundo: só aparece com localStorage 'yr.cats' = '1' (abra o app com ?cats=1 para ligar, ?cats=0 para desligar).
-// Nada é apagado: cada exercício que já existe ganha uma categoria e uma subcategoria. Os exercícios novos só entram com o interruptor ligado.
+// Ligado para todo mundo desde a 1.30.0. Para desligar num aparelho: abra o app com ?cats=0 (guarda localStorage 'yr.cats' = '0'); ?cats=1 liga de novo.
+// Nada é apagado: cada exercício que já existia ganhou uma categoria e uma subcategoria; os novos entram junto.
 (function () { const m = /[?&]cats=([01])/.exec(location.search); if (m) try { localStorage.setItem('yr.cats', m[1]); } catch (e) {} })();
-const catsOn = () => { try { return localStorage.getItem('yr.cats') === '1'; } catch (e) { return false; } };
+const catsOn = () => { try { return localStorage.getItem('yr.cats') !== '0'; } catch (e) { return true; } };
 const tr3 = (pt, en, es) => { DICT[pt] = [pt, en, es]; return pt; };   // registra a tradução e devolve o texto em português
 
 const CATS = {

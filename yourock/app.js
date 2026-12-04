@@ -91,12 +91,12 @@ function achievements(st) {
 
 // ---------- níveis e domínio ----------
 const isMastered = id => ((DB.best[id] && DB.best[id].clean) || 0) >= MASTER_AT * EXMAP[id].target;
-function lvlProgress(l) {
-  const ids = LV_EX[l]; let m = 0, s = 0;
+function lvlProgress(l, soAntigos) {
+  const ids = soAntigos ? LV_EX[l].filter(id => !EXMAP[id].cat) : LV_EX[l]; let m = 0, s = 0;
   ids.forEach(id => { if (DB.best[id]) s++; if (isMastered(id)) m++; });
   return { total: ids.length, mastered: m, started: s, pct: m / ids.length };
 }
-function autoLevel() { let r = 3; for (let l = 1; l < 3; l++) if (lvlProgress(l).pct < UNLOCK_AT) { r = l; break; } return Math.min(3, Math.max(r, DB.placed || 1, DB.minLevel || 1)); }
+function autoLevel() { let r = 3; for (let l = 1; l < 3; l++) if (lvlProgress(l, true).pct < UNLOCK_AT) { r = l; break; } return Math.min(3, Math.max(r, DB.placed || 1, DB.minLevel || 1)); }
 function curLevel() { const v = S().level; return v === 'auto' ? autoLevel() : +v; }
 // parâmetros de ritmo de aprendizado do exercício em treino (ou do nível atual)
 function P() {

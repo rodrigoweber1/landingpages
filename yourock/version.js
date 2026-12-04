@@ -1,9 +1,10 @@
 // Versão do app: única fonte da verdade (usada pela tela Ajustes e pelo cache do service worker).
 // A cada publicação: aumente APP_VERSION (corrige = 1.0.1, novidade = 1.1.0, mudança grande = 2.0.0) e acrescente uma linha no topo de APP_NOTES.
-var APP_VERSION = '1.29.0';
+var APP_VERSION = '1.30.0';
 var APP_DATE = '2026-12-04';
 var APP_NOTES = [
   // a cada nova versão, acrescente aqui no topo uma linha { pt, en, es }
+  { pt: 'Novo: o Explore agora tem três categorias (mão esquerda, mão direita e repertório), com 42 exercícios e 23 músicas novos, também em Hoje, Treinar e Progresso', en: 'New: Explore now has three categories (left hand, right hand and repertoire), with 42 new exercises and 23 songs, also in Today, Train and Progress', es: 'Nuevo: Explore ahora tiene tres categorías (mano izquierda, mano derecha y repertorio), con 42 ejercicios y 23 canciones nuevos, también en Hoy, Entrenar y Progreso' },
   { pt: 'Bastidores: as categorias também em Hoje, Treinar e Progresso (ainda desligadas, nada muda para você)', en: 'Behind the scenes: categories also in Today, Train and Progress (still switched off, nothing changes for you)', es: 'Entre bambalinas: las categorías también en Hoy, Entrenar y Progreso (aún desactivadas, nada cambia para ti)' },
   { pt: 'Bastidores: Explore por categorias (mão esquerda, mão direita e repertório), com exercícios e músicas novos (ainda desligado, nada muda para você)', en: 'Behind the scenes: Explore by category (left hand, right hand and repertoire), with new exercises and songs (still switched off, nothing changes for you)', es: 'Entre bambalinas: Explore por categorías (mano izquierda, mano derecha y repertorio), con ejercicios y canciones nuevos (aún desactivado, nada cambia para ti)' },
   { pt: 'Bastidores: jornada de apresentação com perguntas, plano e planos (ainda desligada, nada muda para você)', en: 'Behind the scenes: an onboarding journey with questions, plan and pricing (still switched off, nothing changes for you)', es: 'Entre bambalinas: recorrido de presentación con preguntas, plan y planes (aún desactivado, nada cambia para ti)' },
