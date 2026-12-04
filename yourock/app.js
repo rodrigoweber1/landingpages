@@ -581,6 +581,7 @@ function viewHome() {
   <div class="mut small" style="text-align:center;margin:18px 0 6px"><a href="#/settings" style="color:inherit;text-decoration:none">SuperPick v${APP_VERSION}</a></div>`;
   $('#planMin').onchange = e => { S().planMin = +e.target.value; save(); TODAY = recommend(S().planMin); render(); };
   view.classList.add('wide');
+  if (catsOn()) catHook('home');
 }
 let editR = null;
 function routinesHTML() {
@@ -694,6 +695,7 @@ function viewTrilha() {
     <div class="qlist">${LV_EX[TL].map((id, i) => { const e = EXMAP[id], b = DB.best[id], m = isMastered(id), clean = (b && b.clean) || 0;
       return `<div class="qi" style="flex-wrap:wrap"><span style="width:52px;font-size:14px">${starsHTML(id)}</span><div style="flex:1;min-width:160px"><b>${i + 1}. ${esc(e.name)}</b> ${pill(e.focus)}<div class="mut small">${esc(e.desc)}</div><div class="meter" style="margin-top:6px;max-width:260px"><b style="width:${Math.min(100, Math.round(100 * clean / e.target))}%;background:${m ? 'var(--ok)' : L.color}"></b></div><div class="small mut">${clean ? clean + ' BPM limpos' : 'não iniciado'} · começar em ${e.bpm} · meta ${e.target} BPM · ${subText(e, e.sub)}</div></div><button class="btn sm pri" data-act="train1" data-id="${id}">▶</button></div>`; }).join('')}</div></details></div>`;
   view.classList.add('wide');
+  if (catsOn()) catHook('trilha');
 }
 function viewStats() {
   const st = stats(), mx = Math.max(60, ...st.days.map(d => d.s)), tot = st.total || 1;
@@ -706,6 +708,7 @@ function viewStats() {
   <div class="card sa"><h2>Conquistas</h2><div class="grid g4m" style="margin-top:10px">${achievements(st).map(a => `<div class="ach ${a.ok ? 'on' : ''}">${a.ok ? '🏆 ' : '🔒 '}${a.n}</div>`).join('')}</div></div>
   <div class="row"><button class="btn" data-act="demoData">Carregar dados de exemplo</button><button class="btn" data-act="export">Exportar JSON</button><button class="btn danger" data-act="wipe">Apagar tudo</button></div></div>`;
   view.classList.add('wide');
+  if (catsOn()) catHook('stats');
 }
 function viewSettings() {
   const s = S(); view.classList.add('wide', 'ws');

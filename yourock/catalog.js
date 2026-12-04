@@ -366,3 +366,52 @@ const catActs = {
   vcSong(d) { VC.cat = 'rep'; VC.sub = 'all'; VC.lvl = 'all'; VC.q = ''; VC.hl = d.id; viewVaultCat(); const el = document.getElementById('sg-' + d.id); if (el) el.scrollIntoView({ block: 'center' }); },
   vcSongAll(d) { const s = SONGS.find(x => x.id === d.id); if (s) setQueue(s.ex.slice()); },
 };
+
+// ---------- categorias em Hoje, Treinar e Progresso ----------
+[['Todas', 'All', 'Todas'], ['Por categoria', 'By category', 'Por categoría'], ['Ver no Explore', 'See in Explore', 'Ver en Explore'],
+ ['Sessão guiada da categoria', 'Guided session for this category', 'Sesión guiada de la categoría'], ['Nenhum exercício neste filtro.', 'No exercises in this filter.', 'Ningún ejercicio en este filtro.'],
+ ['músicas prontas', 'songs ready', 'canciones listas'], ['iniciados', 'started', 'iniciados']].forEach(([a, b, c]) => tr3(a, b, c));
+const TC = { cat: 'all', sub: 'all' };
+const subStat = (cat, sub) => { const l = catEx(cat, sub); return { n: l.length, m: l.filter(e => isMastered(e.id)).length, s: l.filter(e => DB.best[e.id]).length }; };
+const meterC = (m, n, s, color) => `<div class="meter" style="margin:4px 0"><b style="width:${Math.round(100 * m / (n || 1))}%;background:${color || 'var(--acc)'}"></b></div>`;
+function catProgHTML(detail) {   // detail: uma linha por subcategoria (Progresso); sem: uma por categoria (Hoje)
+  const rows = [];
+  ['left', 'right'].forEach(c => {
+    if (!detail) { const x = subStat(c, 'all'); rows.push([CATS[c].n, x.m, x.n, x.s, c]); }
+    else { rows.push([CATS[c].n, null]); Object.keys(CATS[c].subs).forEach(s => { const x = subStat(c, s); rows.push([CATS[c].subs[s], x.m, x.n, x.s, c]); }); }
+  });
+  const rd = SONGS.filter(s => songDone(s) === s.ex.length).length, st = SONGS.filter(s => songDone(s) > 0).length;
+  rows.push([CATS.rep.n, rd, SONGS.length, st, 'rep', true]);
+  return rows.map(([name, m, n, s, c, song]) => m == null ? `<div class="small mut" style="margin:12px 0 2px">${name}</div>` :
+    `<a href="#/vault" data-act="vcGo" data-k="${c}" class="small" style="display:block;margin:8px 0;color:inherit"><div class="row sp"><span>${name}</span><span class="mut">${m}/${n} ${song ? T('músicas prontas') : T('dominados')}${s > m ? ' · ' + (s - m) + ' ' + T('iniciados') : ''}</span></div>${meterC(m, n, s)}</a>`).join('');
+}
+function trRowHTML(id, i) {
+  const e = EXMAP[id], b = DB.best[id], m = isMastered(id), clean = (b && b.clean) || 0, color = LEVELS[e.lvl].color;
+  return `<div class="qi" style="flex-wrap:wrap"><span style="width:52px;font-size:14px">${starsHTML(id)}</span><div style="flex:1;min-width:160px"><b>${i + 1}. ${esc(e.name)}</b> <span class="pill" style="background:${FOCUS[e.focus].c}">${SUBNAME[catOf(e)[1]]}</span><div class="mut small">${esc(e.desc)}</div><div class="meter" style="margin-top:6px;max-width:260px"><b style="width:${Math.min(100, Math.round(100 * clean / e.target))}%;background:${m ? 'var(--ok)' : color}"></b></div><div class="small mut">${clean ? clean + ' BPM limpos' : 'não iniciado'} · começar em ${e.bpm} · meta ${e.target} BPM · ${subText(e, e.sub)}</div></div><button class="btn sm pri" data-act="train1" data-id="${id}">▶</button></div>`;
+}
+const tcIds = () => LV_EX[TL].filter(id => { const c = catOf(EXMAP[id]); return TC.cat === 'all' || (c[0] === TC.cat && (TC.sub === 'all' || c[1] === TC.sub)); });
+function catHook(w) {
+  if (w === 'home') {
+    const kg = view.querySelector('.kg'); if (kg) kg.insertAdjacentHTML('afterend', `<div class="card"><h2>${T('Por categoria')}</h2>${catProgHTML(false)}</div>`);
+  } else if (w === 'stats') {
+    const ev = view.querySelector('.sev'); if (ev) ev.insertAdjacentHTML('beforebegin', `<div class="card"><h2>${T('Por categoria')}</h2>${catProgHTML(true)}</div>`);
+  } else if (w === 'trilha') {
+    const dd = view.querySelector('#lvlDetail .exdd'); if (!dd) return;
+    const tabs = ['all', 'left', 'right', 'rep'].map(k => `<button class="catb ${TC.cat === k ? 'on' : ''}" data-act="tcCat" data-k="${k}" aria-pressed="${TC.cat === k}"><b>${k === 'all' ? T('Todas') : CATS[k].n}</b></button>`).join('');
+    const chips = (TC.cat === 'left' || TC.cat === 'right') ? `<div class="row chips" style="margin:8px 0">${['all', ...Object.keys(CATS[TC.cat].subs)].map(k => `<span class="chip ${TC.sub === k ? 'on' : ''}" data-act="tcSub" data-k="${k}">${k === 'all' ? T('Todos') : SUBNAME[k]}</span>`).join('')}</div>` : '';
+    dd.insertAdjacentHTML('beforebegin', `<div class="cats c4" style="margin:12px 0 0">${tabs}</div>${chips}`);
+    if (TC.cat === 'all') return;
+    const ql = dd.querySelector('.qlist'), cnt = dd.querySelector('summary .mut');
+    if (TC.cat === 'rep') { const l = SONGS.filter(s => s.l === TL); ql.innerHTML = l.map(songCardHTML).join('') || `<div class="mut">${T('Nenhuma música encontrada.')}</div>`; cnt.textContent = l.length + ' ' + T('músicas'); }
+    else {
+      const ids = tcIds(); ql.innerHTML = ids.map(trRowHTML).join('') || `<div class="mut">${T('Nenhum exercício neste filtro.')}</div>`; cnt.textContent = ids.length + ' ' + T('exercícios');
+      const g = view.querySelector('[data-act=guided]'); if (g && ids.length) g.parentNode.insertAdjacentHTML('beforeend', `<button class="btn" data-act="tcGuided">${T('Sessão guiada da categoria')}</button>`);
+    }
+  }
+}
+Object.assign(catActs, {
+  vcGo(d) { VC.cat = d.k; VC.sub = 'all'; VC.hl = ''; },   // o link #/vault faz o resto
+  tcCat(d) { TC.cat = d.k; TC.sub = 'all'; const y = scrollY; viewTrilha(); scrollTo(0, y); },
+  tcSub(d) { TC.sub = d.k; const y = scrollY; viewTrilha(); scrollTo(0, y); },
+  tcGuided() { const ids = tcIds(), open = ids.filter(id => !isMastered(id)), pool = open.length ? open : ids; setQueue(pool.filter(id => DB.best[id]).concat(pool.filter(id => !DB.best[id])).slice(0, 4)); },
+});

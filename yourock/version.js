@@ -1,9 +1,10 @@
 // Versão do app: única fonte da verdade (usada pela tela Ajustes e pelo cache do service worker).
 // A cada publicação: aumente APP_VERSION (corrige = 1.0.1, novidade = 1.1.0, mudança grande = 2.0.0) e acrescente uma linha no topo de APP_NOTES.
-var APP_VERSION = '1.28.0';
+var APP_VERSION = '1.29.0';
 var APP_DATE = '2026-12-04';
 var APP_NOTES = [
   // a cada nova versão, acrescente aqui no topo uma linha { pt, en, es }
+  { pt: 'Bastidores: as categorias também em Hoje, Treinar e Progresso (ainda desligadas, nada muda para você)', en: 'Behind the scenes: categories also in Today, Train and Progress (still switched off, nothing changes for you)', es: 'Entre bambalinas: las categorías también en Hoy, Entrenar y Progreso (aún desactivadas, nada cambia para ti)' },
   { pt: 'Bastidores: Explore por categorias (mão esquerda, mão direita e repertório), com exercícios e músicas novos (ainda desligado, nada muda para você)', en: 'Behind the scenes: Explore by category (left hand, right hand and repertoire), with new exercises and songs (still switched off, nothing changes for you)', es: 'Entre bambalinas: Explore por categorías (mano izquierda, mano derecha y repertorio), con ejercicios y canciones nuevos (aún desactivado, nada cambia para ti)' },
   { pt: 'Bastidores: jornada de apresentação com perguntas, plano e planos (ainda desligada, nada muda para você)', en: 'Behind the scenes: an onboarding journey with questions, plan and pricing (still switched off, nothing changes for you)', es: 'Entre bambalinas: recorrido de presentación con preguntas, plan y planes (aún desactivado, nada cambia para ti)' },
   { pt: 'Bastidores: botão provisório para ver as telas de planos (só com a prévia ligada)', en: 'Behind the scenes: temporary button to preview the plans screens (only with the preview on)', es: 'Entre bambalinas: botón provisional para ver las pantallas de planes (solo con la vista previa activada)' },

@@ -611,3 +611,5 @@ html.chw .cmini{width:156px}
 .song.hl{border-color:var(--acc)}
 @media(max-width:420px){.cats{gap:6px}.catb{padding:10px 8px}.catb b{font-size:14px}}
 .song .meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.cats.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:420px){.cats.c4 .catb b{font-size:12px}}
