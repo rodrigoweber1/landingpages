@@ -600,6 +600,7 @@ function chordKind(e) {
   return 'chOpen';
 }
 function viewVault() {
+  if (catsOn()) return viewVaultCat();   // Explore por categorias (interruptor ?cats=1)
   view.innerHTML = `<div class="row sp"><h1>Explore</h1><span class="mut small" id="vcount"></span></div>
   <div class="vlay"><aside class="vside"><div class="card"><input type="search" id="vq" aria-label="Buscar exercício" placeholder="Buscar exercício…" value="${esc(VF.q)}">
   <div class="row chips" style="margin-top:10px" id="vfocus"></div>
@@ -613,6 +614,7 @@ function viewVault() {
   $('#vact').onchange = e => { DB.active = e.target.value; save(); };
 }
 function vaultList() {
+  if (catsOn()) return vaultListC();
   // busca: ignora acentos/maiúsculas, aceita várias palavras em qualquer ordem e procura no texto como aparece na tela (idioma escolhido) e no original em português
   const nrm = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const words = nrm(VF.q).split(/\s+/).filter(Boolean);
@@ -853,7 +855,7 @@ const act = {
   export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' })); a.download = 'superpick-backup.json'; a.click(); },
   wipe() { if (!confirm('Apagar todos os seus dados? Isso não pode ser desfeito.')) return; DB = fresh(); save(); Acct.forcePush(); TODAY = null; Sess.queue = []; Sess.ex = null; render(); },
 };
-Object.assign(act, toolActs, quizActs, pwActs, accActs, tunerActs, trActs);
+Object.assign(act, toolActs, quizActs, pwActs, catActs, accActs, tunerActs, trActs);
 act.theme = d => { S().theme = d.k; save(); applyTheme(); document.querySelectorAll('.th').forEach(b => b.classList.toggle('on', b.dataset.k === d.k)); };
 applyTheme();
 // teclado: tudo que tem data-act e não é botão/link/campo vira controle focável (Tab) e responde a Enter/Espaço; Esc fecha o menu de Ferramentas
