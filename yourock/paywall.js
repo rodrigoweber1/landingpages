@@ -1,13 +1,11 @@
 'use strict';
 // Paywall (só a interface): plano pronto -> escolha do plano com teste grátis -> acesso vencido.
-// Ligada para todo mundo desde a 1.31.0; ?paywall=0 desliga neste aparelho (?paywall=1 liga de novo). A prévia das telas fica atrás de ?pwdev=1.
+// Separada do resto do app: fica DESLIGADA (só liga com ?paywall=1 neste aparelho; ?paywall=0 desliga). Para ver as telas há um botão "Paywall" na tela Hoje.
 // Ainda não há cobrança: "Começar teste" guarda o início do teste no aparelho e, passados os dias, o app mostra a tela de acesso vencido.
 const PW_DAYS = 7, PW_PRICE = { a: ['69,90 €', 'por ano'], m: ['9,90 €', 'por mês'] };
 const PW = { plan: 'a' };
 (function () { const m = /[?&]paywall=([01])/.exec(location.search); if (m) try { localStorage.setItem('yr.pw', m[1]); } catch (e) {} })();
-const pwOn = () => { try { return localStorage.getItem('yr.pw') !== '0'; } catch (e) { return true; } };
-(function () { const m = /[?&]pwdev=([01])/.exec(location.search); if (m) try { localStorage.setItem('yr.pwdev', m[1]); } catch (e) {} })();
-const pwDevOn = () => { try { return localStorage.getItem('yr.pwdev') === '1'; } catch (e) { return false; } };
+const pwOn = () => { try { return localStorage.getItem('yr.pw') === '1'; } catch (e) { return false; } };
 // none: ainda não começou o teste | trial: dentro do prazo | expired: acabou
 function pwState() {
   if (DB.paid) return 'paid';
@@ -56,20 +54,20 @@ const pwActs = {
   pwStart() { if (pwPrev()) { toast('Prévia: o teste não foi iniciado'); return; } DB.trial = { t0: Date.now(), plan: PW.plan }; save(); toast('Teste começou'); location.hash = '#/home'; },
 };
 
-// BOTÃO PROVISÓRIO de prévia: só aparece com ?pwdev=1. Mostra cada tela sem mexer no teste real.
+// BOTÃO PROVISÓRIO de prévia: aparece na tela Hoje (e nas telas da prévia). Mostra cada tela sem mexer no teste real.
 const pwPrev = () => { try { return sessionStorage.getItem('yr.pwprev') === '1'; } catch (e) { return false; } };
 (function () {
-  if (!pwOn() || !pwDevOn()) return;
   const el = document.createElement('div'); el.id = 'pwdev'; el.setAttribute('translate', 'no');
   const item = (a, t) => `<button type="button" data-d="${a}">${t}</button>`;
-  el.innerHTML = `<div class="pwdm" hidden>${item('jornada', '1 · Jornada (26 telas)')}${item('plano', '2 · Plano pronto')}${item('paywall', '3 · Paywall (teste grátis)')}${item('vencido', '4 · Acesso vencido')}${item('zerar', 'Zerar teste e sair da prévia')}${item('desligar', 'Desligar paywall')}</div><button type="button" class="pwdb" aria-label="Prévia da paywall">Paywall</button>`;
+  el.innerHTML = `<div class="pwdm" hidden>${item('jornada', '1 · Jornada (26 telas)')}${item('plano', '2 · Plano pronto')}${item('paywall', '3 · Paywall (teste grátis)')}${item('vencido', '4 · Acesso vencido')}${item('zerar', 'Sair da prévia')}</div><button type="button" class="pwdb" aria-label="Prévia da paywall">Paywall</button>`;
   document.body.appendChild(el);
+  const PWR = ['home', 'jornada', 'plano', 'paywall', 'vencido'], sync = () => { el.style.display = pwOn() || PWR.includes(location.hash.replace('#/', '').split('?')[0] || 'home') ? '' : 'none'; el.querySelector('.pwdm').hidden = true; };
+  addEventListener('hashchange', sync); const vw = document.getElementById('view'); if (vw) new MutationObserver(sync).observe(vw, { childList: true }); sync();
   const menu = el.querySelector('.pwdm');
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.classList.contains('pwdb')) { menu.hidden = !menu.hidden; return; }
     const a = b.dataset.d; menu.hidden = true;
-    if (a === 'desligar') { try { localStorage.setItem('yr.pw', '0'); sessionStorage.removeItem('yr.pwprev'); } catch (x) {} location.hash = '#/home'; location.reload(); return; }
     if (a === 'zerar') { delete DB.trial; save(); sessionStorage.removeItem('yr.pwprev'); toast('Teste zerado'); location.hash = '#/home'; render(); return; }
     sessionStorage.setItem('yr.pwprev', '1'); if (location.hash === '#/' + a) render(); else location.hash = '#/' + a;
   });

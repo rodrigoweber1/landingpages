@@ -392,14 +392,15 @@ function trRowHTML(id, i) {
 const tcIds = () => LV_EX[TL].filter(id => { const c = catOf(EXMAP[id]); return TC.cat === 'all' || (c[0] === TC.cat && (TC.sub === 'all' || c[1] === TC.sub)); });
 function catHook(w) {
   if (w === 'home') {
-    const kg = view.querySelector('.kg'); if (kg) kg.insertAdjacentHTML('afterend', `<div class="card"><h2>${T('Por categoria')}</h2>${catProgHTML(false)}</div>`);
+    const kg = view.querySelector('.kg'); if (kg) kg.insertAdjacentHTML('beforebegin', `<div class="card"><h2>${T('Por categoria')}</h2>${catProgHTML(false)}</div>`);
   } else if (w === 'stats') {
     const ev = view.querySelector('.sev'); if (ev) ev.insertAdjacentHTML('beforebegin', `<div class="card"><h2>${T('Por categoria')}</h2>${catProgHTML(true)}</div>`);
   } else if (w === 'trilha') {
     const dd = view.querySelector('#lvlDetail .exdd'); if (!dd) return;
-    const tabs = ['all', 'left', 'right', 'rep'].map(k => `<button class="catb ${TC.cat === k ? 'on' : ''}" data-act="tcCat" data-k="${k}" aria-pressed="${TC.cat === k}"><b>${k === 'all' ? T('Todas') : CATS[k].n}</b></button>`).join('');
+    const tabs = ['left', 'right', 'rep', 'all'].map(k => `<button class="catb ${TC.cat === k ? 'on' : ''}" data-act="tcCat" data-k="${k}" aria-pressed="${TC.cat === k}"><b>${k === 'all' ? T('Todas') : CATS[k].n}</b></button>`).join('');
     const chips = (TC.cat === 'left' || TC.cat === 'right') ? `<div class="row chips" style="margin:8px 0">${['all', ...Object.keys(CATS[TC.cat].subs)].map(k => `<span class="chip ${TC.sub === k ? 'on' : ''}" data-act="tcSub" data-k="${k}">${k === 'all' ? T('Todos') : SUBNAME[k]}</span>`).join('')}</div>` : '';
-    dd.insertAdjacentHTML('beforebegin', `<div class="cats c4" style="margin:12px 0 0">${tabs}</div>${chips}`);
+    const lg = view.querySelector('.g3m');   // categoria vem antes dos níveis
+    (lg || dd).insertAdjacentHTML('beforebegin', `<div class="cats c4" style="margin:12px 0">${tabs}</div>${chips}`);
     if (TC.cat === 'all') return;
     const ql = dd.querySelector('.qlist'), cnt = dd.querySelector('summary .mut');
     if (TC.cat === 'rep') { const l = SONGS.filter(s => s.l === TL); ql.innerHTML = l.map(songCardHTML).join('') || `<div class="mut">${T('Nenhuma música encontrada.')}</div>`; cnt.textContent = l.length + ' ' + T('músicas'); }
