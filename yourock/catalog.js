@@ -402,6 +402,13 @@ function catHook(w) {
     const lg = view.querySelector('.g3m');   // categoria vem antes dos níveis
     (lg || dd).insertAdjacentHTML('beforebegin', `<div class="cats c4" style="margin:12px 0">${tabs}</div>${chips}`);
     if (TC.cat === 'all') return;
+    // os três quadros de nível mostram só o que é da categoria escolhida
+    const lvStat = l => TC.cat === 'rep' ? { n: SONGS.filter(x => x.l === l).length, m: SONGS.filter(x => x.l === l && songDone(x) === x.ex.length).length }
+      : (() => { const ids = LV_EX[l].filter(id => { const c = catOf(EXMAP[id]); return c[0] === TC.cat && (TC.sub === 'all' || c[1] === TC.sub); }); return { n: ids.length, m: ids.filter(isMastered).length }; })();
+    const unit = TC.cat === 'rep' ? T('músicas prontas') : T('dominados');
+    view.querySelectorAll('.g3m .lvl').forEach(c => { const l = +c.dataset.l, x = lvStat(l), sm = c.querySelector('.small'), mt = c.querySelector('.meter b'); if (sm) sm.innerHTML = sm.innerHTML.replace(/^[^·]*/, x.m + '/' + x.n + ' ' + unit + ' '); if (mt) mt.style.width = Math.round(100 * x.m / (x.n || 1)) + '%'; });
+    const st = view.querySelector('.lvst'); if (st) { const x = lvStat(TL), b0 = st.querySelector('span b'); if (b0) b0.parentNode.innerHTML = '<b>' + x.m + '/' + x.n + '</b> ' + unit; const mb = st.querySelector('.meter b'); if (mb) mb.style.width = Math.round(100 * x.m / (x.n || 1)) + '%'; }
+    if (TC.cat === 'rep') { const gb = view.querySelector('[data-act=guided]'); if (gb) gb.remove(); }
     const ql = dd.querySelector('.qlist'), cnt = dd.querySelector('summary .mut');
     if (TC.cat === 'rep') { const l = SONGS.filter(s => s.l === TL); ql.innerHTML = l.map(songCardHTML).join('') || `<div class="mut">${T('Nenhuma música encontrada.')}</div>`; cnt.textContent = l.length + ' ' + T('músicas'); }
     else {
