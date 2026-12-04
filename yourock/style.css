@@ -95,9 +95,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .g3m{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g3m .lvl{padding:12px 8px;text-align:center}.g3m .lvl>b{display:block;font-size:13px;line-height:1.3}
 @media(min-width:760px){.g3m .lvl{padding:16px}.g3m .lvl>b{font-size:16px}}
-/* celular (em pé ou deitado): os níveis numa linha só; o progresso do nível escolhido vai para o quadro de baixo */
+/* níveis numa linha só em qualquer tela; o progresso do nível escolhido vai para o quadro de baixo */
 .lvaqui,.lvst{display:none}
-@media(max-width:759px),(orientation:landscape) and (max-height:500px){
+@media all{
 .g3m{gap:4px;padding:4px;margin-bottom:10px;border-radius:var(--r);background:var(--bg2)}
 .g3m .lvl{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 2px;border:0;border-radius:10px;background:none;box-shadow:none;opacity:1;color:var(--mut)}
 .g3m .lvl.on{background:var(--bg3);box-shadow:inset 0 0 0 1px var(--c);color:var(--tx)}
