@@ -864,6 +864,7 @@ Teste grátis por|Free trial for|Prueba gratis por
 Hoje nada é cobrado.|Nothing is charged today.|Hoy no se cobra nada.
 Todos os exercícios, sem limite por dia|All exercises, no daily limit|Todos los ejercicios, sin límite diario
 Beginner, Intermediate e Advanced|Beginner, Intermediate and Advanced|Beginner, Intermediate y Advanced
+Mão esquerda, mão direita e repertório, com 3 níveis cada|Left hand, right hand and repertoire, 3 levels each|Mano izquierda, mano derecha y repertorio, con 3 niveles cada una
 Afinador, metrônomo, acordes e escalas|Tuner, metronome, chords and scales|Afinador, metrónomo, acordes y escalas
 Acesso completo|Full access|Acceso completo
 Dia|Day|Día

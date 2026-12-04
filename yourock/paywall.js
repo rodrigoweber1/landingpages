@@ -1,11 +1,13 @@
 'use strict';
 // Paywall (só a interface): plano pronto -> escolha do plano com teste grátis -> acesso vencido.
-// Fica DESLIGADA para todo mundo: só aparece com localStorage 'yr.pw' = '1' (abra o app com ?paywall=1 para ligar, ?paywall=0 para desligar).
+// Ligada para todo mundo desde a 1.31.0; ?paywall=0 desliga neste aparelho (?paywall=1 liga de novo). A prévia das telas fica atrás de ?pwdev=1.
 // Ainda não há cobrança: "Começar teste" guarda o início do teste no aparelho e, passados os dias, o app mostra a tela de acesso vencido.
 const PW_DAYS = 7, PW_PRICE = { a: ['69,90 €', 'por ano'], m: ['9,90 €', 'por mês'] };
 const PW = { plan: 'a' };
 (function () { const m = /[?&]paywall=([01])/.exec(location.search); if (m) try { localStorage.setItem('yr.pw', m[1]); } catch (e) {} })();
-const pwOn = () => { try { return localStorage.getItem('yr.pw') === '1'; } catch (e) { return false; } };
+const pwOn = () => { try { return localStorage.getItem('yr.pw') !== '0'; } catch (e) { return true; } };
+(function () { const m = /[?&]pwdev=([01])/.exec(location.search); if (m) try { localStorage.setItem('yr.pwdev', m[1]); } catch (e) {} })();
+const pwDevOn = () => { try { return localStorage.getItem('yr.pwdev') === '1'; } catch (e) { return false; } };
 // none: ainda não começou o teste | trial: dentro do prazo | expired: acabou
 function pwState() {
   if (DB.paid) return 'paid';
@@ -37,7 +39,7 @@ function viewPaywall() {
     <span><b>${k === 'a' ? 'Anual' : 'Mensal'}</b><small>${k === 'a' ? '5,83 € por mês' : 'depois do teste'}</small></span><span class="pwp"><b>${PW_PRICE[k][0]}</b><small>${PW_PRICE[k][1]}</small></span></button>`;
   const dia = n => `<span translate="no">${n}</span>`;
   view.innerHTML = `<div class="pwv"><h1>Teste grátis por <span translate="no">${PW_DAYS}</span> dias</h1><p class="mut">Hoje nada é cobrado.</p>
-    <ul class="pwben"><li>Todos os exercícios, sem limite por dia</li><li>Beginner, Intermediate e Advanced</li><li>Afinador, metrônomo, acordes e escalas</li></ul>
+    <ul class="pwben"><li>Todos os exercícios, sem limite por dia</li><li>Mão esquerda, mão direita e repertório, com 3 níveis cada</li><li>Afinador, metrônomo, acordes e escalas</li></ul>
     <div class="card pwtl"><div class="row sp"><b>Hoje</b><span class="mut">Acesso completo</span></div><div class="row sp"><b>Dia ${dia(PW_DAYS - 2)}</b><span class="mut">Aviso antes de cobrar</span></div><div class="row sp"><b>Dia ${dia(PW_DAYS)}</b><span class="mut">Começa o plano escolhido</span></div></div>
     ${pl('a')}${pl('m')}
     <div class="row"><button class="btn pri pwgo" data-act="pwStart">Começar teste</button></div>${pwLegal()}</div>`;
@@ -54,10 +56,10 @@ const pwActs = {
   pwStart() { if (pwPrev()) { toast('Prévia: o teste não foi iniciado'); return; } DB.trial = { t0: Date.now(), plan: PW.plan }; save(); toast('Teste começou'); location.hash = '#/home'; },
 };
 
-// BOTÃO PROVISÓRIO de prévia: só aparece com a paywall ligada (?paywall=1). Mostra cada tela sem mexer no teste real.
+// BOTÃO PROVISÓRIO de prévia: só aparece com ?pwdev=1. Mostra cada tela sem mexer no teste real.
 const pwPrev = () => { try { return sessionStorage.getItem('yr.pwprev') === '1'; } catch (e) { return false; } };
 (function () {
-  if (!pwOn()) return;
+  if (!pwOn() || !pwDevOn()) return;
   const el = document.createElement('div'); el.id = 'pwdev'; el.setAttribute('translate', 'no');
   const item = (a, t) => `<button type="button" data-d="${a}">${t}</button>`;
   el.innerHTML = `<div class="pwdm" hidden>${item('jornada', '1 · Jornada (26 telas)')}${item('plano', '2 · Plano pronto')}${item('paywall', '3 · Paywall (teste grátis)')}${item('vencido', '4 · Acesso vencido')}${item('zerar', 'Zerar teste e sair da prévia')}${item('desligar', 'Desligar paywall')}</div><button type="button" class="pwdb" aria-label="Prévia da paywall">Paywall</button>`;
