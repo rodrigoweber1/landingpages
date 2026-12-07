@@ -9135,7 +9135,7 @@ function bsRow(bar, bi, first) {
   });
   return h + ties + stems + beams + notes + chips + '</svg>';
 }
-function celebBass(root, es) {
+function celebBass(root, es, opt) {
   const T = es ? {
     h: 'Bajo · patrones de la canción', x: 'Los patrones de bajo de Celebration, tal como los escribió tu profesor: la partitura en el pentagrama y, justo debajo, la tablatura. Elige la parte y pulsa «Escuchar» para oírla compás a compás.',
     sec: 'Parte', secs: { chorus: 'Estribillo', verse: 'Estrofas', bridge: 'Puente' }, listen: 'Escuchar', stop: 'Parar', tempo: 'Tempo', slower: 'Más lento', faster: 'Más rápido',
@@ -9149,28 +9149,34 @@ function celebBass(root, es) {
     note2: 'In the tab, the strings from top to bottom are G, D, A and E. Bass is written an octave higher than it sounds. In the verses, the first two bars are silence.',
     aria: 'Bass score and tab, bar '
   };
+  const long3 = !!(opt && opt.long), L3 = es ? '⏱ Reto: 3 minutos' : '⏱ Challenge: 3 minutes';
   const st = root._cb = root._cb || { sec: 'chorus', bpm: 100, playing: false };
   const chip = (attr, v, on, label) => '<button type="button" class="ej-chip" ' + attr + '="' + v + '" aria-pressed="' + on + '">' + label + '</button>';
   const paint = () => {
     const rows = BS_SEC[st.sec].map((b, i) => bsRow(b, i, i === 0).replace('aria-label="', 'aria-label="' + T.aria + b.n)).join('');
     root.innerHTML = '<div class="pt-card cp-card"><h3 class="bt-h3" style="margin:0">' + T.h + '</h3><p class="pt-p">' + T.x + '</p>'
       + '<b class="ej-h">' + T.sec + '</b><div class="ej-chips">' + Object.keys(BS_SEC).map((k) => chip('data-sec', k, k === st.sec, T.secs[k])).join('') + '</div>'
-      + '<div class="cp-ctl"><button type="button" class="rt-play" data-a="play">▶ ' + T.listen + '</button><span class="cp-tempo">' + T.tempo + '<button type="button" class="bt-bpm" data-b="-5" aria-label="' + T.slower + '">−</button><b>' + st.bpm + ' BPM</b><button type="button" class="bt-bpm" data-b="5" aria-label="' + T.faster + '">+</button></span></div>'
+      + '<div class="cp-ctl"><button type="button" class="rt-play" data-a="play">▶ ' + T.listen + '</button>' + (long3 ? '<button type="button" class="rt-play" data-a="long">' + L3 + '</button>' : '') + '<span class="cp-tempo">' + T.tempo + '<button type="button" class="bt-bpm" data-b="-5" aria-label="' + T.slower + '">−</button><b>' + st.bpm + ' BPM</b><button type="button" class="bt-bpm" data-b="5" aria-label="' + T.faster + '">+</button></span></div>'
       + '<div class="bs-rows">' + rows + '</div>'
       + '<div class="pt-note"><p class="pt-p">' + T.note1 + '</p><p class="pt-p">' + T.note2 + '</p></div></div>';
   };
   const halt = root._halt = () => {
-    yrCut(); st.playing = false; clearTimeout(root._bsEnd); (root._tm || []).forEach(clearTimeout); root._tm = [];
+    yrCut(); st.playing = false; st.long = false; clearTimeout(root._bsEnd); clearInterval(root._iv); (root._tm || []).forEach(clearTimeout); root._tm = [];
+    const l = root.querySelector('[data-a="long"]'); if (l) l.textContent = L3;
     (root._src || []).forEach((s) => { try { s.stop(); } catch (e) {} }); root._src = [];
     root.querySelectorAll('[data-on]').forEach((e) => { if (e.closest('.bs-rows')) e.removeAttribute('data-on'); });
     const b = root.querySelector('[data-a="play"]'); if (b) b.textContent = '▶ ' + T.listen;
   };
   const light = (k, on) => root.querySelectorAll('.bs-rows [data-k="' + k + '"]').forEach((e) => { if (on) e.setAttribute('data-on', 'true'); else e.removeAttribute('data-on'); });
-  const play = () => {
+  const play = (long) => {
     const ac = pAudio(); if (!ac) return;
     try { pUnlock(); } catch (e) {}
-    halt(); st.playing = true; root._tm = []; root._src = [];
-    const spb = 60 / st.bpm, u = spb / 4, t0 = ac.currentTime + 0.15;
+    halt(); st.playing = true; st.long = !!long; root._tm = []; root._src = [];
+    const spb = 60 / st.bpm, u = spb / 4;
+    let t0 = ac.currentTime + 0.15;
+    const end = t0 + 180;
+    // one pass of the part; in the 3-minute challenge each pass books the next one, with a click on every beat
+    const pass = () => {
     let bars = 0;
     BS_SEC[st.sec].forEach((b, bi) => {
       const barAt = t0 + bars * 16 * u;
@@ -9187,15 +9193,34 @@ function celebBass(root, es) {
         root._tm.push(setTimeout(() => { if (!root.isConnected) return; root.querySelectorAll('.bs-rows [data-on]').forEach((x) => x.removeAttribute('data-on')); light(bi + '-' + i, true); }, ms));
       });
     });
-    root.querySelector('[data-a="play"]').textContent = '■ ' + T.stop;
-    root._bsEnd = setTimeout(() => { if (root.isConnected) halt(); }, (bars * 16 * u + 0.5) * 1000);
+    if (long) for (let n = 0; n < bars * 4; n++) {
+      const w = t0 + n * spb, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = n % 4 === 0 ? 1200 : 800;
+      g.gain.setValueAtTime(n % 4 === 0 ? 0.14 : 0.08, w); g.gain.exponentialRampToValueAtTime(0.0001, w + 0.04);
+      o.connect(g); g.connect(ac.destination); o.start(w); o.stop(w + 0.05); root._src.push(o);
+    }
+    t0 += bars * 16 * u;
+    if (root._src.length > 200) root._src = root._src.slice(-120);
+    if (long && t0 < end - 0.01) root._tm.push(setTimeout(() => { if (root.isConnected && st.playing) pass(); else halt(); }, Math.max(0, (t0 - ac.currentTime - 0.4) * 1000)));
+    else root._bsEnd = setTimeout(() => { if (root.isConnected) halt(); }, (t0 - ac.currentTime + 0.5) * 1000);
+    };
+    pass();
+    if (long) {
+      const show = () => {
+        if (!root.isConnected) return halt();
+        const s = Math.max(0, Math.ceil(end - ac.currentTime)), l = root.querySelector('[data-a="long"]');
+        if (l) l.textContent = '■ ' + T.stop + ' · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      };
+      show(); root._iv = setInterval(show, 500);
+    } else root.querySelector('[data-a="play"]').textContent = '■ ' + T.stop;
   };
   paint();
   root.onclick = (e) => {
     const b = e.target.closest && e.target.closest('button'); if (!b || !root.contains(b)) return;
     if (b.hasAttribute('data-sec')) { halt(); st.sec = b.getAttribute('data-sec'); paint(); }
-    else if (b.hasAttribute('data-b')) { st.bpm = Math.max(50, Math.min(130, st.bpm + +b.getAttribute('data-b'))); const was = st.playing; halt(); paint(); if (was) play(); }
-    else if (b.getAttribute('data-a') === 'play') { if (st.playing) halt(); else play(); }
+    else if (b.hasAttribute('data-b')) { st.bpm = Math.max(50, Math.min(130, st.bpm + +b.getAttribute('data-b'))); const was = st.playing, lg = st.long; halt(); paint(); if (was) play(lg); }
+    else if (b.getAttribute('data-a') === 'play') { if (st.playing && !st.long) halt(); else play(); }
+    else if (b.getAttribute('data-a') === 'long') { if (st.playing && st.long) halt(); else play(true); }
   };
 }
 
@@ -28167,7 +28192,7 @@ const bjEights = (ch, n, marks) => bjEven(ch, 2, [n, n, n, n, n, n, n, n], marks
 function bjLesson(make) {
   return bjScreen((es, self) => {
     const B = self.bj, L = make(es, B, self);
-    B.stop = () => bjStop(B);
+    B.stop = () => { bjStop(B); if (B.extraStop) B.extraStop(); };
     const P = L.songs ? bjPractice(es, self, L.songs, L.opts) : null;
     return {
       title: L.title, intro: L.intro,
@@ -28610,20 +28635,20 @@ C['BjStandBy'] = bjLesson((es) => ({
   top: () => bjCard(es ? 'Tu misión' : 'Your mission', es ? 'Tocar la canción entera con las tres versiones sin perder el pulso. Cuando salga, cambia de versión en cada vuelta.' : 'Play the whole song with all three versions without losing the pulse. Once it works, switch version each time round.')
 }));
 
-// ----- 6.3 Celebration -----
-const BJ_CEL_A = [0, 1, 4, 5, 7, 9, 12, 13];
-const bjCel = () => { const lo = bjPos(0, 4, 'Ab'), hi = bjPos(2, 6, 'Ab'); return { ch: 'A♭', ev: Array.from({ length: 16 }, (_, i) => { const acc = BJ_CEL_A.indexOf(i) >= 0; return { d: 1, n: i % 2 ? hi : lo, fg: acc ? '>' : '', short: acc ? 0 : 1 }; }) }; };
-const bjCelBase = () => ({ ch: 'A♭', ev: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ d: 2, n: i % 2 ? bjPos(2, 6, 'Ab') : bjPos(0, 4, 'Ab') })) });
-const BJ_CEL = [{ t: 'Celebration', by: 'Kool & the Gang', bpm: 70, tip: ['La♭ en la 4ª cuerda, traste 4, con su octava en la 2ª, traste 6. La original va a unos 121 BPM: ese es tu destino.', 'A♭ on the 4th string, fret 4, with its octave on the 2nd, fret 6. The original is around 121 BPM: that’s your target.'],
-  vars: [{ name: ['Base', 'Base'], bars: [bjCelBase(), bjCelBase()] }, { name: ['Con acentos', 'With accents'], bars: [bjCel(), bjCel()] }] }];
-C['BjCelebration'] = bjLesson((es) => ({
+// ----- 6.3 Celebration: la lección de bajo del repertorio (celebBass), con el reto de 3 minutos -----
+C['BjCelebration'] = bjLesson((es, B) => ({
   title: 'Celebration',
   video: 'Celebration',
-  intro: es ? 'Aquí lo difícil no son las notas: es el groove. Poder tocar tres minutos un patrón repetitivo, siempre a tempo y con musicalidad.' : 'The hard part here isn’t the notes: it’s the groove. Playing a repetitive pattern for three minutes, always in time and musically.',
-  songs: BJ_CEL,
-  opts: { head: es ? 'El groove' : 'The groove' },
-  top: () => bjList(es ? ['<b>Golpe contundente</b> de la mano derecha: cada acento se tiene que notar.', '<b>Los acentos (&gt;)</b> van siempre en el mismo sitio, de principio a fin.', 'Las notas sin acento suenan cortas y suaves.', '<b>El reto:</b> tres minutos seguidos sin acelerar ni frenar.'] : ['<b>A solid attack</b> from your picking hand: every accent must be felt.', '<b>Accents (&gt;)</b> always land in the same place, start to finish.', 'Unaccented notes are short and soft.', '<b>The challenge:</b> three minutes non-stop without rushing or dragging.']),
-  bottom: () => '<p class="pt-p"><a class="ej-chip" href="#/Can5">' + (es ? 'Ver «Celebration» en el repertorio' : 'See “Celebration” in the repertoire') + '</a></p>'
+  intro: es ? 'Un ejercicio de golpe contundente de la mano derecha y de groove. Poder tocar tres minutos un patrón repetitivo, siempre a tempo y con musicalidad: eso es lo difícil.' : 'An exercise in a solid right-hand attack and groove. Playing a repetitive pattern for three minutes, always in time and musically: that’s the hard part.',
+  top: () => bjList(es ? ['<b>Golpe contundente:</b> la mano derecha ataca con decisión y todas las notas pesan igual.', '<b>Siempre a tempo:</b> sin acelerar en el estribillo ni frenar en las estrofas.', '<b>Con musicalidad:</b> respeta los silencios y las notas ligadas, ahí está el baile.', '<b>El reto:</b> elige una parte y aguanta tres minutos seguidos. Cuando salga a 100 BPM, sube hacia la original (unos 121).'] : ['<b>A solid attack:</b> your picking hand plays with conviction and every note carries the same weight.', '<b>Always in time:</b> don’t rush the chorus or drag the verses.', '<b>Musically:</b> respect the rests and tied notes, that’s where the dance is.', '<b>The challenge:</b> pick a part and hold it for three minutes. Once it works at 100 BPM, move towards the original (about 121).']) + '<div id="bj-cel"></div>',
+  bottom: () => '<p class="pt-p"><a class="ej-chip" href="#/Can5">' + (es ? 'Ver «Celebration» en el repertorio' : 'See “Celebration” in the repertoire') + '</a></p>',
+  after: (root) => {
+    const host = root.querySelector('#bj-cel'); if (!host) return;
+    if (B.extraStop) B.extraStop();
+    host._cb = B.cb || (B.cb = { sec: 'chorus', bpm: 100, playing: false });
+    celebBass(host, es, { long: true });
+    B.extraStop = () => { if (B.cb.playing && host._halt) host._halt(); };
+  }
 }));
 
 // ----- 6.4 Ritmo Country-Rock -----
@@ -31757,8 +31782,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '7 dic 2026 · 19:36';
-  var BUILD_ID = '2026-12-07T19:36';
+  var BUILD = '7 dic 2026 · 19:42';
+  var BUILD_ID = '2026-12-07T19:42';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
