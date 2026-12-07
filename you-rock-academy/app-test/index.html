@@ -28005,7 +28005,7 @@ function bjPractice(es, self, songs, opts) {
         + bjZone(notes(), es ? 'Dónde se tocan las notas de este patrón' : 'Where the notes of this pattern are played')
         + '<p class="pt-p" data-cap="1">' + IDLE + '</p>' + bjTempo(es, B)
         + '<div class="ds-ctl"><button type="button" class="rt-play" data-roll="1">' + (B.run ? (es ? '■ Parar' : '■ Stop') : (es ? '▶ Empezar' : '▶ Start')) + '</button></div></div>'
-        + (opts.free ? '' : bjNote(es ? 'Son formas de tocar la canción cercanas a la original, pero no transcripciones literales: el bajista siempre mete algún relleno que se sale del patrón. Aquí tienes lo esencial para que suene bien. Empieza lento y sube poco a poco.' : 'These are ways of playing the song close to the original, not literal transcriptions: the bass player always adds fills outside the pattern. Here is the essential part to make it sound good. Start slow and build up.'));
+        + (opts.free && !s.song ? '' : bjNote(es ? 'Son formas de tocar la canción cercanas a la original, pero no transcripciones literales: el bajista siempre mete algún relleno que se sale del patrón. Aquí tienes lo esencial para que suene bien. Empieza lento y sube poco a poco. En las partituras del curso el patrón sale en dos compases: salvo que se diga otra cosa, el resto de la canción sigue la misma línea adaptada al acorde que suene, con los mismos grados (tónica, 3ª, 5ª, 6ª, 7ª y octava) y el mismo ritmo.' : 'These are ways of playing the song close to the original, not literal transcriptions: the bass player always adds fills outside the pattern. Here is the essential part to make it sound good. Start slow and build up. The course scores show the pattern in two bars: unless stated otherwise, the rest of the song follows the same line moved to whichever chord is playing, with the same degrees (root, 3rd, 5th, 6th, 7th and octave) and the same rhythm.'));
     },
     on: (b, root) => {
       if (b.hasAttribute('data-bpm')) { B.bpm = Math.max(40, Math.min(180, B.bpm + (+b.getAttribute('data-bpm')))); root.querySelectorAll('[data-bpmv]').forEach((e) => { e.textContent = B.bpm + ' BPM'; }); return true; }
@@ -28335,7 +28335,7 @@ const BJ_EJD = [
   { t: '2 · Corcheas', by: 'Ejercicio', ex: 1, bpm: 60, tip: ['Ahora ocho por compás. Que todas suenen igual.', 'Now eight per bar. All of them equally loud.'], bars: bjStr4(2, BJ_IM) },
   { t: '3 · Cruce de cuerdas', by: 'Ejercicio', ex: 1, bpm: 55, tip: ['Una nota por cuerda, subiendo y bajando. Ojo: al cambiar de cuerda no repitas dedo.', 'One note per string, up and down. Careful: don’t repeat a finger when changing strings.'], bars: bjCross(BJ_IM) },
   { t: '4 · Saltos', by: 'Ejercicio', ex: 1, bpm: 55, tip: ['Saltando una cuerda. El pulgar te ayuda a no perder la referencia.', 'Skipping a string. Your thumb helps you keep your bearings.'], bars: bjSkip(BJ_IM) },
-  { t: 'Reto: With or Without You', by: 'U2', bpm: 90, tip: ['El reto musical: corcheas constantes sobre la tónica de cada acorde, de principio a fin, sin que se note qué dedo toca. La vuelta es Re – La – Sim – Sol.', 'The musical challenge: constant eighths on each chord’s root, start to finish, without it showing which finger plays. The loop is D – A – Bm – G.'], bars: BJ_WWY }
+  { t: 'Reto: With or Without You', song: 1, by: 'U2', bpm: 90, tip: ['El reto musical: corcheas constantes sobre la tónica de cada acorde, de principio a fin, sin que se note qué dedo toca. La vuelta es Re – La – Sim – Sol.', 'The musical challenge: constant eighths on each chord’s root, start to finish, without it showing which finger plays. The loop is D – A – Bm – G.'], bars: BJ_WWY }
 ];
 C['BjEjDedos'] = bjLesson((es) => ({
   title: es ? 'Ejercicios de dedos' : 'Finger exercises',
@@ -28373,7 +28373,7 @@ const BJ_EJP = [
   { t: '2 · Abajo-arriba', by: 'Ejercicio', ex: 1, bpm: 65, tip: ['Corcheas alternando. El movimiento es pequeño y constante.', 'Alternating eighths. Small, steady motion.'], bars: bjStr4(2, BJ_DU) },
   { t: '3 · Cruce de cuerdas', by: 'Ejercicio', ex: 1, bpm: 60, tip: ['Una nota por cuerda sin perder la alternancia.', 'One note per string without losing the alternation.'], bars: bjCross(BJ_DU) },
   { t: '4 · Saltos', by: 'Ejercicio', ex: 1, bpm: 55, tip: ['La púa salta por encima de la cuerda de en medio sin rozarla.', 'The pick jumps over the middle string without touching it.'], bars: bjSkip(BJ_DU) },
-  { t: 'Reto: Last Nite', by: 'The Strokes', bpm: 90, tip: ['El reto musical: corcheas constantes con la tónica de cada acorde, con púa, sin aflojar. Vuelta de práctica con Do, Fa y Sol.', 'The musical challenge: constant eighths on each chord’s root, with the pick, never easing off. Practice loop with C, F and G.'], bars: BJ_LAST }
+  { t: 'Reto: Last Nite', song: 1, by: 'The Strokes', bpm: 90, tip: ['El reto musical: corcheas constantes con la tónica de cada acorde, con púa, sin aflojar. Vuelta de práctica con Do, Fa y Sol.', 'The musical challenge: constant eighths on each chord’s root, with the pick, never easing off. Practice loop with C, F and G.'], bars: BJ_LAST }
 ];
 C['BjEjPua'] = bjLesson((es) => ({
   title: es ? 'Ejercicios de púa' : 'Pick exercises',
@@ -28457,7 +28457,7 @@ const bjAranaTpl = () => {
 const BJ_TL = [['C#', 'C♯m', 1, 4], ['A', 'A', 0, 5], ['E', 'E', 1, 7], ['G#', 'G♯m', 0, 4]];
 const bjPend = () => BJ_TL.map((r) => BJ_R5(r[1], bjDeg(r[0], r[2], r[3], '1'), bjDeg(r[0], r[2], r[3], '5')));
 const BJ_CLASS = [
-  { t: 'Tónica - 5ª', by: 'This Is the Life', bpm: 85, tip: ['El péndulo: tónica y 5ª de cada acorde sin parar. Un movimiento constante que invita a bailar.', 'The pendulum: each chord’s root and 5th, non-stop. A constant motion that makes you want to dance.'], bars: bjPend() },
+  { t: 'Tónica - 5ª', song: 1, by: 'This Is the Life', bpm: 85, tip: ['El péndulo: tónica y 5ª de cada acorde sin parar. Un movimiento constante que invita a bailar.', 'The pendulum: each chord’s root and 5th, non-stop. A constant motion that makes you want to dance.'], bars: bjPend() },
   { t: 'Tónica en corcheas', by: 'Rock', bpm: 90, tip: ['El motor del rock: la tónica de cada acorde, ocho veces por compás.', 'The engine of rock: each chord’s root, eight times a bar.'], bars: BJ_TL.map((r) => bjEights(r[1], bjDeg(r[0], r[2], r[3], '1'))) },
   { t: 'Octavas', by: 'Disco', bpm: 85, tip: ['Grave y aguda alternando: la pista de baile.', 'Low and high alternating: the dance floor.'], bars: BJ_TL.map((r) => BJ_OCT(r[1], r[0], r[2], r[3])) },
   { t: 'Tríada', by: 'Pop y blues', bpm: 75, tip: ['Tónica, 3ª, 5ª y 3ª en negras. En los acordes menores la 3ª baja un traste.', 'Root, 3rd, 5th and 3rd in quarters. On minor chords the 3rd drops one fret.'], bars: BJ_TL.map((r) => { const m = r[1].slice(-1) === 'm'; return bjEven(r[1], 4, ['1', m ? 'b3' : '3', '5', m ? 'b3' : '3'].map((d) => bjDeg(r[0], r[2], r[3], d))); }) }
@@ -28641,7 +28641,8 @@ C['BjCelebration'] = bjLesson((es, B) => ({
   video: 'Celebration',
   intro: es ? 'Un ejercicio de golpe contundente de la mano derecha y de groove. Poder tocar tres minutos un patrón repetitivo, siempre a tempo y con musicalidad: eso es lo difícil.' : 'An exercise in a solid right-hand attack and groove. Playing a repetitive pattern for three minutes, always in time and musically: that’s the hard part.',
   top: () => bjList(es ? ['<b>Golpe contundente:</b> la mano derecha ataca con decisión y todas las notas pesan igual.', '<b>Siempre a tempo:</b> sin acelerar en el estribillo ni frenar en las estrofas.', '<b>Con musicalidad:</b> respeta los silencios y las notas ligadas, ahí está el baile.', '<b>El reto:</b> elige una parte y aguanta tres minutos seguidos. Cuando salga a 100 BPM, sube hacia la original (unos 121).'] : ['<b>A solid attack:</b> your picking hand plays with conviction and every note carries the same weight.', '<b>Always in time:</b> don’t rush the chorus or drag the verses.', '<b>Musically:</b> respect the rests and tied notes, that’s where the dance is.', '<b>The challenge:</b> pick a part and hold it for three minutes. Once it works at 100 BPM, move towards the original (about 121).']) + '<div id="bj-cel"></div>',
-  bottom: () => '<p class="pt-p"><a class="ej-chip" href="#/Can5">' + (es ? 'Ver «Celebration» en el repertorio' : 'See “Celebration” in the repertoire') + '</a></p>',
+  bottom: () => bjNote(es ? 'Son formas de tocar la canción cercanas a la original, pero no transcripciones literales: el bajista siempre mete algún relleno que se sale del patrón. Aquí tienes lo esencial para que suene bien y, de paso, practicas mástil y mano derecha.' : 'These are ways of playing the song that stay close to the original, but they are not literal transcriptions: the bassist always adds fills outside the pattern. Here are the essentials to make it sound right and, along the way, you work on the neck and your picking hand.')
+    + '<p class="pt-p"><a class="ej-chip" href="#/Can5">' + (es ? 'Ver «Celebration» en el repertorio' : 'See “Celebration” in the repertoire') + '</a></p>',
   after: (root) => {
     const host = root.querySelector('#bj-cel'); if (!host) return;
     if (B.extraStop) B.extraStop();
@@ -28872,6 +28873,7 @@ const BJ_RETOS = [
   [6, 'BjStandBy', 'Reto Repertorio 1: Stand by Me', 'Repertoire challenge 1: Stand by Me'],
   [6, 'BjCelebration', 'Celebration: tres minutos de groove', 'Celebration: three minutes of groove'],
   [6, 'BjCountry', 'This Is the Life con variación 1', 'This Is the Life with variation 1'],
+  [7, 'BjQueNotas', 'Líneas sobre La7: base, color y paso', 'Lines over A7: base, colour and passing', 'q72'],
   [7, 'BjWalking', 'Walking de blues de 12 compases', '12-bar blues walking'],
   [7, 'BjCreacion', 'Tu propia línea sobre La – Re – La – Mi', 'Your own line over A – D – A – E']
 ];
@@ -28881,29 +28883,43 @@ const BJ_FICHAS = [
 ];
 const BJ_REP = [
   ['Can1', 'The Sky Is Crying', 'El pulso de la música y las primeras tríadas.', 'The pulse and your first triads.'],
-  ['Can2', 'Tutti Frutti', 'Lo mismo que Sky, más rápido, y llegan la 6ª y la 7ª.', 'Same as Sky, faster, and the 6th and 7th arrive.'],
+  ['Can2', 'Tutti Frutti', 'Coordinación con los mismos conceptos que The Sky Is Crying, a más velocidad, y entra una nota nueva: la 6ª o la 7ª.', 'Coordination with the same ideas as The Sky Is Crying, faster, plus a new note: the 6th or the 7th.'],
   ['Can3', 'Fly Me to the Moon', 'Walking bass, peso armónico (caer en notas importantes del acorde) y negras constantes.', 'Walking bass, harmonic weight (landing on chord tones) and steady quarters.'],
   ['Can4', 'Easy', 'Acordes con teclas negras, más complejos que los tonos naturales.', 'Chords on the black keys, harder than the natural ones.'],
-  ['Can5', 'Celebration', 'Groove funky y acentos constantes de principio a fin.', 'Funky groove and consistent accents start to finish.'],
+  ['Can5', 'Celebration', 'Groove funky y constancia en la mano derecha: los acentos, iguales durante toda la canción.', 'Funky groove and a steady picking hand: the same accents all song long.'],
   ['Can6', 'Paint It Black', 'Rock con tónica y 5ª a mucha velocidad: dedos 1 y 2, y quintas en el mástil.', 'Rock root–5th at high speed: fingers 1 and 2, and fifths on the neck.'],
   ['Can7', 'Three Little Birds', 'Tríadas con groove de semicorcheas. Reggae, otra forma de sentir la música.', 'Triads with a sixteenth-note groove. Reggae, another way to feel music.'],
   ['Can8', 'Paranoid', 'La misma lección que Paint It Black.', 'The same lesson as Paint It Black.'],
-  ['Can9', 'This Is the Life', 'Tónica y 5ª en country rock, con ese tirón en el pulso 4.', 'Country-rock root–5th, with that pull on beat 4.']
+  ['Can9', 'This Is the Life', 'Tónica y 5ª al estilo country rock, adelantando una semicorchea el pulso 4 para crear ese tirón.', 'Country-rock root–5th, pushing beat 4 a sixteenth early to create that pull.']
 ];
 C['BjCuaderno'] = bjLesson((es) => {
   const KEY = 'yr.bjretos';
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return window.__bjr || {}; } };
   const write = (v) => { window.__bjr = v; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
+  // saved ticks are kept by key: the original position, or the fifth field of a challenge added later
+  let old = 0;
+  const keys = BJ_RETOS.map((r) => r[4] || String(old++));
+  const keyOf = (href, title) => keys[BJ_RETOS.findIndex((r) => r[1] === href && (!title || r[2].indexOf(title) >= 0))];
+  const FICHA = [
+    { key: keyOf('BjStandBy'), bars: () => { const b = BJ_SBM_S[0].vars[0].bars; return [[b[0], 0], [b[2], 2]]; } },
+    { key: keyOf('BjEjDedos', 'With or Without You'), bars: () => [[BJ_WWY[0], 0], [BJ_WWY[1], 1]] }
+  ];
   return {
     title: es ? 'Cuaderno de ejercicios' : 'Exercise book',
     intro: es ? 'Todos los retos del curso, en orden. Marca los que ya tengas superados.' : 'Every challenge in the course, in order. Tick the ones you have passed.',
     top: () => {
-      const done = read(), n = BJ_RETOS.filter((r, i) => done[i]).length;
+      const done = read(), n = keys.filter((k) => done[k]).length;
       let mod = 0;
+      const tick = (k, label, text) => '<button type="button" class="ej-chip" data-done="' + k + '" aria-pressed="' + !!done[k] + '" aria-label="' + (es ? 'Marcar como superado: ' : 'Mark as passed: ') + label + '">' + text + '</button>';
       return '<p class="pt-p" role="status"><b>' + n + (es ? ' de ' : ' of ') + BJ_RETOS.length + (es ? ' retos superados' : ' challenges passed') + '</b></p>'
-        + BJ_RETOS.map((r, i) => { const head = r[0] !== mod ? bjH((es ? 'Módulo ' : 'Module ') + (mod = r[0])) : ''; return head + '<div class="bj-reto"><button type="button" class="ej-chip" data-done="' + i + '" aria-pressed="' + !!done[i] + '" aria-label="' + (es ? 'Marcar como superado: ' : 'Mark as passed: ') + r[es ? 2 : 3] + '">' + (done[i] ? '✓' : '○') + '</button><a href="#/' + r[1] + '">' + r[es ? 2 : 3] + '</a></div>'; }).join('')
-        + bjH(es ? 'Fichas de repertorio' : 'Repertoire cards')
-        + BJ_FICHAS.map((f) => bjCard(es ? f.t : f.te, f[es ? 'es' : 'en'][0], f[es ? 'es' : 'en'][1], '<p class="pt-p"><a class="ej-chip" href="#/' + f.href + '">' + (es ? 'Ir al ejercicio' : 'Go to the exercise') + '</a></p>')).join('')
+        + BJ_RETOS.map((r, i) => { const head = r[0] !== mod ? bjH((es ? 'Módulo ' : 'Module ') + (mod = r[0])) : ''; return head + '<div class="bj-reto">' + tick(keys[i], r[es ? 2 : 3], done[keys[i]] ? '✓' : '○') + '<a href="#/' + r[1] + '">' + (i + 1) + '. ' + r[es ? 2 : 3] + '</a></div>'; }).join('')
+        + bjH(es ? 'Retos de repertorio' : 'Repertoire challenges')
+        + BJ_FICHAS.map((f, i) => {
+          const F = FICHA[i], t = es ? f.t : f.te;
+          return '<div class="pt-card"><h3 class="bt-h3" style="margin:0">' + t + '</h3>' + bjP(f[es ? 'es' : 'en'][0]) + F.bars().map((x) => bjBarBlock(es, x[0], x[1])).join('')
+            + bjP(f[es ? 'es' : 'en'][1]) + '<div class="bj-chips"><a class="ej-chip" href="#/' + f.href + '">' + (es ? 'Ir al ejercicio' : 'Go to the exercise') + '</a>' + tick(F.key, t, done[F.key] ? (es ? '✓ Superado' : '✓ Passed') : (es ? '○ Marcar como superado' : '○ Mark as passed')) + '</div></div>';
+        }).join('')
+        + bjNote(es ? 'Son formas de tocar cada canción cercanas a la original, pero no transcripciones literales. Aquí tienes dos compases del patrón: el resto sigue la misma línea adaptada al acorde que suene.' : 'These are ways of playing each song that stay close to the original, but not literal transcriptions. Here are two bars of the pattern: the rest follows the same line moved to whichever chord is playing.')
         + bjH(es ? 'Canciones del repertorio' : 'Repertoire songs')
         + bjP(es ? 'Cada canción representa en música las técnicas que estudias.' : 'Each song shows in real music the techniques you study.')
         + BJ_REP.map((x) => '<div class="bj-reto bj-rep"><a href="#/' + x[0] + '"><b>' + x[1] + '</b><span>' + x[es ? 2 : 3] + '</span></a></div>').join('');
@@ -31856,8 +31872,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '7 dic 2026 · 19:48';
-  var BUILD_ID = '2026-12-07T19:48';
+  var BUILD = '7 dic 2026 · 19:51';
+  var BUILD_ID = '2026-12-07T19:51';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
