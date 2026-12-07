@@ -468,6 +468,46 @@ body.dark .cr-imp strong{color:#FF6B70}
 .gc-barlab{display:flex;justify-content:space-between;padding:0 92px 0 96px;font-size:12px;color:#64748B;font-variant-numeric:tabular-nums}
 body.dark .gc-name,body.dark .gc-leg b{color:#F2EDE4}
 body.dark .gc-leg,body.dark .gc-bar{color:#D9D3C8}
+.bj-neck{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.bj-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bj-scroll .bj-neck{min-width:520px;max-width:none}
+.bj-dot.bj-now circle{fill:#FFC400;stroke:#FFFFFF;stroke-width:2.5}
+html body #app .bj-neck .bj-dot text{fill:#121212!important}
+html body #app .bj-neck .bj-dot.hot text{fill:#FFFFFF!important}
+html body #app .bj-neck .bj-dot.bj-now text{fill:#121212!important}
+.bj-body{display:block;width:100%;max-width:250px;margin:0 auto}
+.bj-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bj-chips .ej-chip{min-height:40px;align-items:center;justify-content:center}
+.bj-list{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px}
+.bj-strings{display:flex;gap:8px}
+.bj-str{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 2px;border:1px solid #CBD5E1;border-radius:12px;background:transparent;color:inherit;font-family:inherit;cursor:pointer}
+.bj-str b{font-size:22px;line-height:26px}
+.bj-str small{font-size:12px;line-height:16px;opacity:.75}
+.bj-str.pt-hit{background:#E31B23;border-color:#E31B23;color:#fff}
+.bj-tn{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;line-height:20px;text-align:center}
+.bj-tn b{font-size:48px;line-height:52px;font-variant-numeric:tabular-nums}
+.bj-gauge{position:relative;width:100%;height:28px;border-radius:999px;background:rgba(127,127,127,.18)}
+.bj-zone{position:absolute;left:45%;width:10%;top:0;bottom:0;background:rgba(46,158,91,.35)}
+.bj-needle{position:absolute;left:50%;top:-3px;bottom:-3px;width:5px;margin-left:-2.5px;border-radius:3px;background:#E31B23;transition:left .09s linear}
+.bj-needle.ok{background:#2E9E5B}
+.bj-fps{display:flex;flex-wrap:wrap;gap:8px}
+.bj-fp{flex:1 1 140px;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(227,27,35,.5);border-radius:12px;font-size:13px;line-height:18px;text-align:center}
+.bj-fp.ok{border:2px solid #2E9E5B;flex-basis:100%}
+.bj-fp svg{display:block;width:100%;max-width:240px;margin:0 auto}
+.bj-tempo{display:flex;align-items:center;justify-content:center;gap:16px}
+.bj-tempo button{width:48px;height:48px;border:1px solid #CBD5E1;border-radius:12px;background:transparent;color:inherit;font-size:24px;font-family:inherit;cursor:pointer}
+.bj-tempo b{min-width:96px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.bj-knob{display:flex;align-items:center;gap:10px;font-size:14px}
+.bj-knob span{width:76px}
+.bj-knob div{flex:1;height:10px;border-radius:999px;background:rgba(127,127,127,.22);overflow:hidden}
+.bj-knob i{display:block;height:100%;background:#FFC400}
+.bj-knob b{width:20px;text-align:right}
+.bj-letters{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.bj-letters span{display:flex;flex-direction:column;padding:8px 0;border-radius:8px;background:rgba(127,127,127,.14)}
+.bj-letters b{font-size:20px}
+.bj-letters small{font-size:12px}
+.bj-tab{display:block;width:100%;height:auto;max-width:340px;margin:0 auto;color:inherit}
+body.dark .bj-str,body.dark .bj-tempo button{border-color:#3A3A3A}
 body.dark .gc-body{fill:#272727;stroke:#444444}
 body.dark .gc-guard{fill:#1F1F1F;stroke:#444444}
 body.dark .gc-sc,body.dark .gc-hb-ring,body.dark .gc-knob{fill:#3A3A3A;stroke:#BDB6AA}
@@ -2491,7 +2531,7 @@ const URIS = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACYCAYAAAAbWex
 
 const TPL = {
 "Conciertos": "<div style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; padding: 40px 24px 32px; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"display: flex; flex-direction: column; gap: 8px\">\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\">\n<div role=\"img\" aria-label=\"You Rock Academy\" style=\"display: flex; align-items: center; gap: 8px\"><img src=\"@@U0@@\" alt=\"\" style=\"height: 60px; width: auto; display: block; flex: none\"><span class=\"yr-logo\" role=\"img\" aria-label=\"You Rock Academy by Arcadio Falcón\" style=\"--yr: 26px\"><span class=\"yr-w\" aria-hidden=\"true\">YOU R<span class=\"yr-o\"><svg viewBox=\"0 0 100 112\" aria-hidden=\"true\"><path d=\"M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z\" fill=\"#E31B23\"/><path d=\"M50 16C72 16 84 24 84 39C84 60 63 83 50 94\" fill=\"none\" stroke=\"#FFFFFE\" stroke-opacity=\"0.3\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/svg><\/span>CK ACADEMY<\/span><span class=\"yr-by\" aria-hidden=\"true\">BY ARCADIO FALCÓN<\/span><\/span><\/div>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/div>\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\"><span style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span><a href=\"Inicio.dc.html\" style=\"font-size: 13px; line-height: 18px; font-weight: 500; color: #B3121A\">{{t.homeLink}}<\/a><\/div>\n<\/header>\n\n<main class=\"cnc\" style=\"padding: 16px 0 24px; display: flex; flex-direction: column; gap: 16px\">\n<div class=\"mu-head\"><div class=\"sl-head\"><h1 class=\"sl-h1\">{{t.h1a}} <em>{{t.h1b}}<\/em><\/h1><p class=\"sl-sub\">{{t.intro}}<\/p><\/div><\/div>\n<dl class=\"cnc-info\"><div><dt>{{t.whenL}}<\/dt><dd>{{t.when}}<\/dd><\/div><div><dt>{{t.whereL}}<\/dt><dd>{{t.where}}<\/dd><\/div><div><dt>{{t.priceL}}<\/dt><dd>{{t.price}}<\/dd><\/div><\/dl>\n<img data-user=\"1\" class=\"cnc-poster\" src=\"@@U1@@\" width=\"455\" height=\"640\" alt=\"{{t.alt}}\">\n<\/main>\n<\/div>",
-"Inicio": "<div class=\"stg-root stg-home\" data-own-theme=\"\" style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; padding: 40px 24px 32px; display: flex; flex-direction: column; gap: 20px; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"display: flex; flex-direction: column; gap: 8px\">\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\">\n<div role=\"img\" aria-label=\"You Rock Academy\" style=\"display: flex; align-items: center; gap: 8px\"><img src=\"@@U0@@\" alt=\"\" style=\"height: 60px; width: auto; display: block; flex: none\"><span class=\"yr-logo\" role=\"img\" aria-label=\"You Rock Academy by Arcadio Falcón\" style=\"--yr: 26px\"><span class=\"yr-w\" aria-hidden=\"true\">YOU R<span class=\"yr-o\"><svg viewBox=\"0 0 100 112\" aria-hidden=\"true\"><path d=\"M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z\" fill=\"#E31B23\"/><path d=\"M50 16C72 16 84 24 84 39C84 60 63 83 50 94\" fill=\"none\" stroke=\"#FFFFFE\" stroke-opacity=\"0.3\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/svg><\/span>CK ACADEMY<\/span><span class=\"yr-by\" aria-hidden=\"true\">BY ARCADIO FALCÓN<\/span><\/span><\/div>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/div>\n<span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span>\n<span class=\"stg-eb\">{{t.eb}}<\/span>\n<h1 class=\"stg-h1\" style=\"margin: 0; font-size: 30px; line-height: 1.33; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em; color: #121212\">{{t.h1a}} <br>{{t.h1b}} <span class=\"stg-h1r\">{{t.h1c}}<\/span><\/h1>\n<p class=\"stg-intro\" style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.intro}}<\/p>\n<\/header>\n\n<div class=\"stg-grid\" style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px\">\n<a href=\"Main.dc.html\" class=\"tk tk-n1\"><span class=\"tk-stub\" aria-hidden=\"true\">N1<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.rutaT}}<\/h2><span class=\"tk-s\">{{t.rutaMeta}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Avanzada.dc.html\" class=\"tk tk-n2\"><span class=\"tk-stub\" aria-hidden=\"true\">N2<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.avaT}}<\/h2><span class=\"tk-s\">{{t.tkN2}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Cancionero.dc.html\" class=\"tk tk-rp\"><span class=\"tk-stub\" aria-hidden=\"true\">RP<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.teoT}}<\/h2><span class=\"tk-s\">{{t.tkRp}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Herramientas.dc.html\" class=\"tk tk-hr\"><span class=\"tk-stub\" aria-hidden=\"true\">HR<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.herT}}<\/h2><span class=\"tk-s\">{{t.tkHr}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Conciertos.dc.html\" class=\"tk tk-co\"><span class=\"tk-stub\" aria-hidden=\"true\">CO<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.concT}}<\/h2><span class=\"tk-s\">{{t.tkCo}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<div role=\"group\" aria-label=\"{{t.comboT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"19\" cy=\"20\" r=\"7\"/><path d=\"M6 44c0-8 6-12 13-12s13 4 13 12\"/><circle cx=\"39\" cy=\"22\" r=\"6\" fill=\"#E31B23\" stroke=\"#E31B23\"/><path d=\"M34 34c8-2 16 2 16 10\" stroke=\"#E31B23\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.comboT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n<div role=\"group\" aria-label=\"{{t.pianoT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"14\" width=\"42\" height=\"28\" rx=\"3\"/><path d=\"M17.5 14v28M28 14v28M38.5 14v28\"/><path d=\"M14 14v16M24.5 14v16M31.5 14v16M42 14v16\" stroke=\"#E31B23\" stroke-width=\"5\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.pianoT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n<div role=\"group\" aria-label=\"{{t.bajoT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 46L38 18\"/><path d=\"M34 14l8-8 8 8-8 8z\" fill=\"#E31B23\" stroke=\"#E31B23\"/><ellipse cx=\"17\" cy=\"39\" rx=\"10\" ry=\"7\" transform=\"rotate(-45 17 39)\"/><circle cx=\"21\" cy=\"35\" r=\"2\" fill=\"#121212\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.bajoT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n<div role=\"group\" aria-label=\"{{t.teobT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 20h40M8 28h40M8 36h40\" stroke=\"#BDBDBD\" stroke-width=\"2\"/><path d=\"M22 38V14l16-3v24\"/><circle cx=\"17\" cy=\"38\" r=\"5\" fill=\"#E31B23\" stroke=\"#E31B23\"/><circle cx=\"33\" cy=\"35\" r=\"5\" fill=\"#E31B23\" stroke=\"#E31B23\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.teobT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n<div role=\"group\" aria-label=\"{{t.bateT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"26\" cy=\"36\" rx=\"16\" ry=\"7\"/><path d=\"M10 36v8c0 4 7 7 16 7s16-3 16-7v-8\"/><path d=\"M12 8l16 22M44 8L30 28\" stroke=\"#E31B23\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.bateT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n\n<\/div>\n<\/div>",
+"Inicio": "<div class=\"stg-root stg-home\" data-own-theme=\"\" style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; padding: 40px 24px 32px; display: flex; flex-direction: column; gap: 20px; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"display: flex; flex-direction: column; gap: 8px\">\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\">\n<div role=\"img\" aria-label=\"You Rock Academy\" style=\"display: flex; align-items: center; gap: 8px\"><img src=\"@@U0@@\" alt=\"\" style=\"height: 60px; width: auto; display: block; flex: none\"><span class=\"yr-logo\" role=\"img\" aria-label=\"You Rock Academy by Arcadio Falcón\" style=\"--yr: 26px\"><span class=\"yr-w\" aria-hidden=\"true\">YOU R<span class=\"yr-o\"><svg viewBox=\"0 0 100 112\" aria-hidden=\"true\"><path d=\"M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z\" fill=\"#E31B23\"/><path d=\"M50 16C72 16 84 24 84 39C84 60 63 83 50 94\" fill=\"none\" stroke=\"#FFFFFE\" stroke-opacity=\"0.3\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/svg><\/span>CK ACADEMY<\/span><span class=\"yr-by\" aria-hidden=\"true\">BY ARCADIO FALCÓN<\/span><\/span><\/div>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/div>\n<span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span>\n<span class=\"stg-eb\">{{t.eb}}<\/span>\n<h1 class=\"stg-h1\" style=\"margin: 0; font-size: 30px; line-height: 1.33; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em; color: #121212\">{{t.h1a}} <br>{{t.h1b}} <span class=\"stg-h1r\">{{t.h1c}}<\/span><\/h1>\n<p class=\"stg-intro\" style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.intro}}<\/p>\n<\/header>\n\n<div class=\"stg-grid\" style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px\">\n<a href=\"Main.dc.html\" class=\"tk tk-n1\"><span class=\"tk-stub\" aria-hidden=\"true\">N1<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.rutaT}}<\/h2><span class=\"tk-s\">{{t.rutaMeta}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Avanzada.dc.html\" class=\"tk tk-n2\"><span class=\"tk-stub\" aria-hidden=\"true\">N2<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.avaT}}<\/h2><span class=\"tk-s\">{{t.tkN2}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Bajo.dc.html\" class=\"tk tk-bj\"><span class=\"tk-stub\" aria-hidden=\"true\">BJ<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.bajoT}}<\/h2><span class=\"tk-s\">{{t.tkBj}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Cancionero.dc.html\" class=\"tk tk-rp\"><span class=\"tk-stub\" aria-hidden=\"true\">RP<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.teoT}}<\/h2><span class=\"tk-s\">{{t.tkRp}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Herramientas.dc.html\" class=\"tk tk-hr\"><span class=\"tk-stub\" aria-hidden=\"true\">HR<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.herT}}<\/h2><span class=\"tk-s\">{{t.tkHr}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<a href=\"Conciertos.dc.html\" class=\"tk tk-co\"><span class=\"tk-stub\" aria-hidden=\"true\">CO<\/span><span class=\"tk-body\"><h2 class=\"tk-t\">{{t.concT}}<\/h2><span class=\"tk-s\">{{t.tkCo}}<\/span><\/span><span class=\"tk-go\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/><\/svg><\/span><\/a>\n<div role=\"group\" aria-label=\"{{t.comboT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"19\" cy=\"20\" r=\"7\"/><path d=\"M6 44c0-8 6-12 13-12s13 4 13 12\"/><circle cx=\"39\" cy=\"22\" r=\"6\" fill=\"#E31B23\" stroke=\"#E31B23\"/><path d=\"M34 34c8-2 16 2 16 10\" stroke=\"#E31B23\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.comboT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n<div role=\"group\" aria-label=\"{{t.pianoT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"14\" width=\"42\" height=\"28\" rx=\"3\"/><path d=\"M17.5 14v28M28 14v28M38.5 14v28\"/><path d=\"M14 14v16M24.5 14v16M31.5 14v16M42 14v16\" stroke=\"#E31B23\" stroke-width=\"5\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.pianoT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n<div role=\"group\" aria-label=\"{{t.teobT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 20h40M8 28h40M8 36h40\" stroke=\"#BDBDBD\" stroke-width=\"2\"/><path d=\"M22 38V14l16-3v24\"/><circle cx=\"17\" cy=\"38\" r=\"5\" fill=\"#E31B23\" stroke=\"#E31B23\"/><circle cx=\"33\" cy=\"35\" r=\"5\" fill=\"#E31B23\" stroke=\"#E31B23\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.teobT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n<div role=\"group\" aria-label=\"{{t.bateT}}\" class=\"stg-soon stg-plain\" style=\"display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px dashed #BDBDBD; background: #F2F2F2; color: #121212\"><div style=\"display: flex; align-items: center; justify-content: space-between\"><div class=\"stg-ico\" style=\"width: 44px; height: 44px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 56 56\" aria-hidden=\"true\" fill=\"none\" stroke=\"#121212\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"26\" cy=\"36\" rx=\"16\" ry=\"7\"/><path d=\"M10 36v8c0 4 7 7 16 7s16-3 16-7v-8\"/><path d=\"M12 8l16 22M44 8L30 28\" stroke=\"#E31B23\"/><\/svg><\/div><span class=\"stg-badge\" style=\"padding: 6px 10px; border-radius: 250px; background: #FFF1CC; color: #121212; font-size: 12px; line-height: 16px; font-weight: 700\">{{t.teoBadge}}<\/span><\/div><span class=\"stg-sr\" style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.soonEye}}<\/span><h2 style=\"margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; font-family: 'Archivo Black', 'Inter', sans-serif; letter-spacing: 0.01em\">{{t.bateT}}<\/h2><p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.comboX}}<\/p><\/div>\n\n<\/div>\n<\/div>",
 "Herramientas": "<div style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; padding: 40px 24px 32px; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"display: flex; flex-direction: column; gap: 8px\">\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\">\n<div role=\"img\" aria-label=\"You Rock Academy\" style=\"display: flex; align-items: center; gap: 8px\"><img src=\"@@U0@@\" alt=\"\" style=\"height: 60px; width: auto; display: block; flex: none\"><span class=\"yr-logo\" role=\"img\" aria-label=\"You Rock Academy by Arcadio Falcón\" style=\"--yr: 26px\"><span class=\"yr-w\" aria-hidden=\"true\">YOU R<span class=\"yr-o\"><svg viewBox=\"0 0 100 112\" aria-hidden=\"true\"><path d=\"M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z\" fill=\"#E31B23\"/><path d=\"M50 16C72 16 84 24 84 39C84 60 63 83 50 94\" fill=\"none\" stroke=\"#FFFFFE\" stroke-opacity=\"0.3\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg></span>CK ACADEMY</span><span class=\"yr-by\" aria-hidden=\"true\">BY ARCADIO FALCÓN</span></span></div>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}</button>\n</sc-for>\n</div>\n</div>\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\"><span style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}</span><a href=\"Inicio.dc.html\" style=\"font-size: 13px; line-height: 18px; font-weight: 500; color: #B3121A\">{{t.homeLink}}</a></div>\n</header>\n\n<main style=\"padding: 16px 0 24px; display: flex; flex-direction: column; gap: 16px\">\n<div class=\"mu-head\"><div class=\"sl-head\"><h1 class=\"sl-h1\">{{t.h1a}}<em>{{t.h1b}}</em></h1><p class=\"sl-sub\">{{t.intro}}</p></div></div>\n<nav aria-label=\"{{t.title}}\" class=\"yl-list\" style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px\"><sc-for list=\"{{items}}\" as=\"it\" hint-placeholder-count=\"25\"><a href=\"{{it.href}}\" class=\"yl-row\" style=\"display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 16px; box-sizing: border-box; border-radius: 10px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #121212\"><span style=\"display: flex; flex-direction: column; gap: 2px; min-width: 0\"><span class=\"yl-t\" style=\"font-size: 16px; line-height: 22px; font-weight: 700\">{{it.t}}</span><span class=\"yl-s\" style=\"font-size: 13px; line-height: 18px; color: #5A5A5A\">{{it.x}}</span></span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8A8A8A\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"flex: none\"><path d=\"M9 6l6 6-6 6\"/></svg></a></sc-for></nav>\n</main>\n</div>",
 "Avanzada": "<div style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; padding: 40px 24px 32px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"display: flex; flex-direction: column; gap: 8px\">\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\">\n<div role=\"img\" aria-label=\"You Rock Academy\" style=\"display: flex; align-items: center; gap: 8px\"><img src=\"@@U0@@\" alt=\"\" style=\"height: 60px; width: auto; display: block; flex: none\"><span class=\"yr-logo\" role=\"img\" aria-label=\"You Rock Academy by Arcadio Falcón\" style=\"--yr: 26px\"><span class=\"yr-w\" aria-hidden=\"true\">YOU R<span class=\"yr-o\"><svg viewBox=\"0 0 100 112\" aria-hidden=\"true\"><path d=\"M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z\" fill=\"#E31B23\"/><path d=\"M50 16C72 16 84 24 84 39C84 60 63 83 50 94\" fill=\"none\" stroke=\"#FFFFFE\" stroke-opacity=\"0.3\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/svg><\/span>CK ACADEMY<\/span><span class=\"yr-by\" aria-hidden=\"true\">BY ARCADIO FALCÓN<\/span><\/span><\/div>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/div>\n<div style=\"display: flex; align-items: center; justify-content: space-between; gap: 8px\"><span style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span><a href=\"Inicio.dc.html\" style=\"font-size: 13px; line-height: 18px; font-weight: 500; color: #B3121A\">{{t.homeLink}}<\/a><\/div>\n<\/header>\n\n<div id=\"sl-root\" data-own-theme=\"\" data-persist=\"\"><\/div>\n\n<\/div>",
 "N2Ritmos": "<div style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"height: 56px; box-sizing: border-box; padding: 0 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; align-items: center; border-bottom: 1px solid #E6E6E6\">\n<div style=\"display: flex; align-items: center; gap: 4px\"><a href=\"Main.dc.html\" aria-label=\"{{t.backAria}}\" style=\"width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #121212\">\n<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/><\/svg>\n<\/a><img src=\"@@U0@@\" alt=\"You Rock\" style=\"height: 40px; width: auto; display: block\"><\/div>\n<h1 style=\"margin: 0; text-align: center; font-size: 16px; line-height: 1.33; font-weight: 700; color: #121212\">{{t.title}}<\/h1>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"justify-self: end; display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/header>\n\n<main style=\"padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px\">\n<div style=\"display: flex; flex-direction: column; gap: 4px\">\n<span style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span>\n<p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.intro}}<\/p>\n<\/div>\n<div id=\"n2-root\" style=\"display: flex; flex-direction: column; gap: 16px\"><\/div>\n<a class=\"cta\" href=\"Avanzada.dc.html\" style=\"height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #E31B23; color: #FFFFFF; font-size: 16px; line-height: 1.3; font-weight: 500\">{{t.cta}}<\/a>\n<\/main>\n<\/div>",
@@ -2588,11 +2628,11 @@ const TPL = {
 "Estilo": "<div style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"height: 56px; box-sizing: border-box; padding: 0 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; align-items: center; border-bottom: 1px solid #E6E6E6\">\n<div style=\"display: flex; align-items: center; gap: 4px\"><a href=\"Main.dc.html\" aria-label=\"{{t.backAria}}\" style=\"width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #121212\">\n<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/><\/svg>\n<\/a><img src=\"@@U0@@\" alt=\"You Rock\" style=\"height: 40px; width: auto; display: block\"><\/div>\n<h1 style=\"margin: 0; text-align: center; font-size: 16px; line-height: 1.33; font-weight: 700; color: #121212\">{{t.title}}<\/h1>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"justify-self: end; display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/header>\n\n<main style=\"padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px\">\n<div style=\"display: flex; flex-direction: column; gap: 4px\">\n<span style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span>\n<p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.intro}}<\/p>\n<\/div>\n<div id=\"cs-root\" style=\"display: flex; flex-direction: column; gap: 14px\"><\/div>\n<a class=\"cta\" href=\"Grabacion.dc.html\" style=\"height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #E31B23; color: #FFFFFF; font-size: 16px; line-height: 1.3; font-weight: 500\">{{t.cta}}<\/a>\n<\/main>\n<\/div>"
 };
 
-const ORDER = ["Inicio", "Herramientas", "Avanzada", "N2Ritmos", "N2ManoDer", "N2Arpegios", "N2Triadas", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales", "Main", "TeoImp", "RiffsFamosos", "Relativo", "QueEscala", "PrimerEj", "ManoDerecha", "QueRitmo", "Subdivision", "QueGuitarra", "ControlesTono", "Partitura", "Braco", "Quiz", "Abiertos", "CambioAcordes", "TeoriaAcordes", "BarreDos", "EntMastil", "Canciones", "Buscador", "PowerChord", "Shapes", "Barre", "PowerQuiz", "Afinacion", "OtrasAfinaciones", "Postura", "ComoPracticar", "Pulso", "Batidas", "ArpAcomp", "Tablatura", "Cifras", "Posicion", "Tecnicas", "Escalas", "Pentatonica", "Progresiones", "Plan", "Teoria", "Caged", "Septimas", "Blues", "Sistema32", "Improvisacion", "Modos", "RitmoAvanzado", "TecnicaPro", "Oido", "Sonido", "RecAfinador", "Repertorio", "Grabacion", "Posiciones", "Arpegios", "ModosCurso", "MenoresAv", "ImproEj", "ArmoniaMov", "Reducida", "ManoDer", "Hotel", "Aranha", "Cancionero", "Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10", "Estilo", "Ejercicios1", "QueImprovisar", "BluesImpro", "Trucos", "Conciertos"];
-const NAV = {"es": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿Qué es una guitarra?", "href": "QueGuitarra"}, {"label": "Tu guitarra", "href": "ControlesTono"}, {"label": "Afinación de una guitarra", "href": "Afinacion"}, {"label": "Postura y manos", "href": "Postura"}, {"label": "Tu primer ejercicio: Coordinación", "href": "PrimerEj"}, {"label": "El metrónomo", "href": "ComoPracticar"}, {"label": "Sonido y equipo", "href": "Sonido"}, {"label": "Recurso: Afinador", "href": "RecAfinador"}]}, {"title": "Leer música", "steps": [{"label": "La Partitura", "href": "Partitura"}, {"label": "La Tablatura", "href": "Tablatura"}, {"label": "Cifrado Americano", "href": "Cifras"}, {"label": "Las notas en la guitarra", "href": "Braco"}]}, {"title": "Acordes", "steps": [{"label": "Teoría imprescindible", "href": "TeoImp"}, {"label": "Los primeros acordes", "href": "Abiertos"}, {"label": "Ejercicio 1: Cambios básicos", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Acordes con séptima", "href": "Septimas"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Recurso: Buscador de acordes", "href": "Buscador"}]}, {"title": "Mano derecha y Riffs", "steps": [{"label": "¿Qué es el ritmo?", "href": "QueRitmo"}, {"label": "Cómo se siente el ritmo", "href": "Subdivision"}, {"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "El primer riff: Double-stops", "href": "DoubleStops"}, {"label": "Ritmos de acompañamiento", "href": "Batidas"}, {"label": "Arpegios de acompañamiento", "href": "ArpAcomp"}, {"label": "Ejercicios: La Araña", "href": "Aranha"}]}, {"title": "Mano izquierda", "steps": [{"label": "Posición", "href": "Posicion"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Hacer música con la pentatónica", "href": "HacerMusica"}]}, {"title": "Repertorio y práctica", "steps": [{"label": "Riffs famosos", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Ritmo Country-Rock: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solo e improvisación", "steps": [{"label": "¿Qué son las escalas?", "href": "Escalas"}, {"label": "¿Qué escala uso?", "href": "QueEscala"}, {"label": "Trucos de improvisación", "href": "QueImprovisar"}, {"label": "Tu primera improvisación: el Blues", "href": "BluesImpro"}, {"label": "Improvisación guiada", "href": "ImproEj"}]}, {"title": "Cuaderno de ejercicios", "steps": [{"label": "Plan de práctica", "href": "Plan"}, {"label": "Grabación y autoevaluación", "href": "Grabacion"}, {"label": "Progresiones: Entendiendo el mástil", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatónica en 5 posiciones", "steps": [{"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Escalas en posiciones", "href": "Posiciones?scale=pmin&root=9"}, {"label": "Sistema 3:2", "href": "Sistema32"}]}, {"title": "Escala mayor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Escala menor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Arpegios mayores y menores", "steps": [{"label": "Arpegios", "href": "Arpegios"}]}, {"title": "Arpegios de 7ª mayor y menor", "steps": [{"label": "Arpegios", "href": "Arpegios"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Los modos como concepto", "steps": [{"label": "Modos como concepto", "href": "ModosCurso"}, {"label": "Mixolidio y dórico", "href": "Modos"}]}, {"title": "Improvisación I", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Improvisar sobre 12 compases", "href": "Improvisacion"}]}, {"title": "Improvisación II", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Pentatónica y blues", "href": "Blues"}]}, {"title": "Mano izquierda I: bending y vibrato", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Mano izquierda II: slides y ligados", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "Técnica refinada", "href": "TecnicaPro"}]}, {"title": "Armonía I: cejilla, 7ª y 9ª", "steps": [{"label": "Sistema CAGED", "href": "Caged"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Armonía II: sus2, sus4 y guitarra reducida", "steps": [{"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}]}, {"title": "Mano derecha I: acentuación y ritmos", "steps": [{"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "La araña", "href": "Aranha"}, {"label": "Ritmo avanzado", "href": "RitmoAvanzado"}, {"label": "Patrones de ritmo", "href": "Batidas"}]}, {"title": "Mano derecha II: arpegios y palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Avanzado y repertorio", "steps": [{"label": "Menor armónica y melódica", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Cancionero esencial", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Mano derecha", "steps": [{"label": "Ritmos avanzados", "href": "N2Ritmos"}, {"label": "Arpegios avanzados", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano derecha: trémolo y armónicos de púa", "href": "N2ManoDer"}]}, {"title": "Acordes avanzados", "steps": [{"label": "Acordes con cejilla (D y C)", "href": "BarreDos"}, {"label": "Otros tipos de acordes", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}, {"label": "Arpegios avanzados", "href": "N2Arpegios"}, {"label": "Inversiones y tríadas", "href": "N2Triadas"}, {"label": "Sistema CAGED", "href": "Caged"}]}, {"title": "Mano izquierda", "steps": [{"label": "La escala mayor y la escala menor", "href": "N2Escalas"}, {"label": "Técnicas de mano izquierda: vibrato, bends agresivos y slide", "href": "N2ManoIzq"}]}, {"title": "Sonido", "steps": [{"label": "Tipos de guitarra", "href": "N2Guitarras"}, {"label": "Las pastillas de la guitarra", "href": "N2Pastillas"}, {"label": "La importancia del ampli", "href": "N2Ampli"}, {"label": "Pedales básicos", "href": "N2Pedales"}]}]}}, "en": {"mods": [{"title": "First steps", "steps": [{"label": "What is a guitar?", "href": "QueGuitarra"}, {"label": "Your guitar", "href": "ControlesTono"}, {"label": "Tuning a guitar", "href": "Afinacion"}, {"label": "Posture and hands", "href": "Postura"}, {"label": "Your first exercise: Coordination", "href": "PrimerEj"}, {"label": "The metronome", "href": "ComoPracticar"}, {"label": "Sound and gear", "href": "Sonido"}, {"label": "Resource: Tuner", "href": "RecAfinador"}]}, {"title": "Reading music", "steps": [{"label": "Sheet music", "href": "Partitura"}, {"label": "Tablature", "href": "Tablatura"}, {"label": "Chord symbols", "href": "Cifras"}, {"label": "Notes on the guitar", "href": "Braco"}]}, {"title": "Chords", "steps": [{"label": "Must-Know Theory", "href": "TeoImp"}, {"label": "The first chords", "href": "Abiertos"}, {"label": "Exercise 1: Basic changes", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Seventh chords", "href": "Septimas"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Resource: Chord finder", "href": "Buscador"}]}, {"title": "Right hand and riffs", "steps": [{"label": "What is rhythm?", "href": "QueRitmo"}, {"label": "Feeling the rhythm", "href": "Subdivision"}, {"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The first riff: Double-stops", "href": "DoubleStops"}, {"label": "Accompaniment rhythms", "href": "Batidas"}, {"label": "Accompaniment arpeggios", "href": "ArpAcomp"}, {"label": "Exercises: The Spider", "href": "Aranha"}]}, {"title": "Left hand", "steps": [{"label": "Hand position", "href": "Posicion"}, {"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Making music with the pentatonic", "href": "HacerMusica"}]}, {"title": "Repertoire and practice", "steps": [{"label": "Famous riffs", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Country-Rock rhythm: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solos and improvisation", "steps": [{"label": "What are scales?", "href": "Escalas"}, {"label": "Which scale do I use?", "href": "QueEscala"}, {"label": "Improvisation tricks", "href": "QueImprovisar"}, {"label": "Your first improvisation: the Blues", "href": "BluesImpro"}, {"label": "Guided improvisation", "href": "ImproEj"}]}, {"title": "Exercise book", "steps": [{"label": "Practice plan", "href": "Plan"}, {"label": "Recording and self-review", "href": "Grabacion"}, {"label": "Progressions: Understanding the neck", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatonic in 5 positions", "steps": [{"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Scales in positions", "href": "Posiciones?scale=pmin&root=9"}, {"label": "3:2 system", "href": "Sistema32"}]}, {"title": "Major scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Minor scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Major and minor arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}]}, {"title": "Major and minor 7th arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Modes as a concept", "steps": [{"label": "Modes as a concept", "href": "ModosCurso"}, {"label": "Mixolydian and Dorian", "href": "Modos"}]}, {"title": "Improvisation I", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Improvising over 12 bars", "href": "Improvisacion"}]}, {"title": "Improvisation II", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Pentatonic and blues", "href": "Blues"}]}, {"title": "Left hand I: bending and vibrato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Left hand II: slides and legato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "Refined technique", "href": "TecnicaPro"}]}, {"title": "Harmony I: barre, 7th and 9th", "steps": [{"label": "CAGED system", "href": "Caged"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Harmony II: sus2, sus4 and reduced guitar", "steps": [{"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}]}, {"title": "Right hand I: accents and rhythms", "steps": [{"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The spider", "href": "Aranha"}, {"label": "Advanced rhythm", "href": "RitmoAvanzado"}, {"label": "Rhythm patterns", "href": "Batidas"}]}, {"title": "Right hand II: arpeggios and palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Advanced and repertoire", "steps": [{"label": "Harmonic and melodic minor", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Essential songbook", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Right hand", "steps": [{"label": "Advanced rhythms", "href": "N2Ritmos"}, {"label": "Advanced arpeggios", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Right-hand techniques: tremolo picking and pinch harmonics", "href": "N2ManoDer"}]}, {"title": "Advanced chords", "steps": [{"label": "Barre chords (D and C)", "href": "BarreDos"}, {"label": "Other chord types", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}, {"label": "Advanced arpeggios", "href": "N2Arpegios"}, {"label": "Inversions and triads", "href": "N2Triadas"}, {"label": "CAGED system", "href": "Caged"}]}, {"title": "Left hand", "steps": [{"label": "The major and minor scales", "href": "N2Escalas"}, {"label": "Left-hand techniques: vibrato, aggressive bends and slide", "href": "N2ManoIzq"}]}, {"title": "Sound", "steps": [{"label": "Types of guitar", "href": "N2Guitarras"}, {"label": "Guitar pickups", "href": "N2Pastillas"}, {"label": "Why the amp matters", "href": "N2Ampli"}, {"label": "Basic pedals", "href": "N2Pedales"}]}]}}};
-const SEQS = {"ruta": ["QueGuitarra", "ControlesTono", "Afinacion", "Postura", "PrimerEj", "ComoPracticar", "Sonido", "RecAfinador", "Partitura", "Tablatura", "Cifras", "Braco", "TeoImp", "Abiertos", "Ejercicios1", "PowerChord", "Septimas", "Barre", "Buscador", "QueRitmo", "Subdivision", "ManoDerecha", "DoubleStops", "Batidas", "ArpAcomp", "Aranha", "Posicion", "Tecnicas", "Pentatonica", "HacerMusica", "RiffsFamosos", "Something", "Hotel", "Can10", "Escalas", "QueEscala", "QueImprovisar", "BluesImpro", "ImproEj", "Plan", "Grabacion", "EntMastil"], "curso": ["Pentatonica", "Posiciones?scale=pmin&root=9", "Sistema32", "Arpegios", "Septimas", "ModosCurso", "Modos", "ImproEj", "Improvisacion", "Blues", "Tecnicas", "TecnicaPro", "Caged", "Barre", "ArmoniaMov", "Reducida", "ManoDerecha", "Aranha", "RitmoAvanzado", "Batidas", "ManoDer", "MenoresAv", "Hotel"], "musica": ["Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10"], "n2": ["N2Ritmos", "N2ArpAv", "ManoDer", "N2ManoDer", "BarreDos", "ArmoniaMov", "Reducida", "N2Arpegios", "N2Triadas", "Caged", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales"]};
+const ORDER = ["Inicio", "Herramientas", "Avanzada", "Bajo", "BjQueEs", "BjTuBajo", "BjAfinacion", "BjPostura", "BjPrimerEj", "BjMetronomo", "BjSonido", "BjAfinador", "BjPartitura", "BjTablatura", "BjCifrado", "BjMastil", "N2Ritmos", "N2ManoDer", "N2Arpegios", "N2Triadas", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales", "Main", "TeoImp", "RiffsFamosos", "Relativo", "QueEscala", "PrimerEj", "ManoDerecha", "QueRitmo", "Subdivision", "QueGuitarra", "ControlesTono", "Partitura", "Braco", "Quiz", "Abiertos", "CambioAcordes", "TeoriaAcordes", "BarreDos", "EntMastil", "Canciones", "Buscador", "PowerChord", "Shapes", "Barre", "PowerQuiz", "Afinacion", "OtrasAfinaciones", "Postura", "ComoPracticar", "Pulso", "Batidas", "ArpAcomp", "Tablatura", "Cifras", "Posicion", "Tecnicas", "Escalas", "Pentatonica", "Progresiones", "Plan", "Teoria", "Caged", "Septimas", "Blues", "Sistema32", "Improvisacion", "Modos", "RitmoAvanzado", "TecnicaPro", "Oido", "Sonido", "RecAfinador", "Repertorio", "Grabacion", "Posiciones", "Arpegios", "ModosCurso", "MenoresAv", "ImproEj", "ArmoniaMov", "Reducida", "ManoDer", "Hotel", "Aranha", "Cancionero", "Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10", "Estilo", "Ejercicios1", "QueImprovisar", "BluesImpro", "Trucos", "Conciertos"];
+const NAV = {"es": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿Qué es una guitarra?", "href": "QueGuitarra"}, {"label": "Tu guitarra", "href": "ControlesTono"}, {"label": "Afinación de una guitarra", "href": "Afinacion"}, {"label": "Postura y manos", "href": "Postura"}, {"label": "Tu primer ejercicio: Coordinación", "href": "PrimerEj"}, {"label": "El metrónomo", "href": "ComoPracticar"}, {"label": "Sonido y equipo", "href": "Sonido"}, {"label": "Recurso: Afinador", "href": "RecAfinador"}]}, {"title": "Leer música", "steps": [{"label": "La Partitura", "href": "Partitura"}, {"label": "La Tablatura", "href": "Tablatura"}, {"label": "Cifrado Americano", "href": "Cifras"}, {"label": "Las notas en la guitarra", "href": "Braco"}]}, {"title": "Acordes", "steps": [{"label": "Teoría imprescindible", "href": "TeoImp"}, {"label": "Los primeros acordes", "href": "Abiertos"}, {"label": "Ejercicio 1: Cambios básicos", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Acordes con séptima", "href": "Septimas"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Recurso: Buscador de acordes", "href": "Buscador"}]}, {"title": "Mano derecha y Riffs", "steps": [{"label": "¿Qué es el ritmo?", "href": "QueRitmo"}, {"label": "Cómo se siente el ritmo", "href": "Subdivision"}, {"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "El primer riff: Double-stops", "href": "DoubleStops"}, {"label": "Ritmos de acompañamiento", "href": "Batidas"}, {"label": "Arpegios de acompañamiento", "href": "ArpAcomp"}, {"label": "Ejercicios: La Araña", "href": "Aranha"}]}, {"title": "Mano izquierda", "steps": [{"label": "Posición", "href": "Posicion"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Hacer música con la pentatónica", "href": "HacerMusica"}]}, {"title": "Repertorio y práctica", "steps": [{"label": "Riffs famosos", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Ritmo Country-Rock: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solo e improvisación", "steps": [{"label": "¿Qué son las escalas?", "href": "Escalas"}, {"label": "¿Qué escala uso?", "href": "QueEscala"}, {"label": "Trucos de improvisación", "href": "QueImprovisar"}, {"label": "Tu primera improvisación: el Blues", "href": "BluesImpro"}, {"label": "Improvisación guiada", "href": "ImproEj"}]}, {"title": "Cuaderno de ejercicios", "steps": [{"label": "Plan de práctica", "href": "Plan"}, {"label": "Grabación y autoevaluación", "href": "Grabacion"}, {"label": "Progresiones: Entendiendo el mástil", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatónica en 5 posiciones", "steps": [{"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Escalas en posiciones", "href": "Posiciones?scale=pmin&root=9"}, {"label": "Sistema 3:2", "href": "Sistema32"}]}, {"title": "Escala mayor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Escala menor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Arpegios mayores y menores", "steps": [{"label": "Arpegios", "href": "Arpegios"}]}, {"title": "Arpegios de 7ª mayor y menor", "steps": [{"label": "Arpegios", "href": "Arpegios"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Los modos como concepto", "steps": [{"label": "Modos como concepto", "href": "ModosCurso"}, {"label": "Mixolidio y dórico", "href": "Modos"}]}, {"title": "Improvisación I", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Improvisar sobre 12 compases", "href": "Improvisacion"}]}, {"title": "Improvisación II", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Pentatónica y blues", "href": "Blues"}]}, {"title": "Mano izquierda I: bending y vibrato", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Mano izquierda II: slides y ligados", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "Técnica refinada", "href": "TecnicaPro"}]}, {"title": "Armonía I: cejilla, 7ª y 9ª", "steps": [{"label": "Sistema CAGED", "href": "Caged"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Armonía II: sus2, sus4 y guitarra reducida", "steps": [{"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}]}, {"title": "Mano derecha I: acentuación y ritmos", "steps": [{"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "La araña", "href": "Aranha"}, {"label": "Ritmo avanzado", "href": "RitmoAvanzado"}, {"label": "Patrones de ritmo", "href": "Batidas"}]}, {"title": "Mano derecha II: arpegios y palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Avanzado y repertorio", "steps": [{"label": "Menor armónica y melódica", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Cancionero esencial", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Mano derecha", "steps": [{"label": "Ritmos avanzados", "href": "N2Ritmos"}, {"label": "Arpegios avanzados", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano derecha: trémolo y armónicos de púa", "href": "N2ManoDer"}]}, {"title": "Acordes avanzados", "steps": [{"label": "Acordes con cejilla (D y C)", "href": "BarreDos"}, {"label": "Otros tipos de acordes", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}, {"label": "Arpegios avanzados", "href": "N2Arpegios"}, {"label": "Inversiones y tríadas", "href": "N2Triadas"}, {"label": "Sistema CAGED", "href": "Caged"}]}, {"title": "Mano izquierda", "steps": [{"label": "La escala mayor y la escala menor", "href": "N2Escalas"}, {"label": "Técnicas de mano izquierda: vibrato, bends agresivos y slide", "href": "N2ManoIzq"}]}, {"title": "Sonido", "steps": [{"label": "Tipos de guitarra", "href": "N2Guitarras"}, {"label": "Las pastillas de la guitarra", "href": "N2Pastillas"}, {"label": "La importancia del ampli", "href": "N2Ampli"}, {"label": "Pedales básicos", "href": "N2Pedales"}]}]}, "bass": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿Qué es un bajo eléctrico?", "href": "BjQueEs"}, {"label": "Tu bajo", "href": "BjTuBajo"}, {"label": "Afinación del bajo", "href": "BjAfinacion"}, {"label": "Postura y manos", "href": "BjPostura"}, {"label": "Tu primer ejercicio: Coordinación", "href": "BjPrimerEj"}, {"label": "El metrónomo", "href": "BjMetronomo"}, {"label": "Sonido y equipo", "href": "BjSonido"}, {"label": "Recurso: Afinador", "href": "BjAfinador"}]}, {"title": "Leer música", "steps": [{"label": "La Partitura", "href": "BjPartitura"}, {"label": "La Tablatura", "href": "BjTablatura"}, {"label": "Cifrado Americano", "href": "BjCifrado"}, {"label": "Las notas en el bajo", "href": "BjMastil"}]}]}}, "en": {"mods": [{"title": "First steps", "steps": [{"label": "What is a guitar?", "href": "QueGuitarra"}, {"label": "Your guitar", "href": "ControlesTono"}, {"label": "Tuning a guitar", "href": "Afinacion"}, {"label": "Posture and hands", "href": "Postura"}, {"label": "Your first exercise: Coordination", "href": "PrimerEj"}, {"label": "The metronome", "href": "ComoPracticar"}, {"label": "Sound and gear", "href": "Sonido"}, {"label": "Resource: Tuner", "href": "RecAfinador"}]}, {"title": "Reading music", "steps": [{"label": "Sheet music", "href": "Partitura"}, {"label": "Tablature", "href": "Tablatura"}, {"label": "Chord symbols", "href": "Cifras"}, {"label": "Notes on the guitar", "href": "Braco"}]}, {"title": "Chords", "steps": [{"label": "Must-Know Theory", "href": "TeoImp"}, {"label": "The first chords", "href": "Abiertos"}, {"label": "Exercise 1: Basic changes", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Seventh chords", "href": "Septimas"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Resource: Chord finder", "href": "Buscador"}]}, {"title": "Right hand and riffs", "steps": [{"label": "What is rhythm?", "href": "QueRitmo"}, {"label": "Feeling the rhythm", "href": "Subdivision"}, {"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The first riff: Double-stops", "href": "DoubleStops"}, {"label": "Accompaniment rhythms", "href": "Batidas"}, {"label": "Accompaniment arpeggios", "href": "ArpAcomp"}, {"label": "Exercises: The Spider", "href": "Aranha"}]}, {"title": "Left hand", "steps": [{"label": "Hand position", "href": "Posicion"}, {"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Making music with the pentatonic", "href": "HacerMusica"}]}, {"title": "Repertoire and practice", "steps": [{"label": "Famous riffs", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Country-Rock rhythm: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solos and improvisation", "steps": [{"label": "What are scales?", "href": "Escalas"}, {"label": "Which scale do I use?", "href": "QueEscala"}, {"label": "Improvisation tricks", "href": "QueImprovisar"}, {"label": "Your first improvisation: the Blues", "href": "BluesImpro"}, {"label": "Guided improvisation", "href": "ImproEj"}]}, {"title": "Exercise book", "steps": [{"label": "Practice plan", "href": "Plan"}, {"label": "Recording and self-review", "href": "Grabacion"}, {"label": "Progressions: Understanding the neck", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatonic in 5 positions", "steps": [{"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Scales in positions", "href": "Posiciones?scale=pmin&root=9"}, {"label": "3:2 system", "href": "Sistema32"}]}, {"title": "Major scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Minor scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Major and minor arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}]}, {"title": "Major and minor 7th arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Modes as a concept", "steps": [{"label": "Modes as a concept", "href": "ModosCurso"}, {"label": "Mixolydian and Dorian", "href": "Modos"}]}, {"title": "Improvisation I", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Improvising over 12 bars", "href": "Improvisacion"}]}, {"title": "Improvisation II", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Pentatonic and blues", "href": "Blues"}]}, {"title": "Left hand I: bending and vibrato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Left hand II: slides and legato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "Refined technique", "href": "TecnicaPro"}]}, {"title": "Harmony I: barre, 7th and 9th", "steps": [{"label": "CAGED system", "href": "Caged"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Harmony II: sus2, sus4 and reduced guitar", "steps": [{"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}]}, {"title": "Right hand I: accents and rhythms", "steps": [{"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The spider", "href": "Aranha"}, {"label": "Advanced rhythm", "href": "RitmoAvanzado"}, {"label": "Rhythm patterns", "href": "Batidas"}]}, {"title": "Right hand II: arpeggios and palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Advanced and repertoire", "steps": [{"label": "Harmonic and melodic minor", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Essential songbook", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Right hand", "steps": [{"label": "Advanced rhythms", "href": "N2Ritmos"}, {"label": "Advanced arpeggios", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Right-hand techniques: tremolo picking and pinch harmonics", "href": "N2ManoDer"}]}, {"title": "Advanced chords", "steps": [{"label": "Barre chords (D and C)", "href": "BarreDos"}, {"label": "Other chord types", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}, {"label": "Advanced arpeggios", "href": "N2Arpegios"}, {"label": "Inversions and triads", "href": "N2Triadas"}, {"label": "CAGED system", "href": "Caged"}]}, {"title": "Left hand", "steps": [{"label": "The major and minor scales", "href": "N2Escalas"}, {"label": "Left-hand techniques: vibrato, aggressive bends and slide", "href": "N2ManoIzq"}]}, {"title": "Sound", "steps": [{"label": "Types of guitar", "href": "N2Guitarras"}, {"label": "Guitar pickups", "href": "N2Pastillas"}, {"label": "Why the amp matters", "href": "N2Ampli"}, {"label": "Basic pedals", "href": "N2Pedales"}]}]}, "bass": {"mods": [{"title": "First steps", "steps": [{"label": "What is an electric bass?", "href": "BjQueEs"}, {"label": "Your bass", "href": "BjTuBajo"}, {"label": "Tuning the bass", "href": "BjAfinacion"}, {"label": "Posture and hands", "href": "BjPostura"}, {"label": "Your first exercise: Coordination", "href": "BjPrimerEj"}, {"label": "The metronome", "href": "BjMetronomo"}, {"label": "Tone and gear", "href": "BjSonido"}, {"label": "Resource: Tuner", "href": "BjAfinador"}]}, {"title": "Reading music", "steps": [{"label": "Sheet music", "href": "BjPartitura"}, {"label": "Tablature", "href": "BjTablatura"}, {"label": "Chord symbols", "href": "BjCifrado"}, {"label": "Notes on the bass", "href": "BjMastil"}]}]}}};
+const SEQS = {"ruta": ["QueGuitarra", "ControlesTono", "Afinacion", "Postura", "PrimerEj", "ComoPracticar", "Sonido", "RecAfinador", "Partitura", "Tablatura", "Cifras", "Braco", "TeoImp", "Abiertos", "Ejercicios1", "PowerChord", "Septimas", "Barre", "Buscador", "QueRitmo", "Subdivision", "ManoDerecha", "DoubleStops", "Batidas", "ArpAcomp", "Aranha", "Posicion", "Tecnicas", "Pentatonica", "HacerMusica", "RiffsFamosos", "Something", "Hotel", "Can10", "Escalas", "QueEscala", "QueImprovisar", "BluesImpro", "ImproEj", "Plan", "Grabacion", "EntMastil"], "curso": ["Pentatonica", "Posiciones?scale=pmin&root=9", "Sistema32", "Arpegios", "Septimas", "ModosCurso", "Modos", "ImproEj", "Improvisacion", "Blues", "Tecnicas", "TecnicaPro", "Caged", "Barre", "ArmoniaMov", "Reducida", "ManoDerecha", "Aranha", "RitmoAvanzado", "Batidas", "ManoDer", "MenoresAv", "Hotel"], "musica": ["Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10"], "n2": ["N2Ritmos", "N2ArpAv", "ManoDer", "N2ManoDer", "BarreDos", "ArmoniaMov", "Reducida", "N2Arpegios", "N2Triadas", "Caged", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales"], "bajo": ["BjQueEs", "BjTuBajo", "BjAfinacion", "BjPostura", "BjPrimerEj", "BjMetronomo", "BjSonido", "BjAfinador", "BjPartitura", "BjTablatura", "BjCifrado", "BjMastil"]};
 // Level 1 index: theory screens and pure practice screens stand out (colour + icon, explained in a legend)
-const KIND = { QueGuitarra: 't', Partitura: 't', Tablatura: 't', Cifras: 't', TeoImp: 't', QueRitmo: 't', Subdivision: 't', Escalas: 't', QueImprovisar: 't', HacerMusica: 't',
+const KIND = { BjQueEs: 't', BjPartitura: 't', BjTablatura: 't', BjCifrado: 't', BjPrimerEj: 'p', BjAfinador: 'r', BjMetronomo: 'r', BjMastil: 'r', QueGuitarra: 't', Partitura: 't', Tablatura: 't', Cifras: 't', TeoImp: 't', QueRitmo: 't', Subdivision: 't', Escalas: 't', QueImprovisar: 't', HacerMusica: 't',
   RecAfinador: 'r', ComoPracticar: 'r', Braco: 'r', Buscador: 'r', DoubleStops: 'p', PrimerEj: 'p', QueEscala: 't', Ejercicios1: 'p', ManoDerecha: 'p', Aranha: 'p', RiffsFamosos: 'p', Something: 'p', Hotel: 'p', Can10: 'p', BluesImpro: 'p', ImproEj: 'p', Grabacion: 'p' };
 const KIND_D = { t: 'M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-2H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-2h6z', r: 'M14.5 6.5a4 4 0 0 0-5.3 5.300L3 18l3 3 6.200-6.200a4 4 0 0 0 5.300-5.300L14.500 12 12 9.500z', p: 'M12 3c5 0 8.5 1.7 8.5 5C20.500 12.500 15 21 12 21S3.500 12.500 3.500 8C3.500 4.700 7 3 12 3z' };
 const kindSvg = (k) => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="' + KIND_D[k] + '"/></svg>';
@@ -2657,6 +2697,7 @@ const D = {
   "herT": "Herramientas",
   "avaT": "Guitarra Nivel 2",
   "tkN2": "Para ir más lejos · 4 módulos",
+  "tkBj": "Primeros pasos y lectura · 2 módulos",
   "herX": "Afinador, metrónomo, mapa de notas, buscador de acordes y más: lo tienes todo a un toque.",
   "herMeta": "10 herramientas",
   "avaEye": "Para ir más lejos",
@@ -2698,6 +2739,7 @@ const D = {
   "herT": "Tools",
   "avaT": "Guitar Level 2",
   "tkN2": "To go further · 4 modules",
+  "tkBj": "First steps and reading · 2 modules",
   "herX": "Tuner, metronome, note map, chord finder and more: it’s all one tap away.",
   "herMeta": "10 tools",
   "avaEye": "To go further",
@@ -3005,7 +3047,7 @@ try { localStorage.setItem('guitar.lang', l); } catch (e) {}
 }
 renderVals() {
 const lang = this.state.lang;
-setTimeout(() => { const r = document.getElementById('sl-root'); if (r && (!r.firstChild || r._slLang !== lang)) rutaSetlist(r, lang, 2); }, 0);
+setTimeout(() => { const r = document.getElementById('sl-root'); if (r && !r.getAttribute('data-bj') && (!r.firstChild || r._slLang !== lang)) rutaSetlist(r, lang, 2); }, 0);
 const t = lang === 'es' ? { langAria: 'Idioma', eyebrow: 'Para ir más lejos', homeLink: '← Inicio' } : { langAria: 'Language', eyebrow: 'To go further', homeLink: '← Home' };
 const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
 return { t, langs };
@@ -4238,7 +4280,7 @@ o.stop(n + d + 0.05);
 
 renderVals() {
 const lang = this.state.lang;
-setTimeout(() => { const r = document.getElementById('sl-root'); if (r && (!r.firstChild || r._slLang !== lang)) rutaSetlist(r, lang); }, 0);
+setTimeout(() => { const r = document.getElementById('sl-root'); if (r && !r.getAttribute('data-bj') && (!r.firstChild || r._slLang !== lang)) rutaSetlist(r, lang); }, 0);
 const D = {
   "es": {
     "langAria": "Idioma",
@@ -11374,7 +11416,7 @@ const SL_PICK = (c, check) => '<svg class="sl-pick" viewBox="0 0 100 112" aria-h
 const SL_CHEV = '<svg class="sl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function rutaSetlist(root, lang, level) {
   const es = lang !== 'en';
-  const two = level === 2;
+  const two = level === 2, bass = level === 'bass';
   const T = es ? {
     eye: 'Aprende a tu ritmo', h1a: 'Guitarra ', h1b: 'Nivel 1',
     sub: (n) => n + ' módulos, como los temas de un concierto. Tócalos en orden o salta al que te haga falta.',
@@ -11412,7 +11454,9 @@ function rutaSetlist(root, lang, level) {
   };
   if (two) Object.assign(T, es ? { h1b: 'Nivel 2', sub: (n) => n + ' módulos para ir más lejos: manos, acordes y sonido. Tócalos en orden o salta al que te haga falta.', foot: '¡A sonar como tú quieras!' }
     : { h1b: 'Level 2', sub: (n) => n + ' modules to go further: hands, chords and tone. Play them in order or jump to the one you need.', foot: 'Go and sound the way you want!' });
-  const nv = NAV[lang] || NAV.es, mods = two ? nv.n2.mods : nv.mods;
+  if (bass) Object.assign(T, es ? { h1a: 'Bajo ', sub: (n) => n + ' módulos para empezar con el bajo. Tócalos en orden o salta al que te haga falta.', foot: '¡Y pronto, a sostener a la banda!' }
+    : { h1a: 'Bass ', sub: (n) => n + ' modules to get started on bass. Play them in order or jump to the one you need.', foot: 'Soon you’ll be holding the band together!' });
+  const nv = NAV[lang] || NAV.es, mods = bass ? nv.bass.mods : two ? nv.n2.mods : nv.mods;
   const total = mods.reduce((a, m) => a + m.steps.length, 0);
   const st = root._sl = root._sl || { open: null, stamp: null };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -11434,7 +11478,7 @@ function rutaSetlist(root, lang, level) {
           + '<div class="sl-meta"><span>' + T.prog(d, total) + '</span><span>' + Math.round(d / total * 100) + ' %</span></div>'
           + '<p class="sl-hint">' + T.hint + '</p>'
         : '');
-    if (!two) {
+    if (!two && !bass) {
       h += '<section class="sl-goals" aria-labelledby="sl-goals-t"><h2 id="sl-goals-t">' + T.goalsT + '</h2><ol>'
         + T.goals.map((g, i) => '<li><span class="sl-gn" aria-hidden="true">' + (i + 1) + '</span><span class="sl-gt">' + esc(g[0]) + (g[1] ? '<small>' + esc(g[1]) + '</small>' : '') + '</span></li>').join('')
         + '</ol></section>';
@@ -27068,6 +27112,527 @@ function template(name) {
 const sideEl = document.getElementById('side');
 const LOGO_SVG = "<span class=\"yr-logo\" role=\"img\" aria-label=\"You Rock Academy by Arcadio Falcón\" style=\"--yr: 22px\"><span class=\"yr-w\" aria-hidden=\"true\">YOU R<span class=\"yr-o\"><svg viewBox=\"0 0 100 112\" aria-hidden=\"true\"><path d=\"M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z\" fill=\"#E31B23\"/><path d=\"M50 16C72 16 84 24 84 39C84 60 63 83 50 94\" fill=\"none\" stroke=\"#FFFFFE\" stroke-opacity=\"0.3\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg></span>CK ACADEMY</span><span class=\"yr-by\" aria-hidden=\"true\">BY ARCADIO FALCÓN</span></span>";
 // menu icons, shared by the phone's bottom bar and the desktop sidebar
+// ===== CURSO DE BAJO · Nivel 1 (módulos 1 y 2). Pantallas propias (prefijo Bj); la guitarra no se toca. =====
+// bass tone: synth string, soft low-pass; a quiet octave above so that small speakers can be heard
+function bjTone(midi, when, dur) {
+  const ac = pAudio(); if (!ac) return [];
+  try { pUnlock(); } catch (e) {}
+  const t0 = when || ac.currentTime + 0.02, out = [];
+  [[midi, 0.9], [midi + 12, 0.28]].forEach((v) => {
+    const s = ac.createBufferSource(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    s.buffer = pluckBuf(ac, v[0]); lp.type = 'lowpass'; lp.frequency.value = 1100;
+    g.gain.value = v[1];
+    s.connect(lp); lp.connect(g); g.connect(ac.destination);
+    s.start(t0); if (dur) { g.gain.setValueAtTime(v[1], t0 + dur - 0.04); g.gain.linearRampToValueAtTime(0.0001, t0 + dur); s.stop(t0 + dur + 0.02); }
+    out.push(s);
+  });
+  return out;
+}
+const BJ_NM = { es: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'], en: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] };
+const BJ_OPEN = [28, 33, 38, 43]; // E1 A1 D2 G2 (string index 0 = lowest); the 5th string is B0 = 23
+const bjP = (x) => '<p class="pt-p">' + x + '</p>';
+const bjH = (x) => '<h2 class="cr-h">' + x + '</h2>';
+const bjCard = (t, ...ps) => '<div class="pt-card"><h3 class="bt-h3" style="margin:0">' + t + '</h3>' + ps.map((x) => x.charAt(0) === '<' && x.indexOf('<b>') !== 0 ? x : bjP(x)).join('') + '</div>';
+const bjNote = (x) => '<div class="pt-note">' + bjP(x) + '</div>';
+const bjList = (a) => '<ul class="bj-list">' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+const bjChips = (items, on, attr) => '<div class="bj-chips">' + items.map((l, i) => '<button type="button" class="ej-chip" ' + attr + '="' + i + '" aria-pressed="' + (on === i) + '">' + l + '</button>').join('') + '</div>';
+// horizontal neck: opens = midi of each string from the lowest (drawn at the bottom); marks: [{ s, f, label, hot, m }]
+function bjNeck(opens, marks, first, last, aria) {
+  const n = opens.length, X0 = 34, FW = 30, Y0 = 16, SP = 22;
+  const cols = last - first + 1, W = X0 + cols * FW + 10, H = Y0 + (n - 1) * SP + 34;
+  const open = first === 0;
+  const lineX = (i) => X0 + i * FW;
+  const cx = (f) => open ? (f === 0 ? X0 - 15 : X0 + (f - 0.5) * FW) : X0 + (f - first + 0.5) * FW;
+  const cy = (s) => Y0 + (n - 1 - s) * SP;
+  let h = '<svg class="bj-neck" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (aria || '') + '">';
+  h += '<rect x="' + X0 + '" y="' + (Y0 - 10) + '" width="' + ((open ? last : cols) * FW) + '" height="' + ((n - 1) * SP + 20) + '" rx="3" fill="#26190f"/>';
+  for (let i = 0; i <= (open ? last : cols); i++) h += '<line x1="' + lineX(i) + '" y1="' + (Y0 - 10) + '" x2="' + lineX(i) + '" y2="' + (Y0 + (n - 1) * SP + 10) + '" stroke="' + (open && i === 0 ? '#F4EDE6' : '#8C8379') + '" stroke-width="' + (open && i === 0 ? 4 : 1.5) + '"/>';
+  for (let s = 0; s < n; s++) h += '<line x1="' + (X0 - (open ? 26 : 0)) + '" y1="' + cy(s) + '" x2="' + (X0 + (open ? last : cols) * FW) + '" y2="' + cy(s) + '" stroke="#CFC6BA" stroke-width="' + (1 + (n - 1 - s) * 0.55) + '"/>';
+  for (let f = open ? 1 : first; f <= last; f++) h += '<text x="' + cx(f) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="10" fill="#8A8A8A" font-family="Inter,sans-serif"' + ([3, 5, 7, 9, 12].indexOf(f) >= 0 ? ' font-weight="800"' : '') + '>' + f + '</text>';
+  marks.forEach((m) => {
+    const L = String(m.label);
+    h += '<g class="bj-dot' + (m.hot ? ' hot' : '') + '" data-m="' + (m.m == null ? opens[m.s] + m.f : m.m) + '" data-k="' + m.s + '-' + m.f + '" style="cursor:pointer"><circle cx="' + cx(m.f) + '" cy="' + cy(m.s) + '" r="10" fill="' + (m.hot ? '#E31B23' : '#F4EDE6') + '"/><text x="' + cx(m.f) + '" y="' + (cy(m.s) + 3.4) + '" text-anchor="middle" font-size="' + (L.length > 3 ? 7.5 : L.length > 2 ? 8.5 : 10) + '" font-weight="700" fill="' + (m.hot ? '#FFFFFF' : '#121212') + '" font-family="Inter,sans-serif">' + L + '</text></g>';
+  });
+  return h + '</svg>';
+}
+// bass clef staff; notes: [{ d: diatonic step (0 = middle C, written), acc, m: sounding midi, x, name }]
+function bjStaff(notes, width, aria, extra) {
+  const g = 10, yT = 30, yB = yT + 4 * g, Yd = (d) => yB - (d + 10) * (g / 2);
+  let h = '<svg class="pt-svg" viewBox="0 0 ' + width + ' 128" width="100%" role="img" aria-label="' + aria + '">';
+  for (let i = 0; i < 5; i++) h += '<line class="pt-line" x1="4" y1="' + (yT + i * g) + '" x2="' + (width - 4) + '" y2="' + (yT + i * g) + '" stroke="#8A8A8A" stroke-width="1"/>';
+  // F clef: the head sits on the 4th line (F), the two dots hug it
+  h += '<circle class="pt-ink" cx="15" cy="40" r="4.2"/><path d="M12 39C13 29 34 27 34 43C34 57 24 65 10 71" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle class="pt-ink" cx="40" cy="35" r="2.4"/><circle class="pt-ink" cx="40" cy="45" r="2.4"/>';
+  h += extra || '';
+  notes.forEach((o) => {
+    const y = Yd(o.d);
+    if (o.d >= 0) for (let q = 0; q <= o.d; q += 2) h += '<line class="pt-line" x1="' + (o.x - 11) + '" y1="' + Yd(q) + '" x2="' + (o.x + 11) + '" y2="' + Yd(q) + '" stroke="#8A8A8A" stroke-width="1.2"/>';
+    if (o.d <= -12) for (let q = -12; q >= o.d; q -= 2) h += '<line class="pt-line" x1="' + (o.x - 11) + '" y1="' + Yd(q) + '" x2="' + (o.x + 11) + '" y2="' + Yd(q) + '" stroke="#8A8A8A" stroke-width="1.2"/>';
+    h += '<g class="pt-n" data-m="' + o.m + '" style="cursor:pointer"><rect x="' + (o.x - 12) + '" y="12" width="24" height="94" fill="transparent"/>';
+    if (o.acc) h += '<text x="' + (o.x - 15) + '" y="' + (y + (o.acc === '♯' ? 7 : 5)) + '" text-anchor="middle" font-size="' + (o.acc === '♯' ? 20 : 22) + '" font-weight="700" fill="#E31B23">' + o.acc + '</text>';
+    h += '<ellipse class="pt-ink" cx="' + o.x + '" cy="' + y + '" rx="7" ry="4.8"/><ellipse class="pt-hole" cx="' + o.x + '" cy="' + y + '" rx="2.5" ry="3.9" transform="rotate(-35 ' + o.x + ' ' + y + ')"/>';
+    h += '<text class="pt-name' + (o.acc ? ' pt-acc' : '') + '" x="' + o.x + '" y="122" text-anchor="middle" font-size="10.5" font-weight="600">' + o.name + '</text></g>';
+  });
+  return h + '</svg>';
+}
+// shared behaviour of the bass screens: language, a painted root, taps on notes, stop on leaving
+function bjScreen(make) {
+  return (DCLogic) => {
+    class Component extends DCLogic {
+      constructor(props) {
+        super(props);
+        let lang = 'es';
+        try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
+        this.state = { lang };
+        this.bj = {};
+      }
+      componentDidMount() {
+        try { window.addEventListener('storage', (e) => { if (e.key === 'guitar.lang' && (e.newValue === 'es' || e.newValue === 'en')) this.setState({ lang: e.newValue }); }); } catch (e) {}
+      }
+      componentWillUnmount() { this.halt(); }
+      halt() { if (this.bj.stop) { try { this.bj.stop(); } catch (e) {} } }
+      setLang(l) { this.halt(); this.setState({ lang: l }); try { localStorage.setItem('guitar.lang', l); } catch (e) {} }
+      paint() {
+        const root = document.getElementById('bj-root');
+        if (!root || root.getAttribute('data-bj') !== this.bjId) return;
+        const es = this.state.lang === 'es', d = make(es, this);
+        root.innerHTML = d.html();
+        root.onclick = (e) => {
+          const n = e.target.closest && e.target.closest('.pt-n,.bj-dot,[data-note]');
+          if (n) { bjTone(+(n.getAttribute('data-note') || n.getAttribute('data-m')), 0, 1.4); n.classList.add('pt-hit'); setTimeout(() => n.classList.remove('pt-hit'), 140); }
+          const b = e.target.closest && e.target.closest('button');
+          if (b && d.on) d.on(b, root);
+        };
+        if (d.after) d.after(root);
+      }
+      renderVals() {
+        const lang = this.state.lang, es = lang === 'es', d = make(es, this);
+        setTimeout(() => this.paint(), 0);
+        const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
+        return { t: { langAria: es ? 'Idioma' : 'Language', backAria: es ? 'Volver al curso de bajo' : 'Back to the bass course', title: d.title, eyebrow: es ? 'Módulo 1' : 'Module 1', intro: d.intro, cta: es ? 'Siguiente' : 'Next' }, langs };
+      }
+    }
+    return Component;
+  };
+}
+
+// ---------- 1.1 ¿Qué es un bajo eléctrico? ----------
+C['BjQueEs'] = bjScreen((es, self) => ({
+  title: es ? '¿Qué es un bajo eléctrico?' : 'What is an electric bass?',
+  intro: es ? 'El bajo eléctrico es un instrumento de cuerda, normalmente de cuatro, que suena una octava por debajo de la guitarra. Es el puente entre la batería y el resto de la banda: marca el ritmo y, a la vez, la armonía.' : 'The electric bass is a string instrument, usually with four strings, that sounds an octave below the guitar. It is the bridge between the drums and the rest of the band: it carries the rhythm and the harmony at the same time.',
+  html: () => truVideo(es ? 'Vídeo: introducción al bajo' : 'Video: meet the bass', es ? 'Aquí irá el vídeo de introducción' : 'The intro video will go here')
+    + bjH(es ? 'Qué pasa cuando vibra una cuerda' : 'What happens when a string vibrates')
+    + bjP(es ? 'Cuando pulsas una cuerda, empieza a ir y venir muy deprisa entre sus dos apoyos, la cejuela y el puente. Ese vaivén es la nota que oyes.' : 'When you pluck a string, it moves back and forth really fast between its two supports, the nut and the bridge. That motion is the note you hear.')
+    + qgVib(es ? { aria: 'Dos cuerdas vibrando: la de la nota aguda se mueve rápido y la de la nota grave, despacio', high: 'Nota aguda', highX: 'La cuerda vibra más rápido', highHz: 'Sol de la 1ª cuerda · 98 veces por segundo', low: 'Nota grave', lowX: 'La cuerda vibra más despacio', lowHz: 'Mi de la 4ª cuerda · 41 veces por segundo', nut: 'cejuela', bridge: 'puente', play: '▶ Ver vibrar', stop: 'Parar', note: 'Las dos van a cámara lenta: a su velocidad real no podrías ver el movimiento.' }
+      : { aria: 'Two vibrating strings: the high note moves fast and the low note moves slowly', high: 'High note', highX: 'The string vibrates faster', highHz: 'G on the 1st string · 98 times a second', low: 'Low note', lowX: 'The string vibrates slower', lowHz: 'E on the 4th string · 41 times a second', nut: 'nut', bridge: 'bridge', play: '▶ Watch them vibrate', stop: 'Stop', note: 'Both are in slow motion: at real speed you wouldn’t see them move.' })
+    + bjCard(es ? 'Frecuencia' : 'Frequency', es ? 'Es el número de vibraciones por segundo y se mide en hercios (Hz). Cuantas más veces vibre la cuerda, más aguda es la nota. El bajo vive abajo del todo: su Mi grave vibra unas 41 veces por segundo.' : 'It’s the number of vibrations per second, measured in hertz (Hz). The more times the string vibrates, the higher the note. The bass lives right at the bottom: its low E vibrates about 41 times a second.')
+    + bjCard(es ? '¿Qué elementos afectan a una nota?' : 'What affects a note?',
+      es ? '<b>Tensión:</b> cuanto más tensa está la cuerda, más aguda suena. Se ajusta con las clavijas.' : '<b>Tension:</b> the tighter the string, the higher it sounds. You adjust it with the tuning pegs.',
+      es ? '<b>Longitud:</b> cuanto más corta, más aguda. Es lo que haces al pisar un traste: en el 12 queda la mitad de cuerda y suena una octava más arriba.' : '<b>Length:</b> the shorter, the higher. That’s what you do when you fret: at the 12th fret half the string is left and it sounds an octave up.',
+      es ? '<b>Grosor:</b> las cuerdas del bajo son mucho más gruesas y largas que las de la guitarra, por eso suenan tan graves.' : '<b>Thickness:</b> bass strings are much thicker and longer than guitar strings, that’s why they sound so low.',
+      es ? '<b>Volumen:</b> cuanto más fuerte pulsas, mayor es el vaivén y más alto suena. La nota sigue siendo la misma.' : '<b>Volume:</b> the harder you pluck, the wider the swing and the louder it sounds. The note stays the same.')
+    + bjCard(es ? '¿Cómo suena un bajo eléctrico?' : 'How does an electric bass sound?', es ? 'Por sí solo apenas suena. Las pastillas (imanes rodeados por una bobina) convierten la vibración en una señal eléctrica, y el amplificador de bajo la convierte en ese sonido que se siente en el pecho.' : 'On its own it barely makes a sound. The pickups (magnets wrapped in a coil) turn the vibration into an electrical signal, and the bass amp turns it into that sound you feel in your chest.'),
+  after: (root) => { const vb = root.querySelector('.qv-btn'); if (vb) vb.addEventListener('click', () => qgVibToggle(vb)); }
+}));
+
+// ---------- 1.2 Tu bajo ----------
+function bjBassSvg(aria, five) {
+  const n = five ? 5 : 4, xs = [];
+  for (let i = 0; i < n; i++) xs.push(144 + i * (32 / (n - 1)));
+  const tag = (x, y, k) => '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#E31B23" stroke="#FFFFFF" stroke-width="2"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="Inter,sans-serif">' + k + '</text>';
+  let h = '<svg class="bj-body" viewBox="0 0 320 620" role="img" aria-label="' + aria + '">';
+  h += '<path d="M96 344C70 330 52 352 70 384C84 408 78 428 58 456C28 500 36 566 96 590C146 610 214 606 250 574C292 536 276 486 252 456C238 438 236 418 256 396C276 372 262 348 236 356C214 364 206 388 188 388L136 388C122 388 118 356 96 344Z" fill="#B3121A" stroke="#6E0A10" stroke-width="3"/>';
+  h += '<path d="M104 402C90 440 74 480 96 530C130 556 190 548 214 520L216 440L190 402Z" fill="#161616"/>';
+  h += '<rect x="140" y="70" width="40" height="340" fill="#C89B5A" stroke="#7A5A2E" stroke-width="1.5"/>';
+  for (let f = 0; f < 14; f++) { const y = 74 + (1 - Math.pow(2, -(f + 1) / 18)) * 780; if (y < 405) h += '<line x1="140" y1="' + y + '" x2="180" y2="' + y + '" stroke="#E8E2D6" stroke-width="1.6"/>'; }
+  h += '<path d="M140 72C128 62 118 40 122 16C126 4 150 2 168 8L180 30L180 72Z" fill="#C89B5A" stroke="#7A5A2E" stroke-width="2"/>';
+  for (let i = 0; i < n; i++) { const y = 16 + i * (46 / (n - 1)); h += '<circle cx="112" cy="' + y + '" r="6" fill="#D9D9D9" stroke="#6B6B6B"/><line x1="112" y1="' + y + '" x2="136" y2="' + y + '" stroke="#6B6B6B" stroke-width="3"/>'; }
+  h += '<rect x="139" y="69" width="42" height="5" fill="#F4EDE6"/>';
+  h += '<rect x="132" y="434" width="28" height="22" rx="3" fill="#2B2B2B" stroke="#D9D9D9"/><rect x="160" y="448" width="28" height="22" rx="3" fill="#2B2B2B" stroke="#D9D9D9"/>';
+  h += '<rect x="126" y="496" width="68" height="16" rx="8" fill="#2B2B2B" stroke="#D9D9D9"/>';
+  h += '<rect x="132" y="532" width="56" height="18" rx="3" fill="#D9D9D9" stroke="#6B6B6B"/>';
+  xs.forEach((x, i) => { h += '<line x1="' + x + '" y1="30" x2="' + x + '" y2="540" stroke="#EDEDED" stroke-width="' + (2.6 - i * 0.4) + '"/>'; });
+  [[222, 486], [232, 514], [240, 542]].forEach((k) => { h += '<circle cx="' + k[0] + '" cy="' + k[1] + '" r="11" fill="#D9D9D9" stroke="#6B6B6B" stroke-width="2"/>'; });
+  h += '<circle cx="230" cy="574" r="7" fill="#6B6B6B" stroke="#D9D9D9" stroke-width="2"/>';
+  h += tag(94, 40, 1) + tag(204, 73, 2) + tag(204, 190, 3) + tag(112, 445, 4) + tag(104, 504, 5) + tag(264, 500, 6) + tag(118, 556, 7) + tag(256, 578, 8);
+  return h + '</svg>';
+}
+C['BjTuBajo'] = bjScreen((es, self) => ({
+  title: es ? 'Tu bajo' : 'Your bass',
+  intro: es ? 'Antes de tocar, conoce tu instrumento: cuántas cuerdas tiene, qué pastillas lleva y para qué sirve cada mando.' : 'Before you play, get to know your instrument: how many strings it has, which pickups it carries and what each control does.',
+  html: () => {
+    const five = !!self.bj.five;
+    const parts = es ? [['Clavijas:', 'afinan cada cuerda.'], ['Cejuela:', 'el primer apoyo de las cuerdas.'], ['Mástil y trastes:', 'donde pisas las notas.'], ['Pastilla partida (tipo P):', 'sonido gordo y redondo.'], ['Pastilla de puente (tipo J):', 'sonido más definido y con mordiente.'], ['Mandos:', 'volumen y tono (uno o dos de cada, según el modelo).'], ['Puente:', 'el segundo apoyo; aquí se ajusta la altura de las cuerdas.'], ['Salida (jack):', 'aquí enchufas el cable al amplificador.']]
+      : [['Tuning pegs:', 'tune each string.'], ['Nut:', 'the first support of the strings.'], ['Neck and frets:', 'where you press the notes.'], ['Split pickup (P style):', 'fat, round sound.'], ['Bridge pickup (J style):', 'more defined, with some bite.'], ['Controls:', 'volume and tone (one or two of each, depending on the model).'], ['Bridge:', 'the second support; string height is adjusted here.'], ['Output (jack):', 'plug the cable to the amp in here.']];
+    return bjH(es ? '¿4 o 5 cuerdas?' : '4 or 5 strings?')
+      + bjChips(es ? ['4 cuerdas', '5 cuerdas'] : ['4 strings', '5 strings'], five ? 1 : 0, 'data-five')
+      + bjP(five ? (es ? 'El de 5 añade una cuerda más grave, el <b>Si</b>. Te da más recorrido hacia abajo, a cambio de un mástil más ancho. Muy usado en metal, pop actual y gospel.' : 'The 5-string adds a lower string, <b>B</b>. You get more range downwards, in exchange for a wider neck. Common in metal, modern pop and gospel.')
+        : (es ? 'El clásico: <b>Mi · La · Re · Sol</b>. Es el mejor para empezar y con él puedes tocar casi cualquier canción. Todo este curso se puede hacer con 4 cuerdas.' : 'The classic one: <b>E · A · D · G</b>. It’s the best to start with and you can play almost any song on it. You can do this whole course on 4 strings.'))
+      + '<div class="pt-card"><span class="gc-name">' + (es ? 'Las partes de tu bajo' : 'The parts of your bass') + '</span>' + bjBassSvg(es ? 'Dibujo de un bajo eléctrico con sus partes numeradas' : 'Drawing of an electric bass with numbered parts', five) + '<ol class="gc-leg">' + parts.map((x) => '<li><b>' + x[0] + '</b> ' + x[1] + '</li>').join('') + '</ol></div>'
+      + bjH(es ? 'Las pastillas' : 'The pickups')
+      + bjCard(es ? 'Precision (P)' : 'Precision (P)', es ? 'Pastilla partida en dos, en el centro. Sonido grueso y con cuerpo: el del rock y el soul de toda la vida.' : 'One pickup split in two, in the middle. Thick sound with body: the classic rock and soul tone.')
+      + bjCard(es ? 'Jazz (J)' : 'Jazz (J)', es ? 'Dos pastillas finas. Sonido más claro y versátil: puedes mezclar la del mástil (cálida) con la del puente (definida).' : 'Two slim pickups. Clearer and more versatile: you can blend the neck one (warm) with the bridge one (defined).')
+      + bjCard('Humbucker', es ? 'Pastilla doble y más potente. Más volumen y menos ruido: rock duro y metal.' : 'A double, hotter pickup. More output and less noise: hard rock and metal.')
+      + bjH(es ? 'Volumen y tono' : 'Volume and tone')
+      + bjP(es ? 'El volumen sube o baja la señal que va al amplificador. El tono no añade graves: quita agudos. En 10 tienes todo el brillo; según lo bajas, el sonido se vuelve más oscuro y redondo.' : 'Volume raises or lowers the signal going to the amp. Tone doesn’t add bass: it takes away treble. At 10 you get all the brightness; turn it down and the sound gets darker and rounder.')
+      + bjNote(es ? 'Para empezar: todos los mandos en 10. Si tu bajo es activo, lleva pila y suele tener ecualizador: empieza con todo en el centro.' : 'To start: every control on 10. If your bass is active, it takes a battery and usually has an EQ: start with everything in the middle.');
+  },
+  on: (b) => { if (b.hasAttribute('data-five')) { self.bj.five = +b.getAttribute('data-five') === 1; self.paint(); } }
+}));
+
+// ---------- 1.3 Afinación (y 1.8 Recurso: Afinador) ----------
+// YIN pitch detector on a decimated signal: good down to the low B (30.9 Hz)
+function bjPitch(buf, sr) {
+  const D = 4, N = Math.floor(buf.length / D), x = new Float32Array(N);
+  let rms = 0;
+  for (let i = 0; i < N; i++) { let v = 0; for (let j = 0; j < D; j++) v += buf[i * D + j]; x[i] = v / D; rms += x[i] * x[i]; }
+  if (Math.sqrt(rms / N) < 0.004) return 0;
+  const r = sr / D, tMax = Math.min(Math.floor(r / 27), (N >> 1) - 1), tMin = Math.max(2, Math.floor(r / 160)), W = N - tMax, cm = new Float32Array(tMax + 2);
+  let run = 0; cm[0] = 1;
+  for (let t = 1; t <= tMax; t++) { let s = 0; for (let i = 0; i < W; i++) { const d = x[i] - x[i + t]; s += d * d; } run += s; cm[t] = run > 0 ? s * t / run : 1; }
+  let tau = -1;
+  for (let k = tMin; k <= tMax; k++) if (cm[k] < 0.2) { while (k + 1 <= tMax && cm[k + 1] < cm[k]) k++; tau = k; break; }
+  if (tau < 0) return 0;
+  let bt = tau;
+  if (tau > 1 && tau < tMax) { const a = cm[tau - 1], b = cm[tau], c = cm[tau + 1], d = a - 2 * b + c; if (d) bt = tau + (a - c) / (2 * d); }
+  return r / bt;
+}
+function bjTuner(es, self, plain) {
+  const L = es ? 'es' : 'en';
+  const stop = () => {
+    const T = self.bj.mic; if (!T) return;
+    clearInterval(T.iv); try { T.stream.getTracks().forEach((k) => k.stop()); } catch (e) {} try { T.src.disconnect(); } catch (e) {}
+    self.bj.mic = null;
+  };
+  self.bj.stop = stop;
+  const strings = () => (self.bj.five ? [23] : []).concat(BJ_OPEN);
+  return {
+    title: plain ? (es ? 'Recurso: Afinador' : 'Resource: Tuner') : (es ? 'Afinación del bajo' : 'Tuning the bass'),
+    intro: plain ? (es ? 'Tu afinador de bajo, siempre a mano.' : 'Your bass tuner, always at hand.') : (es ? 'El bajo se afina Mi · La · Re · Sol, de la cuerda gruesa a la fina: las mismas notas que las cuatro cuerdas graves de la guitarra, pero una octava por debajo.' : 'The bass is tuned E · A · D · G, from the thickest string to the thinnest: the same notes as the four low strings of a guitar, but an octave lower.'),
+    html: () => {
+      const st = strings(), on = !!self.bj.mic;
+      let h = '';
+      if (!plain) h += truVideo(es ? 'Vídeo: cómo afinar tu bajo' : 'Video: how to tune your bass', es ? 'Aquí irá el vídeo de afinación' : 'The tuning video will go here')
+        + bjCard(es ? 'Antes de empezar' : 'Before you start', es ? 'Girar la clavija tensa o destensa la cuerda: más tensa, más aguda. Ve siempre de abajo arriba: si te pasas, afloja y vuelve a subir hasta la nota, así la clavija aguanta mejor.' : 'Turning the peg tightens or loosens the string: tighter means higher. Always tune upwards: if you overshoot, loosen and come back up to the note, so the peg holds better.');
+      h += '<div class="pt-card"><h3 class="bt-h3" style="margin:0">' + (es ? 'Afinar de oído' : 'Tune by ear') + '</h3>' + bjP(es ? 'Toca un botón, escucha la nota y gira la clavija hasta que tu cuerda suene igual.' : 'Tap a button, listen to the note and turn the peg until your string sounds the same.')
+        + bjChips(es ? ['4 cuerdas', '5 cuerdas'] : ['4 strings', '5 strings'], self.bj.five ? 1 : 0, 'data-five')
+        + '<div class="bj-strings">' + st.map((m, i) => '<button type="button" class="bj-str" data-note="' + m + '"><b>' + BJ_NM[L][m % 12] + '</b><small>' + (st.length - i) + (es ? 'ª cuerda' : ['st', 'nd', 'rd', 'th', 'th'][st.length - i - 1] + ' string') + '</small><small>' + (440 * Math.pow(2, (m - 69) / 12)).toFixed(1) + ' Hz</small></button>').join('') + '</div>'
+        + bjP(es ? 'Son notas muy graves: con auriculares o un altavoz se oyen mucho mejor que con el altavoz del móvil.' : 'These are very low notes: headphones or a speaker work much better than a phone speaker.') + '</div>';
+      h += '<div class="pt-card"><h3 class="bt-h3" style="margin:0">' + (es ? 'Afinador con el micrófono' : 'Microphone tuner') + '</h3>' + bjP(es ? 'Pulsa, toca una cuerda al aire y déjala sonar.' : 'Press, play an open string and let it ring.')
+        + '<div class="ds-ctl"><button type="button" class="rt-play" data-mic="1">' + (on ? (es ? '■ Parar' : '■ Stop') : (es ? '▶ Activar el micrófono' : '▶ Turn the microphone on')) + '</button></div>'
+        + '<div class="bj-tn"><b data-tn="note">--</b><span data-tn="hz">&nbsp;</span><div class="bj-gauge"><i class="bj-zone"></i><i class="bj-needle" data-tn="needle"></i></div><span data-tn="msg" role="status">' + (self.bj.err || (es ? 'Micrófono apagado.' : 'Microphone off.')) + '</span></div></div>';
+      if (!plain) h += bjCard(es ? 'Afinar con la cuerda de al lado' : 'Tune with the next string', es ? 'Con el Mi ya afinado: pisa el traste 5 de la 4ª cuerda y tendrás el La. Iguala a él la 3ª cuerda al aire. Repite: traste 5 de la 3ª = Re, traste 5 de la 2ª = Sol.' : 'With the E in tune: press fret 5 on the 4th string and you get A. Match the open 3rd string to it. Repeat: fret 5 on the 3rd = D, fret 5 on the 2nd = G.')
+        + bjNeck(BJ_OPEN, [{ s: 0, f: 5, label: BJ_NM[L][9], hot: 1 }, { s: 1, f: 0, label: BJ_NM[L][9] }, { s: 1, f: 5, label: BJ_NM[L][2], hot: 1 }, { s: 2, f: 0, label: BJ_NM[L][2] }, { s: 2, f: 5, label: BJ_NM[L][7], hot: 1 }, { s: 3, f: 0, label: BJ_NM[L][7] }], 0, 7, es ? 'Mástil del bajo con el traste 5 y las cuerdas al aire que suenan igual' : 'Bass neck with fret 5 and the open strings that match');
+      return h;
+    },
+    on: (b, root) => {
+      if (b.hasAttribute('data-five')) { self.bj.five = +b.getAttribute('data-five') === 1; self.paint(); return; }
+      if (!b.hasAttribute('data-mic')) return;
+      if (self.bj.mic) { stop(); self.paint(); return; }
+      const ac = pAudio();
+      const fail = () => { self.bj.err = es ? 'No puedo usar el micrófono. Revisa el permiso del navegador.' : 'I can’t use the microphone. Check the browser permission.'; self.paint(); };
+      if (!ac || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fail(); return; }
+      try { pUnlock(); } catch (e) {}
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then((stream) => {
+        if (!document.body.contains(root)) { stream.getTracks().forEach((k) => k.stop()); return; }
+        self.bj.err = '';
+        const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 8192; src.connect(an);
+        const buf = new Float32Array(an.fftSize), T = { stream, src, hist: [] };
+        self.bj.mic = T; self.paint();
+        const q = (k) => document.querySelector('#bj-root [data-tn="' + k + '"]');
+        T.iv = setInterval(() => {
+          if (!q('note')) { stop(); return; }
+          an.getFloatTimeDomainData(buf);
+          const f = bjPitch(buf, ac.sampleRate);
+          if (!f) { T.hist = []; q('msg').textContent = es ? 'Toca una cuerda…' : 'Play a string…'; return; }
+          T.hist.push(f); if (T.hist.length > 3) T.hist.shift();
+          const fm = T.hist.slice().sort((a, c) => a - c)[T.hist.length >> 1];
+          const midi = 69 + 12 * Math.log2(fm / 440);
+          const near = strings().reduce((a, m) => Math.abs(m - midi) < Math.abs(a - midi) ? m : a);
+          const cents = Math.round((midi - near) * 100), ok = Math.abs(cents) <= 5;
+          q('note').textContent = BJ_NM[L][near % 12]; q('hz').textContent = fm.toFixed(1) + ' Hz';
+          q('needle').style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
+          q('needle').classList.toggle('ok', ok);
+          q('msg').textContent = ok ? (es ? '¡Afinada!' : 'In tune!') : cents < 0 ? (es ? 'Baja: tensa la cuerda.' : 'Flat: tighten the string.') : (es ? 'Alta: afloja la cuerda.' : 'Sharp: loosen the string.');
+        }, 90);
+      }).catch(fail);
+    }
+  };
+}
+C['BjAfinacion'] = bjScreen((es, self) => bjTuner(es, self, false));
+C['BjAfinador'] = bjScreen((es, self) => bjTuner(es, self, true));
+
+// ---------- 1.4 Postura y manos ----------
+function bjFretPic(x, ok, label, aria) {
+  return '<div class="bj-fp' + (ok ? ' ok' : '') + '"><svg viewBox="0 0 120 70" role="img" aria-label="' + aria + '"><rect x="6" y="8" width="108" height="46" rx="3" fill="#26190f"/><rect x="18" y="6" width="5" height="50" fill="#C9C1B6"/><rect x="96" y="6" width="5" height="50" fill="#C9C1B6"/><line x1="6" y1="31" x2="114" y2="31" stroke="#E8E2D6" stroke-width="3"/>'
+    + '<circle cx="' + x + '" cy="31" r="12" fill="' + (ok ? '#16A34A' : '#E31B23') + '"/><text x="' + x + '" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">' + (ok ? '✓' : '✕') + '</text></svg><span>' + label + '</span></div>';
+}
+C['BjPostura'] = bjScreen((es, self) => ({
+  title: es ? 'Postura y manos' : 'Posture and hands',
+  intro: es ? 'Antes de tocar una sola nota, ¡colócate bien! El bajo es más grande y pesa más que una guitarra: una buena postura es lo que te permite tocar mucho rato sin que te duela nada.' : 'Before you play a single note, get yourself set up! The bass is bigger and heavier than a guitar: good posture is what lets you play for a long time without anything hurting.',
+  html: () => truVideo(es ? 'Vídeo: la postura' : 'Video: posture', es ? 'Aquí irá el vídeo sobre la postura' : 'The posture video will go here')
+    + bjH(es ? 'Postura corporal' : 'Body posture')
+    + bjCard(es ? 'De pie, con correa' : 'Standing, with a strap', es ? 'Usa una correa ancha, de 7 cm o más: el hombro te lo va a agradecer. Ajústala para que el bajo quede a la altura de la cintura o un poco más arriba, parecido a como queda cuando tocas sentado.' : 'Use a wide strap, 7 cm or more: your shoulder will thank you. Set it so the bass sits at waist height or a bit higher, similar to where it is when you play sitting down.', es ? 'Reparte el peso en las dos piernas y no levantes el hombro de la correa.' : 'Share your weight on both legs and don’t raise the strap shoulder.')
+    + bjCard(es ? 'Sentado' : 'Sitting', es ? 'Siéntate en el borde de una silla sin reposabrazos, con la espalda recta. Apoya la curva del cuerpo en la pierna derecha y sube un poco el mástil, sin dejar que caiga hacia el suelo.' : 'Sit on the edge of a chair without armrests, back straight. Rest the curve of the body on your right leg and tilt the neck slightly up, don’t let it drop to the floor.')
+    + bjH(es ? 'La mano izquierda' : 'The left hand')
+    + bjCard(es ? 'Un dedo por traste' : 'One finger per fret', es ? 'El pulgar va por detrás del mástil, más o menos a la altura del dedo corazón. Los dedos, curvados y cerca de las cuerdas. En los primeros trastes los espacios son grandes: no fuerces la apertura, mueve un poco la mano.' : 'Your thumb goes behind the neck, roughly opposite your middle finger. Fingers curved and close to the strings. The first frets are wide: don’t force the stretch, move your hand a little.')
+    + bjH(es ? '¿Cómo se tocan las notas?' : 'How do you play the notes?')
+    + bjP(es ? 'El dedo va siempre en la <b>segunda mitad del traste</b>, cerca del metal del traste siguiente, pero <b>sin llegar a pisarlo</b>. Así la nota suena limpia con muy poca fuerza.' : 'Your finger always goes in the <b>second half of the fret</b>, close to the next metal bar, but <b>never on top of it</b>. That way the note sounds clean with very little pressure.')
+    + '<div class="bj-fps">' + bjFretPic(84, true, es ? 'Bien: segunda mitad, junto al metal' : 'Good: second half, next to the metal', es ? 'Dedo en la segunda mitad del traste, sin pisar el metal' : 'Finger in the second half of the fret, off the metal')
+    + bjFretPic(38, false, es ? 'Al principio del traste: cerdea' : 'Start of the fret: it buzzes', es ? 'Dedo demasiado atrás en el traste' : 'Finger too far back in the fret')
+    + bjFretPic(98, false, es ? 'Encima del metal: suena apagada' : 'On the metal: it sounds muted', es ? 'Dedo pisando el metal del traste' : 'Finger on top of the fret wire') + '</div>'
+    + bjNote(es ? 'El mástil va de izquierda (clavijero) a derecha (cuerpo). Si la nota «cerdea» o suena sorda, mira primero dónde está tu dedo.' : 'The neck runs from left (headstock) to right (body). If a note buzzes or sounds dull, check where your finger is first.')
+    + bjH(es ? 'La mano derecha' : 'The right hand')
+    + truVideo(es ? 'Vídeo: pulsar con los dedos' : 'Video: fingerstyle', es ? 'Aquí irá el vídeo de la mano derecha' : 'The right-hand video will go here')
+    + bjCard(es ? 'Con los dedos' : 'With your fingers', es ? 'Apoya el pulgar en la pastilla y pulsa alternando índice y corazón. El dedo atraviesa la cuerda y se queda descansando en la de al lado, la más grave.' : 'Rest your thumb on the pickup and pluck, alternating index and middle. The finger goes through the string and comes to rest on the lower one next to it.')
+    + bjCard(es ? 'Con púa' : 'With a pick', es ? 'También vale. Da un sonido con más ataque, muy usado en rock y punk. Usa una púa gruesa y alterna abajo y arriba.' : 'Also fine. It gives more attack, very common in rock and punk. Use a thick pick and alternate down and up.')
+}));
+
+// ---------- 1.5 Tu primer ejercicio: Coordinación (La Araña 1-2-3-4 en las 4 cuerdas, ida y vuelta) ----------
+C['BjPrimerEj'] = bjScreen((es, self) => {
+  const L = es ? 'es' : 'en', B = self.bj;
+  B.bpm = B.bpm || 60;
+  const STR = [0, 1, 2, 3, 2, 1], seq = [];
+  STR.forEach((s) => [1, 2, 3, 4].forEach((fg) => seq.push({ s, f: 4 + fg, fg })));
+  const light = (i) => {
+    const root = document.getElementById('bj-root'); if (!root) return;
+    const q = i >= 0 ? seq[i % seq.length] : null;
+    root.querySelectorAll('.bj-dot').forEach((d) => d.classList.toggle('bj-now', !!q && d.getAttribute('data-k') === q.s + '-' + q.f));
+    const c = root.querySelector('[data-cap]');
+    if (c) c.textContent = q ? (es ? 'Cuerda ' : 'String ') + (4 - q.s) + ' · ' + (es ? 'traste ' : 'fret ') + q.f + ' · ' + (es ? 'dedo ' : 'finger ') + q.fg + ' · ' + BJ_NM[L][(BJ_OPEN[q.s] + q.f) % 12] : (es ? 'Pulsa Empezar y verás el recorrido.' : 'Press Start to see the path.');
+  };
+  const stop = () => { if (!B.run) return; clearInterval(B.iv); (B.tm || []).forEach(clearTimeout); (B.os || []).forEach((o) => { try { o.stop(); } catch (e) {} }); B.run = false; B.tm = []; B.os = []; };
+  B.stop = stop;
+  const start = () => {
+    const ac = pAudio(); if (!ac) return;
+    try { pUnlock(); } catch (e) {}
+    B.run = true; B.tm = []; B.os = [];
+    let n = 0, at = ac.currentTime + 0.15;
+    const tick = () => {
+      while (at < ac.currentTime + 0.2) {
+        const i = n, q = seq[i % seq.length], dur = 60 / B.bpm;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'square'; o.frequency.value = i % 4 === 0 ? 1200 : 800;
+        g.gain.setValueAtTime(i % 4 === 0 ? 0.18 : 0.1, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
+        o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + 0.05); B.os.push(o);
+        bjTone(BJ_OPEN[q.s] + q.f, at, Math.min(0.9, dur * 0.95)).forEach((x) => B.os.push(x));
+        B.tm.push(setTimeout(() => light(i), Math.max(0, (at - ac.currentTime) * 1000)));
+        if (B.os.length > 60) B.os = B.os.slice(-30);
+        n++; at += dur;
+      }
+    };
+    tick(); B.iv = setInterval(tick, 40);
+  };
+  return {
+    title: es ? 'Tu primer ejercicio: Coordinación' : 'Your first exercise: Coordination',
+    intro: es ? 'Ya sabes cómo coger el bajo y dónde van las manos. Toca empezar a tocar. Este es el ejercicio clave para que tus dos manos empiecen a entenderse: La Araña, 1-2-3-4. No va de sonar bonito, va de coordinar.' : 'You already know how to hold the bass and where your hands go. Time to start playing. This is the key exercise to get your two hands working together: The Spider, 1-2-3-4. It is not about sounding pretty, it is about coordination.',
+    html: () => {
+      const marks = [];
+      for (let s = 0; s < 4; s++) for (let fg = 1; fg <= 4; fg++) marks.push({ s, f: 4 + fg, label: fg });
+      return truVideo(es ? 'Vídeo: La Araña, paso a paso' : 'Video: The Spider, step by step', es ? 'Aquí irá el vídeo del profesor' : 'The teacher’s video will go here')
+        + '<div class="pt-card">' + bjNeck(BJ_OPEN, marks, 5, 8, es ? 'Mástil del bajo, trastes 5 a 8, con los dedos 1 a 4 en las cuatro cuerdas' : 'Bass neck, frets 5 to 8, fingers 1 to 4 on the four strings')
+        + '<p class="pt-p" data-cap="1">' + (es ? 'Pulsa Empezar y verás el recorrido.' : 'Press Start to see the path.') + '</p>'
+        + '<div class="bj-tempo"><button type="button" data-bpm="-5" aria-label="' + (es ? 'Bajar tempo' : 'Slower') + '">−</button><b data-bpmv="1">' + B.bpm + ' BPM</b><button type="button" data-bpm="5" aria-label="' + (es ? 'Subir tempo' : 'Faster') + '">+</button></div>'
+        + '<div class="ds-ctl"><button type="button" class="rt-play" data-run="1">' + (B.run ? (es ? '■ Parar' : '■ Stop') : (es ? '▶ Empezar' : '▶ Start')) + '</button></div></div>'
+        + bjCard(es ? 'Cómo funciona' : 'How it works', es ? 'Un dedo por traste: índice (1) en el traste 5, corazón (2) en el 6, anular (3) en el 7 y meñique (4) en el 8. Empiezas en la 4ª cuerda (la más grave), subes cuerda a cuerda hasta la 1ª y vuelves a bajar. Con la mano derecha, alterna índice y corazón sin repetir dedo.' : 'One finger per fret: index (1) on fret 5, middle (2) on 6, ring (3) on 7 and pinky (4) on 8. Start on the 4th string (the lowest), climb up to the 1st and come back down. With your right hand, alternate index and middle without repeating a finger.')
+        + bjCard(es ? 'Cómo practicarlo' : 'How to practise it', bjList(es ? ['Empieza a 60 BPM, una nota por clic. Si te cuesta, baja a 50.', 'Dedos cerca de las cuerdas y mano relajada.', 'Si te cansa la mano a estas alturas del mástil, para y descansa.', 'Cuando suene limpio, sube de 5 en 5 BPM.'] : ['Start at 60 BPM, one note per click. If it’s hard, drop to 50.', 'Fingers close to the strings, hand relaxed.', 'If your hand gets tired, stop and rest.', 'When it sounds clean, go up 5 BPM at a time.']))
+        + bjNote(es ? '<b>Calidad antes que velocidad.</b> Mejor limpio a 60 BPM que sucio a 120.' : '<b>Quality before speed.</b> Clean at 60 BPM beats messy at 120.');
+    },
+    on: (b, root) => {
+      if (b.hasAttribute('data-bpm')) { B.bpm = Math.max(40, Math.min(160, B.bpm + (+b.getAttribute('data-bpm')))); root.querySelector('[data-bpmv]').textContent = B.bpm + ' BPM'; return; }
+      if (!b.hasAttribute('data-run')) return;
+      if (B.run) { stop(); b.textContent = es ? '▶ Empezar' : '▶ Start'; light(-1); }
+      else { start(); b.textContent = es ? '■ Parar' : '■ Stop'; }
+    }
+  };
+});
+
+// ---------- 1.6 El metrónomo: la misma pantalla de la guitarra, contada para el bajo ----------
+C['BjMetronomo'] = (DCLogic) => {
+  const Base = C['ComoPracticar'](DCLogic);
+  class Component extends Base {
+    renderVals() {
+      const v = super.renderVals();
+      const swap = (s) => typeof s !== 'string' ? s : s.replace(/la guitarra se toca/g, 'el bajo se toca').replace(/la guitarra debe colgar/g, 'el bajo debe colgar').replace(/con la guitarra/g, 'con el bajo').replace(/the guitar is played/g, 'the bass is played').replace(/the guitar should hang/g, 'the bass should hang').replace(/with the guitar/g, 'with the bass');
+      const t = {};
+      Object.keys(v.t).forEach((k) => { t[k] = swap(v.t[k]); });
+      const es = this.state.lang === 'es';
+      t.cta = es ? 'Siguiente' : 'Next';
+      t.met3 = es ? 'Para un bajista es todavía más importante: junto con la batería, eres tú quien sostiene el pulso de la banda. Empieza con un tempo lento y cómodo.' : 'For a bass player it matters even more: together with the drums, you are the one holding the band’s pulse. Start with a slow, comfortable tempo.';
+      t.noteText = es ? 'El metrónomo te va a acompañar en todo el curso. Lo tienes también en la pestaña Herramientas.' : 'The metronome will be with you through the whole course. You also have it in the Tools tab.';
+      t.backAria = es ? 'Volver al curso de bajo' : 'Back to the bass course';
+      v.t = t;
+      if (v.how) v.how = v.how.map((x) => Object.assign({}, x, { text: swap(x.text) }));
+      return v;
+    }
+  }
+  return Component;
+};
+
+// ---------- 1.7 Sonido y equipo ----------
+C['BjSonido'] = bjScreen((es, self) => {
+  const PRE = [[es ? 'Redondo' : 'Round', [6, 5, 4, 5], es ? 'El comodín: graves con cuerpo y sin estridencias. Pop, soul, reggae.' : 'The all-rounder: full lows, nothing harsh. Pop, soul, reggae.'], [es ? 'Rock' : 'Rock', [5, 7, 6, 6], es ? 'Medios arriba para que el bajo se oiga entre las guitarras.' : 'Mids up so the bass cuts through the guitars.'], ['Slap', [7, 3, 7, 5], es ? 'Graves y agudos arriba, medios abajo: sonido brillante y percusivo.' : 'Lows and highs up, mids down: bright and percussive.']];
+  const k = self.bj.pre || 0;
+  const KN = es ? ['Graves', 'Medios', 'Agudos', 'Volumen'] : ['Bass', 'Mids', 'Treble', 'Volume'];
+  return {
+    title: es ? 'Sonido y equipo' : 'Tone and gear',
+    intro: es ? 'El mismo bajo suena muy distinto según el ampli, los ajustes y las cuerdas. Te doy puntos de partida, no reglas: aquí manda tu oído.' : 'The same bass sounds very different depending on the amp, the settings and the strings. These are starting points, not rules: your ear decides.',
+    html: () => bjH(es ? 'El amplificador de bajo' : 'The bass amp')
+      + bjP(es ? 'Usa un amplificador <b>de bajo</b>. Los de guitarra no están pensados para frecuencias tan graves y puedes romper el altavoz.' : 'Use a <b>bass</b> amp. Guitar amps aren’t built for such low frequencies and you can damage the speaker.')
+      + bjCard(es ? 'Cuánta potencia' : 'How much power', bjList(es ? ['<b>En casa:</b> 15 a 40 W, o auriculares.', '<b>Local de ensayo con batería:</b> 100 W o más.', '<b>Altavoz:</b> cuanto más grande (10″, 12″, 15″), más cómodo trabaja con los graves.'] : ['<b>At home:</b> 15 to 40 W, or headphones.', '<b>Rehearsal room with drums:</b> 100 W or more.', '<b>Speaker:</b> the bigger (10″, 12″, 15″), the more comfortably it handles the lows.']))
+      + bjH(es ? 'Ajustes para empezar' : 'Starting settings')
+      + bjChips(PRE.map((x) => x[0]), k, 'data-pre')
+      + '<div class="pt-card">' + KN.map((n, i) => '<div class="bj-knob"><span>' + n + '</span><div><i style="width:' + (PRE[k][1][i] * 10) + '%"></i></div><b>' + PRE[k][1][i] + '</b></div>').join('') + bjP(PRE[k][2]) + '</div>'
+      + bjH(es ? 'Calibres de cuerda' : 'String gauges')
+      + bjP(es ? 'El calibre es el grosor de las cuerdas, en milésimas de pulgada. Se nombra de la más fina a la más gruesa.' : 'The gauge is the thickness of the strings, in thousandths of an inch. It’s named from the thinnest to the thickest.')
+      + bjCard('40 – 100', es ? 'Ligeras. Más cómodas para empezar y para slap.' : 'Light. Easier to start with, and good for slap.')
+      + bjCard('45 – 105', es ? 'Medias, las más usadas. Buen equilibrio entre comodidad y cuerpo.' : 'Medium, the most common. A good balance of comfort and body.')
+      + bjCard('50 – 110', es ? 'Gruesas. Más tensión y volumen; vienen bien para afinaciones graves.' : 'Heavy. More tension and volume; good for low tunings.')
+      + bjP(es ? 'En un bajo de 5 cuerdas, el Si suele ser del 125 al 135.' : 'On a 5-string, the B is usually 125 to 135.')
+      + bjCard(es ? 'Redondas o planas' : 'Roundwound or flatwound', es ? 'Las <b>entorchadas redondas</b> suenan brillantes: son las habituales en rock y pop. Las <b>planas</b> suenan oscuras y suaves, como en el soul y el jazz de los 60.' : '<b>Roundwound</b> strings sound bright: the usual choice for rock and pop. <b>Flatwound</b> sound dark and smooth, like 60s soul and jazz.')
+      + bjNote(es ? 'Un cable en buen estado y una correa ancha completan el equipo. Los pedales pueden esperar.' : 'A good cable and a wide strap complete the kit. Pedals can wait.'),
+    on: (b) => { if (b.hasAttribute('data-pre')) { self.bj.pre = +b.getAttribute('data-pre'); self.paint(); } }
+  };
+});
+
+// ---------- 2.1 La partitura (clave de Fa) ----------
+C['BjPartitura'] = bjScreen((es, self) => {
+  const NM = es ? ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'] : ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  const STEP = [0, 2, 4, 5, 7, 9, 11];
+  const info = (d) => { const o = Math.floor(d / 7), i = d - o * 7; return { i, m: 60 + 12 * o + STEP[i] - 12 }; }; // written midi - 12 = sounding
+  return {
+    title: es ? 'La Partitura' : 'Sheet music',
+    intro: es ? 'La partitura es la forma clásica de escribir música. No necesitas dominarla para empezar, pero leer un poco en clave de Fa te ayuda a entender los nombres de las notas y de dónde salen los sostenidos y los bemoles.' : 'Sheet music is the traditional way to write music down. You don’t need to master it to start, but reading a bit of bass clef helps you understand note names and where sharps and flats come from.',
+    html: () => {
+      const nat = [];
+      for (let k = 0; k <= 12; k++) { const d = -12 + k, q = info(d); nat.push({ d, acc: '', m: q.m, name: NM[q.i], x: 66 + k * 26 }); }
+      const acc = []; let extra = '';
+      [[-11, -10], [-10, -9], [-9, -8], [-7, -6], [-6, -5]].forEach((pr, i) => {
+        const x0 = 72 + i * 66, a = info(pr[0]), b = info(pr[1]);
+        acc.push({ d: pr[0], acc: '♯', m: a.m + 1, name: NM[a.i] + '♯', x: x0 });
+        acc.push({ d: pr[1], acc: '♭', m: a.m + 1, name: NM[b.i] + '♭', x: x0 + 32 });
+        extra += '<text x="' + (x0 + 16) + '" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#B3121A">=</text>';
+        if (i) extra += '<line class="pt-line" x1="' + (x0 - 20) + '" y1="30" x2="' + (x0 - 20) + '" y2="70" stroke="#8A8A8A" stroke-width="1"/>';
+      });
+      const chip = (lab, list) => '<div class="pt-chip"><span>' + lab + '</span><b>' + list + '</b></div>';
+      const sign = (sym, ti, tx) => '<div class="pt-sign"><span class="pt-sym">' + sym + '</span><span><b>' + ti + '</b><br>' + tx + '</span></div>';
+      return bjH(es ? 'El pentagrama y la clave de Fa' : 'The staff and the bass clef')
+        + bjP(es ? 'Son cinco líneas y cuatro espacios: cuanto más arriba, más aguda suena la nota. La <b>clave de Fa</b> fija los nombres: sus dos puntos abrazan la cuarta línea empezando por abajo, que es Fa.' : 'It has five lines and four spaces: the higher, the higher it sounds. The <b>bass clef</b> sets the names: its two dots hug the fourth line from the bottom, which is F.')
+        + '<div class="pt-card">' + bjStaff(nat, 400, es ? 'Pentagrama en clave de Fa con las notas de Mi a Do' : 'Bass clef staff with the notes from E to C', '') + '<div class="pt-chips">' + chip(es ? 'En las líneas' : 'On the lines', es ? 'Sol · Si · Re · Fa · La' : 'G · B · D · F · A') + chip(es ? 'En los espacios' : 'In the spaces', es ? 'La · Do · Mi · Sol' : 'A · C · E · G') + '</div></div>'
+        + bjP(es ? 'Toca una nota para oírla. El Mi grave y el Do agudo necesitan una línea extra, la línea adicional.' : 'Tap a note to hear it. The low E and the high C need an extra line, called a ledger line.')
+        + bjH(es ? 'Tus cuerdas al aire' : 'Your open strings')
+        + '<div class="pt-card">' + bjStaff([[-12, 0], [-9, 1], [-6, 2], [-3, 3]].map((x, i) => { const q = info(x[0]); return { d: x[0], acc: '', m: q.m, name: NM[q.i], x: 110 + i * 70 }; }), 400, es ? 'Las cuatro cuerdas al aire del bajo en clave de Fa: Mi, La, Re, Sol' : 'The four open bass strings in bass clef: E, A, D, G', '') + '</div>'
+        + bjH(es ? 'Sostenidos y bemoles' : 'Sharps and flats')
+        + bjP(es ? 'Entre muchas notas hay una nota intermedia, a medio tono. Para escribirla se pone una alteración justo delante:' : 'Between many notes there is an in-between note, a semitone away. To write it, an accidental goes right before the note:')
+        + '<div class="pt-signs">' + sign('♯', es ? 'Sostenido' : 'Sharp', es ? 'Sube la nota medio tono, un traste más.' : 'Raises the note a semitone, one fret up.') + sign('♭', es ? 'Bemol' : 'Flat', es ? 'Baja la nota medio tono, un traste menos.' : 'Lowers the note a semitone, one fret down.') + '</div>'
+        + '<div class="pt-card">' + bjStaff(acc, 400, es ? 'Parejas de notas que suenan igual escritas con sostenido y con bemol' : 'Pairs of notes that sound the same written with a sharp and a flat', extra) + '</div>'
+        + bjNote(es ? 'Do♯ y Re♭ suenan igual: es la misma nota con dos nombres. Entre Mi y Fa, y entre Si y Do, no hay nota en medio, porque ya están a medio tono.' : 'C♯ and D♭ sound the same: one note with two names. Between E and F, and between B and C, there’s no note in between.')
+        + '<p class="pt-foot">' + (es ? 'Ojo: el bajo suena una octava más grave de lo que se escribe. Los sonidos de esta página ya están a la altura real del bajo.' : 'Heads-up: the bass sounds one octave lower than written. The sounds on this page are already at the real pitch of the bass.') + '</p>';
+    }
+  };
+});
+
+// ---------- 2.2 La tablatura ----------
+function bjTab(cols, aria) { // cols: array of { s (0 = E), f } or arrays of them
+  const W = 40 + cols.length * 46 + 10, y = (s) => 16 + (3 - s) * 20;
+  let h = '<svg class="bj-tab" viewBox="0 0 ' + W + ' 92" role="img" aria-label="' + aria + '">';
+  ['E', 'A', 'D', 'G'].forEach((n, s) => { h += '<line x1="26" y1="' + y(s) + '" x2="' + (W - 6) + '" y2="' + y(s) + '" stroke="#8A8A8A" stroke-width="1"/><text x="14" y="' + (y(s) + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="Inter,sans-serif">' + n + '</text>'; });
+  cols.forEach((c, i) => [].concat(c).forEach((n) => { const x = 56 + i * 46; h += '<g class="pt-n" data-m="' + (BJ_OPEN[n.s] + n.f) + '" style="cursor:pointer"><circle cx="' + x + '" cy="' + y(n.s) + '" r="10" fill="#E31B23"/><text x="' + x + '" y="' + (y(n.s) + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="Inter,sans-serif">' + n.f + '</text></g>'; }));
+  return h + '</svg>';
+}
+C['BjTablatura'] = bjScreen((es, self) => {
+  const L = es ? 'es' : 'en', nm = (s, f) => BJ_NM[L][(BJ_OPEN[s] + f) % 12];
+  const card = (t, cap, tab, marks, x) => bjH(t) + '<div class="pt-card"><span class="gc-name">' + cap + '</span>' + tab + (marks ? '<span class="gc-name">' + (es ? 'En el mástil' : 'On the neck') + '</span>' + bjNeck(BJ_OPEN, marks, 0, 7, cap) : '') + bjP(x) + '</div>';
+  return {
+    title: es ? 'La Tablatura' : 'Tablature',
+    intro: es ? 'La tablatura (tab) es la forma más rápida de aprender líneas de bajo: te dice dónde poner los dedos sin tener que leer partitura.' : 'Tablature (tab) is the quickest way to learn bass lines: it tells you where to put your fingers without reading sheet music.',
+    html: () => card(es ? 'Cuatro líneas, cuatro cuerdas' : 'Four lines, four strings', es ? 'Las cuerdas al aire' : 'The open strings', bjTab([{ s: 0, f: 0 }, { s: 1, f: 0 }, { s: 2, f: 0 }, { s: 3, f: 0 }], es ? 'Tablatura de bajo con las cuatro cuerdas al aire' : 'Bass tab with the four open strings'), null, es ? 'La línea de arriba es la 1ª cuerda (Sol, la más aguda) y la de abajo, la 4ª (Mi, la más grave). Las letras de la izquierda son sus nombres: G, D, A, E.' : 'The top line is the 1st string (G, the highest) and the bottom one is the 4th (E, the lowest). The letters on the left are their names: G, D, A, E.')
+      + card(es ? 'El número es el traste' : 'The number is the fret', es ? '4ª cuerda: ' + nm(0, 0) + ', ' + nm(0, 3) + ', ' + nm(0, 5) : '4th string: ' + nm(0, 0) + ', ' + nm(0, 3) + ', ' + nm(0, 5), bjTab([{ s: 0, f: 0 }, { s: 0, f: 3 }, { s: 0, f: 5 }], es ? 'Tab de la 4ª cuerda con los números 0, 3 y 5' : '4th string tab with 0, 3 and 5'), [{ s: 0, f: 0, label: 1, hot: 1 }, { s: 0, f: 3, label: 2, hot: 1 }, { s: 0, f: 5, label: 3, hot: 1 }], es ? 'El 0 es la cuerda al aire y el 3 es el traste 3. En una misma línea lees de izquierda a derecha, nota a nota. En el mástil, 1, 2 y 3 marcan el orden.' : '0 is the open string and 3 is fret 3. On one line you read left to right, note by note. On the neck, 1, 2 and 3 show the order.')
+      + card(es ? 'En columna suenan juntas' : 'Stacked notes sound together', es ? 'Dos octavas: ' + nm(0, 3) + ' y ' + nm(1, 3) : 'Two octaves: ' + nm(0, 3) + ' and ' + nm(1, 3), bjTab([[{ s: 0, f: 3 }, { s: 2, f: 5 }], [{ s: 1, f: 3 }, { s: 3, f: 5 }]], es ? 'Tab con dos octavas escritas en columna' : 'Tab with two stacked octaves'), [{ s: 0, f: 3, label: 1, hot: 1 }, { s: 2, f: 5, label: 1, hot: 1 }, { s: 1, f: 3, label: 2 }, { s: 3, f: 5, label: 2 }], es ? 'Los números apilados se tocan a la vez. En el bajo se usa menos que en la guitarra; aquí tienes la octava, una figura que verás muchísimo (normalmente nota a nota).' : 'Stacked numbers are played at once. It’s less common on bass than on guitar; here is the octave shape, which you’ll see all the time (usually one note at a time).')
+      + bjH(es ? 'Lo que la tab no dice' : 'What tab doesn’t tell you')
+      + bjCard(es ? 'El ritmo' : 'Rhythm', es ? 'La tab te dice dónde, pero casi nunca cuánto dura cada nota. Escucha la canción o mira el pentagrama que suele acompañarla.' : 'Tab tells you where, but rarely how long each note lasts. Listen to the song or look at the staff that often goes with it.')
+      + bjCard(es ? 'Signos habituales' : 'Common signs', bjList(es ? ['<b>h</b>: hammer-on.', '<b>p</b>: pull-off.', '<b>/</b> y <b>\\</b>: slide hacia arriba o hacia abajo.', '<b>x</b>: nota apagada, solo el golpe.'] : ['<b>h</b>: hammer-on.', '<b>p</b>: pull-off.', '<b>/</b> and <b>\\</b>: slide up or down.', '<b>x</b>: muted note, just the thump.']))
+  };
+});
+
+// ---------- 2.3 Cifrado americano ----------
+C['BjCifrado'] = bjScreen((es, self) => {
+  const L = es ? 'es' : 'en';
+  const LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], NM = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+  const EX = [['C', 1, 3], ['D', 2, 0], ['E', 0, 0], ['F', 0, 1], ['G', 0, 3], ['Am', 1, 0], ['B7', 1, 2]];
+  const k = self.bj.ch || 0, e = EX[k];
+  return {
+    title: es ? 'Cifrado Americano' : 'Chord symbols',
+    intro: es ? 'En la mayoría de canciones verás los acordes escritos con letras. Es el cifrado americano, y para un bajista es oro: la letra te dice qué nota tocar.' : 'In most songs you’ll see chords written as letters. It’s the American chord notation, and for a bass player it’s gold: the letter tells you which note to play.',
+    html: () => bjH(es ? 'Siete letras, siete notas' : 'Seven letters, seven notes')
+      + '<div class="pt-card"><div class="bj-letters">' + LET.map((l, i) => '<span><b>' + l + '</b><small>' + (es ? NM[i] : l) + '</small></span>').join('') + '</div>' + bjP(es ? 'Se empieza por La = A, y sigue el orden: A, B, C, D, E, F, G.' : 'It starts on A and goes in order: A, B, C, D, E, F, G.') + '</div>'
+      + bjH(es ? 'Lo que acompaña a la letra' : 'What goes with the letter')
+      + bjCard(es ? 'Signos básicos' : 'Basic signs', bjList(es ? ['<b>C</b>: Do mayor.', '<b>Cm</b>: Do menor.', '<b>C7</b>: Do con séptima.', '<b>C♯</b> / <b>D♭</b>: sostenido y bemol.', '<b>C/E</b>: acorde de Do con Mi en el bajo. ¡Ahí tocas el Mi!'] : ['<b>C</b>: C major.', '<b>Cm</b>: C minor.', '<b>C7</b>: C seventh.', '<b>C♯</b> / <b>D♭</b>: sharp and flat.', '<b>C/E</b>: C chord with E in the bass. You play the E!']))
+      + bjH(es ? 'Tu primera regla: toca la tónica' : 'Your first rule: play the root')
+      + bjP(es ? 'La tónica es la nota que da nombre al acorde. Si ves <b>G</b>, tocas Sol; si ves <b>Am</b>, tocas La. Con eso ya puedes acompañar muchísimas canciones. Elige un acorde:' : 'The root is the note that names the chord. See <b>G</b>, play G; see <b>Am</b>, play A. With that you can already back a huge number of songs. Pick a chord:')
+      + bjChips(EX.map((x) => x[0]), k, 'data-ch')
+      + '<div class="pt-card">' + bjNeck(BJ_OPEN, [{ s: e[1], f: e[2], label: BJ_NM[L][(BJ_OPEN[e[1]] + e[2]) % 12], hot: 1 }], 0, 5, e[0]) + bjP((es ? 'Cuerda ' : 'String ') + (4 - e[1]) + ', ' + (e[2] ? (es ? 'traste ' : 'fret ') + e[2] : (es ? 'al aire' : 'open')) + '. ' + (es ? 'Toca el punto para oírla.' : 'Tap the dot to hear it.')) + '</div>',
+    on: (b) => { if (b.hasAttribute('data-ch')) { self.bj.ch = +b.getAttribute('data-ch'); self.paint(); bjTone(BJ_OPEN[EX[self.bj.ch][1]] + EX[self.bj.ch][2], 0, 1.4); } }
+  };
+});
+
+// ---------- 2.4 Las notas en el bajo ----------
+C['BjMastil'] = bjScreen((es, self) => {
+  const L = es ? 'es' : 'en', B = self.bj;
+  const NAT = [0, 2, 4, 5, 7, 9, 11];
+  B.mode = B.mode || 0; B.str = B.str || 0; B.note = B.note == null ? 4 : B.note;
+  return {
+    title: es ? 'Las notas en el bajo' : 'Notes on the bass',
+    intro: es ? '¡Advertencia! Este mapa no es para aprendértelo de golpe. Úsalo de consulta cuando no encuentres una nota. La idea es que acabes viéndolo.' : 'Warning! This map is not meant to be learned all at once. Use it to look up a note you can’t find. The idea is that you end up seeing it.',
+    html: () => {
+      const opens = (B.five ? [23] : []).concat(BJ_OPEN), n = opens.length;
+      const marks = [];
+      for (let s = 0; s < n; s++) for (let f = 0; f <= 12; f++) {
+        const pc = (opens[s] + f) % 12;
+        const show = B.mode === 0 ? s === n - 4 + B.str && (B.sharps || NAT.indexOf(pc) >= 0) : pc === B.note;
+        if (show) marks.push({ s, f, label: BJ_NM[L][pc], hot: [3, 5, 7, 9, 12].indexOf(f) >= 0 && s < n - 2 });
+      }
+      const names = es ? ['4ª · Mi', '3ª · La', '2ª · Re', '1ª · Sol'] : ['4th · E', '3rd · A', '2nd · D', '1st · G'];
+      return bjChips(es ? ['4 cuerdas', '5 cuerdas'] : ['4 strings', '5 strings'], B.five ? 1 : 0, 'data-five')
+        + bjChips(es ? ['Por cuerda', 'Por nota'] : ['By string', 'By note'], B.mode, 'data-mode')
+        + (B.mode === 0 ? bjChips(names, B.str, 'data-str') + bjChips([es ? 'Con sostenidos' : 'With sharps'], B.sharps ? 0 : -1, 'data-sh')
+          : bjChips(NAT.map((p) => BJ_NM[L][p]), NAT.indexOf(B.note), 'data-nt'))
+        + '<div class="pt-card"><div class="bj-scroll">' + bjNeck(opens, marks, 0, 12, es ? 'Mástil del bajo hasta el traste 12' : 'Bass neck up to fret 12') + '</div>' + bjP(es ? 'Desliza el mástil si no cabe entero y toca una nota para oírla. En rojo, las de los puntos en las dos cuerdas graves: las que conviene aprender primero.' : 'Swipe the neck if it doesn’t fit and tap a note to hear it. In red, the dotted frets on the two low strings: learn those first.') + '</div>'
+        + bjCard(es ? 'Los puntos del mástil' : 'The neck dots', es ? 'Están en los trastes 3, 5, 7, 9 y 12 (el 12 lleva doble punto). Te ayudan a situarte sin contar. En el traste 12 las notas vuelven a empezar, una octava más agudas.' : 'They sit on frets 3, 5, 7, 9 and 12 (the 12th has a double dot). They help you find your way without counting. At fret 12 the notes start again, an octave higher.');
+    },
+    on: (b) => {
+      const g = (a) => b.hasAttribute(a) ? +b.getAttribute(a) : null;
+      if (g('data-five') != null) B.five = g('data-five') === 1;
+      else if (g('data-mode') != null) B.mode = g('data-mode');
+      else if (g('data-str') != null) B.str = g('data-str');
+      else if (g('data-sh') != null) B.sharps = !B.sharps;
+      else if (g('data-nt') != null) B.note = NAT[g('data-nt')];
+      else return;
+      self.paint();
+    }
+  };
+});
+
+const BJ_SCREENS = ['BjQueEs', 'BjTuBajo', 'BjAfinacion', 'BjPostura', 'BjPrimerEj', 'BjMetronomo', 'BjSonido', 'BjAfinador', 'BjPartitura', 'BjTablatura', 'BjCifrado', 'BjMastil'];
+BJ_SCREENS.forEach((id) => {
+  TPL[id] = id === 'BjMetronomo' ? TPL.ComoPracticar : TPL.Escalas.replace('id="ea-root"', 'id="bj-root" data-bj="' + id + '"');
+  const make = C[id];
+  C[id] = (D) => { const K = make(D); K.prototype.bjId = id; return K; };
+});
+TPL['Bajo'] = TPL.Avanzada.replace('id="sl-root"', 'id="sl-root" data-bj="Bajo"');
+C['Bajo'] = (DCLogic) => {
+  const Base = C['Avanzada'](DCLogic);
+  class Component extends Base {
+    renderVals() {
+      const lang = this.state.lang;
+      setTimeout(() => { const r = document.getElementById('sl-root'); if (r && r.getAttribute('data-bj') && (!r.firstChild || r._slLang !== lang)) rutaSetlist(r, lang, 'bass'); }, 0);
+      const es = lang === 'es';
+      const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
+      return { t: es ? { langAria: 'Idioma', eyebrow: 'Aprende a tu ritmo', homeLink: '← Inicio' } : { langAria: 'Language', eyebrow: 'Learn at your pace', homeLink: '← Home' }, langs };
+    }
+  }
+  return Component;
+};
+
 const NAV_IC = {
   Inicio: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
   Main: '<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',
@@ -27075,31 +27640,33 @@ const NAV_IC = {
   Cancionero: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
   Plan: '<path d="M9 4h6v3H9z"/><path d="M9 5.5H7a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2"/><path d="M9 14.5l2 2 4-4.5"/>',
   Herramientas: '<path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8z"/>',
+  Bajo: '<path d="M4 20L15 9M13.500 7.500l4-4 3 3-4 4z"/><ellipse cx="7" cy="17" rx="4.500" ry="3.200" transform="rotate(-45 7 17)"/>',
   Avanzada: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'
 };
 const navIcon = (k, s) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_IC[k] + '</svg>';
-const openMods = { ruta: new Set(), n2: new Set(), curso: new Set(), musica: new Set() };
+const openMods = { ruta: new Set(), n2: new Set(), bajo: new Set(), curso: new Set(), musica: new Set() };
 let sideKey = '';
 function esc(x) { return String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 const base = (h) => String(h).split('?')[0];
 let menu = 'ruta';
-try { const v = sessionStorage.getItem('guitar.menu'); if (v === 'ruta' || v === 'n2' || v === 'musica') menu = v; } catch (e) {}
-let courseMenu = menu === 'n2' ? 'n2' : 'ruta'; // the course the student has open (Level 1 or Level 2): the second tab follows it
-function setMenu(m) { menu = m; if (m === 'ruta' || m === 'n2') courseMenu = m; try { sessionStorage.setItem('guitar.menu', m); } catch (e) {} }
+try { const v = sessionStorage.getItem('guitar.menu'); if (v === 'ruta' || v === 'n2' || v === 'bajo' || v === 'musica') menu = v; } catch (e) {}
+let courseMenu = menu === 'n2' || menu === 'bajo' ? menu : 'ruta'; // the course the student has open (Level 1 or Level 2): the second tab follows it
+function setMenu(m) { menu = m; if (m === 'ruta' || m === 'n2' || m === 'bajo') courseMenu = m; try { sessionStorage.setItem('guitar.menu', m); } catch (e) {} }
 function inMenu(m, name) { return SEQS[m].some((h) => base(h) === name); }
 function pickMenu(name) {
   if (name === 'Main') { setMenu('ruta'); return; }
   if (name === 'Cancionero') { setMenu('musica'); return; }
   if (name === 'Avanzada') { setMenu('n2'); return; }
+  if (name === 'Bajo') { setMenu('bajo'); return; }
   if (name === 'Inicio') return;
-  if (!inMenu(menu, name)) { const o = ['ruta', 'n2', 'musica'].filter((m) => m !== menu && inMenu(m, name))[0]; if (o) setMenu(o); }
+  if (!inMenu(menu, name)) { const o = ['ruta', 'n2', 'bajo', 'musica'].filter((m) => m !== menu && inMenu(m, name))[0]; if (o) setMenu(o); }
 }
-function menuNav(lang) { const n = NAV[lang] || NAV.es; return menu === 'curso' ? n.course : (menu === 'musica' ? n.music : (menu === 'n2' ? n.n2 : n)); }
+function menuNav(lang) { const n = NAV[lang] || NAV.es; return menu === 'curso' ? n.course : (menu === 'musica' ? n.music : (menu === 'n2' ? n.n2 : (menu === 'bajo' ? n.bass : n))); }
 // Armonía avanzada (module 5): labels used when a screen is not found in the menu
 const AV_SUBS = ['ArmoniaMov', 'Reducida', 'Caged'];
 const AV_LAB = { es: ['Otros tipos de acordes', 'Guitarra reducida', 'Sistema CAGED'], en: ['Other chord types', 'Reduced guitar', 'CAGED system'] };
 function menuLabel(lang, name) { const nav = menuNav(lang); for (const m of nav.mods) for (const st of m.steps) if (base(st.href) === name) return st.label; const k = AV_SUBS.indexOf(name); return k >= 0 && menu === 'ruta' ? (AV_LAB[lang] || AV_LAB.es)[k] : ''; }
-function menuIndexRoute() { return menu === 'curso' ? 'Curso' : (menu === 'musica' ? 'Cancionero' : (menu === 'n2' ? 'Avanzada' : 'Main')); }
+function menuIndexRoute() { return menu === 'curso' ? 'Curso' : (menu === 'musica' ? 'Cancionero' : (menu === 'n2' ? 'Avanzada' : (menu === 'bajo' ? 'Bajo' : 'Main'))); }
 function nextOf(name) {
   const seq = SEQS[menu].map(base);
   const i = seq.indexOf(name);
@@ -27141,24 +27708,25 @@ function renderSide(name, lang) {
   const prev = seqIdx > 0 ? seq[seqIdx - 1] : null;
   const next = seqIdx >= 0 && seqIdx < seq.length - 1 ? seq[seqIdx + 1] : (seqIdx < 0 ? seq[0] : null);
   const en = lang === 'en';
-  const L = en ? { home: 'Home', musica: 'Repertoire', ruta: 'Level 1', curso: 'Course', prev: 'Previous', next: 'Next', key: 'Tip: use the ← → keys', aria: 'Navigation', idx: menu === 'curso' ? 'Course: all sessions' : (menu === 'musica' ? 'Repertoire: all songs' : (menu === 'n2' ? 'Level 2: all modules' : 'Level 1: all modules')) } : { home: 'Inicio', musica: 'Repertorio', ruta: 'Nivel 1', curso: 'Curso', prev: 'Anterior', next: 'Siguiente', key: 'Consejo: usa las teclas ← →', aria: 'Navegación', idx: menu === 'curso' ? 'Curso: todas las sesiones' : (menu === 'musica' ? 'Repertorio: todas las canciones' : (menu === 'n2' ? 'Nivel 2: todos los módulos' : 'Nivel 1: todos los módulos')) };
+  const L = en ? { home: 'Home', musica: 'Repertoire', ruta: 'Level 1', curso: 'Course', prev: 'Previous', next: 'Next', key: 'Tip: use the ← → keys', aria: 'Navigation', idx: menu === 'curso' ? 'Course: all sessions' : (menu === 'musica' ? 'Repertoire: all songs' : (menu === 'n2' ? 'Level 2: all modules' : (menu === 'bajo' ? 'Bass: all modules' : 'Level 1: all modules'))) } : { home: 'Inicio', musica: 'Repertorio', ruta: 'Nivel 1', curso: 'Curso', prev: 'Anterior', next: 'Siguiente', key: 'Consejo: usa las teclas ← →', aria: 'Navegación', idx: menu === 'curso' ? 'Curso: todas las sesiones' : (menu === 'musica' ? 'Repertorio: todas las canciones' : (menu === 'bajo' ? 'Bajo: todos los módulos' : menu === 'n2' ? 'Nivel 2: todos los módulos' : 'Nivel 1: todos los módulos')) };
+  if (menu === 'bajo') L.ruta = en ? 'Bass' : 'Bajo';
   sideEl.setAttribute('aria-label', L.aria);
   let h = '<div class="sd-head"><div class="sd-logo"><img src="' + URIS[0] + '" alt=""><span aria-label="You Rock Academy" role="img">' + LOGO_SVG + '</span></div><a class="home" href="#/Inicio">' + navIcon('Inicio', 16) + esc(L.home) + '</a>'
-    + '<div class="sd-tabs" role="group"><a href="#/Main" class="' + (menu === 'ruta' && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon('Main', 18) + esc(L.ruta) + '</a><a href="#/Cancionero" class="' + (menu === 'musica' && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon('Cancionero', 18) + esc(L.musica) + '</a><a href="#/Herramientas" class="' + ((name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0)) ? 'on' : '') + '">' + navIcon('Herramientas', 18) + (lang === 'en' ? 'Tools' : 'Herramientas') + '</a><a href="#/Avanzada" class="' + (menu === 'n2' && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon('Avanzada', 18) + (lang === 'en' ? 'Level 2' : 'Nivel 2') + '</a></div>'
+    + '<div class="sd-tabs" role="group"><a href="#/' + (menu === 'bajo' ? 'Bajo' : 'Main') + '" class="' + ((menu === 'ruta' || menu === 'bajo') && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon(menu === 'bajo' ? 'Bajo' : 'Main', 18) + esc(L.ruta) + '</a><a href="#/Cancionero" class="' + (menu === 'musica' && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon('Cancionero', 18) + esc(L.musica) + '</a><a href="#/Herramientas" class="' + ((name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0)) ? 'on' : '') + '">' + navIcon('Herramientas', 18) + (lang === 'en' ? 'Tools' : 'Herramientas') + '</a><a href="#/Avanzada" class="' + (menu === 'n2' && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon('Avanzada', 18) + (lang === 'en' ? 'Level 2' : 'Nivel 2') + '</a></div>'
     + '</div><div class="sd-nav">';
   // Ruta menu: screens marked «Hecho» and the module you're in (or the next one to play) for the setlist look
-  const isRuta = menu === 'ruta' || menu === 'n2'; // both levels: numbered steps and the same module line
+  const isRuta = menu === 'ruta' || menu === 'n2' || menu === 'bajo'; // both levels: numbered steps and the same module line
   const dn = isRuta && HECHO_ON ? slDoneGet() : null;
   let nowMod = curMod;
   if (dn && nowMod < 0) nowMod = nav.mods.findIndex((m) => m.steps.some((s) => !dn.has(s.href)));
   let customRows = null;
   if (hubKey) customRows = sdRows(HUBLIST[lang === 'en' ? 'en' : 'es'][hubKey].map((r) => ({ href: r[0], t: r[1], s: r[2] })).sort((a, b) => a.t.localeCompare(b.t, lang, { sensitivity: 'base' })), name);
   else if (menu === 'musica' && nav.mods[0]) { const sty = HUBLIST[lang === 'en' ? 'en' : 'es'].song; customRows = sdRows(nav.mods[0].steps.map((st, i) => ({ href: base(st.href), t: st.label, s: sty[i] || '' })), name); }
-  if (customRows === null && menu === 'ruta') h += kindLegend(en);
+  if (customRows === null && (menu === 'ruta' || menu === 'bajo')) h += kindLegend(en);
   if (customRows !== null) h += customRows; else nav.mods.forEach((m, i) => {
     const mCls = dn ? ((m.steps.every((s) => dn.has(s.href)) ? 'sd-mdone' : '') + (i === nowMod ? ' sd-mnow' : '')).trim() : '';
     h += '<details data-i="' + i + '"' + (mCls ? ' class="' + mCls + '"' : '') + (opens.has(i) ? ' open' : '') + '><summary><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(m.title) + '<small class="sm">' + esc(isRuta ? slSideMeta(m, i, dn || new Set(), en) : (m.steps.length + (menu === 'musica' ? (en ? (m.steps.length === 1 ? ' song' : ' songs') : (m.steps.length === 1 ? ' canción' : ' canciones')) : (en ? (m.steps.length === 1 ? ' screen' : ' screens') : (m.steps.length === 1 ? ' pantalla' : ' pantallas'))))) + '</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>';
-    m.steps.forEach((st, si) => { const on = base(st.href) === name || (st.href === 'ArmoniaAv' && AV_SUBS.indexOf(name) >= 0); const kd = menu === 'ruta' ? KIND[st.href] : ''; h += '<a class="it' + (on ? ' on' : '') + (dn && dn.has(st.href) ? ' dn' : '') + (kd ? ' k-' + kd : '') + '" href="#/' + st.href + '"' + (on ? ' aria-current="page"' : '') + '>' + (isRuta ? '<b class="sn">' + (i + 1) + '.' + (si + (m.z ? 0 : 1)) + '</b> ' : '') + esc(st.label) + (kd ? ' ' + kindMark(st.href, en) : '') + (isRuta && menu === 'ruta' ? yrLock(st.href, en) : '') + '</a>'; });
+    m.steps.forEach((st, si) => { const on = base(st.href) === name || (st.href === 'ArmoniaAv' && AV_SUBS.indexOf(name) >= 0); const kd = menu === 'ruta' || menu === 'bajo' ? KIND[st.href] : ''; h += '<a class="it' + (on ? ' on' : '') + (dn && dn.has(st.href) ? ' dn' : '') + (kd ? ' k-' + kd : '') + '" href="#/' + st.href + '"' + (on ? ' aria-current="page"' : '') + '>' + (isRuta ? '<b class="sn">' + (i + 1) + '.' + (si + (m.z ? 0 : 1)) + '</b> ' : '') + esc(st.label) + (kd ? ' ' + kindMark(st.href, en) : '') + (isRuta && menu === 'ruta' ? yrLock(st.href, en) : '') + '</a>'; });
     h += '</details>';
   });
   h += hubKey ? '</div><div class="sd-foot" style="display:none">' : '</div><div class="sd-foot">'
@@ -27211,7 +27779,7 @@ function followMenu(name, lang) {
   if (cta && toolsMode && TOOLS.indexOf(name) >= 0) { cta.setAttribute('href', '#/Herramientas'); cta.textContent = en ? 'Back to Tools' : 'Volver a Herramientas'; return; }
   if (cta && nx !== undefined) {
     if (nx) { cta.setAttribute('href', '#/' + nx); cta.textContent = (en ? 'Next: ' : 'Siguiente: ') + menuLabel(lang, base(nx)); }
-    else { cta.setAttribute('href', '#/' + menuIndexRoute()); cta.textContent = menu === 'curso' ? (en ? 'Back to the course' : 'Volver al curso') : (menu === 'musica' ? (en ? 'Back to the repertoire' : 'Volver al repertorio') : (menu === 'n2' ? (en ? 'Back to Level 2' : 'Volver al Nivel 2') : (en ? 'Back to the path' : 'Volver a la ruta'))); }
+    else { cta.setAttribute('href', '#/' + menuIndexRoute()); cta.textContent = menu === 'curso' ? (en ? 'Back to the course' : 'Volver al curso') : (menu === 'musica' ? (en ? 'Back to the repertoire' : 'Volver al repertorio') : (menu === 'n2' ? (en ? 'Back to Level 2' : 'Volver al Nivel 2') : (menu === 'bajo' ? (en ? 'Back to the bass course' : 'Volver al curso de bajo') : (en ? 'Back to the path' : 'Volver a la ruta')))); }
   }
 }
 document.addEventListener('keydown', (e) => {
@@ -27411,9 +27979,9 @@ function cleanify(name, lang) {
   // floating bottom navigation
   const en = lang === 'en';
   // Inicio · the course that is open (Level 1 or 2) · Practice plan · Tools · Repertoire
-  const slot = courseMenu === 'n2' ? 'Avanzada' : 'Main';
+  const slot = courseMenu === 'n2' ? 'Avanzada' : courseMenu === 'bajo' ? 'Bajo' : 'Main';
   const cur = (name === 'Inicio' || name === 'Conciertos') ? 'Inicio' : name === 'Plan' ? 'Plan' : (name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0)) ? 'Herramientas' : (menu === 'musica' ? 'Cancionero' : slot);
-  const lab = en ? { Inicio: 'Home', Main: 'Level 1', Plan: 'Practice plan', Cancionero: 'Repertoire', Herramientas: 'Tools', Avanzada: 'Level 2' } : { Inicio: 'Inicio', Main: 'Nivel 1', Plan: 'Plan de práctica', Cancionero: 'Repertorio', Herramientas: 'Herramientas', Avanzada: 'Nivel 2' };
+  const lab = en ? { Inicio: 'Home', Main: 'Level 1', Plan: 'Practice plan', Cancionero: 'Repertoire', Herramientas: 'Tools', Avanzada: 'Level 2', Bajo: 'Bass' } : { Inicio: 'Inicio', Main: 'Nivel 1', Plan: 'Plan de práctica', Cancionero: 'Repertorio', Herramientas: 'Herramientas', Avanzada: 'Nivel 2', Bajo: 'Bajo' };
   paintTabs(cur, lab, en ? 'en' : 'es', ['Inicio', slot, 'Plan', 'Herramientas', 'Cancionero']);
 }
 const fnav = document.getElementById('fnav');
@@ -27771,7 +28339,7 @@ function attachLegends() {
 }
 
 // ---------- resume: remember the last lesson and offer it on the home screen ----------
-const HUBS = ['Inicio', 'Main', 'Curso', 'Cancionero', 'Herramientas', 'Avanzada', 'Conciertos'];
+const HUBS = ['Inicio', 'Main', 'Curso', 'Cancionero', 'Herramientas', 'Avanzada', 'Bajo', 'Conciertos'];
 function saveLast(name, qs) {
   if (HUBS.indexOf(name) >= 0 || !inMenu(menu, name)) return;
   try { localStorage.setItem('guitar.last', JSON.stringify({ n: name, q: qs || '', m: menu })); } catch (e) {}
@@ -27785,7 +28353,7 @@ function attachResume(name, lang) {
   try { last = JSON.parse(localStorage.getItem('guitar.last') || 'null'); } catch (e) {}
   if (!last || !C[last.n] || !SEQS[last.m] || last.m === 'curso') return;
   const nv = NAV[lang] || NAV.es;
-  const nav = last.m === 'curso' ? nv.course : (last.m === 'musica' ? nv.music : (last.m === 'n2' ? nv.n2 : nv));
+  const nav = last.m === 'curso' ? nv.course : (last.m === 'musica' ? nv.music : (last.m === 'n2' ? nv.n2 : (last.m === 'bajo' ? nv.bass : nv)));
   let label = '';
   nav.mods.forEach((m) => m.steps.forEach((st) => { if (!label && base(st.href) === last.n) label = st.label; }));
   if (!label) return;
@@ -28942,7 +29510,7 @@ const norm = (x) => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function modOf(name, lang) {
   const n = NAV[lang] || NAV.es;
-  const lists = [n.mods, n.n2 && n.n2.mods, n.course && n.course.mods, n.music && n.music.mods];
+  const lists = [n.mods, n.n2 && n.n2.mods, n.bass && n.bass.mods, n.course && n.course.mods, n.music && n.music.mods];
   for (const L of lists) { if (!L) continue; for (const m of L) for (const st of m.steps) if (base(st.href) === name) return m.title; }
   return '';
 }
@@ -29040,7 +29608,7 @@ function fixEyebrow(name, lang) {
   // the course program is gone: its labels become the path's module and step
   const old = /^(Curso|Course) 2026-27 · /;
   (document.querySelector('main') || document.body).querySelectorAll('span,p,div').forEach((e) => { if (e.children.length === 0 && old.test((e.textContent || '').trim())) e.textContent = (e.textContent || '').trim().replace(old, ''); });
-  if (menu !== 'ruta' && menu !== 'n2') return;
+  if (menu !== 'ruta' && menu !== 'n2' && menu !== 'bajo') return;
   const nav = menuNav(lang);
   let mi = -1, si = -1;
   nav.mods.forEach((m, i) => { m.steps.forEach((st, j) => { if (base(st.href) === name && mi < 0) { mi = i; si = j; } }); });
@@ -29277,7 +29845,7 @@ function trackNav() {
   navLast = navI;
 }
 const BACK_D = 'M15 6l-6 6 6 6';
-function backAnchor(a) { return !!(a && (a.querySelector('path[d="' + BACK_D + '"]') || ((currentName === 'Main' || currentName === 'Avanzada') && a.getAttribute('href') === '#/Inicio'))); }
+function backAnchor(a) { return !!(a && (a.querySelector('path[d="' + BACK_D + '"]') || ((currentName === 'Main' || currentName === 'Avanzada' || currentName === 'Bajo') && a.getAttribute('href') === '#/Inicio'))); }
 document.addEventListener('click', (e) => {
   const a = e.target && e.target.closest ? e.target.closest('header a') : null;
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !backAnchor(a) || navI <= 0) return;
@@ -29982,8 +30550,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '3 dic 2026 · 10:04';
-  var BUILD_ID = '2026-12-03T10:04';
+  var BUILD = '7 dic 2026 · 18:16';
+  var BUILD_ID = '2026-12-07T18:16';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
