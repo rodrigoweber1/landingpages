@@ -28353,57 +28353,74 @@ C['BjEjPua'] = bjLesson((es) => ({
   top: () => bjNote(es ? 'Debajo de la tablatura: <b>↓</b> púa hacia abajo, <b>↑</b> hacia arriba.' : 'Below the tab: <b>↓</b> downstroke, <b>↑</b> upstroke.')
 }));
 
-// ----- 4.7 La Araña -----
-const BJ_AR_PAT = [[1, 2, 3, 4], [1, 3, 2, 4], [1, 4, 2, 3], [4, 3, 2, 1]];
-C['BjArana'] = bjLesson((es, B, self) => {
-  if (B.ap == null) { B.ap = 0; B.ad = 2; B.af = 1; B.as = 0; B.bpm = 60; }
-  const STR = [[0, 1, 2, 3], [3, 2, 1, 0], [0, 1, 2, 3, 2, 1]], FR = [1, 5, 7], SIX = [4, 2, 1];
-  const seq = () => { const o = []; STR[B.ad].forEach((s) => BJ_AR_PAT[B.ap].forEach((fg) => o.push({ s, f: FR[B.af] + fg - 1, fg }))); return o; };
-  // the path repeats until it fills whole bars
-  const bars = () => {
-    const q = seq(), per = 16 / SIX[B.as], out = [];
-    let n = q.length; while (n % per) n += q.length;
-    for (let i = 0; i < n; i += per) out.push({ ch: '', ev: Array.from({ length: per }, (_, k) => { const x = q[(i + k) % q.length]; return { d: SIX[B.as], n: bjPos(x.s, x.f) }; }) });
-    return out;
-  };
-  const IDLE = es ? 'Pulsa Empezar: cuenta de cuatro y entras.' : 'Press Start: a four count and you’re in.';
-  const mark = (bi, i) => {
-    const root = document.getElementById('bj-root'); if (!root || !root.querySelector('[data-ar]')) { bjStop(B); return; }
-    const n = bars()[bi].ev[i].n;
-    root.querySelectorAll('.bj-dot').forEach((d) => d.classList.toggle('bj-now', d.getAttribute('data-k') === n.s + '-' + n.f));
-    root.querySelector('[data-cap]').textContent = (es ? 'Cuerda ' : 'String ') + (4 - n.s) + ' · ' + (es ? 'traste ' : 'fret ') + n.f + ' · ' + (es ? 'dedo ' : 'finger ') + (n.f - FR[B.af] + 1);
-  };
-  return {
-    title: es ? 'La Araña' : 'The Spider',
-    video: es ? 'La Araña' : 'The Spider',
-    intro: es ? 'El ejercicio del módulo 1, ahora con todas sus variantes: cambia el orden de los dedos, el recorrido, la zona del mástil y la subdivisión.' : 'The exercise from module 1, now with all its variations: change the finger order, the path, the neck area and the subdivision.',
-    top: () => {
-      const marks = [];
-      for (let s = 0; s < 4; s++) for (let fg = 1; fg <= 4; fg++) marks.push({ s, f: FR[B.af] + fg - 1, label: fg });
-      return bjH(es ? 'Orden de los dedos' : 'Finger order') + bjChips(BJ_AR_PAT.map((p) => p.join('-')), B.ap, 'data-ap')
-        + bjH(es ? 'Recorrido' : 'Path') + bjChips(es ? ['4ª→1ª', '1ª→4ª', 'Ida y vuelta'] : ['4th→1st', '1st→4th', 'There & back'], B.ad, 'data-ad')
-        + bjH(es ? 'Empieza en el traste' : 'Start at fret') + bjChips(FR.map(String), B.af, 'data-af')
-        + bjH(es ? 'Subdivisión' : 'Subdivision') + bjChips(es ? ['Negras', 'Corcheas', 'Semicorcheas'] : ['Quarters', 'Eighths', 'Sixteenths'], B.as, 'data-as')
-        + '<div class="pt-card" data-ar="1">' + bjNeck(BJ_OPEN, marks, FR[B.af], FR[B.af] + 3, es ? 'La araña en el mástil' : 'The spider on the neck')
-        + '<p class="pt-p" data-cap="1">' + IDLE + '</p>' + bjTempo(es, B)
-        + '<div class="ds-ctl"><button type="button" class="rt-play" data-spider="1">' + (B.run ? (es ? '■ Parar' : '■ Stop') : (es ? '▶ Empezar' : '▶ Start')) + '</button></div></div>'
-        + bjNote(es ? 'Un dedo por traste, sin levantar los que ya has puesto hasta cambiar de cuerda. En la mano derecha, alterna i-m (o abajo-arriba con púa).' : 'One finger per fret, keeping placed fingers down until you change strings. In the picking hand, alternate i-m (or down-up with a pick).');
-    },
-    on: (b, root) => {
-      if (b.hasAttribute('data-bpm')) { B.bpm = Math.max(40, Math.min(180, B.bpm + (+b.getAttribute('data-bpm')))); root.querySelectorAll('[data-bpmv]').forEach((e) => { e.textContent = B.bpm + ' BPM'; }); return false; }
-      if (b.hasAttribute('data-spider')) {
-        if (B.run) { bjStop(B); return true; }
-        bjRoll(B, bars(), mark, (c) => { const e = document.querySelector('#bj-root [data-cap]'); if (e) e.textContent = (es ? 'Prepárate… ' : 'Get ready… ') + c; });
-        b.textContent = es ? '■ Parar' : '■ Stop';
-        return false;
-      }
-      const k = ['ap', 'ad', 'af', 'as'].find((x) => b.hasAttribute('data-' + x));
-      if (!k) return false;
-      B[k] = +b.getAttribute('data-' + k); bjStop(B);
-      return true;
+// ----- 4.7 La Araña: la misma pantalla del curso de guitarra, con cuatro cuerdas -----
+C['BjArana'] = (DCLogic) => {
+  const Base = C['Aranha'](DCLogic);
+  class Component extends Base {
+    plan() {
+      // the guitar plan over six strings, keeping only the four of the bass
+      const dir = this.state.dir, full = super.plan();
+      const strs = [[0, 1, 2, 3], [3, 2, 1, 0], [0, 1, 2, 3, 2, 1]][dir];
+      const L = full.L, steps = [];
+      const poss = []; full.steps.forEach((q) => { if (poss[poss.length - 1] !== q.p) poss.push(q.p); });
+      const pat = full.steps.slice(0, L).map((q) => q.finger);
+      poss.forEach((p) => strs.forEach((s) => pat.forEach((fg) => steps.push({ p, s, finger: fg, fret: p + fg - 1, down: steps.length % 2 === 0 }))));
+      return { steps, L, lo: full.lo, hi: full.hi };
     }
-  };
-});
+    step() {
+      if (!this.state.run) return;
+      const n = this.state.n + 1;
+      this.setState({ n });
+      const plan = this.plan(), q = plan.steps[n % plan.steps.length], sub = this.state.sub;
+      if (this.state.click && n % sub === 0) {
+        const first = Math.floor(n / sub) % 4 === 0;
+        this.beep(first ? 1000 : 640, 0.05, first ? 0.5 : 0.28, 'square');
+      }
+      if (this.state.tone) { const ac = pAudio(); if (ac) { try { pUnlock(); } catch (e) {} bjTone(BJ_OPEN[q.s] + q.fret, ac.currentTime + 0.01, Math.min(0.5, 60 / this.state.bpm / sub)); } }
+      this._t = setTimeout(() => this.step(), 60000 / this.state.bpm / sub);
+    }
+    renderVals() {
+      const o = super.renderVals(), es = this.state.lang === 'es';
+      o.t = Object.assign({}, o.t, es ? {
+        backAria: 'Volver al curso de bajo',
+        vidX: 'La araña es un ejercicio de calentamiento: un dedo por traste (1, 2, 3 y 4) en cada cuerda, mientras la mano derecha alterna índice y corazón. No va de sonar bonito, sino de coordinar las dos manos. Mira el vídeo antes de empezar y luego sigue los patrones con el metrónomo, despacio y sin levantar los dedos de más.',
+        intro: 'Ejercicio cromático con un dedo por traste (1-2-3-4) y la mano derecha alternando. Elige la variación, cómo recorres las cuerdas y si subes o bajas por el mástil, y dale con el metrónomo.',
+        gridAria: 'Notas de la cuerda actual con el traste, el dedo de la mano izquierda y el de la derecha',
+        soundNote: 'Los sonidos los genera el navegador: un clic más agudo en el primer tiempo y, si lo activas, un tono con la altura de cada nota. Ojo, el tono es aproximado y no sustituye a tu bajo afinado.',
+        c1X: 'Un dedo por traste: el índice (1) en el traste inicial, el corazón (2) en el siguiente, luego el anular (3) y el meñique (4). En la mano derecha alterna índice (i) y corazón (m) sin repetir dedo; si tocas con púa, alterna abajo y arriba. Al acabar el recorrido por las cuerdas, la posición se mueve un traste arriba o abajo si lo has elegido.',
+        linkA: 'Ver también: técnica de dedos',
+        cta: 'Siguiente: líneas clásicas'
+      } : {
+        backAria: 'Back to the bass course',
+        vidX: 'The spider is a warm-up exercise: one finger per fret (1, 2, 3 and 4) on each string while your right hand alternates index and middle. It’s not about sounding pretty, it’s about getting both hands to work together. Watch the video before you start, then follow the patterns with the metronome, slowly and without lifting your fingers more than needed.',
+        intro: 'Chromatic exercise with one finger per fret (1-2-3-4) and an alternating right hand. Pick the variation, how you cross the strings and whether you go up or down the neck, and go for it with the metronome.',
+        gridAria: 'Notes of the current string with fret, fretting finger and plucking finger',
+        soundNote: 'The sounds come from the browser: a higher click on the first beat and, if you turn it on, a tone at the pitch of each note. Heads-up: the tone is approximate and doesn’t replace your tuned bass.',
+        c1X: 'One finger per fret: index (1) on the starting fret, middle (2) on the next, then ring (3) and pinky (4). In the right hand alternate index (i) and middle (m) without repeating a finger; with a pick, alternate down and up. After the route across the strings, the position moves one fret up or down if you chose that.',
+        linkA: 'See also: fingerstyle technique',
+        cta: 'Next: classic lines'
+      });
+      o.prac = (es ? ['Empieza con «1 2 3 4», posición fija, a 50 BPM y 1 nota por clic.', 'Mantén los dedos cerca de las cuerdas y sin tensión; la derecha siempre alterna i-m.', 'Cuando suene limpio, sube el tempo de 5 en 5 BPM o pasa a 2 notas por clic.', 'Cambia de variación (4 3 2 1, 1 3 2 4…) al mismo tempo para que la mano izquierda se vaya acostumbrando.', 'Después recorre el mástil: sube y baja traste a traste sin perder el pulso.', 'Acaba siempre con unos minutos lentos, aunque hayas llegado a un tempo alto.']
+        : ['Start with “1 2 3 4”, fixed position, at 50 BPM and 1 note per click.', 'Keep your fingers close to the strings and relaxed; the right hand always alternates i-m.', 'Once it sounds clean, raise the tempo 5 BPM at a time or go to 2 notes per click.', 'Change variation (4 3 2 1, 1 3 2 4…) at the same tempo so your fretting hand gets used to it.', 'Then travel along the neck: climb and descend fret by fret without losing the pulse.', 'Always finish with a few slow minutes, even if you reached a high tempo.']).map((text) => ({ text }));
+      const dn = es ? ['Subir (4ª → 1ª)', 'Bajar (1ª → 4ª)', 'Subir y bajar'] : ['Up (4th → 1st)', 'Down (1st → 4th)', 'Up and down'];
+      o.dirs = o.dirs.map((c, i) => Object.assign({}, c, { label: dn[i] }));
+      // four string lines instead of six
+      o.marks = o.marks.map((m) => Object.assign({}, m, { top: m.top - 56 }));
+      o.cells = o.cells.map((c) => Object.assign({}, c, { arrow: c.arrow === '↓' ? 'i' : 'm' }));
+      o.caption = o.caption.replace(/(\d)/, (d) => String(+d - 2));
+      return o;
+    }
+  }
+  return Component;
+};
+const bjAranaTpl = () => {
+  let t = TPL.Aranha;
+  const a = t.indexOf('<span style="position: absolute; left: 24px; top: 27.5px'), b = t.indexOf('<sc-for list="{{nums}}"');
+  const lines = [[27.5, 1.3], [55.3, 1.6], [83.1, 1.9], [110.9, 2.2]].map((l) => '<span style="position: absolute; left: 24px; top: ' + l[0] + 'px; width: 316px; height: ' + l[1] + 'px; background: #8A8A8A"></span>').join('');
+  t = t.slice(0, a) + lines + t.slice(b);
+  return t.replace('width: 342px; height: 196px', 'width: 342px; height: 140px').replace('width: {{v.w}}px; height: 140px', 'width: {{v.w}}px; height: 84px').replace('top: 176px; width: 26px', 'top: 120px; width: 26px')
+    .replace('href="Main.dc.html"', 'href="Bajo.dc.html"').replace('href="ManoDerecha.dc.html"', 'href="BjDedos.dc.html"').replace('href="ManoDer.dc.html"', 'href="BjLineas.dc.html"');
+};
 
 // ----- 4.8 Líneas clásicas -----
 const BJ_TL = [['C#', 'C♯m', 1, 4], ['A', 'A', 0, 5], ['E', 'E', 1, 7], ['G#', 'G♯m', 0, 4]];
@@ -28746,7 +28763,7 @@ C['BjCuaderno'] = bjLesson((es) => {
 
 const BJ_SCREENS = ['BjPosicion', 'BjTecnicas', 'BjMoviendo', 'BjRiffs', 'BjStandBy', 'BjCelebration', 'BjCountry', 'BjEscalas', 'BjQueNotas', 'BjWalking', 'BjCreacion', 'BjCuaderno', 'BjOctavas', 'BjShuffle', 'BjRitmo', 'BjSubdivision', 'BjDedos', 'BjEjDedos', 'BjPua', 'BjEjPua', 'BjArana', 'BjLineas', 'BjQuinta', 'BjTriadas', 'BjTeoria', 'BjNotas', 'BjQueEs', 'BjTuBajo', 'BjAfinacion', 'BjPostura', 'BjPrimerEj', 'BjMetronomo', 'BjSonido', 'BjAfinador', 'BjPartitura', 'BjTablatura', 'BjCifrado', 'BjMastil'];
 BJ_SCREENS.forEach((id) => {
-  TPL[id] = id === 'BjMetronomo' ? TPL.ComoPracticar : id === 'BjRitmo' ? TPL.QueRitmo : id === 'BjSubdivision' ? TPL.Subdivision : TPL.Escalas.replace('id="ea-root"', 'id="bj-root" data-bj="' + id + '"');
+  TPL[id] = id === 'BjArana' ? bjAranaTpl() : id === 'BjMetronomo' ? TPL.ComoPracticar : id === 'BjRitmo' ? TPL.QueRitmo : id === 'BjSubdivision' ? TPL.Subdivision : TPL.Escalas.replace('id="ea-root"', 'id="bj-root" data-bj="' + id + '"');
   const make = C[id];
   C[id] = (D) => { const K = make(D); K.prototype.bjId = id; return K; };
 });
@@ -31682,8 +31699,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '7 dic 2026 · 19:27';
-  var BUILD_ID = '2026-12-07T19:27';
+  var BUILD = '7 dic 2026 · 19:31';
+  var BUILD_ID = '2026-12-07T19:31';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
