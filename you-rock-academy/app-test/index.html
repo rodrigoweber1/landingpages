@@ -27913,7 +27913,7 @@ function bjScore(es, bar, aria) {
     const was = ACC[o.d] || 0; ACC[o.d] = e.n.a;
     if (e.n.a !== was) h += '<g transform="translate(' + (o.x - 12) + ' ' + o.y + ')" stroke="currentColor" stroke-width="1.3" fill="none">' + (e.n.a > 0 ? '<path d="M-2 -8V8M2.5 -9V7M-5 -2L5.5 -5M-5 5L5.5 2" />' : !e.n.a ? '<path d="M-3 -10V4L3 2M3 -4V10M-3 -2L3 -4"/>' : '<path d="M-2 -12V5C6 0 5 -6 -2 -2"/>') + '</g>';
     h += '<ellipse cx="' + o.x + '" cy="' + o.y + '" rx="5.6" ry="4" transform="rotate(-18 ' + o.x + ' ' + o.y + ')" fill="' + (e.d >= 8 ? 'none' : 'currentColor') + '" stroke="currentColor" stroke-width="1.8"/>';
-    if (e.d === 6) h += '<circle cx="' + (o.x + 10) + '" cy="' + (o.y - 2) + '" r="1.9" fill="currentColor"/>';
+    if (e.d === 6 || e.d === 3) h += '<circle cx="' + (o.x + 10) + '" cy="' + (o.y - 2) + '" r="1.9" fill="currentColor"/>';
     if (e.d < 16) h += '<line x1="' + sx + '" y1="' + o.y + '" x2="' + sx + '" y2="' + tip + '" stroke="currentColor" stroke-width="1.4"/>';
     if (e.d < 4 && !o.beamed) for (let k = 0; k < (e.d === 1 ? 2 : 1); k++) h += '<path d="M' + sx + ' ' + (tip + (up ? k * 6 : -k * 6)) + 'q9 ' + (up ? 6 : -6) + ' 5 ' + (up ? 17 : -17) + '" fill="none" stroke="currentColor" stroke-width="1.6"/>';
     h += '<circle cx="' + o.x + '" cy="' + (TY + (3 - e.n.s) * 13) + '" r="7" class="bj-tb"/><text x="' + o.x + '" y="' + (TY + (3 - e.n.s) * 13 + 3.5) + '" text-anchor="middle" font-size="10" font-weight="700" class="bj-tn2">' + e.n.f + '</text>' + (e.fg ? '<text x="' + o.x + '" y="' + (TY + 3 * 13 + 22) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + e.fg + '</text>' : '') + '</g>';
@@ -28680,24 +28680,86 @@ function bjScale(name, f, k) {
 }
 const bjRun = (es, notes) => { const ac = pAudio(); if (!ac) return; try { pUnlock(); } catch (e) {} notes.forEach((x, i) => bjTone(x.m, ac.currentTime + 0.05 + i * 0.38, 0.36)); };
 
+// the theory part of 7.1 follows the guitar lesson: C on the 4th string, fret 8 (same shapes, bass strings)
+function bjScaleTheory(es) {
+  const T = es ? {
+    defT: 'Tono y semitono', defX: 'La distancia más pequeña entre dos notas es el semitono: en el bajo, un traste. Dos semitonos forman un tono: dos trastes.', tShort: 'T', tone: 'Tono', toneX: 'dos trastes · por ejemplo, de Do a Re', semi: 'Semitono', semiX: 'un traste · por ejemplo, de Mi a Fa',
+    defN: 'Entre Mi y Fa, y entre Si y Do, solo hay un semitono. Entre las demás notas naturales hay un tono entero.',
+    majH: 'La escala mayor', majT: 'Do mayor', majX: 'Receta: T – T – ½ – T – T – T – ½. Los dos semitonos (en rojo) caen entre la 3.ª y la 4.ª nota y entre la 7.ª y la 8.ª. Suena alegre y luminosa. Toca una nota para oírla.',
+    minH: 'La escala menor', minT: 'Do menor', minX: 'Receta: T – ½ – T – T – ½ – T – T. Ahora los semitonos caen entre la 2.ª y la 3.ª nota y entre la 5.ª y la 6.ª. Suena más oscura y más seria.',
+    cmpT: 'Mayor y menor: qué cambia', cmpX: 'Con la misma tónica, la menor baja medio tono la 3.ª, la 6.ª y la 7.ª (en rojo). Esa es toda la diferencia: tres notas, y el carácter cambia por completo.',
+    penH: 'La pentatónica menor', penT: 'Pentatónica de Do menor',
+    penX1: 'Penta significa cinco. La pentatónica menor es la escala menor simplificada: se quitan el grado 2 y el ♭6 (tachados abajo) y quedan solo cinco notas.',
+    penX3: 'Al quitarlas desaparecen los dos semitonos: quedan cinco notas sin tropiezos. En el bajo sale muy cómoda y es la base de un montón de líneas y rellenos de rock, blues y funk.',
+    cap: 'En el bajo: una octava, de Do a Do, empezando en el Do de la 4.ª cuerda (traste 8).', listen: '▶ Escuchar', aria: 'en clave de Fa', neck: 'en el mástil del bajo'
+  } : {
+    defT: 'Whole step and half step', defX: 'The smallest distance between two notes is the half step: one fret on the bass. Two half steps make a whole step: two frets.', tShort: 'W', tone: 'Whole step', toneX: 'two frets · for example, from C to D', semi: 'Half step', semiX: 'one fret · for example, from E to F',
+    defN: 'Between E and F, and between B and C, there is only a half step. Between the other natural notes there is a whole step.',
+    majH: 'The major scale', majT: 'C major', majX: 'Recipe: W – W – H – W – W – W – H. The two half steps (in red) fall between the 3rd and 4th notes and between the 7th and 8th. It sounds happy and bright. Tap a note to hear it.',
+    minH: 'The minor scale', minT: 'C minor', minX: 'Recipe: W – H – W – W – H – W – W. Now the half steps fall between the 2nd and 3rd notes and between the 5th and 6th. It sounds darker and more serious.',
+    cmpT: 'Major and minor: what changes', cmpX: 'With the same root, the minor lowers the 3rd, 6th and 7th by a half step (in red). That is the whole difference: three notes, and the character changes completely.',
+    penH: 'The minor pentatonic', penT: 'C minor pentatonic',
+    penX1: 'Penta means five. The minor pentatonic is the minor scale simplified: you drop the 2nd degree and the ♭6 (crossed out below) and keep just five notes.',
+    penX3: 'Without them both half steps disappear: five notes with no stumbling blocks. It sits very comfortably on the bass and it’s the base of loads of rock, blues and funk lines and fills.',
+    cap: 'On the bass: one octave, from C to C, starting on the C of the 4th string (fret 8).', listen: '▶ Listen', aria: 'in bass clef', neck: 'on the bass neck'
+  };
+  const NM = es ? ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do'] : ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
+  const MAJ = [0, 2, 4, 5, 7, 9, 11, 12], MIN = [0, 2, 3, 5, 7, 8, 10, 12];
+  const DN = ['1', '2', '♭3', '4', '5', '♭6', '♭7', '8'];
+  const major = MAJ.map((s, i) => ({ d: i - 7, acc: '', m: 36 + s, name: NM[i], deg: String(i + 1) }));
+  const minor = MIN.map((s, i) => { const fl = s !== MAJ[i]; return { d: i - 7, acc: fl ? '♭' : '', m: 36 + s, name: NM[i] + (fl ? '♭' : ''), deg: DN[i], low: fl }; });
+  const pent = [0, 2, 3, 4, 6, 7].map((i) => minor[i]);
+  const POS = { maj: [[0, 8], [0, 10], [0, 12], [1, 8], [1, 10], [1, 12], [2, 9], [2, 10]], min: [[0, 8], [0, 10], [0, 11], [1, 8], [1, 10], [1, 11], [2, 8], [2, 10]], pent: [[0, 8], [0, 11], [1, 8], [1, 10], [2, 8], [2, 10]] };
+  const sets = { maj: major, min: minor, pent };
+  const staff = (notes, aria) => {
+    let x = '';
+    for (let i = 0; i < notes.length - 1; i++) {
+      const d = notes[i + 1].m - notes[i].m, x1 = 70 + i * 42, cx = x1 + 21;
+      const cl = d === 1 ? 'sc-iv-h' : d === 3 ? 'sc-iv-m' : 'sc-iv-t', lab = d === 1 ? '½' : d === 3 ? '1½' : T.tShort;
+      x += '<path class="sc-br ' + cl + '" d="M' + x1 + ' 136V142H' + (x1 + 42) + 'V136" fill="none" stroke-width="1.6" stroke-linejoin="round"/>';
+      x += '<rect class="sc-iv ' + cl + '" x="' + (cx - 16) + '" y="149" width="32" height="21" rx="10.5"/><text class="sc-ivt ' + cl + '" x="' + cx + '" y="164" text-anchor="middle">' + lab + '</text>';
+    }
+    return bjStaff(notes.map((o, i) => Object.assign({}, o, { x: 70 + i * 42 })), 400, aria, '').replace('0 0 400 128', '0 0 400 176').replace(/<\/svg>$/, x + '</svg>');
+  };
+  const card = (id, title) => {
+    const n = sets[id];
+    return '<div class="pt-card"><div class="rt-top"><b>' + title + '</b><button type="button" class="rt-play" data-sc="' + id + '">' + T.listen + '</button></div>' + staff(n, title + ' ' + T.aria)
+      + '<p class="pt-foot">' + T.cap + '</p>' + bjNeck(BJ_OPEN, n.map((o, i) => ({ s: POS[id][i][0], f: POS[id][i][1], label: o.name, hot: i === 0 || i === n.length - 1 ? 1 : 0 })), 7, 12, title + ' ' + T.neck) + '</div>';
+  };
+  const chips = (arr, lead) => '<div class="ea-row"><span class="ea-lead">' + lead + '</span><div class="ea-chips">' + arr.map((o) => '<span class="ea-chip' + (o.low ? ' ea-low' : '') + (o.out ? ' ea-out' : '') + '"><i>' + o.deg + '</i><b>' + o.name + '</b></span>').join('') + '</div></div>';
+  return {
+    notes: (id) => sets[id],
+    html: () => '<div class="pt-card ea-def"><b class="ea-h">' + T.defT + '</b>' + bjP(T.defX)
+      + '<div class="ea-defs"><div><span class="ea-pill">' + T.tShort + '</span><span><b>' + T.tone + '</b> · ' + T.toneX + '</span></div><div><span class="ea-pill ea-h2">½</span><span><b>' + T.semi + '</b> · ' + T.semiX + '</span></div></div>' + bjP(T.defN) + '</div>'
+      + bjH(T.majH) + card('maj', T.majT) + bjNote(T.majX)
+      + bjH(T.minH) + card('min', T.minT) + bjNote(T.minX)
+      + '<div class="pt-card ea-def"><b class="ea-h">' + T.cmpT + '</b>' + chips(major.slice(0, 7), T.majT) + chips(minor.slice(0, 7), T.minT) + bjP(T.cmpX) + '</div>'
+      + bjH(T.penH) + '<div class="pt-card ea-def">' + bjP(T.penX1) + chips(minor.slice(0, 7).map((o, i) => Object.assign({}, o, { out: i === 1 || i === 5, low: false })), T.minT) + '</div>'
+      + card('pent', T.penT) + bjNote(T.penX3)
+  };
+}
+
 C['BjEscalas'] = bjLesson((es, B) => {
   if (B.sk == null) { B.sk = 0; B.sr = 3; }
   const ROOTS = [['E', 0], ['F', 1], ['G', 3], ['A', 5], ['B', 7], ['C', 8], ['D', 10]];
   const notes = () => bjScale(ROOTS[B.sr][0], ROOTS[B.sr][1] || 12, B.sk);
+  const TH = bjScaleTheory(es);
   return {
     title: es ? '¿Qué son las escalas?' : 'What are scales?',
     video: es ? 'las escalas' : 'scales',
-    intro: es ? 'Una escala es un grupo de notas ordenadas de grave a aguda con unas distancias fijas. Es el mapa del que salen los acordes y las líneas de bajo.' : 'A scale is a group of notes ordered from low to high with fixed distances. It’s the map that chords and bass lines come from.',
+    intro: es ? 'Una escala es un grupo de notas ordenadas de grave a aguda. Lo que le da su sonido no son las notas sueltas, sino la distancia entre ellas: tonos y semitonos. Es el mapa del que salen los acordes y las líneas de bajo.' : 'A scale is a group of notes ordered from low to high. What gives it its sound is not the single notes but the distance between them: whole and half steps. It’s the map that chords and bass lines come from.',
     top: () => {
       const n = notes();
-      return bjChips(BJ_SCALES.map((s) => s[es ? 'es' : 'en']), B.sk, 'data-sk')
+      return TH.html()
+        + bjH(es ? 'Muévela a otra tónica' : 'Move it to another root')
+        + bjP(es ? 'La forma se mantiene: cambia la nota de salida en la 4ª cuerda y tienes la escala en otro tono.' : 'The shape stays: change the starting note on the 4th string and you have the scale in another key.')
+        + bjChips(BJ_SCALES.map((s) => s[es ? 'es' : 'en']), B.sk, 'data-sk')
         + bjChips(ROOTS.map((r) => bjSn(es, bjSp(r[0]))), B.sr, 'data-sr')
-        + bjCard(BJ_SCALES[B.sk][es ? 'es' : 'en'], BJ_SCALES[B.sk][es ? 'xes' : 'xen'])
         + '<div class="pt-card"><div class="bj-scroll">' + bjNeck(BJ_OPEN, n.map((x, i) => ({ s: x.s, f: x.f, label: bjSn(es, x), hot: i % (n.length - 1) === 0 ? 1 : 0 })), 0, 15, es ? 'La escala en el mástil' : 'The scale on the neck') + '</div>' + bjP(n.map((x) => bjSn(es, x)).join(' – ')) + '<div class="ds-ctl"><button type="button" class="rt-play" data-run="1">' + (es ? '▶ Escuchar la escala' : '▶ Hear the scale') + '</button></div></div>'
-        + bjH(es ? 'Grados' : 'Degrees')
-        + bjP(es ? 'A cada nota se le da un número desde la tónica: 1ª, 2ª, 3ª… Los grados <b>1, 3 y 5</b> forman la tríada que ya conoces. Por eso la escala y los acordes son la misma familia.' : 'Each note gets a number from the root: 1st, 2nd, 3rd… Degrees <b>1, 3 and 5</b> make the triad you already know. That’s why scales and chords are one family.');
+        + bjCard(es ? 'Grados' : 'Degrees', es ? 'A cada nota se le da un número desde la tónica: 1ª, 2ª, 3ª… Los grados <b>1, 3 y 5</b> forman la tríada que ya conoces. Por eso la escala y los acordes son la misma familia.' : 'Each note gets a number from the root: 1st, 2nd, 3rd… Degrees <b>1, 3 and 5</b> make the triad you already know. That’s why scales and chords are one family.');
     },
     on: (b) => {
+      if (b.hasAttribute('data-sc')) { bjRun(es, TH.notes(b.getAttribute('data-sc'))); return false; }
       if (b.hasAttribute('data-run')) { bjRun(es, notes()); return false; }
       if (b.hasAttribute('data-sk')) B.sk = +b.getAttribute('data-sk');
       else if (b.hasAttribute('data-sr')) B.sr = +b.getAttribute('data-sr');
@@ -28707,30 +28769,37 @@ C['BjEscalas'] = bjLesson((es, B) => {
   };
 });
 
+// ----- 7.2 ¿Qué notas puedo usar? -----
+const bjA7 = (d) => d === '2' ? Object.assign(bjSp('B'), { s: 0, f: 7, m: 35 }) : d === '4' ? Object.assign(bjSp('D'), { s: 1, f: 5, m: 38 }) : bjDeg('A', 0, 5, d);
+const bjA7bar = (degs) => bjEven('A7', 4, degs.map(bjA7));
 C['BjQueNotas'] = bjLesson((es, B) => {
   if (B.ql == null) B.ql = 0;
-  const g = (d) => bjDeg('A', 0, 5, d);
-  const sets = () => [
-    [g('1'), g('3'), g('5')],
-    [g('1'), g('3'), g('5'), g('6'), g('b7'), g('8')],
-    [g('1'), Object.assign(bjSp('B'), { s: 0, f: 7, m: 35 }), g('3'), Object.assign(bjSp('D'), { s: 1, f: 5, m: 38 }), g('5'), g('6'), g('b7'), g('8')]
-  ];
+  const SETS = [['1', '3', '5'], ['1', '3', '5', '6', 'b7', '8'], ['1', '2', '3', '4', '5', '6', 'b7', '8']];
+  const lab = (d) => d === 'b7' ? '♭7' : d;
+  const sets = () => SETS[B.ql].map(bjA7);
+  // the eight notes of A7, painted by how stable they are
+  const ladder = () => '<div class="ea-chips">' + SETS[2].map((d) => '<span class="ea-chip' + (['1', '3', '5'].indexOf(d) >= 0 ? ' ea-low' : '') + (SETS[B.ql].indexOf(d) < 0 ? ' ea-out' : '') + '"><i>' + lab(d) + '</i><b style="text-decoration:none">' + bjSn(es, bjA7(d)) + '</b></span>').join('') + '</div>';
+  const SONG = [{ t: es ? 'Un compás tras otro sobre La7' : 'Bar after bar over A7', by: '', ex: 1, bpm: 75, tip: ['La misma base, con más o menos notas. En el pulso 1 siempre está la tónica.', 'Same backing, more or fewer notes. The root is always on beat 1.'],
+    vars: [{ name: ['La base', 'The base'], bars: [bjA7bar(['1', '3', '5', '3']), bjA7bar(['1', '5', '3', '5'])] }, { name: ['Con color', 'Colour'], bars: [bjA7bar(['1', '3', '5', '6']), bjA7bar(['1', '8', 'b7', '5'])] }, { name: ['De paso', 'Passing'], bars: [bjA7bar(['1', '2', '3', '4']), bjA7bar(['5', '6', 'b7', '5'])] }] }];
   return {
     title: es ? '¿Qué notas puedo usar?' : 'Which notes can I use?',
     video: es ? 'qué notas usar' : 'which notes to use',
     intro: es ? 'La mayoría de líneas de bajo giran alrededor de la tríada del acorde: tónica, 3ª y 5ª. Dan estabilidad a la música. Pero se puede ir más allá.' : 'Most bass lines revolve around the chord’s triad: root, 3rd and 5th. They make the music stable. But you can go further.',
+    songs: SONG,
+    opts: { head: es ? 'Escúchalo en una línea' : 'Hear it in a line', free: true },
     top: () => {
-      const n = sets()[B.ql];
-      const marks = n.map((x) => ({ s: x.s, f: x.f, label: bjSn(es, x), hot: x.pc === bjSp('A').pc ? 1 : 0 }));
-      return bjH(es ? 'Sobre un acorde de La (A7)' : 'Over an A chord (A7)')
+      const n = sets();
+      const marks = n.map((x, i) => ({ s: x.s, f: x.f, label: lab(SETS[B.ql][i]), m: x.m, hot: ['1', '3', '5', '8'].indexOf(SETS[B.ql][i]) >= 0 ? 1 : 0 }));
+      return bjCard(es ? '¿Por qué la tríada?' : 'Why the triad?', es ? 'El acorde <b>es</b> la tríada: cuando la guitarra o el piano tocan un La, están sonando La, Do♯ y Mi. Si tú tocas esas mismas notas, refuerzas el acorde, todo se sostiene y el que escucha sabe dónde está.' : 'The chord <b>is</b> the triad: when the guitar or piano play an A, you hear A, C♯ and E. If you play those same notes, you back the chord up, everything holds together and the listener knows where they are.')
+        + bjH(es ? 'Sobre un acorde de La (A7)' : 'Over an A chord (A7)')
         + bjChips(es ? ['La base', 'Con color', 'De paso'] : ['The base', 'Colour', 'Passing'], B.ql, 'data-ql')
-        + '<div class="pt-card"><div class="bj-scroll">' + bjNeck(BJ_OPEN, marks, 3, 9, es ? 'Notas sobre La en el mástil' : 'Notes over A on the neck') + '</div>'
+        + '<div class="pt-card">' + ladder() + bjNeck(BJ_OPEN, marks, 3, 9, es ? 'Grados de La7 en el mástil' : 'Degrees of A7 on the neck')
         + bjP([es ? '<b>Tónica, 3ª y 5ª.</b> No fallan nunca. Pon aquí los pulsos importantes.' : '<b>Root, 3rd and 5th.</b> They never fail. Put the important beats here.', es ? '<b>+ 6ª, 7ª y octava.</b> Más color sin salirte del acorde: es lo que usaste en el shuffle.' : '<b>+ 6th, 7th and octave.</b> More colour while staying with the chord: what you used in the shuffle.', es ? '<b>+ 2ª y 4ª.</b> Sirven para unir una nota importante con otra. Pasa por ellas, no te quedes.' : '<b>+ 2nd and 4th.</b> They link one important note to another. Pass through them, don’t stay.'][B.ql])
-        + '<div class="ds-ctl"><button type="button" class="rt-play" data-run="1">' + (es ? '▶ Escuchar' : '▶ Hear it') + '</button></div></div>'
+        + '<div class="ds-ctl"><button type="button" class="rt-play" data-run="1">' + (es ? '▶ Escuchar las notas' : '▶ Hear the notes') + '</button></div></div>'
         + bjCard(es ? 'La regla de oro' : 'The golden rule', es ? 'En el <b>pulso 1</b> de cada acorde, la tónica. En el resto del compás, juega.' : 'On <b>beat 1</b> of each chord, the root. In the rest of the bar, play around.');
     },
     on: (b) => {
-      if (b.hasAttribute('data-run')) { bjRun(es, sets()[B.ql]); return false; }
+      if (b.hasAttribute('data-run')) { bjRun(es, sets()); return false; }
       if (b.hasAttribute('data-ql')) { B.ql = +b.getAttribute('data-ql'); return true; }
       return false;
     }
@@ -28738,44 +28807,49 @@ C['BjQueNotas'] = bjLesson((es, B) => {
 });
 
 // ----- 7.3 Tu primera línea: walking de blues -----
-const bjWalk = (a, b) => BJ_BLUES_TF.map((ch, k) => { const r = BJ_SH_ROOT[ch]; return bjEven(ch, 4, ((b && k % 2) ? b : a).map((d) => bjDeg(ch, r[0], r[1], d))); });
-const BJ_WALK = [{ t: 'Blues en La', by: '', ex: 1, bpm: 80, tip: ['Cuatro negras por compás, sin parar. Las tres versiones valen: mézclalas.', 'Four quarters a bar, non-stop. All three versions work: mix them.'],
-  vars: [{ name: ['Tríada', 'Triad'], bars: bjWalk(['1', '3', '5', '3']) }, { name: ['Tríada + 6ª', 'Triad + 6th'], bars: bjWalk(['1', '3', '5', '6']) }, { name: ['+ 6ª y 7ª', '+ 6th & 7th'], bars: bjWalk(['1', '3', '5', '6'], ['b7', '6', '5', '3']) }] }];
+const bjWalkBar = (ch, degs) => { const r = BJ_SH_ROOT[ch]; return bjEven(ch, 4, degs.map((d) => bjDeg(ch, r[0], r[1], d))); };
+const bjWalk = (a) => BJ_BLUES_TF.map((ch) => bjWalkBar(ch, a));
+// 6th and 7th: up on the first bar of a chord, back down if the chord stays another bar (beat 1 of a new chord is always the root)
+const bjWalk67 = () => { let down = false; return BJ_BLUES_TF.map((ch, k) => { down = k > 0 && BJ_BLUES_TF[k - 1] === ch && !down; return bjWalkBar(ch, down ? ['b7', '6', '5', '3'] : ['1', '3', '5', '6']); }); };
+// all the options mixed, one per bar
+const bjWalkMix = () => BJ_BLUES_TF.map((ch, k) => bjWalkBar(ch, [['1', '3', '5', '3'], ['1', '3', '5', '6'], ['1', '5', '6', 'b7']][k % 3]));
+const BJ_WALK = [{ t: 'Blues en La', by: '', ex: 1, bpm: 80, tip: ['Cuatro negras por compás, sin parar. Empieza por la tríada, suma la 6ª y la 7ª y acaba mezclándolo todo.', 'Four quarters a bar, non-stop. Start with the triad, add the 6th and 7th and end up mixing it all.'],
+  vars: [{ name: ['Tríada', 'Triad'], bars: bjWalk(['1', '3', '5', '3']) }, { name: ['Tríada + 6ª', 'Triad + 6th'], bars: bjWalk(['1', '3', '5', '6']) }, { name: ['+ 6ª y 7ª', '+ 6th & 7th'], bars: bjWalk67() }, { name: ['Mezclando', 'Mixed'], bars: bjWalkMix() }] }];
 C['BjWalking'] = bjLesson((es) => ({
   title: es ? 'Tu primera línea: walking de blues' : 'Your first line: blues walking',
   video: es ? 'walking bass de blues' : 'blues walking bass',
   intro: es ? '«Walking» es el bajo que camina: una nota por pulso. Ya tienes todo lo necesario para hacerlo.' : '“Walking” bass is exactly that: one note per beat, always moving. You already have everything you need.',
   songs: BJ_WALK,
   opts: { head: es ? 'El blues de 12 compases' : 'The 12-bar blues', free: true },
-  top: () => bjP(es ? 'Con la <b>tríada</b>, con <b>tríada + 6ª</b> o con <b>tríada + 6ª y 7ª</b>: sabes que las tres funcionan. Así que tu línea no tiene que ser siempre igual. Cambia de opción de una vuelta a otra, o incluso de un acorde a otro.' : 'With the <b>triad</b>, with <b>triad + 6th</b> or with <b>triad + 6th and 7th</b>: you know all three work. So your line doesn’t have to be the same every time. Switch option from one chorus to the next, or even from chord to chord.')
+  top: () => bjP(es ? 'Con la <b>tríada</b>, con <b>tríada + 6ª</b> o con <b>tríada + 6ª y 7ª</b>: sabes que las tres funcionan. Así que tu línea no tiene que ser siempre igual. Cambia de opción de una vuelta a otra, o incluso de un acorde a otro. En «Mezclando» tienes un ejemplo.' : 'With the <b>triad</b>, with <b>triad + 6th</b> or with <b>triad + 6th and 7th</b>: you know all three work. So your line doesn’t have to be the same every time. Switch option from one chorus to the next, or even from chord to chord. “Mixed” shows you an example.')
 }));
 
 // ----- 7.4 Creación guiada -----
 // progression A | D | A | E : bar lines are lists of [length, note]
 const bjBar2 = (ch, list) => ({ ch, ev: list.map((x) => ({ d: x[0], n: x[1] })) });
 const bjA = (d) => bjDeg('A', 0, 5, d), bjD = (d) => bjDeg('D', 1, 5, d), bjE = (d) => bjDeg('E', 1, 7, d);
-const bjQ = (ch, g, degs) => bjBar2(ch, degs.map((d) => [4, g(d)]));
-const BJ_CREATE = [{ t: 'La – Re – La – Mi', by: '', ex: 1, bpm: 75, tip: ['La misma progresión, tocada de cinco formas. Fíjate en lo que pasa en el pulso 4, justo antes de cambiar de acorde.', 'The same progression, five ways. Watch what happens on beat 4, just before the chord changes.'],
-  vars: [
-    { name: ['Desde la 3ª', 'From the 3rd'], bars: [bjQ('A', bjA, ['1', '5', '1', '3']), bjQ('D', bjD, ['1', '5', '1', '3']), bjQ('A', bjA, ['1', '5', '1', '3']), bjQ('E', bjE, ['1', '5', '1', '3'])] },
-    { name: ['Desde la 5ª', 'From the 5th'], bars: [bjQ('A', bjA, ['1', '3', '1', '5']), bjQ('D', bjD, ['1', '3', '1', '5']), bjQ('A', bjA, ['1', '3', '1', '5']), bjQ('E', bjE, ['1', '3', '1', '5'])] },
-    { name: ['Cromática', 'Chromatic'], bars: [
-      bjBar2('A', [[4, bjA('1')], [4, bjA('3')], [4, bjA('5')], [2, bjA('5')], [2, bjPos(1, 4)]]),
-      bjBar2('D', [[4, bjD('1')], [4, bjD('3')], [4, bjD('5')], [2, bjD('5')], [2, bjPos(0, 4)]]),
-      bjBar2('A', [[4, bjA('1')], [4, bjA('3')], [4, bjA('5')], [2, bjA('5')], [2, bjPos(1, 6)]]),
-      bjBar2('E', [[4, bjE('1')], [4, bjE('3')], [4, bjE('5')], [2, bjE('5')], [2, bjPos(0, 4)]])] },
-    { name: ['Con espacio', 'Space'], bars: [['A', bjA], ['D', bjD], ['A', bjA], ['E', bjE]].map((x) => bjBar2(x[0], [[16, x[1]('1')]])) },
-    { name: ['Más corcheas', 'More eighths'], bars: [['A', bjA], ['D', bjD], ['A', bjA], ['E', bjE]].map((x) => bjBar2(x[0], [[4, x[1]('1')], [4, x[1]('3')], [4, x[1]('5')], [2, x[1]('3')], [2, x[1]('1')]])) }
-  ] }];
+const BJ_PROG = [['A', bjA], ['D', bjD], ['A', bjA], ['E', bjE]];
+const bjProg = (list) => BJ_PROG.map((x) => bjBar2(x[0], list.map((y) => [y[0], x[1](y[1])])));
+// the chromatic note of each bar: one fret below the root that comes next
+const BJ_CHROM = [[1, 4], [0, 4], [1, 6], [0, 4]];
+const bjChrom = (short) => BJ_PROG.map((x, i) => bjBar2(x[0], [[4, x[1]('1')], [4, x[1]('3')], [4, x[1]('5')], [4 - short, x[1]('5')], [short, bjPos(BJ_CHROM[i][0], BJ_CHROM[i][1])]]));
+const bjCreate = () => [
+  { t: 'Llegar al siguiente acorde', te: 'Reaching the next chord', by: '', ex: 1, bpm: 75, tip: ['La – Re – La – Mi. Fíjate en lo que pasa en el pulso 4, justo antes de cambiar de acorde.', 'A – D – A – E. Watch what happens on beat 4, just before the chord changes.'],
+    vars: [{ name: ['Desde la 3ª', 'From the 3rd'], bars: bjProg([[4, '1'], [4, '5'], [4, '1'], [4, '3']]) }, { name: ['Desde la 5ª', 'From the 5th'], bars: bjProg([[4, '1'], [4, '3'], [4, '1'], [4, '5']]) }, { name: ['Cromática en corchea', 'Chromatic 8th'], bars: bjChrom(2) }, { name: ['Cromática en semicorchea', 'Chromatic 16th'], bars: bjChrom(1) }] },
+  { t: 'Más o menos subdivisión', te: 'More or less subdivision', by: '', ex: 1, bpm: 75, tip: ['La misma progresión, de menos a más movimiento. Elige según lo que pida la canción.', 'Same progression, from less to more motion. Choose what the song asks for.'],
+    vars: [{ name: ['Redonda', 'Whole note'], bars: bjProg([[16, '1']]) }, { name: ['Negras', 'Quarters'], bars: bjProg([[4, '1'], [4, '3'], [4, '5'], [4, '3']]) }, { name: ['2 corcheas en el 4', 'Eighths on 4'], bars: bjProg([[4, '1'], [4, '3'], [4, '5'], [2, '3'], [2, '1']]) }, { name: ['Todo corcheas', 'All eighths'], bars: bjProg([[2, '1'], [2, '1'], [2, '3'], [2, '3'], [2, '5'], [2, '5'], [2, '3'], [2, '3']]) }] }
+];
 C['BjCreacion'] = bjLesson((es) => ({
   title: es ? 'Creación guiada' : 'Guided creation',
   video: es ? 'crea tu línea' : 'create your line',
-  intro: es ? 'Trucos para que tus líneas suenen más musicales. Vamos a centrarnos en dos: la aproximación cromática y el manejo de la subdivisión.' : 'Tricks to make your lines more musical. We focus on two: the chromatic approach and playing with subdivision.',
-  songs: BJ_CREATE,
+  intro: es ? 'Con una misma progresión de acordes puedes tocar de muchas maneras. Aquí aprendes a variar tu línea y dos trucos para que suene más musical.' : 'The same chord progression can be played in many ways. Here you learn to vary your line, plus two tricks to make it more musical.',
+  songs: bjCreate().map((s) => Object.assign(s, { t: es ? s.t : s.te })),
   opts: { head: es ? 'Compara y elige' : 'Compare and choose', free: true },
-  top: () => bjCard(es ? '1 · Aproximación cromática' : '1 · Chromatic approach', es ? 'Justo antes del nuevo acorde, al final del pulso 4, toca la nota que está <b>un traste por debajo</b> (o por encima) de la tónica que viene. Es corta (corchea o semicorchea) y hace que el 1 caiga con muchas ganas.' : 'Right before the new chord, at the end of beat 4, play the note <b>one fret below</b> (or above) the coming root. It’s short (an eighth or sixteenth) and makes beat 1 land with real drive.')
-    + bjCard(es ? '2 · La subdivisión' : '2 · Subdivision', es ? 'Cambia la negra del pulso 4 por dos corcheas y la línea gana movimiento. Y al revés: una redonda deja espacio para el resto de la banda.' : 'Turn the beat 4 quarter into two eighths and the line gains motion. And the other way round: a whole note leaves room for the rest of the band.')
-    + bjCard(es ? 'Cómo llegar al siguiente acorde' : 'How to reach the next chord', es ? 'Puedes llegar desde la <b>3ª</b> del acorde anterior, desde su <b>5ª</b> o por <b>cromatismo</b>. Escúchalas y quédate con la que más te guste en cada momento.' : 'You can arrive from the previous chord’s <b>3rd</b>, from its <b>5th</b> or <b>chromatically</b>. Listen and keep whichever you like at each moment.'),
+  top: () => bjH(es ? 'Cómo variar tu forma de tocar' : 'How to vary the way you play')
+    + bjList(es ? ['Llegar al nuevo acorde desde la <b>3ª</b> del anterior.', 'Llegar desde la <b>5ª</b> del anterior.', 'Llegar <b>cromáticamente</b> a la nota que cae en el 1.', 'Tocar <b>más o menos subdivisión</b>: una redonda deja espacio; las corcheas te hacen más presente.'] : ['Reach the new chord from the previous chord’s <b>3rd</b>.', 'Reach it from the previous <b>5th</b>.', 'Reach the note on beat 1 <b>chromatically</b>.', 'Play <b>more or less subdivision</b>: a whole note leaves space; eighths make you more present.'])
+    + bjH(es ? 'Dos trucos' : 'Two tricks')
+    + bjCard(es ? '1 · Aproximación cromática' : '1 · Chromatic approach', es ? 'Justo antes del nuevo acorde, al final del pulso 4, toca la nota que está <b>un traste por debajo</b> (o por encima) de la tónica que viene. Es corta (corchea o semicorchea) y hace que el 1 caiga con muchas ganas.' : 'Right before the new chord, at the end of beat 4, play the note <b>one fret below</b> (or above) the coming root. It’s short (an eighth or sixteenth) and makes beat 1 land with real drive.')
+    + bjCard(es ? '2 · La subdivisión' : '2 · Subdivision', es ? 'Cambia la negra del pulso 4 por dos corcheas y la línea gana movimiento rítmico sin cambiar de idea.' : 'Turn the beat 4 quarter into two eighths and the line gains rhythmic motion without changing the idea.'),
   bottom: () => bjCard(es ? 'Tu turno' : 'Your turn', es ? 'Toca la progresión cuatro veces seguidas usando una idea distinta cada vez. Grábate y escúchate.' : 'Play the progression four times in a row using a different idea each time. Record yourself and listen back.')
 }));
 
@@ -31782,8 +31856,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '7 dic 2026 · 19:42';
-  var BUILD_ID = '2026-12-07T19:42';
+  var BUILD = '7 dic 2026 · 19:48';
+  var BUILD_ID = '2026-12-07T19:48';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
