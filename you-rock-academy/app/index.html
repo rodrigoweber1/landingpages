@@ -27898,7 +27898,7 @@ function bjScore(es, bar, aria) {
   });
   return h + '</svg>';
 }
-const bjBarBlock = (es, bar, k) => '<div class="bj-sbar"><span class="bj-ch">' + (es ? 'Compás ' : 'Bar ') + (k + 1) + ' · <b>' + bar.ch + '</b></span>' + bjScore(es, bar, (es ? 'Partitura y tablatura del compás ' : 'Score and tab of bar ') + (k + 1)) + '</div>';
+const bjBarBlock = (es, bar, k) => '<div class="bj-sbar"><span class="bj-ch">' + (es ? 'Compás ' : 'Bar ') + (k + 1) + (bar.ch ? ' · <b>' + bar.ch + '</b>' : '') + '</span>' + bjScore(es, bar, (es ? 'Partitura y tablatura del compás ' : 'Score and tab of bar ') + (k + 1)) + '</div>';
 // loop player on a grid of sixteenths; count-in of four beats
 function bjRoll(B, bars, onEv, onCount) {
   const ac = pAudio(); if (!ac) return;
@@ -27935,6 +27935,12 @@ function bjRoll(B, bars, onEv, onCount) {
   tick(); B.iv = setInterval(tick, 30);
 }
 // "Practice with songs": song chips, the bar in written form, the neck, tempo and play
+// the neck around the frets a pattern uses, so they fit on a phone
+function bjZone(notes, aria) {
+  const fr = notes.map((x) => x.f), lo = Math.min.apply(null, fr), hi = Math.max.apply(null, fr);
+  const first = lo > 2 ? lo - 1 : 0;
+  return bjNeck(BJ_OPEN, notes, first, Math.max(first + 5, hi + (hi - first > 5 ? 0 : 1)), aria);
+}
 function bjPractice(es, self, songs, opts) {
   opts = opts || {};
   const B = self.bj;
@@ -27948,14 +27954,14 @@ function bjPractice(es, self, songs, opts) {
     const L = bars(), host = root.querySelector('[data-now]');
     if (host.getAttribute('data-bar') !== String(bi)) {
       host.setAttribute('data-bar', bi);
-      host.innerHTML = bjBarBlock(es, L[bi], bi) + bjBarBlock(es, L[(bi + 1) % L.length], (bi + 1) % L.length);
+      host.innerHTML = bjBarBlock(es, L[bi], bi) + (L.length > 1 ? bjBarBlock(es, L[(bi + 1) % L.length], (bi + 1) % L.length) : '');
     }
     root.querySelectorAll('.bj-grid .bj-bar').forEach((e, k) => e.classList.toggle('on', k === bi));
     host.querySelectorAll('.bj-sn').forEach((e) => e.classList.remove('bj-now'));
     const sn = host.querySelector('.bj-sbar .bj-sn[data-ev="' + i + '"]'); if (sn) sn.classList.add('bj-now');
     const n = L[bi].ev[i].n;
     root.querySelectorAll('.bj-dot').forEach((d) => d.classList.toggle('bj-now', !!n && d.getAttribute('data-k') === n.s + '-' + n.f));
-    root.querySelector('[data-cap]').textContent = (es ? 'Compás ' : 'Bar ') + (bi + 1) + (es ? ' de ' : ' of ') + L.length + ' · ' + L[bi].ch + (n ? ' · ' + bjSn(es, n) : '');
+    root.querySelector('[data-cap]').textContent = (es ? 'Compás ' : 'Bar ') + (bi + 1) + (es ? ' de ' : ' of ') + L.length + (L[bi].ch ? ' · ' + L[bi].ch : '') + (n ? ' · ' + bjSn(es, n) : '');
   };
   return {
     html: () => {
@@ -27966,9 +27972,9 @@ function bjPractice(es, self, songs, opts) {
         + '<div class="pt-card" data-box="roll"><h3 class="bt-h3" style="margin:0">' + s.t + '</h3>' + bjP((s.ex || s.by === 'La' ? '' : s.by + ' · ') + s.tip[es ? 0 : 1])
         + (s.vars ? bjChips(s.vars.map((v) => v.name[es ? 0 : 1]), B.var, 'data-var') : '')
         + (s.swing ? bjChips(es ? ['Recto', 'Shuffle'] : ['Straight', 'Shuffle'], B.swing ? 1 : 0, 'data-sw') : '')
-        + '<div class="bj-bars bj-grid">' + L.map((b) => '<div class="bj-bar"><b>' + b.ch + '</b></div>').join('') + '</div>'
-        + '<div data-now="1" data-bar="0">' + bjBarBlock(es, L[0], 0) + bjBarBlock(es, L[1 % L.length], 1 % L.length) + '</div>'
-        + bjNeck(BJ_OPEN, notes(), 0, Math.max.apply(null, [9].concat(notes().map((x) => x.f + 1))), es ? 'Dónde se tocan las notas de este patrón' : 'Where the notes of this pattern are played')
+        + (L.some((b) => b.ch) ? '<div class="bj-bars bj-grid">' + L.map((b) => '<div class="bj-bar"><b>' + b.ch + '</b></div>').join('') + '</div>' : '')
+        + '<div data-now="1" data-bar="0">' + bjBarBlock(es, L[0], 0) + (L.length > 1 ? bjBarBlock(es, L[1], 1) : '') + '</div>'
+        + bjZone(notes(), es ? 'Dónde se tocan las notas de este patrón' : 'Where the notes of this pattern are played')
         + '<p class="pt-p" data-cap="1">' + IDLE + '</p>' + bjTempo(es, B)
         + '<div class="ds-ctl"><button type="button" class="rt-play" data-roll="1">' + (B.run ? (es ? '■ Parar' : '■ Stop') : (es ? '▶ Empezar' : '▶ Start')) + '</button></div></div>'
         + (opts.free ? '' : bjNote(es ? 'Son formas de tocar la canción cercanas a la original, pero no transcripciones literales: el bajista siempre mete algún relleno que se sale del patrón. Aquí tienes lo esencial para que suene bien. Empieza lento y sube poco a poco.' : 'These are ways of playing the song close to the original, not literal transcriptions: the bass player always adds fills outside the pattern. Here is the essential part to make it sound good. Start slow and build up.'));
@@ -28443,6 +28449,7 @@ C['BjPosicion'] = bjLesson((es) => ({
   video: es ? 'la mano izquierda' : 'the fretting hand',
   intro: es ? 'Antes de tocar nada más con la mano izquierda, colócala bien. Son cuatro detalles que te ahorran dolores y hacen que las notas suenen limpias.' : 'Before you do anything else with your fretting hand, set it up right. A few details will save you aches and make your notes ring clean.',
   top: () => bjH(es ? 'La mano izquierda' : 'The fretting hand')
+    + bjP(es ? 'No hay una sola postura: la mano cambia según lo que toques. Lo que no cambia es que tiene que estar cómoda.' : 'There isn’t just one position: your hand changes with what you play. What never changes is that it has to feel comfortable.')
     + bjCard(es ? 'Un dedo por traste' : 'One finger per fret', es ? 'A partir del traste 5, más o menos, cada dedo cubre un traste: índice, corazón, anular y meñique.' : 'From around fret 5 up, each finger covers one fret: index, middle, ring and little finger.')
     + bjCard(es ? 'Los primeros trastes' : 'The first frets', es ? 'En los trastes graves la distancia es grande. Usa tres posiciones: dedo 1, dedo 2 y dedo 4 (el anular acompaña al meñique). Así no fuerzas la mano.' : 'Down low the frets are far apart. Use three positions: finger 1, finger 2 and finger 4 (the ring finger helps the little one). That way you don’t strain.')
     + bjH(es ? 'El pulgar y la muñeca' : 'Thumb and wrist')
@@ -28451,56 +28458,107 @@ C['BjPosicion'] = bjLesson((es) => ({
     + bjList(es ? ['En arco, como si sujetaras una pelota pequeña.', 'En la segunda mitad del traste, cerca del metal pero sin pisarlo.', 'Aprieta lo justo para que la nota suene sin zumbidos. Ni un gramo más.', 'Los que no usas, cerca de las cuerdas: además sirven para apagarlas. Y las uñas cortas.'] : ['Arched, as if you were holding a small ball.', 'In the second half of the fret, close to the metal but not on it.', 'Press just enough for the note to ring without buzzing. Not an ounce more.', 'Keep the idle ones close to the strings: they also help to mute. And short nails.'])
     + bjH(es ? 'El bajo, a su altura' : 'Bass height')
     + bjList(es ? ['Brazo, codo y hombro sueltos. Si el hombro sube, algo está mal colocado.', 'El bajo se sostiene solo con la correa (o la pierna), tu cuerpo y el antebrazo derecho. La mano izquierda no lo aguanta.', 'El mástil, un poco hacia arriba. Deja la correa igual sentado que de pie.'] : ['Arm, elbow and shoulder loose. If your shoulder creeps up, something is off.', 'The bass holds itself with the strap (or your leg), your body and your picking forearm. Your fretting hand doesn’t carry it.', 'Neck pointing slightly up. Keep the strap at the same height sitting or standing.'])
+    + bjCard(es ? 'Cómo practicarlo' : 'How to practise it', es ? 'Pon los cuatro dedos en la 4ª cuerda, trastes 5 a 8, toca nota a nota y arregla la que no suene. Suelta la mano y vuelve a ponerlos. Si tienes un espejo delante, mira la muñeca y el hombro.' : 'Place all four fingers on the 4th string, frets 5 to 8, play note by note and fix any that doesn’t ring. Relax your hand and place them again. With a mirror in front of you, check your wrist and shoulder.')
     + bjNote(es ? '<b>Si duele, para.</b> Cansancio en los dedos al principio es normal; dolor en la muñeca o en el antebrazo, no. Suelta, sacude la mano y revisa la postura.' : '<b>If it hurts, stop.</b> Tired fingertips are normal at first; pain in your wrist or forearm isn’t. Let go, shake out your hand and check your position.')
 }));
 
 // ----- 5.2 Hammer-on, pull-off, mute -----
-const bjLeg = (ch, pairs) => ({ ch, ev: pairs.map((p) => ({ d: 2, n: bjPos(p[0], p[1]), fg: p[2] || '' })) });
-const bjHam = (s, a, b) => [[s, a], [s, b, 'H']];
-const bjPull = (s, a, b) => [[s, a], [s, b, 'P']];
-const BJ_HAM = [
-  { t: 'Hammer 1', by: '', ex: 1, bpm: 60, tip: ['Del traste 5 al 7 en cada cuerda. Se toca solo la primera nota; la segunda la hace el dedo al caer.', 'Fret 5 to 7 on each string. Only pluck the first note; the finger makes the second as it lands.'], bars: [bjLeg('↑', [].concat(bjHam(0, 5, 7), bjHam(1, 5, 7), bjHam(2, 5, 7), bjHam(3, 5, 7))), bjLeg('↓', [].concat(bjHam(3, 5, 7), bjHam(2, 5, 7), bjHam(1, 5, 7), bjHam(0, 5, 7)))] },
-  { t: 'Hammer 2', by: '', ex: 1, bpm: 55, tip: ['Desde la cuerda al aire al traste 2.', 'From the open string to fret 2.'], bars: [bjLeg('↑', [].concat(bjHam(0, 0, 2), bjHam(1, 0, 2), bjHam(2, 0, 2), bjHam(3, 0, 2)))] },
-  { t: 'Pull 1', by: '', ex: 1, bpm: 55, tip: ['Pon los dos dedos antes de tocar. Toca el traste 7 y tira del dedo hacia abajo para que suene el 5.', 'Place both fingers before plucking. Pluck fret 7 and flick the finger downwards so fret 5 rings.'], bars: [bjLeg('↑', [].concat(bjPull(0, 7, 5), bjPull(1, 7, 5), bjPull(2, 7, 5), bjPull(3, 7, 5)))] },
-  { t: 'Pull 2', by: '', ex: 1, bpm: 55, tip: ['Del traste 2 a la cuerda al aire.', 'From fret 2 to the open string.'], bars: [bjLeg('↑', [].concat(bjPull(0, 2, 0), bjPull(1, 2, 0), bjPull(2, 2, 0), bjPull(3, 2, 0)))] },
-  { t: 'Mute 1', by: '', ex: 1, bpm: 70, tip: ['Toca y levanta un poco el dedo, sin despegarlo de la cuerda: la nota se corta. M marca la nota corta.', 'Pluck and lift your finger slightly, without leaving the string: the note stops. M marks the short note.'], bars: [{ ch: 'La', ev: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ d: 2, n: bjPos(0, 5), fg: 'M', short: 1 })) }, { ch: 'Re', ev: [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ d: 2, n: bjPos(1, 5), fg: 'M', short: 1 })) }] },
-  { t: 'Mute 2', by: '', ex: 1, bpm: 70, tip: ['Alterna una nota larga y una cortada. La diferencia tiene que oírse mucho.', 'Alternate a long note and a muted one. The difference must be very clear.'], bars: [{ ch: 'La', ev: [0, 1, 2, 3].map((i) => ({ d: 4, n: bjPos(0, 5), fg: i % 2 ? 'M' : '', short: i % 2 })) }, { ch: 'Re', ev: [0, 1, 2, 3].map((i) => ({ d: 4, n: bjPos(1, 5), fg: i % 2 ? 'M' : '', short: i % 2 })) }] }
+const bjLegBars = (list) => { const out = []; for (let i = 0; i < list.length; i += 8) out.push({ ch: '', ev: list.slice(i, i + 8).map((p) => ({ d: 2, n: bjPos(p[0], p[1]), fg: p[2] || '', short: p[2] === 'M' ? 1 : 0 })) }); return out; };
+const bjCat = (list, fn) => [].concat.apply([], list.map(fn));
+const BJ_PENTA = [[0, 5, 8], [1, 5, 7], [2, 5, 7], [3, 5, 7]]; // A minor pentatonic, position 1
+const BJ_ALL = [0, 1, 2, 3], BJ_DOWN = [3, 2, 1, 0];
+const bjEx = (t, bpm, es_, en_, bars) => ({ t, by: '', ex: 1, bpm, tip: [es_, en_], bars });
+const BJ_TEC = [
+  { name: 'Hammer-on', ex: [
+    bjEx('1 · Pentatónica', 60, 'Pentatónica menor de La, posición 1, de la 4ª a la 1ª cuerda. Un solo toque por cuerda y suenan dos notas.', 'A minor pentatonic, position 1, from string 4 to string 1. One pluck per string, two notes.', bjLegBars(bjCat(BJ_PENTA, (a) => [[a[0], a[1]], [a[0], a[2], 'H']]))),
+    bjEx('2 · Al aire', 55, 'Toca la cuerda al aire y deja caer el dedo en los trastes 1, 2 y 3, uno cada vez.', 'Pluck the open string and hammer onto frets 1, 2 and 3, one at a time.', bjLegBars(bjCat(BJ_ALL, (s) => bjCat([1, 2, 3], (f) => [[s, 0], [s, f, 'H']])))),
+    bjEx('3 · Cadena', 50, 'Toca solo el traste 5 y encadena el 6, el 7 y el 8, un dedo por traste.', 'Pluck only fret 5 and chain 6, 7 and 8, one finger per fret.', bjLegBars(bjCat(BJ_ALL, (s) => [[s, 5], [s, 6, 'H'], [s, 7, 'H'], [s, 8, 'H']])))
+  ] },
+  { name: 'Pull-off', ex: [
+    bjEx('1 · Pentatónica', 55, 'La misma posición, ahora bajando: de la 1ª a la 4ª cuerda. Coloca los dos dedos antes de tocar la nota alta.', 'Same position, now going down: from string 1 to string 4. Place both fingers before plucking the high note.', bjLegBars(bjCat(BJ_PENTA.slice().reverse(), (a) => [[a[0], a[2]], [a[0], a[1], 'P']]))),
+    bjEx('2 · Al aire', 55, 'Pisa el traste 3, el 2 o el 1, toca y tira del dedo para que suene la cuerda al aire.', 'Fret 3, 2 or 1, pluck, and flick the finger off so the open string rings.', bjLegBars(bjCat(BJ_DOWN, (s) => bjCat([3, 2, 1], (f) => [[s, f], [s, 0, 'P']])))),
+    bjEx('3 · Cadena', 50, 'Coloca los cuatro dedos, toca el traste 8 y ve soltando: 7, 6 y 5.', 'Place all four fingers, pluck fret 8 and let go one by one: 7, 6 and 5.', bjLegBars(bjCat(BJ_DOWN, (s) => [[s, 8], [s, 7, 'P'], [s, 6, 'P'], [s, 5, 'P']])))
+  ] },
+  { name: 'Mute', ex: [
+    bjEx('1 · Todo cortado', 70, 'Toca y levanta un poco el dedo, sin despegarlo de la cuerda: la nota se corta.', 'Pluck and lift your finger slightly, without leaving the string: the note stops.', bjLegBars(bjCat([0, 1], (s) => Array(8).fill([s, 5, 'M'])))),
+    bjEx('2 · Larga y corta', 70, 'Alterna una nota larga y una cortada. La diferencia tiene que oírse mucho.', 'Alternate a long note and a muted one. The difference must be very clear.', bjLegBars(bjCat([0, 1], (s) => bjCat([0, 1, 2, 3], () => [[s, 5], [s, 5, 'M']])))),
+    bjEx('3 · Pentatónica seca', 65, 'La pentatónica con todas las notas cortadas, siempre igual de cortas.', 'The pentatonic with every note muted, always equally short.', bjLegBars(bjCat(BJ_PENTA, (a) => [[a[0], a[1], 'M'], [a[0], a[2], 'M']])))
+  ] }
 ];
-C['BjTecnicas'] = bjLesson((es) => ({
-  title: es ? 'Técnicas de mano izquierda' : 'Left-hand techniques',
-  video: es ? 'hammer-on, pull-off y mute' : 'hammer-on, pull-off and mute',
-  intro: es ? 'Tres técnicas que dan vida a tus líneas: dos para ligar notas y una, muy propia del bajo, para cortarlas a tiempo.' : 'Three techniques that bring your lines to life: two to connect notes and one, very much a bass thing, to cut them on time.',
-  songs: BJ_HAM,
-  opts: { head: es ? 'Ejercicios' : 'Exercises', free: true },
-  top: () => bjCard('Hammer-on', es ? 'Tocas una nota y dejas caer otro dedo en un traste más alto, sin volver a tocar con la derecha. En la tab, 5h7. La segunda nota tiene que oírse casi tanto como la primera.' : 'You play one note, then drop another finger onto a higher fret without plucking again. In tab, 5h7. The second note should be almost as loud as the first.')
-    + bjCard('Pull-off', es ? 'Con los dos dedos pisando, tocas la nota alta y tiras del dedo para que suene la grave. En la tab, 7p5. No levantes sin más: tira un poquito, como si pellizcaras la cuerda.' : 'With both fingers down, you pluck the high note and pull that finger off so the lower one rings. In tab, 7p5. Don’t just lift: flick it slightly, as if plucking the string.')
-    + bjCard('Mute', es ? 'Tocas la nota y aflojas el dedo, sin levantarlo de la cuerda, hasta que el sonido se apaga. Así controlas cuánto dura cada nota, que en el bajo es la mitad del groove.' : 'You play the note and relax your finger, without leaving the string, until the sound dies. That’s how you control how long each note lasts, which on bass is half the groove.')
-    + bjNote(es ? '<b>Una a la vez.</b> Practica cada técnica despacio. Debajo de la tablatura: <b>H</b> hammer-on, <b>P</b> pull-off, <b>M</b> nota cortada.' : '<b>One at a time.</b> Practise each technique slowly. Below the tab: <b>H</b> hammer-on, <b>P</b> pull-off, <b>M</b> muted note.')
-}));
+C['BjTecnicas'] = bjLesson((es, B) => {
+  if (B.tec == null) B.tec = 0;
+  const list = [];
+  const fill = () => { list.length = 0; Array.prototype.push.apply(list, BJ_TEC[B.tec].ex); };
+  fill();
+  const DESC = es ? [
+    'Tocas una nota y dejas caer otro dedo en un traste más alto, sin volver a tocar con la derecha. En la tab, 5h7: del traste 5 al 7.',
+    'Con los dos dedos pisando, tocas la nota alta y tiras del dedo para que suene la grave. En la tab, 7p5. No levantes sin más: tira un poquito, como si pellizcaras la cuerda.',
+    'La técnica más propia del bajo: tocas la nota y levantas un poco el dedo, sin despegarlo de la cuerda, hasta que el sonido se apaga con la mano izquierda. Así decides cuánto dura cada nota.'
+  ] : [
+    'You play one note, then drop another finger onto a higher fret without plucking again. In tab, 5h7: from fret 5 to fret 7.',
+    'With both fingers down, you pluck the high note and pull that finger off so the lower one rings. In tab, 7p5. Don’t just lift: flick it slightly, as if plucking the string.',
+    'The most bass-specific technique: you play the note and lift your finger slightly, without leaving the string, until your fretting hand kills the sound. That’s how you decide how long each note lasts.'
+  ];
+  const PRACT = es ? [
+    'Los hammer-on tienen que sonar sólidos: que la segunda nota se oiga casi tanto como la primera. Prueba con los dedos 1-2, 1-3 y 1-4.',
+    'Antes de tirar, comprueba que el dedo de abajo ya está pisando su traste.',
+    'Prueba la misma línea dos veces: una dejando sonar las notas y otra cortándolas. Fíjate en cómo cambia el groove.'
+  ] : [
+    'Hammer-ons need to sound solid: the second note should be almost as loud as the first. Try fingers 1-2, 1-3 and 1-4.',
+    'Before you pull off, make sure the lower finger is already holding its fret.',
+    'Play the same line twice: once letting the notes ring, once muting them. Notice how the groove changes.'
+  ];
+  const SONGS = [
+    [['Paranoid · Black Sabbath', 'Muy buena para practicar ligados a buena velocidad.', 'A great one for practising slurs at a good pace.'], ['Under the Bridge · Red Hot Chili Peppers', 'Fíjate en los adornos ligados del bajo.', 'Listen for the slurred fills in the bass.']],
+    [['Paranoid · Black Sabbath', 'Escucha las notas que suenan sin volver a atacar la cuerda.', 'Listen for the notes that sound without a new pluck.'], ['Under the Bridge · Red Hot Chili Peppers', 'Frases ligadas con mucha melodía.', 'Very melodic slurred phrases.']],
+    [['What Is Hip? · Tower of Power', 'La escuela del mute: Rocco Prestia y sus notas cortas sin parar.', 'The school of muting: Rocco Prestia and his non-stop short notes.'], ['Rolling in the Deep · Adele', 'Corcheas secas, todas igual de cortas.', 'Dry eighth notes, all equally short.']]
+  ];
+  return {
+    title: es ? 'Técnicas de mano izquierda' : 'Left-hand techniques',
+    video: es ? 'hammer-on, pull-off y mute' : 'hammer-on, pull-off and mute',
+    intro: es ? 'Tres técnicas que dan vida a tus líneas: dos para ligar notas y una, exclusiva de este curso de bajo, para cortarlas a tiempo.' : 'Three techniques that bring your lines to life: two to connect notes and one, special to this bass course, to cut them on time.',
+    songs: list,
+    opts: { head: es ? 'Tres ejercicios' : 'Three exercises', free: true },
+    top: () => bjChips(BJ_TEC.map((x) => x.name), B.tec, 'data-tec')
+      + bjCard(BJ_TEC[B.tec].name, DESC[B.tec])
+      + bjNote(es ? 'No hace falta que suenen a canción: son para entrenar los dedos, como La Araña. Debajo de la tablatura: <b>H</b> hammer-on, <b>P</b> pull-off, <b>M</b> nota cortada.' : 'They don’t need to sound like a song: they train your fingers, like the spider. Below the tab: <b>H</b> hammer-on, <b>P</b> pull-off, <b>M</b> muted note.'),
+    bottom: () => bjH(es ? 'Dos canciones donde lo vas a oír' : 'Two songs where you’ll hear it')
+      + SONGS[B.tec].map((x) => bjCard(x[0], x[es ? 1 : 2])).join('')
+      + bjCard(es ? 'Cómo practicarlo' : 'How to practise it', PRACT[B.tec])
+      + bjNote(es ? '<b>Una a la vez.</b> Practica cada técnica sobre una sola cuerda y sin prisas. Cuando te suene limpia, llévala a las líneas del curso.' : '<b>One at a time.</b> Practise each technique on a single string, nice and slow. Once it sounds clean, take it into the lines in this course.'),
+    on: (b) => {
+      if (!b.hasAttribute('data-tec')) return false;
+      bjStop(B); B.tec = +b.getAttribute('data-tec'); fill(); B.song = 0; B.var = 0; B.bpm = list[0].bpm;
+      return true;
+    }
+  };
+});
 
 // ----- 5.3 Moviéndose por el mástil -----
 C['BjMoviendo'] = bjLesson((es, B) => {
-  if (B.mr == null) { B.mr = 0; B.mf = 0; }
-  const ROOTS = [3, 5, 7];
-  const shape = () => {
-    const f = ROOTS[B.mr], name = BJ_SHARP[(BJ_OPEN[0] + f) % 12], s = B.mf ? 2 : 0, ff = B.mf ? f + 2 : f;
-    return ['1', '3', '5'].map((d) => bjDeg(name, s, ff, d));
+  if (B.mr == null) { B.mr = 2; B.mf = 2; }
+  const ROOTS = [1, 3, 5, 7, 8];
+  // 0: strings 4-3, 1: strings 2-1, 2: both
+  const shape = (area) => {
+    const f = ROOTS[B.mr], name = BJ_SHARP[(BJ_OPEN[0] + f) % 12];
+    return ['1', '3', '5'].map((d) => bjDeg(name, area ? 2 : 0, area ? f + 2 : f, d));
   };
+  const shown = () => (B.mf === 2 ? shape(0).concat(shape(1)) : shape(B.mf));
   return {
     title: es ? 'Moviéndose por el mástil' : 'Moving around the neck',
     video: es ? 'moverse por el mástil' : 'moving around the neck',
     intro: es ? 'Saber dónde están las notas es lo que te da libertad. La llave es la octava: la figura que tocas en las cuerdas graves se repite igual en las agudas.' : 'Knowing where the notes are is what sets you free. The key is the octave: the shape you play on the low strings repeats exactly on the high ones.',
     top: () => {
-      const n = shape(), marks = n.map((x, i) => ({ s: x.s, f: x.f, label: bjSn(es, x), hot: i === 0 ? 1 : 0 }));
+      const n = shown(), marks = n.map((x, i) => ({ s: x.s, f: x.f, label: bjSn(es, x), hot: i % 3 === 0 ? 1 : 0 }));
       return bjH(es ? 'La misma digitación, dos trastes arriba' : 'Same fingering, two frets up')
         + bjP(es ? 'Una tríada tocada en la 4ª y la 3ª cuerda tiene <b>la misma digitación</b> en la 2ª y la 1ª, <b>dos trastes más arriba</b>: justo a partir de la octava de la nota de la 4ª cuerda.' : 'A triad played on the 4th and 3rd strings has <b>the same fingering</b> on the 2nd and 1st, <b>two frets up</b>: starting right at the octave of the note on the 4th string.')
         + bjChips(ROOTS.map((f) => BJ_NM[es ? 'es' : 'en'][(BJ_OPEN[0] + f) % 12]), B.mr, 'data-mr')
-        + bjChips(es ? ['Cuerdas 4ª-3ª', 'Cuerdas 2ª-1ª'] : ['Strings 4-3', 'Strings 2-1'], B.mf, 'data-mf')
-        + '<div class="pt-card"><div class="bj-scroll">' + bjNeck(BJ_OPEN, marks, 0, 12, es ? 'La tríada en el mástil' : 'The triad on the neck') + '</div>' + bjP(n.map((x) => bjSn(es, x)).join(' – ')) + '<div class="ds-ctl"><button type="button" class="rt-play" data-arp="1">' + (es ? '▶ Escuchar' : '▶ Hear it') + '</button></div></div>'
+        + bjChips(es ? ['4ª-3ª', '2ª-1ª', 'Las dos'] : ['4th-3rd', '2nd-1st', 'Both'], B.mf, 'data-mf')
+        + '<div class="pt-card"><div class="bj-scroll">' + bjNeck(BJ_OPEN, marks, 0, 12, es ? 'La tríada en el mástil' : 'The triad on the neck') + '</div>' + bjP(n.slice(0, 3).map((x) => bjSn(es, x)).join(' – ')) + '<div class="ds-ctl"><button type="button" class="rt-play" data-arp="1">' + (es ? '▶ Escuchar' : '▶ Hear it') + '</button></div></div>'
         + bjCard(es ? 'Reto' : 'Challenge', es ? 'Elige una nota de la 4ª cuerda. Toca su tríada, busca la octava y toca la misma figura allí. Hazlo con todas las notas naturales sin mirar la pantalla, diciendo los nombres en voz alta.' : 'Pick a note on the 4th string. Play its triad, find the octave and play the same shape there. Do it with every natural note without looking at the screen, saying the names out loud.');
     },
     on: (b) => {
-      if (b.hasAttribute('data-arp')) { const ac = pAudio(); if (ac) shape().concat(shape().slice(0, 2).reverse()).forEach((x, i) => bjTone(x.m, ac.currentTime + 0.05 + i * 0.45, 0.43)); return false; }
+      if (b.hasAttribute('data-arp')) { const ac = pAudio(); if (ac) (B.mf === 2 ? shown() : shown().concat(shown().slice(0, 2).reverse())).forEach((x, i) => bjTone(x.m, ac.currentTime + 0.05 + i * 0.45, 0.43)); return false; }
       if (b.hasAttribute('data-mr')) B.mr = +b.getAttribute('data-mr');
       else if (b.hasAttribute('data-mf')) B.mf = +b.getAttribute('data-mf');
       else return false;
@@ -31696,8 +31754,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '7 dic 2026 · 19:31';
-  var BUILD_ID = '2026-12-07T19:31';
+  var BUILD = '7 dic 2026 · 19:36';
+  var BUILD_ID = '2026-12-07T19:36';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
