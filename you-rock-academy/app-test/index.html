@@ -28184,7 +28184,18 @@ const BJ_SONGS8 = [
     bars: [BJ_OCT('Bm', 'B', 1, 2), BJ_OCT('D', 'D', 1, 5), BJ_OCT('Em', 'E', 1, 7), BJ_OCT('Em', 'E', 1, 7)] }
 ];
 C['BjOctavas'] = bjLesson((es, B) => {
-  if (B.os2 == null) { B.os2 = 0; B.on2 = 5; }
+  // strings 4 and 3 find the octave above; strings 2 and 1 find the one below
+  const spot = (s, pc) => { let f = (pc - BJ_OPEN[s] % 12 + 12) % 12; if (s > 1 && f < 2) f += 12; return { s, f, t: s < 2 ? { s: s + 2, f: f + 2 } : { s: s - 2, f: f - 2 } }; };
+  const place = (p) => (es ? (4 - p.s) + 'ª cuerda, traste ' + p.f : 'string ' + (4 - p.s) + ', fret ' + p.f);
+  const ask = () => {
+    let x; do { x = spot(Math.floor(Math.random() * 4), BJ_NAT[Math.floor(Math.random() * 7)]); } while (B.q && B.q.x.s === x.s && B.q.x.f === x.f);
+    const t = x.t, other = x.s < 2 ? x.s + 1 : x.s - 1;
+    const wrong = [{ s: t.s, f: t.f + 1 }, { s: other, f: t.f }, { s: t.s, f: t.f > 0 ? t.f - 1 : t.f + 2 }];
+    const k = Math.floor(Math.random() * 4);
+    const opts = wrong.slice(); opts.splice(k, 0, t);
+    B.q = { x, opts, k, pick: null };
+  };
+  if (B.os2 == null) { B.os2 = 0; B.on2 = 5; ask(); }
   return {
     title: es ? 'Octavas' : 'Octaves',
     video: es ? 'las octavas' : 'octaves',
@@ -28192,18 +28203,23 @@ C['BjOctavas'] = bjLesson((es, B) => {
     songs: BJ_SONGS8,
     top: () => {
       const root = bjSp('CDEFGAB'[B.on2]);
-      const f = (root.pc - BJ_OPEN[B.os2] % 12 + 12) % 12;
-      const marks = [{ s: B.os2, f, label: bjSn(es, root), hot: 1 }, { s: B.os2 + 2, f: f + 2, label: bjSn(es, root) }];
-      return bjH(es ? 'La figura de la octava' : 'The octave shape')
+      const x = spot(B.os2, root.pc), q = B.q;
+      const marks = [{ s: x.s, f: x.f, label: bjSn(es, root), hot: 1 }, { s: x.t.s, f: x.t.f, label: bjSn(es, root) }];
+      return bjH(es ? 'La figura de la octava, en cualquier cuerda' : 'The octave shape, on any string')
         + bjP(es ? 'Desde cualquier nota de la 4ª o la 3ª cuerda: <b>sáltate una cuerda y avanza dos trastes</b>. Dedo 1 abajo y dedo 4 arriba. La cuerda de en medio la apagas rozándola con el propio dedo 1.' : 'From any note on the 4th or 3rd string: <b>skip one string and go up two frets</b>. Finger 1 below, finger 4 above. Mute the string in between by touching it with finger 1.')
-        + bjChips(es ? ['Desde la 4ª', 'Desde la 3ª'] : ['From the 4th', 'From the 3rd'], B.os2, 'data-os')
+        + bjP(es ? 'Desde la 2ª o la 1ª cuerda es la misma figura al revés: <b>sáltate una cuerda hacia las graves y retrocede dos trastes</b>. Así encuentras la octava de abajo.' : 'From the 2nd or 1st string it is the same shape backwards: <b>skip one string towards the low side and go back two frets</b>. That gives you the octave below.')
+        + bjChips(es ? ['Desde la 4ª', '3ª', '2ª', '1ª'] : ['From 4th', '3rd', '2nd', '1st'], B.os2, 'data-os')
         + bjChips(BJ_LET[es ? 'es' : 'en'], B.on2, 'data-on')
-        + '<div class="pt-card"><div class="bj-scroll">' + bjNeck(BJ_OPEN, marks, 0, 14, es ? 'Nota y octava en el mástil' : 'Note and octave on the neck') + '</div>' + bjP(es ? 'En rojo la nota grave. Toca los dos puntos y compara: es la misma nota.' : 'The low note is red. Tap both dots and compare: it’s the same note.') + '</div>'
-        + bjNote(es ? 'En el traste 12 se repite todo el mástil: ahí está la octava de cada cuerda al aire.' : 'The whole neck repeats at fret 12: that’s the octave of every open string.');
+        + '<div class="pt-card"><div class="bj-scroll">' + bjNeck(BJ_OPEN, marks, 0, 15, es ? 'Nota y octava en el mástil' : 'Note and octave on the neck') + '</div>' + bjP(es ? 'En rojo la nota de la que partes. Toca los dos puntos y compara: es la misma nota.' : 'The note you start from is red. Tap both dots and compare: it’s the same note.') + '</div>'
+        + bjNote(es ? 'En el traste 12 se repite todo el mástil: ahí está la octava de cada cuerda al aire.' : 'The whole neck repeats at fret 12: that’s the octave of every open string.')
+        + bjH(es ? 'Encuéntrala rápido' : 'Find it fast')
+        + '<div class="pt-card">' + bjP((es ? 'Estás en <b>' : 'You are on <b>') + bjSn(es, bjPos(q.x.s, q.x.f)) + '</b> (' + place(q.x) + '). ' + (q.x.s < 2 ? (es ? '¿Dónde está su octava aguda?' : 'Where is its octave above?') : (es ? '¿Dónde está su octava grave?' : 'Where is its octave below?'))) + bjQuizOpts(q, q.opts.map(place), q.k) + bjQuizFoot(es, B, q.k, place(q.x.t)) + '</div>';
     },
     on: (b) => {
       if (b.hasAttribute('data-os')) B.os2 = +b.getAttribute('data-os');
       else if (b.hasAttribute('data-on')) B.on2 = +b.getAttribute('data-on');
+      else if (b.hasAttribute('data-next')) ask();
+      else if (b.hasAttribute('data-ans')) bjScoreQuiz(B, +b.getAttribute('data-ans'), B.q.k);
       else return false;
       return true;
     }
@@ -31666,8 +31682,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '7 dic 2026 · 19:22';
-  var BUILD_ID = '2026-12-07T19:22';
+  var BUILD = '7 dic 2026 · 19:27';
+  var BUILD_ID = '2026-12-07T19:27';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
