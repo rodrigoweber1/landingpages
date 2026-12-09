@@ -5,18 +5,53 @@
   var CFG = window.YR_CONFIG || {};
   var SB = null, session = null, profile = null;
 
+  // ───────── acceso por curso ─────────
+  // Cada curso de la web es un «módulo» de Supabase. Un alumno ve los módulos marcados como gratuitos (is_free) y los que tiene en entitlements.
+  // El administrador lo ve todo, o puede ver la web como un alumno (vista guardada en localStorage).
+  var MOD = { n1: 'principiante', n2: 'avanzada', bajo: 'bajo', rp: 'cancionero', hr: 'herramientas', co: 'conciertos' };
+  var DEFAULT_FREE = { principiante: 1, herramientas: 1, conciertos: 1 }; // si el módulo aún no existe en la base de datos
+  var access = { mods: [], free: {}, own: {} }, loadedFor = null, pendingFor = null;
+  var VK = 'yr.viewas';
+  function getView() { try { var v = JSON.parse(localStorage.getItem(VK) || 'null'); return v && v.mode === 'student' ? { mode: 'student', extra: v.extra || [] } : { mode: 'admin', extra: [] }; } catch (e) { return { mode: 'admin', extra: [] }; } }
+  function setView(v) { try { localStorage.setItem(VK, JSON.stringify(v)); } catch (e) {} }
+  function isAdmin() { return !!(profile && profile.role === 'admin'); }
+  function previewing() { return isAdmin() && getView().mode === 'student'; }
+  window.YR_ACCESS = { ready: false, can: function (k) {
+    if (k === 'soon' || k === 'curso') return isAdmin() && !previewing();
+    var m = MOD[k]; if (!m) return true;
+    if (isAdmin() && !previewing()) return true;
+    if (access.free[m]) return true;
+    if (previewing()) return getView().extra.indexOf(m) >= 0;
+    return !!access.own[m];
+  } };
+  function loadAccess(done) {
+    Promise.all([SB.from('modules').select('id,title_es,title_en,sort,is_free').order('sort'), SB.from('entitlements').select('module_id,starts_at,ends_at').eq('user_id', session.user.id)]).then(function (rs) {
+      var mods = (rs[0] && rs[0].data) || [], ents = (rs[1] && rs[1].data) || [], free = {}, own = {}, seen = {}, now = Date.now();
+      mods.forEach(function (m) { seen[m.id] = 1; if (m.is_free) free[m.id] = 1; });
+      Object.keys(DEFAULT_FREE).forEach(function (id) { if (!seen[id]) free[id] = 1; });
+      ents.forEach(function (e) { if (new Date(e.starts_at).getTime() <= now && (!e.ends_at || new Date(e.ends_at).getTime() > now)) own[e.module_id] = 1; });
+      access.mods = mods; access.free = free; access.own = own;
+      done();
+    }, function () { access.free = Object.assign({}, DEFAULT_FREE); done(); });
+  }
+  function announce() { window.YR_ACCESS.ready = true; refreshChrome(); window.dispatchEvent(new Event('yr-access')); }
+
   function lang() { try { return localStorage.getItem('guitar.lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } }
   var TX = {
     es: { title: 'Entrar', sub: 'Versión de pruebas con cuenta.', mail: 'Correo', pass: 'Contraseña', in: 'Entrar', up: 'Crear cuenta', magic: 'Enviarme un enlace por correo', toUp: '¿Primera vez? Crea tu cuenta', toIn: 'Ya tengo cuenta',
       checkMail: 'Revisa tu correo para continuar.', created: 'Cuenta creada. Si te pide confirmar, revisa tu correo.', bad: 'Correo o contraseña incorrectos.', need: 'Escribe tu correo y tu contraseña.', needMail: 'Escribe tu correo.',
       err: 'No se pudo completar. Inténtalo de nuevo.', acct: 'Cuenta', role: 'Rol', out: 'Salir', close: 'Cerrar', admin: 'Administración', users: 'Usuarios y accesos', loading: 'Cargando…', none: 'Sin usuarios.', saved: 'Guardado', roleAdmin: 'admin', roleTeste: 'prueba',
       openAdmin: 'Abrir página Admin', lessons: 'Lecciones', protectedL: 'Lecciones protegidas (prueba)', locked: 'Bloqueada · requiere el módulo', open: 'Abrir', newL: 'Nueva lección', edit: 'Editar', del: 'Borrar', save: 'Guardar',
-      module: 'Módulo', titleEs: 'Título (ES)', titleEn: 'Title (EN)', bodyEs: 'Texto (ES)', bodyEn: 'Text (EN)', confirmDel: '¿Borrar esta lección?', noLessons: 'Aún no hay lecciones.', adminTitle: 'Admin', usersTab: 'Usuarios y accesos' },
+      module: 'Módulo', titleEs: 'Título (ES)', titleEn: 'Title (EN)', bodyEs: 'Texto (ES)', bodyEn: 'Text (EN)', confirmDel: '¿Borrar esta lección?', noLessons: 'Aún no hay lecciones.', adminTitle: 'Admin', usersTab: 'Usuarios y accesos',
+      viewAs: 'Ver la web como', vAdmin: 'Administrador', vStudent: 'Alumno', vNote: 'Así ve la web un alumno nuevo: solo los cursos marcados como «para todos». Añade aquí los cursos que quieras simular.', vPill: 'Vista de alumno · volver a admin',
+      freeT: 'Cursos visibles para todos los alumnos', freeX: 'El resto solo lo ve quien tenga el curso activado en su ficha, más abajo.' },
     en: { title: 'Sign in', sub: 'Test version with an account.', mail: 'Email', pass: 'Password', in: 'Sign in', up: 'Create account', magic: 'Email me a link', toUp: 'First time? Create your account', toIn: 'I already have an account',
       checkMail: 'Check your email to continue.', created: 'Account created. If asked to confirm, check your email.', bad: 'Wrong email or password.', need: 'Enter your email and password.', needMail: 'Enter your email.',
       err: 'Could not complete. Try again.', acct: 'Account', role: 'Role', out: 'Sign out', close: 'Close', admin: 'Administration', users: 'Users and access', loading: 'Loading…', none: 'No users.', saved: 'Saved', roleAdmin: 'admin', roleTeste: 'test',
       openAdmin: 'Open Admin page', lessons: 'Lessons', protectedL: 'Protected lessons (test)', locked: 'Locked · requires module', open: 'Open', newL: 'New lesson', edit: 'Edit', del: 'Delete', save: 'Save',
-      module: 'Module', titleEs: 'Title (ES)', titleEn: 'Title (EN)', bodyEs: 'Text (ES)', bodyEn: 'Text (EN)', confirmDel: 'Delete this lesson?', noLessons: 'No lessons yet.', adminTitle: 'Admin', usersTab: 'Users and access' }
+      module: 'Module', titleEs: 'Title (ES)', titleEn: 'Title (EN)', bodyEs: 'Text (ES)', bodyEn: 'Text (EN)', confirmDel: 'Delete this lesson?', noLessons: 'No lessons yet.', adminTitle: 'Admin', usersTab: 'Users and access',
+      viewAs: 'View the site as', vAdmin: 'Administrator', vStudent: 'Student', vNote: 'This is what a new student sees: only the courses marked “for everyone”. Add the courses you want to simulate.', vPill: 'Student view · back to admin',
+      freeT: 'Courses visible to every student', freeX: 'The rest is only seen by whoever has the course switched on in their card, below.' }
   };
   function t(k) { return TX[lang()][k]; }
   function el(tag, attrs, html) { var e = document.createElement(tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
@@ -59,6 +94,9 @@
     '#yr-acct .les b{font-size:15px}',
     '#yr-acct .les .txt{white-space:pre-wrap;font-size:15px;line-height:22px;color:#F4EEE6}',
     '#yr-acct .lock{font-size:13px;color:#FFC400}',
+    '#yr-view{position:fixed;z-index:90;left:60px;bottom:calc(env(safe-area-inset-bottom) + 86px);height:40px;padding:0 14px;border-radius:999px;border:1px solid #FFC400;background:rgba(23,18,15,.94);color:#FFC400;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}',
+    '#yr-view[hidden]{display:none}',
+    '@media(min-width:900px){#yr-view{left:64px;bottom:16px}}',
     '#yr-admin{position:fixed;inset:0;z-index:10002;display:flex;flex-direction:column;background:#0D0B0A;color:#F4EEE6;font-family:Inter,system-ui,sans-serif}',
     '#yr-admin[hidden]{display:none}',
     '#yr-admin header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid #3A302A}',
@@ -124,13 +162,33 @@
   var panel = el('div', { id: 'yr-acct', hidden: '' });
   function initial() { var e = (profile && profile.email) || (session && session.user && session.user.email) || '?'; return e.charAt(0).toUpperCase(); }
   function openPanel() { drawPanel(); panel.hidden = false; }
+  // aviso fijo mientras el administrador mira la web como un alumno
+  var pill = el('button', { id: 'yr-view', type: 'button', hidden: '' });
+  function refreshChrome() { pill.hidden = !previewing(); pill.textContent = '👁 ' + t('vPill'); btn.style.borderColor = previewing() ? '#FFC400' : ''; }
+  pill.addEventListener('click', function () { setView({ mode: 'admin', extra: getView().extra }); announce(); });
+  function viewSection() {
+    if (!isAdmin()) return '';
+    var v = getView();
+    var h = '<h3>' + t('viewAs') + '</h3><div class="chips"><button type="button" class="chip" data-v="admin" aria-pressed="' + (v.mode === 'admin') + '">' + t('vAdmin') + '</button><button type="button" class="chip" data-v="student" aria-pressed="' + (v.mode === 'student') + '">' + t('vStudent') + '</button></div>';
+    if (v.mode === 'student') {
+      h += '<div class="note">' + t('vNote') + '</div><div class="chips">' + access.mods.filter(function (m) { return !m.is_free; }).map(function (m) {
+        return '<button type="button" class="chip" data-x="' + esc(m.id) + '" aria-pressed="' + (v.extra.indexOf(m.id) >= 0) + '">' + esc(lang() === 'en' ? m.title_en : m.title_es) + '</button>'; }).join('') + '</div>';
+    }
+    return h;
+  }
   function drawPanel() {
     var admin = profile && profile.role === 'admin';
     panel.innerHTML = '<div class="sheet"><h2>' + t('acct') + '</h2>'
       + '<div class="kv"><span>' + t('mail') + '</span><b>' + esc(profile ? profile.email : session.user.email) + '</b></div>'
       + '<div class="kv"><span>' + t('role') + '</span><b>' + esc(profile ? profile.role : '…') + '</b></div>'
       + '<div class="row">' + (admin ? '<button class="b" id="yr-adm" type="button">' + t('openAdmin') + '</button>' : '') + '<button class="b g" id="yr-out" type="button">' + t('out') + '</button><button class="b g" id="yr-cl" type="button">' + t('close') + '</button></div>'
+      + viewSection()
       + '<h3>' + t('protectedL') + '</h3><div id="yr-less" class="note">' + t('loading') + '</div></div>';
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-v]'), function (b) { b.addEventListener('click', function () { setView({ mode: b.getAttribute('data-v'), extra: getView().extra }); announce(); drawPanel(); }); });
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-x]'), function (b) { b.addEventListener('click', function () {
+      var v = getView(), id = b.getAttribute('data-x'), i = v.extra.indexOf(id);
+      if (i >= 0) v.extra.splice(i, 1); else v.extra.push(id);
+      setView(v); announce(); drawPanel(); }); });
     panel.querySelector('#yr-cl').addEventListener('click', function () { panel.hidden = true; });
     panel.querySelector('#yr-out').addEventListener('click', function () { panel.hidden = true; SB.auth.signOut(); });
     var ab = panel.querySelector('#yr-adm'); if (ab) ab.addEventListener('click', function () { panel.hidden = true; openAdmin(); });
@@ -214,7 +272,7 @@
   function loadUsers(box) {
     Promise.all([
       SB.from('profiles').select('id,email,role,created_at').order('created_at'),
-      SB.from('modules').select('id,title_es,title_en,sort').order('sort'),
+      SB.from('modules').select('id,title_es,title_en,sort,is_free').order('sort'),
       SB.from('entitlements').select('user_id,module_id')
     ]).then(function (rs) {
       if (rs[0].error || rs[1].error || rs[2].error) { box.textContent = t('err'); return; }
@@ -222,6 +280,20 @@
       if (!users.length) { box.textContent = t('none'); return; }
       var has = {}; ents.forEach(function (x) { has[x.user_id + '|' + x.module_id] = true; });
       box.className = ''; box.innerHTML = '';
+      // qué cursos ve todo el mundo (is_free)
+      var fb = el('div', { class: 'u' }, '<div class="em">' + t('freeT') + '</div><div class="rl">' + t('freeX') + '</div>'), fc = el('div', { class: 'chips' });
+      mods.forEach(function (m) {
+        var c = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(!!m.is_free) }, esc(lang() === 'en' ? m.title_en : m.title_es));
+        c.addEventListener('click', function () {
+          var now = c.getAttribute('aria-pressed') === 'true';
+          SB.from('modules').update({ is_free: !now }).eq('id', m.id).then(function (r) {
+            if (r.error) { c.textContent = t('err'); return; }
+            c.setAttribute('aria-pressed', String(!now)); m.is_free = !now; loadAccess(announce);
+          });
+        });
+        fc.appendChild(c);
+      });
+      fb.appendChild(fc); box.appendChild(fb);
       users.forEach(function (u) {
         var d = el('div', { class: 'u' }, '<div class="em">' + esc(u.email) + '</div><div class="rl">' + esc(u.role) + '</div>');
         var chips = el('div', { class: 'chips' });
@@ -244,16 +316,27 @@
   // ───────── arranque ─────────
   function show(sess) {
     session = sess;
-    if (!sess) { document.documentElement.classList.remove('yr-ok'); profile = null; btn.hidden = true; panel.hidden = true; adminPage.hidden = true; drawGate(); gate.hidden = false; return; }
-    document.documentElement.classList.add('yr-ok');
-    gate.hidden = true; btn.hidden = false; btn.textContent = (sess.user.email || '?').charAt(0).toUpperCase();
+    if (!sess) {
+      document.documentElement.classList.remove('yr-ok'); profile = null; loadedFor = pendingFor = null; window.YR_ACCESS.ready = false; window.YR_USER = null;
+      btn.hidden = true; pill.hidden = true; panel.hidden = true; adminPage.hidden = true; drawGate(); gate.hidden = false; return;
+    }
+    // ya cargado este usuario (renovación de sesión): no se vuelve a tapar la web
+    if (loadedFor === sess.user.id || pendingFor === sess.user.id) return;
+    pendingFor = sess.user.id;
+    gate.innerHTML = '<div class="box"><p>…</p></div>'; gate.hidden = false; btn.textContent = (sess.user.email || '?').charAt(0).toUpperCase();
+    // la web sigue tapada hasta saber qué cursos ve este usuario
     SB.from('profiles').select('id,email,role').eq('id', sess.user.id).maybeSingle().then(function (r) {
       profile = r.data || null; if (profile) btn.textContent = initial();
       window.YR_USER = { id: sess.user.id, email: sess.user.email, role: profile ? profile.role : null };
-    });
+      loadAccess(function () {
+        loadedFor = sess.user.id; pendingFor = null;
+        document.documentElement.classList.add('yr-ok'); gate.hidden = true; btn.hidden = false;
+        announce();
+      });
+    }, function () { pendingFor = null; });
   }
   function start() {
-    document.body.appendChild(gate); document.body.appendChild(btn); document.body.appendChild(panel); document.body.appendChild(adminPage);
+    document.body.appendChild(gate); document.body.appendChild(btn); document.body.appendChild(pill); document.body.appendChild(panel); document.body.appendChild(adminPage);
     gate.innerHTML = '<div class="box"><p>…</p></div>';
     if (!CFG.supabaseUrl || !window.supabase) { gate.innerHTML = '<div class="box"><p>' + t('err') + '</p></div>'; return; }
     SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });

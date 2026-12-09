@@ -28981,7 +28981,7 @@ function pickMenu(name) {
   if (name === 'Avanzada') { setMenu('n2'); return; }
   if (name === 'Bajo') { setMenu('bajo'); return; }
   if (name === 'Inicio') return;
-  if (!inMenu(menu, name)) { const o = ['ruta', 'n2', 'bajo', 'musica'].filter((m) => m !== menu && inMenu(m, name))[0]; if (o) setMenu(o); }
+  if (!inMenu(menu, name)) { const o = ['ruta', 'n2', 'bajo', 'musica'].filter((m) => m !== menu && inMenu(m, name) && yrCan(YR_MKEY[m] || 'rp'))[0]; if (o) setMenu(o); }
 }
 function menuNav(lang) { const n = NAV[lang] || NAV.es; return menu === 'curso' ? n.course : (menu === 'musica' ? n.music : (menu === 'n2' ? n.n2 : (menu === 'bajo' ? n.bass : n))); }
 // Armonía avanzada (module 5): labels used when a screen is not found in the menu
@@ -29034,7 +29034,7 @@ function renderSide(name, lang) {
   if (menu === 'bajo') L.ruta = en ? 'Bass' : 'Bajo';
   sideEl.setAttribute('aria-label', L.aria);
   let h = '<div class="sd-head"><div class="sd-logo"><img src="' + URIS[0] + '" alt=""><span aria-label="You Rock Academy" role="img">' + LOGO_SVG + '</span></div><a class="home" href="#/Inicio">' + navIcon('Inicio', 16) + esc(L.home) + '</a>'
-    + '<div class="sd-tabs" role="group"><a href="#/' + (menu === 'bajo' ? 'Bajo' : 'Main') + '" class="' + ((menu === 'ruta' || menu === 'bajo') && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon(menu === 'bajo' ? 'Bajo' : 'Main', 18) + esc(L.ruta) + '</a><a href="#/Cancionero" class="' + (menu === 'musica' && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon('Cancionero', 18) + esc(L.musica) + '</a><a href="#/Herramientas" class="' + ((name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0)) ? 'on' : '') + '">' + navIcon('Herramientas', 18) + (lang === 'en' ? 'Tools' : 'Herramientas') + '</a><a href="#/Avanzada" class="' + (menu === 'n2' && name !== 'Herramientas' && !(toolsMode && TOOLS.indexOf(name) >= 0) ? 'on' : '') + '">' + navIcon('Avanzada', 18) + (lang === 'en' ? 'Level 2' : 'Nivel 2') + '</a></div>'
+    + yrSideTabs(name, lang, L)
     + '</div><div class="sd-nav">';
   // Ruta menu: screens marked «Hecho» and the module you're in (or the next one to play) for the setlist look
   const isRuta = menu === 'ruta' || menu === 'n2' || menu === 'bajo'; // both levels: numbered steps and the same module line
@@ -29081,6 +29081,47 @@ function renderSide(name, lang) {
 // in-page links follow the active menu (next button, back arrow)
 const TOOLS = ['Pizarra', 'OtrasAfinaciones', 'Pulso', 'Braco', 'Biblioteca', 'Oido', 'TeoriaAcordes', 'Buscador', 'CambioAcordes', 'PowerQuiz', 'Cejillas', 'Batidas', 'ManoDerecha', 'RitmoAvanzado', 'Aranha', 'ImproEj', 'Teoria', 'Posiciones', 'Arpegios', 'Modos', 'ModosCurso', 'MenoresAv', 'Sistema32', 'Trucos', 'Canciones', 'Repertorio'];
 let toolsMode = false;
+// ----- access by course: the account version (auth.js) sets window.YR_ACCESS and says which courses this user sees; without it everything shows -----
+const YR_MKEY = { ruta: 'n1', n2: 'n2', bajo: 'bajo' };
+const YR_KEYS = ['n1', 'n2', 'bajo', 'rp', 'hr', 'co', 'soon'];
+function yrCan(k) { const A = window.YR_ACCESS; try { return !A || !A.ready || !!A.can(k); } catch (e) { return true; } }
+const YR_AREA = (() => {
+  const m = {}, add = (list, k) => list.forEach((h) => { const n = base(h); (m[n] = m[n] || []).push(k); });
+  add(SEQS.ruta, 'n1'); add(SEQS.n2, 'n2'); add(SEQS.bajo, 'bajo'); add(SEQS.musica, 'rp'); add(TOOLS, 'hr'); // (the sessions of the teacher's course are linked from other screens: only its hub, «Curso», is admin-only)
+  // the songs can be opened from a lesson of any guitar or bass course (only the Repertoire menu itself needs 'rp')
+  ['n1', 'n2', 'bajo'].forEach((k) => add(SEQS.musica, k)); add(['Improvisacion'], 'hr');
+  add(['Main', 'Plan'], 'n1'); add(['Avanzada'], 'n2'); add(['Bajo'], 'bajo'); add(['Cancionero'], 'rp'); add(['Herramientas'], 'hr'); add(['Conciertos'], 'co'); add(['Curso'], 'curso');
+  return m;
+})();
+// a screen is open when at least one of the courses it belongs to is open (screens in no course are always open)
+function yrScreenOk(name) { const a = YR_AREA[name]; return !a || a.some((k) => yrCan(k)); }
+function yrApply() {
+  const c = document.documentElement.classList; YR_KEYS.forEach((k) => c.toggle('yr-no-' + k, !yrCan(k)));
+  // the remembered menu belongs to a course this user can't open (e.g. after switching to the student view): fall back to one they can
+  if (YR_MKEY[menu] && !yrCan(YR_MKEY[menu])) { const o = yrCourseSlot('ruta'); if (o) setMenu(o); } else if (menu === 'musica' && !yrCan('rp')) setMenu(yrCourseSlot('ruta') || 'ruta');
+  if (YR_MKEY[courseMenu] && !yrCan(YR_MKEY[courseMenu])) courseMenu = yrCourseSlot('ruta') || 'ruta';
+}
+function yrCourseSlot(m) { if (yrCan(YR_MKEY[m] || 'n1')) return m; return ['ruta', 'n2', 'bajo'].filter((x) => yrCan(YR_MKEY[x]))[0] || null; }
+function yrDenied() {
+  let en = false; try { en = localStorage.getItem('guitar.lang') === 'en'; } catch (e) {}
+  const d = document.createElement('div');
+  d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:9000;max-width:86vw;padding:12px 18px;border-radius:14px;background:#17120F;color:#F4EEE6;font:600 14px/20px Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+  d.textContent = en ? 'That content isn’t included in your access.' : 'Ese contenido no está incluido en tu acceso.';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
+}
+function yrSideTabs(name, lang, L) {
+  const en = lang === 'en', inTools = name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0);
+  const a = (href, on, ic, label) => '<a href="#/' + href + '" class="' + (on ? 'on' : '') + '">' + navIcon(ic, 18) + esc(label) + '</a>';
+  const first = (menu === 'bajo' ? ['bajo', 'ruta'] : ['ruta', 'bajo']).filter((x) => yrCan(YR_MKEY[x]))[0];
+  const tabs = [];
+  if (first) tabs.push(a(first === 'bajo' ? 'Bajo' : 'Main', (menu === 'ruta' || menu === 'bajo') && !inTools, first === 'bajo' ? 'Bajo' : 'Main', first === 'bajo' ? (en ? 'Bass' : 'Bajo') : (en ? 'Level 1' : 'Nivel 1')));
+  if (yrCan('rp')) tabs.push(a('Cancionero', menu === 'musica' && !inTools, 'Cancionero', L.musica));
+  if (yrCan('hr')) tabs.push(a('Herramientas', inTools, 'Herramientas', en ? 'Tools' : 'Herramientas'));
+  if (yrCan('n2')) tabs.push(a('Avanzada', menu === 'n2' && !inTools, 'Avanzada', en ? 'Level 2' : 'Nivel 2'));
+  if (!tabs.length) return '';
+  return '<div class="sd-tabs" role="group"' + (tabs.length < 4 ? ' style="grid-template-columns:repeat(' + tabs.length + ',1fr)!important"' : '') + '>' + tabs.join('') + '</div>';
+}
 function followMenu(name, lang) {
   if (name === 'Inicio') return;
   const en = lang === 'en';
@@ -29301,10 +29342,10 @@ function cleanify(name, lang) {
   // floating bottom navigation
   const en = lang === 'en';
   // Inicio · the course that is open (Level 1 or 2) · Practice plan · Tools · Repertoire
-  const slot = courseMenu === 'n2' ? 'Avanzada' : courseMenu === 'bajo' ? 'Bajo' : 'Main';
+  const cm = yrCourseSlot(courseMenu), slot = cm === 'n2' ? 'Avanzada' : cm === 'bajo' ? 'Bajo' : cm === 'ruta' ? 'Main' : null;
   const cur = (name === 'Inicio' || name === 'Conciertos') ? 'Inicio' : name === 'Plan' ? 'Plan' : (name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0)) ? 'Herramientas' : (menu === 'musica' ? 'Cancionero' : slot);
   const lab = en ? { Inicio: 'Home', Main: 'Level 1', Plan: 'Practice plan', Cancionero: 'Repertoire', Herramientas: 'Tools', Avanzada: 'Level 2', Bajo: 'Bass' } : { Inicio: 'Inicio', Main: 'Nivel 1', Plan: 'Plan de práctica', Cancionero: 'Repertorio', Herramientas: 'Herramientas', Avanzada: 'Nivel 2', Bajo: 'Bajo' };
-  paintTabs(cur, lab, en ? 'en' : 'es', ['Inicio', slot, 'Plan', 'Herramientas', 'Cancionero']);
+  paintTabs(cur, lab, en ? 'en' : 'es', ['Inicio', slot, yrCan('n1') ? 'Plan' : null, yrCan('hr') ? 'Herramientas' : null, yrCan('rp') ? 'Cancionero' : null].filter(Boolean));
 }
 const fnav = document.getElementById('fnav');
 function paintTabs(cur, lab, lang, TABS) {
@@ -30885,6 +30926,7 @@ function sbSearch(q) {
   if (!toks.length) return [];
   const res = [];
   SB.idx.forEach((it) => {
+    if (!yrScreenOk(it.name)) return;
     let sc = 0;
     for (const k of toks) {
       const inT = it.nt.indexOf(k) >= 0, inX = it.nx.indexOf(k) >= 0;
@@ -31263,6 +31305,8 @@ function route() {
   if (!name) name = 'Inicio';
   if (Object.prototype.hasOwnProperty.call(MOVED, name)) { location.replace('#/' + MOVED[name]); return; }
   if (!C[name]) name = 'Inicio';
+  yrApply();
+  if (!yrScreenOk(name)) { yrDenied(); location.replace('#/Inicio'); return; }
   yrSeen(name);
   try { document.body.classList.toggle('yr-solo', !!YR_HITO[name]); } catch (e) {}
   const q = {};
@@ -31296,6 +31340,7 @@ function fail(e) {
   } catch (x) {}
 }
 window.addEventListener('hashchange', () => { try { route(); } catch (e) { fail(e); } });
+window.addEventListener('yr-access', () => { try { yrApply(); sideKey = ''; currentKey = null; route(); } catch (e) { fail(e); } });
 // the old home was #/Main (bookmarks, home-screen icons): on first load, send it to the new home screen
 if (/^#\/?Main\/?$/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/Inicio'); } catch (e) { location.hash = '#/Inicio'; } }
 try { route(); } catch (e) { fail(e); }
@@ -31814,6 +31859,7 @@ html body #app #n2-root .vb-ways figcaption.no{color:#FF6B70}
 #n2-root .vb-t{font:600 13px 'Inter',system-ui,sans-serif;fill:#F4EEE6}
 /* ===== Conciertos ===== */
 @media (min-width:700px){html body.stage #app .stg-home .tk.tk-co{grid-column:1/-1}}
+html.yr-no-n1 body #app .stg-home .tk.tk-n1,html.yr-no-n2 body #app .stg-home .tk.tk-n2,html.yr-no-bajo body #app .stg-home .tk.tk-bj,html.yr-no-rp body #app .stg-home .tk.tk-rp,html.yr-no-hr body #app .stg-home .tk.tk-hr,html.yr-no-co body #app .stg-home .tk.tk-co,html.yr-no-soon body #app .stg-home .stg-soon{display:none!important}
 html body.stage #app .cnc .cnc-info{display:flex;flex-direction:column;margin:0;padding:4px 16px;border:1px solid #332B26;border-radius:16px;background:#1A1513}
 html body.stage #app .cnc .cnc-info>div{display:flex;gap:12px;align-items:baseline;padding:12px 0}
 html body.stage #app .cnc .cnc-info>div+div{border-top:1px dashed #332B26}
@@ -31872,8 +31918,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '7 dic 2026 · 19:51';
-  var BUILD_ID = '2026-12-07T19:51';
+  var BUILD = '9 dic 2026 · 12:00';
+  var BUILD_ID = '2026-12-09T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
