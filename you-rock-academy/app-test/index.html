@@ -17729,12 +17729,12 @@ paintFlow(pr, lang, N) {
 const root = document.getElementById('pf-root');
 if (!root) return;
 const es = lang === 'es', self = this;
-const st = this._pf = this._pf || { t: 'h', fin: 1 };
+const st = this._pf = this._pf || { t: 'h', fin: 1, pos: 0 };
 const TX = es ? {
 h: 'Pentatónica con flow',
 intro: 'Aquí se plantean unos ejercicios para que puedas estudiar la pentatónica mientras le pones un poco de “flow”. Elige entre las 5 técnicas y trabaja la escala con una intención musical.',
 tech: ['Hammer-on', 'Pull-off', 'Slide', 'Bending', 'Vibrato'],
-tone: 'Tono: ', toneNote: ' (el que has elegido arriba). Solo posición 1.',
+tone: 'Tono: ', toneNote: ' (el que has elegido arriba).', posL: 'Posición de la pentatónica', legend: 'Los números son el dedo de la mano izquierda (0 = cuerda al aire). En rojo, la tónica.', slideLeg: 'En el slide, el número es el dedo con el que deslizas.',
 fing: 'Dedo con el que haces el slide', finTx: (n) => 'Repite todo el ejercicio haciendo el slide con el dedo ' + n + '. Cuando lo domines, pasa al siguiente dedo.',
 listen: '▶ Escuchar', stop: '■ Parar',
 ex: {
@@ -17744,13 +17744,13 @@ s: (a, b) => 'Toca el traste ' + a + ' de la cuerda 6 y haz un slide hasta el tr
 b: (a, b) => 'Toca cada nota de la escala aplicándole un bending. En la cuerda 6: toca el traste ' + a + ' y haz un bending de tono y medio hasta llegar al ' + b + '. Repite el mismo proceso por todas las cuerdas de la posición 1.',
 v: () => 'Toca la escala entera, de la cuerda 6 a la 1, haciendo vibrato en cada una de las notas.'
 },
-bendNote: 'En las cuerdas con una distancia de 2 trastes (5, 4 y 3), el bending es de un tono: llega a la siguiente nota de la escala.',
+bendNote: 'Donde las dos notas de la cuerda están a 2 trastes, el bending es de un tono; donde están a 3 trastes, es de tono y medio. Así siempre llegas a la siguiente nota de la escala.',
 cap: 'Cuerdas de grave a agudo'
 } : {
 h: 'Pentatonic with flow',
 intro: 'Here are some exercises so you can study the pentatonic while adding a little “flow”. Choose one of the 5 techniques and work the scale with a musical intention.',
 tech: ['Hammer-on', 'Pull-off', 'Slide', 'Bending', 'Vibrato'],
-tone: 'Key: ', toneNote: ' (the one you picked above). Position 1 only.',
+tone: 'Key: ', toneNote: ' (the one you picked above).', posL: 'Pentatonic position', legend: 'The numbers are the fretting-hand fingers (0 = open string). The root is in red.', slideLeg: 'On the slide, the number is the finger you slide with.',
 fing: 'Finger you slide with', finTx: (n) => 'Repeat the whole exercise sliding with finger ' + n + '. When it feels easy, move on to the next finger.',
 listen: '▶ Listen', stop: '■ Stop',
 ex: {
@@ -17760,18 +17760,31 @@ s: (a, b) => 'Play fret ' + a + ' on the 6th string and slide up to fret ' + b +
 b: (a, b) => 'Play every note of the scale with a bend. On the 6th string: play fret ' + a + ' and bend a tone and a half up to ' + b + '. Repeat the same process on every string of position 1.',
 v: () => 'Play the whole scale, from the 6th string to the 1st, with vibrato on every note.'
 },
-bendNote: 'On the strings where the distance is 2 frets (5, 4 and 3), the bend is one whole tone: it reaches the next note of the scale.',
+bendNote: 'Where the two notes on a string are 2 frets apart, the bend is a whole tone; where they are 3 frets apart, it is a tone and a half. Either way you reach the next note of the scale.',
 cap: 'Strings from low to high'
 };
 const OPENPG = [4, 9, 2, 7, 11, 4], DLPG = { 0: 'R', 3: '♭3', 5: '4', 7: '5', 10: '♭7' };
 const m0 = (pr - 4 + 12) % 12;
-let pa = m0, pb = m0 + 3; if (pa >= 12) { pa -= 12; pb -= 12; }
+const WIN = [[0, 3], [2, 5], [4, 8], [7, 10], [9, 12]][st.pos || 0];
+let pa = m0 + WIN[0], pb = m0 + WIN[1]; if (pa >= 12) { pa -= 12; pb -= 12; }
 const str = []; // per string (index 0 = 6th), the two notes of position 1
 for (let s = 0; s < 6; s++) { const a = []; for (let f = Math.max(0, pa); f <= pb; f++) { const d = (OPENPG[s] + f - pr + 120) % 12; if (DLPG[d] !== undefined) a.push({ s, f, d }); } str.push(a); }
 const first = Math.min.apply(null, [].concat.apply([], str).map((n) => n.f)), spaces = 5;
 const X0 = 34, CW = 56, Y0 = 26, SP = 26, W = X0 + spaces * CW + 12, H = Y0 + 5 * SP + 30;
 const cx = (f) => X0 + (f - first + 0.5) * CW, cy = (s) => Y0 + (5 - s) * SP;
 const t = st.t, tt = ['h', 'p', 's', 'b', 'v'];
+// fretting-hand finger of every note: the index finger sits on the lowest fret of the position; if the pair would not fit, the lower note moves back
+const FNG = {};
+for (let s = 0; s < 6; s++) {
+  const n = str[s]; if (!n.length) continue;
+  const lo = n[0], hi = n[n.length - 1], gp = hi.f - lo.f;
+  let fl, fh;
+  if (lo.f === 0) { fl = 0; fh = Math.min(4, hi.f); }
+  else if (pa === 0) { fl = Math.min(4, lo.f); fh = Math.min(4, hi.f); }
+  else { fl = lo.f - pa + 1; if (fl + gp > 4) fl = Math.max(1, 4 - gp); fh = Math.min(4, fl + gp); }
+  FNG[s + '-' + lo.f] = fl; FNG[s + '-' + hi.f] = fh;
+}
+const fingerOf = (n) => t === 's' ? st.fin : FNG[n.s + '-' + n.f];
 let g = '';
 for (let i = 0; i <= spaces; i++) { const nut = first === 0 && i === 0; g += '<line x1="' + (X0 + i * CW) + '" y1="' + Y0 + '" x2="' + (X0 + i * CW) + '" y2="' + (Y0 + 5 * SP) + '" stroke="' + (nut ? '#121212' : '#BDBDBD') + '" stroke-width="' + (nut ? 3 : 1) + '"/>'; }
 for (let s = 0; s < 6; s++) g += '<line x1="' + X0 + '" y1="' + cy(s) + '" x2="' + (X0 + spaces * CW) + '" y2="' + cy(s) + '" stroke="#9A9A9A" stroke-width="' + (1 + (5 - s) * 0.25) + '"/>';
@@ -17788,24 +17801,30 @@ for (let s = 0; s < 6; s++) {
   else if (t === 'b') g += '<path d="M' + (cx(lo.f) + 11) + ' ' + (y - 4) + 'Q' + cx(hi.f) + ' ' + (y - 4) + ' ' + cx(hi.f) + ' ' + (y - 14) + '" stroke="#E31B23" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M' + (cx(hi.f) - 4) + ' ' + (y - 10) + 'L' + cx(hi.f) + ' ' + (y - 15) + 'L' + (cx(hi.f) + 4) + ' ' + (y - 10) + '" stroke="#E31B23" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="' + ((cx(lo.f) + cx(hi.f)) / 2) + '" y="' + (y + 12) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#E31B23" font-family="Inter,sans-serif">' + (gap === 3 ? '1½' : '1') + '</text>';
 }
 for (let s = 0; s < 6; s++) str[s].forEach((n) => {
-  g += '<circle cx="' + cx(n.f) + '" cy="' + cy(s) + '" r="10" fill="' + (n.d === 0 ? '#E31B23' : '#121212') + '"/><text x="' + cx(n.f) + '" y="' + (cy(s) + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF" font-family="Inter,sans-serif">' + DLPG[n.d] + '</text>';
+  g += '<circle cx="' + cx(n.f) + '" cy="' + cy(s) + '" r="10" fill="' + (n.d === 0 ? '#E31B23' : '#121212') + '"/><text x="' + cx(n.f) + '" y="' + (cy(s) + 3.5) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="Inter,sans-serif">' + fingerOf(n) + '</text>';
   if (t === 'v') g += '<path d="M' + (cx(n.f) + 12) + ' ' + cy(s) + 'q3 -6 6 0t6 0t6 0" stroke="#E31B23" stroke-width="2" fill="none" stroke-linecap="round"/>';
 });
-const a = pa, b = pa + 3, ps = this._pf;
+const a = str[0][0].f, b = str[0][str[0].length - 1].f, ps = this._pf;
 const chips = (arr, on, attr) => '<div class="ej-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">' + arr.map((l, i) => '<button type="button" class="ej-chip" ' + attr + '="' + i + '" aria-pressed="' + (on === i) + '">' + l + '</button>').join('') + '</div>';
-const exTx = TX.ex[t](a, b);
+let exTx = TX.ex[t](a, b).replace(es ? 'posición 1' : 'position 1', (es ? 'posición ' : 'position ') + ((st.pos || 0) + 1));
+if (t === 'b' && b - a === 2) exTx = exTx.replace(es ? 'de tono y medio' : 'a tone and a half', es ? 'de un tono' : 'a whole tone');
 root.innerHTML = '<div class="pt-card"><h2 class="bt-h3" style="margin:0">' + TX.h + '</h2><p class="pt-p">' + TX.intro + '</p>'
   + chips(TX.tech, tt.indexOf(t), 'data-pt')
   + '<p class="pt-p"><b>' + TX.tone + N[pr] + ' ' + (es ? 'menor' : 'minor') + '</b>' + TX.toneNote + '</p>'
-  + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;max-width:' + W + 'px;height:auto" role="img" aria-label="' + TX.tech[tt.indexOf(t)] + ' · ' + N[pr] + '">' + g + '</svg>'
+  + '<b class="ea-h" style="display:block;margin-top:4px">' + TX.posL + '</b>' + chips(['1', '2', '3', '4', '5'], st.pos || 0, 'data-pos')
+  + (t === 's' ? '<b class="ea-h" style="display:block">' + TX.fing + '</b>' + chips(['1', '2', '3', '4'], st.fin - 1, 'data-pf') : '')
+  + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;max-width:' + W + 'px;height:auto" role="img" aria-label="' + TX.tech[tt.indexOf(t)] + ' · ' + N[pr] + ' · ' + TX.posL + ' ' + ((st.pos || 0) + 1) + '">' + g + '</svg>'
+  + '<p class="pt-p" style="margin-top:6px;font-size:13px">' + TX.legend + (t === 's' ? ' ' + TX.slideLeg : '') + '</p>'
   + '<p class="pt-p" style="margin-top:8px">' + exTx + '</p>'
   + (t === 'b' ? '<p class="pt-p">' + TX.bendNote + '</p>' : '')
-  + (t === 's' ? '<b class="ea-h" style="display:block;margin-top:8px">' + TX.fing + '</b>' + chips(['1', '2', '3', '4'], st.fin - 1, 'data-pf') + '<p class="pt-p">' + TX.finTx(st.fin) + '</p>' : '')
+  + (t === 's' ? '<p class="pt-p">' + TX.finTx(st.fin) + '</p>' : '')
   + '<div class="ds-ctl"><button type="button" class="rt-play" data-pplay="1">' + (this._pfOn ? TX.stop : TX.listen) + '</button></div></div>';
 const stop = () => { (self._pfOs || []).forEach((o) => { try { o.stop(); } catch (e) {} }); self._pfOs = []; clearTimeout(self._pfTm); self._pfOn = false; };
 root.onclick = (e) => {
   const bt = e.target.closest && e.target.closest('[data-pt]');
   if (bt) { stop(); st.t = tt[+bt.getAttribute('data-pt')]; self.paintFlow(pr, lang, N); return; }
+  const bp = e.target.closest && e.target.closest('[data-pos]');
+  if (bp) { stop(); st.pos = +bp.getAttribute('data-pos'); self.paintFlow(pr, lang, N); return; }
   const bf = e.target.closest && e.target.closest('[data-pf]');
   if (bf) { st.fin = +bf.getAttribute('data-pf') + 1; self.paintFlow(pr, lang, N); return; }
   const pl = e.target.closest && e.target.closest('[data-pplay]');
@@ -31918,8 +31937,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '9 dic 2026 · 12:00';
-  var BUILD_ID = '2026-12-09T12:00';
+  var BUILD = '9 dic 2026 · 14:00';
+  var BUILD_ID = '2026-12-09T14:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
