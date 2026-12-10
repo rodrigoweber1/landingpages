@@ -29130,14 +29130,17 @@ function yrDenied() {
   document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
 }
 function yrSideTabs(name, lang, L) {
-  const en = lang === 'en', inTools = name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0);
+  // same five stops as the phone tab bar (without Home): the open course, Practice plan, Tools, Repertoire
+  const en = lang === 'en', inTools = name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0), inPlan = name === 'Plan';
   const a = (href, on, ic, label) => '<a href="#/' + href + '" class="' + (on ? 'on' : '') + '">' + navIcon(ic, 18) + esc(label) + '</a>';
-  const first = (menu === 'bajo' ? ['bajo', 'ruta'] : ['ruta', 'bajo']).filter((x) => yrCan(YR_MKEY[x]))[0];
+  const cm = yrCourseSlot(courseMenu), free = !inTools && !inPlan;
   const tabs = [];
-  if (first) tabs.push(a(first === 'bajo' ? 'Bajo' : 'Main', (menu === 'ruta' || menu === 'bajo') && !inTools, first === 'bajo' ? 'Bajo' : 'Main', first === 'bajo' ? (en ? 'Bass' : 'Bajo') : (en ? 'Level 1' : 'Nivel 1')));
-  if (yrCan('rp')) tabs.push(a('Cancionero', menu === 'musica' && !inTools, 'Cancionero', L.musica));
+  if (cm === 'n2') tabs.push(a('Avanzada', menu === 'n2' && free, 'Avanzada', en ? 'Level 2' : 'Nivel 2'));
+  else if (cm === 'bajo') tabs.push(a('Bajo', menu === 'bajo' && free, 'Bajo', en ? 'Bass' : 'Bajo'));
+  else if (cm === 'ruta') tabs.push(a('Main', menu === 'ruta' && free, 'Main', en ? 'Level 1' : 'Nivel 1'));
+  if (yrCan('n1')) tabs.push(a('Plan', inPlan, 'Plan', en ? 'Plan' : 'Plan'));
   if (yrCan('hr')) tabs.push(a('Herramientas', inTools, 'Herramientas', en ? 'Tools' : 'Herramientas'));
-  if (yrCan('n2')) tabs.push(a('Avanzada', menu === 'n2' && !inTools, 'Avanzada', en ? 'Level 2' : 'Nivel 2'));
+  if (yrCan('rp')) tabs.push(a('Cancionero', menu === 'musica' && free, 'Cancionero', L.musica));
   if (!tabs.length) return '';
   return '<div class="sd-tabs" role="group"' + (tabs.length < 4 ? ' style="grid-template-columns:repeat(' + tabs.length + ',1fr)!important"' : '') + '>' + tabs.join('') + '</div>';
 }
@@ -31937,8 +31940,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '9 dic 2026 · 14:00';
-  var BUILD_ID = '2026-12-09T14:00';
+  var BUILD = '10 dic 2026 · 10:00';
+  var BUILD_ID = '2026-12-10T10:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
