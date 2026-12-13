@@ -13007,7 +13007,7 @@ C["Plan"] = (DCLogic) => {
     renderVals() {
       const lang = this.state.lang, es = lang === 'es';
       const T = { langAria: es ? 'Idioma' : 'Language', backAria: es ? 'Volver a la ruta' : 'Back to the path', title: es ? 'Plan de práctica' : 'Practice plan', eyebrow: es ? 'Módulo 8' : 'Module 8',
-        intro: es ? 'Tu plan de práctica está siempre aquí, para que veas cómo avanzas en la academia. Son cuatro retos, uno por categoría: ve superándolos uno a uno y vuelve cuando quieras a ver dónde estás.' : 'Your practice plan is always here, so you can see how you are doing in the academy. There are four challenges, one per category: pass them one by one and come back whenever you want to see where you are.',
+        intro: es ? 'Esta es tu guía por la academia: te dice en qué punto estás y qué toca ahora. Vuelve siempre que no sepas por dónde seguir.' : 'This is your guide through the academy: it shows where you are and what comes next. Come back whenever you don’t know where to go.',
         cta: es ? 'Siguiente: grabarte' : 'Next: record yourself' };
       setTimeout(() => this.paint(), 0);
       const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
@@ -13036,6 +13036,186 @@ C["Plan"] = (DCLogic) => {
   return Component;
 };
 TPL['Plan'] = TPL.Escalas.replace('id="ea-root"', 'id="pl-root"').replace('Pentatonica.dc.html', 'Grabacion.dc.html');
+
+// ===== Ruta de aprendizaje: orden de las 10 canciones, cuestionario de entrada y niveles del Plan de práctica =====
+// Teacher's order of difficulty (screen ids do not change, only the order and the number shown)
+const RP_ORDER = [1, 2, 6, 7, 4, 9, 10, 5, 3, 8];
+function rpPos(n) { return RP_ORDER.indexOf(n) + 1; }
+(function () {
+  const ids = RP_ORDER.map((n) => 'Can' + n), by = (a, b) => ids.indexOf(a) - ids.indexOf(b);
+  SEQS.musica.sort(by);
+  Object.keys(NAV).forEach((l) => { const m = NAV[l] && NAV[l].music; if (m && m.mods) m.mods.forEach((x) => x.steps.sort((a, b) => by(a.href, b.href))); });
+  const t = TPL.Cancionero, a = t.indexOf('<a href="Can1.dc.html"');
+  if (a < 0) return;
+  const rows = {}, re = /<a href="Can(\d+)\.dc\.html" class="yl-row yl-song"[\s\S]*?<\/a>/g;
+  let m, end = a;
+  re.lastIndex = a;
+  while ((m = re.exec(t))) { rows[m[1]] = m[0]; end = re.lastIndex; }
+  if (Object.keys(rows).length !== 10) return;
+  TPL.Cancionero = t.slice(0, a) + RP_ORDER.map((n, i) => rows[n].replace(/(class="yl-num"[^>]*>)\d+</, '$1' + ('0' + (i + 1)).slice(-2) + '<')).join('') + t.slice(end);
+})();
+// the song screens show their place in the new order ("Canción 3")
+function rpRenumber(name) {
+  const m = /^(?:Can|Lead)(\d+)$/.exec(name), n = name === 'LeadCeleb' ? 5 : (m ? +m[1] : 0);
+  if (!n) return;
+  const w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT);
+  let x;
+  while ((x = w.nextNode())) { const v = x.nodeValue, r = v.replace(/(Canción|Song) \d+(?=\s*·)/, (s, a) => a + ' ' + rpPos(n)); if (r !== v) x.nodeValue = r; }
+}
+
+const RUTA_NIVELES = [
+  { song: 'Can1', t: 'The Sky Is Crying', x: ['Tu primer blues: despacio y con pocas cosas a la vez.', 'Your first blues: slow and one thing at a time.'],
+    steps: [['Afinacion', 'Afina la guitarra', 'Tune your guitar'], ['Postura', 'Coloca cuerpo y manos', 'Posture and hands'], ['PrimerEj', 'Primer ejercicio de coordinación', 'First coordination exercise'], ['Tablatura', 'Aprende a leer tablatura', 'Learn to read tab'], ['DoubleStops', 'Tu primer riff: double-stops', 'Your first riff: double-stops']] },
+  { song: 'Can2', t: 'Tutti Frutti', x: ['Tres acordes, pulso firme y rock and roll.', 'Three chords, a steady beat and rock and roll.'],
+    steps: [['ComoPracticar', 'Practica con metrónomo', 'Practise with the metronome'], ['Abiertos', 'Los primeros acordes', 'Your first chords'], ['Ejercicios1', 'Cambios de acordes básicos', 'Basic chord changes'], ['QueRitmo', 'Qué es el ritmo', 'What rhythm is']] },
+  { song: 'Can6', t: 'Paint It Black', x: ['Un riff en menor con un pulso rápido y constante.', 'A minor riff over a fast, steady beat.'],
+    steps: [['Subdivision', 'Siente el ritmo', 'Feel the rhythm'], ['ManoDerecha', 'Usa la mano derecha', 'Use your right hand'], ['PowerChord', 'Power chords', 'Power chords'], ['RiffsFamosos', 'Riffs famosos', 'Famous riffs']] },
+  { song: 'Can7', t: 'Three Little Birds', x: ['El contratiempo del reggae con acordes abiertos.', 'The reggae offbeat with open chords.'],
+    steps: [['Cifras', 'Lee el cifrado americano', 'Read chord symbols'], ['Batidas', 'Ritmos de acompañamiento', 'Strumming rhythms'], ['Aranha', 'La Araña, para soltar los dedos', 'The Spider, to loosen your fingers']] },
+  { song: 'Can4', t: 'Easy', x: ['Llegan las cejillas y las séptimas.', 'Barre chords and sevenths arrive.'],
+    steps: [['TeoImp', 'Teoría de acordes', 'Chord theory'], ['Barre', 'Las primeras cejillas', 'Your first barre chords'], ['Septimas', 'Acordes con séptima', 'Seventh chords']] },
+  { song: 'Can9', t: 'This Is the Life', x: ['Rasgueo continuo sin que se te caiga el pulso.', 'Continuous strumming without losing the beat.'],
+    steps: [['Batidas', 'Ritmos de acompañamiento', 'Strumming rhythms'], ['ArpAcomp', 'Arpegios de acompañamiento', 'Accompaniment arpeggios'], ['Braco', 'Las notas en el mástil', 'Notes on the neck']] },
+  { song: 'Can10', t: 'Folsom Prison Blues', x: ['El «ritmo del tren» del country-rock, con cejillas.', 'The country-rock “train rhythm”, with barre chords.'],
+    steps: [['Barre', 'Cejillas sin ruidos', 'Clean barre chords'], ['Posicion', 'Posición de la mano izquierda', 'Left-hand position'], ['Tecnicas', 'Técnicas de mano izquierda', 'Left-hand techniques']] },
+  { song: 'Can5', t: 'Celebration', x: ['Semicorcheas disco y guitarra rítmica corta.', 'Disco sixteenths and short rhythm guitar.'],
+    steps: [['Subdivision', 'Semicorcheas y subdivisión', 'Sixteenths and subdivision'], ['ManoDerecha', 'Mano derecha apagada', 'Muted right hand'], ['Pentatonica', 'La escala pentatónica menor', 'The minor pentatonic']] },
+  { song: 'Can3', t: 'Fly Me to the Moon', x: ['Swing y acordes de cuatro notas.', 'Swing and four-note chords.'],
+    steps: [['Septimas', 'Acordes con séptima', 'Seventh chords'], ['Escalas', 'Qué son las escalas', 'What scales are'], ['QueEscala', 'Qué escala uso', 'Which scale to use'], ['HacerMusica', 'Haz música con la pentatónica', 'Make music with the pentatonic']] },
+  { song: 'Can8', t: 'Paranoid', x: ['Hard rock: power chords, velocidad y tu primer solo.', 'Hard rock: power chords, speed and your first solo.'],
+    steps: [['QueImprovisar', 'Trucos de improvisación', 'Improvisation tricks'], ['BluesImpro', 'Tu primera improvisación', 'Your first improvisation'], ['ImproEj', 'Improvisación guiada', 'Guided improvisation']] }
+];
+
+const SV_Q = [
+  { q: ['¿Qué sabes de la guitarra?', 'What do you know about the guitar?'], o: [['Absolutamente nada.', 'Absolutely nothing.'], ['Acordes básicos, pero no sé ritmos.', 'Basic chords, but no rhythms.'], ['Toco algunos temillas. Me defiendo.', 'I play a few songs. I get by.'], ['Piloto lo básico. Quisiera poder improvisar.', 'I’ve got the basics. I’d like to improvise.']] },
+  { q: ['¿Cuántos acordes sabes?', 'How many chords do you know?'], o: [['Ná de ná.', 'None at all.'], ['Los típicos: Do, Re, Sol, Lam. Pero cambio con dificultad.', 'The usual ones: C, D, G, Am. But changing is hard.'], ['Sé los acordes básicos y cambio entre ellos sin dificultades.', 'I know the basic chords and change between them easily.'], ['Puedo tocar casi cualquier acorde.', 'I can play almost any chord.']] },
+  { q: ['¿Sabes hacer cejillas?', 'Can you play barre chords?'], o: [['No.', 'No.'], ['Solo la de Fa.', 'Only the F.'], ['Manejo las típicas.', 'I handle the usual ones.'], ['Las hago por todo el mástil.', 'All over the neck.']] },
+  { q: ['¿Cuántos ritmos de mano derecha te sabes?', 'How many strumming rhythms do you know?'], x: ['Cada estilo de música tiene su ritmo particular.', 'Every style of music has its own rhythm.'], o: [['0', '0'], ['El típico que llevo tocando toda la vida.', 'The one I’ve been playing forever.'], ['Un par: puedo tocar más de un estilo.', 'A couple: I can play more than one style.'], ['Controlo varios estilos musicales y acompañamientos.', 'I’m at home in several styles and accompaniments.']] },
+  { q: ['¿Has improvisado antes?', 'Have you improvised before?'], o: [['No, y no sé lo que es una pentatónica.', 'No, and I don’t know what a pentatonic is.'], ['No, pero he oído hablar de la pentatónica.', 'No, but I’ve heard of the pentatonic.'], ['A veces intento improvisar, pero no me sale nada.', 'I sometimes try, but nothing comes out.'], ['Consigo hacer solos decentes con la pentatónica.', 'I can play decent solos with the pentatonic.'], ['Domino varias escalas (mayor, menor, pentatónica) e improviso en diversos estilos.', 'I know several scales (major, minor, pentatonic) and improvise in different styles.']] }
+];
+// starting level (1–9): the points of the five answers, never above what chords, barre chords and rhythms allow
+function rutaNivel(a) {
+  if (!a || a[0] === 0 || a[1] === 0) return 1;
+  const pts = a.reduce((s, v) => s + (v || 0), 0);
+  return Math.max(1, Math.min(Math.round(pts * 8 / 16) + 1, [1, 4, 7, 10][a[0]], [1, 4, 7, 10][a[1]], [4, 5, 8, 10][a[2]], [2, 4, 7, 10][a[3]]));
+}
+function rutaGet() { try { const o = JSON.parse(localStorage.getItem('yr.ruta') || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function rutaSet(o) { try { localStorage.setItem('yr.ruta', JSON.stringify(o)); } catch (e) {} try { window.dispatchEvent(new Event('yr-ruta')); } catch (e) {} }
+function rutaActual(o) { let n = o.level || 1; const d = o.done || {}; while (n <= 10 && d[n]) n++; return Math.min(n, 10); }
+
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '#yr-sv{position:fixed;inset:0;z-index:8000;overflow-y:auto;background:#0D0B0A;color:#F4EEE6;font-family:Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}'
+    + '#yr-sv .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}#yr-sv .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFC400}'
+    + '#yr-sv h2{margin:0;font:400 26px/32px "Archivo Black",Inter,sans-serif}#yr-sv p{margin:0;font-size:15px;line-height:22px;color:#CFC6BA}'
+    + '#yr-sv button.o{min-height:52px;padding:12px 16px;text-align:left;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font:600 15px/21px Inter,system-ui,sans-serif;cursor:pointer}'
+    + '#yr-sv button.go{min-height:50px;border:0;border-radius:999px;background:#E31B23;color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}'
+    + '#yr-sv button.lk{align-self:flex-start;border:0;background:none;color:#BDB6AA;font:500 14px Inter,system-ui,sans-serif;padding:8px 0;cursor:pointer}'
+    + '#yr-sv input{height:52px;box-sizing:border-box;padding:0 14px;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font:500 16px Inter,system-ui,sans-serif}'
+    + '#yr-sv .bar{height:4px;border-radius:99px;background:#3A302A}#yr-sv .bar i{display:block;height:4px;border-radius:99px;background:#E31B23}'
+    + '.rg{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}.rg h3{margin:0;font:400 19px/24px "Archivo Black",Inter,sans-serif}.rg p{margin:0;font-size:14px;line-height:21px}'
+    + '.rg .lv{border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;overflow:hidden}.rg .lv.now{border:2px solid #FFC400}'
+    + '.rg .hd{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;color:inherit;font:700 15px/20px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}'
+    + '.rg .num{flex:none;width:34px;height:34px;border-radius:99px;display:flex;align-items:center;justify-content:center;background:#2A211C;color:#F4EEE6;font-weight:800}.rg .lv.ok .num{background:#FFC400;color:#17120F}.rg .lv.now .num{background:#E31B23;color:#fff}'
+    + '.rg .hd small{display:block;font:500 12px/16px Inter,system-ui,sans-serif;color:#BDB6AA}.rg .bd{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}.rg .bd p{color:#CFC6BA}'
+    + '.rg .sp{display:flex;align-items:center;gap:8px}.rg .sp a{flex:1;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:10px;background:#221B17;color:#F4EEE6;text-decoration:none;font:600 14px/19px Inter,system-ui,sans-serif}'
+    + '.rg .ck{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid #3A302A;background:none;color:#BDB6AA;font-size:18px;cursor:pointer}.rg .ck[aria-pressed="true"]{background:#FFC400;border-color:#FFC400;color:#17120F}'
+    + '.rg .song{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#E31B23;color:#fff;text-decoration:none;font:700 15px Inter,system-ui,sans-serif}'
+    + '.rg .done{min-height:46px;border:1px solid #FFC400;border-radius:999px;background:none;color:#FFC400;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.rg .lk{align-self:flex-start;border:0;background:none;padding:6px 0;color:#E31B23;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}';
+  document.head.appendChild(st);
+})();
+
+function yrEn() { try { return localStorage.getItem('guitar.lang') === 'en'; } catch (e) { return false; } }
+// the welcome questionnaire: five questions that place the student, and a free one about favourite styles
+function yrSurvey() {
+  if (document.getElementById('yr-sv')) return;
+  const L = yrEn() ? 1 : 0, T = (a) => a[L], ans = [];
+  let i = 0;
+  const box = document.createElement('div');
+  box.id = 'yr-sv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  document.body.appendChild(box);
+  const head = () => '<span class="k">' + T(['Pregunta ', 'Question ']) + (i + 1) + T([' de ', ' of ']) + '6</span><div class="bar"><i style="width:' + Math.round((i + 1) * 100 / 6) + '%"></i></div>';
+  const paint = () => {
+    let h = '<div class="in">' + head();
+    if (i < 5) {
+      const q = SV_Q[i];
+      h += '<h2>' + T(q.q) + '</h2>' + (q.x ? '<p>' + T(q.x) + '</p>' : '') + q.o.map((o, k) => '<button type="button" class="o" data-o="' + k + '">' + T(o) + '</button>').join('');
+    } else {
+      h += '<h2>' + T(['Nombra tus 2 estilos musicales favoritos', 'Name your 2 favourite music styles']) + '</h2><p>' + T(['No cuenta para tu nivel: nos ayuda a mejorar la academia. Máximo 10 palabras.', 'It doesn’t affect your level: it helps us improve the academy. 10 words at most.']) + '</p>'
+        + '<input id="yr-sv-in" type="text" maxlength="90" autocomplete="off" placeholder="' + T(['Por ejemplo: blues y rock', 'For example: blues and rock']) + '"><button type="button" class="go" data-end="1">' + T(['Ver mi ruta', 'See my path']) + '</button>';
+    }
+    h += (i ? '<button type="button" class="lk" data-back="1">← ' + T(['Atrás', 'Back']) + '</button>' : '') + '</div>';
+    box.innerHTML = h; box.scrollTop = 0;
+  };
+  box.onclick = (e) => {
+    const b = e.target.closest && e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-o')) { ans[i] = +b.getAttribute('data-o'); i++; paint(); return; }
+    if (b.hasAttribute('data-back')) { i--; paint(); return; }
+    if (b.hasAttribute('data-end')) {
+      const styles = (document.getElementById('yr-sv-in').value || '').trim().split(/\s+/).slice(0, 10).join(' ');
+      const level = rutaNivel(ans), U = window.YR_USER;
+      rutaSet({ answers: ans.slice(0, 5), styles: styles, level: level, done: {}, steps: {}, uid: U ? U.id : null });
+      const n = RUTA_NIVELES[level - 1];
+      box.innerHTML = '<div class="in"><span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Nivel ', 'Level ']) + level + ': ' + n.t + '</h2><p>' + n.x[L] + '</p><p>' + T(['En tu Plan de práctica tienes los pasos para llegar a tocarla. Cuando la domines, pasas a la siguiente.', 'Your Practice plan has the steps to get there. When you’ve nailed it, move on to the next one.']) + '</p><button type="button" class="go" data-plan="1">' + T(['Ir a mi plan de práctica', 'Go to my practice plan']) + '</button></div>';
+      return;
+    }
+    if (b.hasAttribute('data-plan')) { box.remove(); sideKey = ''; currentKey = null; if (location.hash.indexOf('#/Plan') === 0) route(); else location.hash = '#/Plan'; }
+  };
+  paint();
+}
+// asked on the first visit (home or plan); the account version waits until it knows who the user is
+function yrSurveyCheck(name) {
+  const A = window.YR_ACCESS;
+  if ((name === 'Inicio' || name === 'Plan') && (!A || A.ready) && yrCan('n1') && !rutaGet().answers) yrSurvey();
+}
+
+// the route on top of the practice plan
+(function () {
+  const Make = C['Plan'];
+  C['Plan'] = (DCLogic) => {
+    const Comp = Make(DCLogic), orig = Comp.prototype.paint;
+    Comp.prototype.paint = function () {
+      orig.apply(this, arguments);
+      const root = document.getElementById('pl-root'), self = this;
+      if (!root || this._qz) return;
+      const L = this.state.lang === 'en' ? 1 : 0, T = (a) => a[L];
+      const o = rutaGet(), done = o.done || {}, steps = o.steps || {}, now = rutaActual(o), open = self._lv === undefined ? now : self._lv;
+      let h = '<h3>' + T(['Tu ruta', 'Your path']) + '</h3><p>' + (o.answers
+        ? T(['Estás en el nivel ', 'You are on level ']) + now + T([' de 10. Cada nivel es una canción: sigue los pasos y, cuando la toques, márcala como superada.', ' of 10. Each level is a song: follow the steps and, once you can play it, mark it as done.'])
+        : T(['Diez niveles, uno por canción. Responde el cuestionario y te digo por dónde empezar.', 'Ten levels, one per song. Take the questionnaire and I’ll tell you where to start.'])) + '</p>';
+      h += RUTA_NIVELES.map((lv, k) => {
+        const n = k + 1, ok = !!done[n], isNow = n === now, had = o.answers && n < (o.level || 1) && !ok, isOpen = open === n;
+        const tag = ok ? T(['Superado', 'Done']) : isNow ? T(['Estás aquí', 'You are here']) : had ? T(['Por debajo de tu nivel: repásalo si quieres', 'Below your level: review it if you like']) : T(['Más adelante', 'Later on']);
+        let s = '<div class="lv' + (ok ? ' ok' : isNow ? ' now' : '') + '"><button type="button" class="hd" data-lv="' + n + '" aria-expanded="' + isOpen + '"><span class="num">' + (ok ? '✓' : n) + '</span><span>' + lv.t + '<small>' + tag + '</small></span></button>';
+        if (isOpen) {
+          s += '<div class="bd"><p>' + lv.x[L] + '</p>' + lv.steps.map((p) => {
+            const id = n + ':' + p[0];
+            return '<div class="sp"><a href="#/' + p[0] + '">' + p[1 + L] + '</a><button type="button" class="ck" data-step="' + id + '" aria-pressed="' + !!steps[id] + '" aria-label="' + T(['Hecho: ', 'Done: ']) + p[1 + L] + '">✓</button></div>';
+          }).join('') + '<a class="song" href="#/' + lv.song + '">' + T(['Ir a la canción', 'Go to the song']) + '</a><button type="button" class="done" data-done="' + n + '">' + (ok ? T(['Quitar la marca de superado', 'Unmark as done']) : T(['Ya la toco: nivel superado', 'I can play it: level done'])) + '</button></div>';
+        }
+        return s + '</div>';
+      }).join('');
+      h += '<button type="button" class="lk" data-sv="1">' + (o.answers ? T(['Repetir el cuestionario', 'Take the questionnaire again']) : T(['Hacer el cuestionario', 'Take the questionnaire'])) + '</button><h3 style="margin-top:10px">' + T(['Retos extra', 'Extra challenges']) + '</h3>';
+      const box = document.createElement('div');
+      box.className = 'rg'; box.innerHTML = h;
+      box.onclick = (e) => {
+        e.stopPropagation();
+        const b = e.target.closest && e.target.closest('button');
+        if (!b) return;
+        const c = rutaGet();
+        if (b.hasAttribute('data-lv')) { const n = +b.getAttribute('data-lv'); self._lv = open === n ? 0 : n; }
+        else if (b.hasAttribute('data-step')) { const id = b.getAttribute('data-step'); c.steps = c.steps || {}; if (c.steps[id]) delete c.steps[id]; else c.steps[id] = 1; rutaSet(c); }
+        else if (b.hasAttribute('data-done')) { const n = +b.getAttribute('data-done'); c.done = c.done || {}; if (c.done[n]) delete c.done[n]; else c.done[n] = 1; rutaSet(c); self._lv = undefined; }
+        else if (b.hasAttribute('data-sv')) { yrSurvey(); return; }
+        self.paint();
+      };
+      root.insertBefore(box, root.firstChild);
+    };
+    return Comp;
+  };
+})();
+
 
 // ===== Canciones de estilo (9.5): riffs y canciones originales con acompañamiento sintetizado. Bloque independiente: para quitar la lección borra este bloque y los marcados "Estilo" =====
 C["Estilo"] = (DCLogic) => {
@@ -25422,7 +25602,7 @@ const D = {
   "eyebrow": "Repertorio",
   "intro": "10 canciones para aprender teoría musical tocando. Cada una te enseña un concepto: el blues, el rock n’roll, el swing, la balada…",
   "howT": "Cómo funciona",
-  "howX": "Cada canción tiene su ficha (estilo, tempo, compás, tonalidad), la versión de referencia, la teoría que vas a aprender, los acordes, la mano derecha, la improvisación y un hueco para tu propio material. Las canciones 5 a 10 ya tienen su ficha (estilo, tonalidad, tempo, compás y fecha); el resto del contenido irá llegando poco a poco.",
+  "howX": "Cada canción tiene su ficha (estilo, tempo, compás, tonalidad), la versión de referencia, la teoría que vas a aprender, los acordes, la mano derecha, la improvisación y un hueco para tu propio material. Varias canciones ya tienen su ficha (estilo, tonalidad, tempo, compás y fecha); el resto del contenido irá llegando poco a poco.",
   "songWord": "Canción",
   "soonBadge": "Próximamente",
   "cta": "Volver al inicio",
@@ -25455,7 +25635,7 @@ const D = {
   "eyebrow": "Repertoire",
   "intro": "10 songs to learn music theory by actually playing. Each one teaches you a concept: the blues, rock n’ roll, swing, the ballad…",
   "howT": "How it works",
-  "howX": "Each song comes with its sheet (style, tempo, meter, key), the reference version, the theory you’ll learn, the chords, the right hand, improvisation and a spot for your own material. Songs 5 to 10 already have their sheet (style, key, tempo, meter and date); the rest of their content is on the way.",
+  "howX": "Each song comes with its sheet (style, tempo, meter, key), the reference version, the theory you’ll learn, the chords, the right hand, improvisation and a spot for your own material. Several songs already have their sheet (style, key, tempo, meter and date); the rest of their content is on the way.",
   "songWord": "Song",
   "soonBadge": "Coming soon",
   "cta": "Back to home",
@@ -31177,6 +31357,7 @@ function mount(name, q) {
     for (const k in persist) { const e = document.getElementById(k); if (e && e !== persist[k]) e.replaceWith(persist[k]); }
     deferred.forEach((f) => { try { f(); } catch (e) {} });
     try { repLayout(name, l || 'es'); } catch (e) { console.error(e); }
+    try { rpRenumber(name); } catch (e) {}
     // diagram labels (12px minimum, necks cut to the chord) are fixed here too, not 120 ms later: that late pass made every diagram jump after each selection
     // the roaming boards are windowed before minSvgText measures them (otherwise they get a sideways scroll box)
     try { Array.prototype.forEach.call(app.querySelectorAll('svg'), (sv) => windowRoamNeck(sv)); } catch (e) {}
@@ -31337,6 +31518,7 @@ function route() {
     }
     try { hm[navI] = toolsMode ? 1 : 0; sessionStorage.setItem('guitar.hubMode', JSON.stringify(hm)); } catch (e) {}
     currentKey = k; mount(name, q);
+    try { yrSurveyCheck(name); } catch (e) { console.error(e); }
     if (name === 'Sonido' && !yrSonidoOpen()) yrLockScreen();
   }
 }
@@ -31929,8 +32111,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '13 dic 2026 · 20:00';
-  var BUILD_ID = '2026-12-13T20:00';
+  var BUILD = '13 dic 2026 · 21:30';
+  var BUILD_ID = '2026-12-13T21:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

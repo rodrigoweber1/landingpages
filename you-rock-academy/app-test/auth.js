@@ -34,6 +34,30 @@
       done();
     }, function () { access.free = Object.assign({}, DEFAULT_FREE); done(); });
   }
+  // cuestionario de entrada: la copia de la cuenta manda; la del navegador solo vale si es de este mismo usuario
+  function localRuta() { try { return JSON.parse(localStorage.getItem('yr.ruta') || 'null'); } catch (e) { return null; } }
+  function loadSurvey(done) {
+    var uid = session.user.id;
+    SB.from('survey').select('data').eq('user_id', uid).maybeSingle().then(function (r) {
+      try {
+        var mine = localRuta();
+        if (r && r.data && r.data.data && r.data.data.answers) localStorage.setItem('yr.ruta', JSON.stringify(Object.assign({}, r.data.data, { uid: uid })));
+        else if (mine && mine.uid && mine.uid !== uid) localStorage.removeItem('yr.ruta');
+        else if (mine && mine.answers && !(r && r.error)) { mine.uid = uid; localStorage.setItem('yr.ruta', JSON.stringify(mine)); saveSurvey(); }
+      } catch (e) {}
+      done();
+    }, function () { done(); });
+  }
+  var svTimer = 0;
+  function saveSurvey() {
+    clearTimeout(svTimer);
+    svTimer = setTimeout(function () {
+      var o = localRuta();
+      if (!session || !o || !o.answers || (o.uid && o.uid !== session.user.id)) return;
+      SB.from('survey').upsert({ user_id: session.user.id, data: o, updated_at: new Date().toISOString() }).then(function () {}, function () {});
+    }, 600);
+  }
+  window.addEventListener('yr-ruta', saveSurvey);
   function announce() { window.YR_ACCESS.ready = true; refreshChrome(); window.dispatchEvent(new Event('yr-access')); }
 
   function lang() { try { return localStorage.getItem('guitar.lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } }
@@ -44,14 +68,14 @@
       openAdmin: 'Abrir página Admin', lessons: 'Lecciones', protectedL: 'Lecciones protegidas (prueba)', locked: 'Bloqueada · requiere el módulo', open: 'Abrir', newL: 'Nueva lección', edit: 'Editar', del: 'Borrar', save: 'Guardar',
       module: 'Módulo', titleEs: 'Título (ES)', titleEn: 'Title (EN)', bodyEs: 'Texto (ES)', bodyEn: 'Text (EN)', confirmDel: '¿Borrar esta lección?', noLessons: 'Aún no hay lecciones.', adminTitle: 'Admin', usersTab: 'Usuarios y accesos',
       viewAs: 'Ver la web como', vAdmin: 'Administrador', vStudent: 'Alumno', vNote: 'Así ve la web un alumno nuevo: solo los cursos marcados como «para todos». Añade aquí los cursos que quieras simular.', vPill: 'Vista de alumno · volver a admin',
-      freeT: 'Cursos visibles para todos los alumnos', freeX: 'El resto solo lo ve quien tenga el curso activado en su ficha, más abajo.' },
+      svT: 'Cuestionario de entrada', svNone: 'Todavía no lo ha respondido nadie (o falta ejecutar 005_cuestionario.sql).', svLevel: 'Nivel de partida', svStyles: 'Estilos', freeT: 'Cursos visibles para todos los alumnos', freeX: 'El resto solo lo ve quien tenga el curso activado en su ficha, más abajo.' },
     en: { title: 'Sign in', sub: 'Test version with an account.', mail: 'Email', pass: 'Password', in: 'Sign in', up: 'Create account', magic: 'Email me a link', toUp: 'First time? Create your account', toIn: 'I already have an account',
       checkMail: 'Check your email to continue.', created: 'Account created. If asked to confirm, check your email.', bad: 'Wrong email or password.', need: 'Enter your email and password.', needMail: 'Enter your email.',
       err: 'Could not complete. Try again.', acct: 'Account', role: 'Role', out: 'Sign out', close: 'Close', admin: 'Administration', users: 'Users and access', loading: 'Loading…', none: 'No users.', saved: 'Saved', roleAdmin: 'admin', roleTeste: 'test',
       openAdmin: 'Open Admin page', lessons: 'Lessons', protectedL: 'Protected lessons (test)', locked: 'Locked · requires module', open: 'Open', newL: 'New lesson', edit: 'Edit', del: 'Delete', save: 'Save',
       module: 'Module', titleEs: 'Title (ES)', titleEn: 'Title (EN)', bodyEs: 'Text (ES)', bodyEn: 'Text (EN)', confirmDel: 'Delete this lesson?', noLessons: 'No lessons yet.', adminTitle: 'Admin', usersTab: 'Users and access',
       viewAs: 'View the site as', vAdmin: 'Administrator', vStudent: 'Student', vNote: 'This is what a new student sees: only the courses marked “for everyone”. Add the courses you want to simulate.', vPill: 'Student view · back to admin',
-      freeT: 'Courses visible to every student', freeX: 'The rest is only seen by whoever has the course switched on in their card, below.' }
+      svT: 'Welcome questionnaire', svNone: 'Nobody has answered yet (or 005_cuestionario.sql hasn’t been run).', svLevel: 'Starting level', svStyles: 'Styles', freeT: 'Courses visible to every student', freeX: 'The rest is only seen by whoever has the course switched on in their card, below.' }
   };
   function t(k) { return TX[lang()][k]; }
   function el(tag, attrs, html) { var e = document.createElement(tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
@@ -294,6 +318,14 @@
         fc.appendChild(c);
       });
       fb.appendChild(fc); box.appendChild(fb);
+      // lo que ha respondido cada alumno
+      var sv = el('div', { class: 'u' }, '<div class="em">' + t('svT') + '</div>'), svl = el('div', { class: 'rl' }, t('loading'));
+      sv.appendChild(svl); box.appendChild(sv);
+      SB.from('survey').select('user_id,data,updated_at').then(function (r) {
+        var rows = (r && r.data) || [], em = {}; users.forEach(function (u) { em[u.id] = u.email; });
+        if (!rows.length) { svl.textContent = t('svNone'); return; }
+        svl.innerHTML = rows.map(function (x) { var d = x.data || {}; return '<div>' + esc(em[x.user_id] || x.user_id) + ' · ' + t('svLevel') + ': ' + esc(String(d.level || '-')) + (d.styles ? ' · ' + t('svStyles') + ': ' + esc(d.styles) : '') + '</div>'; }).join('');
+      }, function () { svl.textContent = t('svNone'); });
       users.forEach(function (u) {
         var d = el('div', { class: 'u' }, '<div class="em">' + esc(u.email) + '</div><div class="rl">' + esc(u.role) + '</div>');
         var chips = el('div', { class: 'chips' });
@@ -328,11 +360,11 @@
     SB.from('profiles').select('id,email,role').eq('id', sess.user.id).maybeSingle().then(function (r) {
       profile = r.data || null; if (profile) btn.textContent = initial();
       window.YR_USER = { id: sess.user.id, email: sess.user.email, role: profile ? profile.role : null };
-      loadAccess(function () {
+      loadAccess(function () { loadSurvey(function () {
         loadedFor = sess.user.id; pendingFor = null;
         document.documentElement.classList.add('yr-ok'); gate.hidden = true; btn.hidden = false;
         announce();
-      });
+      }); });
     }, function () { pendingFor = null; });
   }
   function start() {
