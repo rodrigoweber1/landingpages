@@ -140,6 +140,9 @@
     '#yr-admin .chip[aria-pressed="true"]{border-color:#FFC400;color:#FFC400}',
     '#yr-admin label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#CFC6BA}',
     '#yr-admin input,#yr-admin textarea,#yr-admin select{box-sizing:border-box;width:100%;padding:10px 14px;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font:500 16px Inter,system-ui,sans-serif;outline:none}',
+    '#yr-auth .brand{min-height:76px;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;color:#F4EEE6}',
+    '#yr-auth .brand img{height:76px;width:auto;flex:none;filter:invert(1)}',
+    '#yr-auth .brand .yr-logo{color:#F4EEE6}',
     '#yr-admin textarea{min-height:110px;resize:vertical}',
     '#yr-admin input:focus,#yr-admin textarea:focus,#yr-admin select:focus{border-color:#E31B23}'
   ].join('\n'));
@@ -148,8 +151,15 @@
   // ───────── pantalla de entrada ─────────
   var gate = el('div', { id: 'yr-auth', role: 'dialog', 'aria-modal': 'true' });
   var mode = 'in';
+  // logo y nombre de la escuela (los mismos que usa la app); la app puede tardar en cargar, así que se reintenta
+  function fillBrand(n) {
+    var b = gate.querySelector('.brand');
+    if (!b) return;
+    if (window.YR_LOGO && typeof URIS !== 'undefined') b.innerHTML = '<img src="' + URIS[0] + '" alt=""><span role="img" aria-label="You Rock Academy by Arcadio Falcón">' + window.YR_LOGO.replace('--yr: 22px', '--yr: 28px') + '</span>';
+    else if ((n || 0) < 100) setTimeout(function () { fillBrand((n || 0) + 1); }, 150);
+  }
   function gateHtml() {
-    return '<div class="box"><h1>' + t(mode === 'in' ? 'title' : 'up') + '</h1><p>' + t('sub') + '</p>'
+    return '<div class="box"><div class="brand"></div><h1>' + t(mode === 'in' ? 'title' : 'up') + '</h1><p>' + t('sub') + '</p>'
       + '<label>' + t('mail') + '<input id="yr-em" type="email" autocomplete="email" inputmode="email"></label>'
       + '<label>' + t('pass') + '<input id="yr-pw" type="password" autocomplete="' + (mode === 'in' ? 'current-password' : 'new-password') + '"></label>'
       + '<div class="msg" id="yr-msg" role="status"></div>'
@@ -160,6 +170,7 @@
   function msg(s) { var m = document.getElementById('yr-msg'); if (m) m.textContent = s || ''; }
   function drawGate() {
     gate.innerHTML = gateHtml();
+    fillBrand(0);
     gate.querySelector('#yr-sw').addEventListener('click', function () { mode = mode === 'in' ? 'up' : 'in'; drawGate(); });
     gate.querySelector('#yr-go').addEventListener('click', submit);
     gate.querySelector('#yr-pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });

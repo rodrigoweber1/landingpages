@@ -27340,6 +27340,7 @@ function template(name) {
 // ---------- desktop sidebar ----------
 const sideEl = document.getElementById('side');
 const LOGO_SVG = "<span class=\"yr-logo\" role=\"img\" aria-label=\"You Rock Academy by Arcadio Falcón\" style=\"--yr: 22px\"><span class=\"yr-w\" aria-hidden=\"true\">YOU R<span class=\"yr-o\"><svg viewBox=\"0 0 100 112\" aria-hidden=\"true\"><path d=\"M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z\" fill=\"#E31B23\"/><path d=\"M50 16C72 16 84 24 84 39C84 60 63 83 50 94\" fill=\"none\" stroke=\"#FFFFFE\" stroke-opacity=\"0.3\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg></span>CK ACADEMY</span><span class=\"yr-by\" aria-hidden=\"true\">BY ARCADIO FALCÓN</span></span>";
+window.YR_LOGO = LOGO_SVG; // lo usa la pantalla de entrada (auth.js)
 // menu icons, shared by the phone's bottom bar and the desktop sidebar
 // ===== CURSO DE BAJO · Nivel 1 (módulos 1 y 2). Pantallas propias (prefijo Bj); la guitarra no se toca. =====
 // bass tone: synth string, soft low-pass; a quiet octave above so that small speakers can be heard
@@ -32108,8 +32109,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '13 dic 2026 · 21:30';
-  var BUILD_ID = '2026-12-13T21:30';
+  var BUILD = '13 dic 2026 · 23:45';
+  var BUILD_ID = '2026-12-13T23:45';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
