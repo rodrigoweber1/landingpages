@@ -29135,7 +29135,7 @@ function yrSideTabs(name, lang, L) {
   if (cm === 'n2') tabs.push(a('Avanzada', menu === 'n2' && free, 'Avanzada', en ? 'Level 2' : 'Nivel 2'));
   else if (cm === 'bajo') tabs.push(a('Bajo', menu === 'bajo' && free, 'Bajo', en ? 'Bass' : 'Bajo'));
   else if (cm === 'ruta') tabs.push(a('Main', menu === 'ruta' && free, 'Main', en ? 'Level 1' : 'Nivel 1'));
-  if (yrCan('n1')) tabs.push(a('Plan', inPlan, 'Plan', en ? 'Plan' : 'Plan'));
+  if (yrCan('n1')) tabs.push(a('Plan', inPlan, 'Plan', en ? 'Practice plan' : 'Plan de práctica'));
   if (yrCan('hr')) tabs.push(a('Herramientas', inTools, 'Herramientas', en ? 'Tools' : 'Herramientas'));
   if (yrCan('rp')) tabs.push(a('Cancionero', menu === 'musica' && free, 'Cancionero', L.musica));
   if (!tabs.length) return '';
@@ -31878,6 +31878,7 @@ html body #app #n2-root .vb-ways figcaption.no{color:#FF6B70}
 #n2-root .vb-t{font:600 13px 'Inter',system-ui,sans-serif;fill:#F4EEE6}
 /* ===== Conciertos ===== */
 @media (min-width:700px){html body.stage #app .stg-home .tk.tk-co{grid-column:1/-1}}
+html body #side .sd-tabs a{white-space:normal!important;min-width:0;padding-left:3px!important;padding-right:3px!important;line-height:14px!important}
 html.yr-no-n1 body #app .stg-home .tk.tk-n1,html.yr-no-n2 body #app .stg-home .tk.tk-n2,html.yr-no-bajo body #app .stg-home .tk.tk-bj,html.yr-no-rp body #app .stg-home .tk.tk-rp,html.yr-no-hr body #app .stg-home .tk.tk-hr,html.yr-no-co body #app .stg-home .tk.tk-co,html.yr-no-soon body #app .stg-home .stg-soon{display:none!important}
 html body.stage #app .cnc .cnc-info{display:flex;flex-direction:column;margin:0;padding:4px 16px;border:1px solid #332B26;border-radius:16px;background:#1A1513}
 html body.stage #app .cnc .cnc-info>div{display:flex;gap:12px;align-items:baseline;padding:12px 0}
@@ -31937,8 +31938,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '10 dic 2026 · 10:00';
-  var BUILD_ID = '2026-12-10T10:00';
+  var BUILD = '13 dic 2026 · 19:30';
+  var BUILD_ID = '2026-12-13T19:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
