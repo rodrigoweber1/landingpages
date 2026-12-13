@@ -823,7 +823,12 @@ body.dark .cf-link{color:#FF6B70}
 .bc-rem{display:flex;flex-direction:column;border:3px solid #FFC400;border-radius:16px;overflow:hidden;box-shadow:0 0 0 5px rgba(255,196,0,.22)}
 body #app .bc-rem .bc-rem-t{margin:0!important;padding:16px!important;background:#FFC400!important;color:#121212!important;font-family:'Archivo Black','Inter',sans-serif!important;font-weight:400!important;font-size:38px!important;line-height:1.05!important;letter-spacing:.08em!important;text-align:center!important;text-transform:uppercase!important}
 body #app .bc-rem .pz{border:0;border-radius:0}
-#app .cfn{display:flex;flex-direction:column;gap:10px;padding:14px 10px;border:1px solid #D9D9D9;border-radius:20px;background:#FFFFFF;min-height:420px}
+#app .cfn{display:flex;flex-direction:column;gap:10px;padding:14px 10px;border:1px solid #D9D9D9;border-radius:20px;background:#FFFFFF}
+body #app .cfn .cf3{display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:8px}
+body #app .cfn button.cf3-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;padding:8px 4px;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font-family:inherit;cursor:pointer}
+body #app .cfn button.cf3-c[aria-pressed="true"]{border:2px solid #FFC400;padding:7px 3px}
+body #app .cfn .cf3-c b{font:700 13px/16px 'Inter',system-ui,sans-serif;color:#F4EEE6}
+body #app .cfn .cf3-c span{font:500 12px/15px 'Inter',system-ui,sans-serif;color:#BDB6AA;text-align:center}
 .cfn-head{display:flex;flex-direction:column;gap:2px;text-align:center}
 body #app .cfn .cfn-name{font:400 22px/1.2 'Archivo Black','Inter',sans-serif!important;color:#121212}
 .cfn-sub{font:500 14px/20px 'Inter',system-ui,sans-serif;color:#3A3A3A}
@@ -14028,6 +14033,10 @@ const CF_Q = {
   m7b5: { iv: [0, 3, 6, 10], dg: [1, 3, 5, 7], sym: 'm7b5', es: 'semidisminuido (m7b5)', en: 'half-diminished (m7b5)' },
   aug: { iv: [0, 4, 8], dg: [1, 3, 5], sym: 'aug', es: 'aumentado', en: 'augmented' }
 };
+// the course finder (3.7) offers only these types; the one in Tools offers every type
+const CF_COURSE = ['maj', 'min', 'd7', 'maj7', 'm7', 'sus2', 'sus4', 'p5', 'm7b5'];
+function cfTypes() { return (typeof toolsMode !== 'undefined' && toolsMode) ? Object.keys(CF_Q) : CF_COURSE; }
+function cfTypeLabel(k, lang) { const Q = CF_Q[k], n = lang === 'en' ? Q.en : Q.es; return n.charAt(0).toUpperCase() + n.slice(1) + (Q.sym && n !== Q.sym ? '  ·  ' + Q.sym : ''); }
 const CF_QRULES = [
   [/^(maj)?$/, 'maj'], [/^(min|m)$/, 'min'], [/^(5|power|powerchord)$/, 'p5'],
   [/^(maj)?6$/, 'six'], [/^(min|m)6$/, 'm6'],
@@ -14494,13 +14503,14 @@ o.stop(n + 1.7);
 }
 } catch (e) {}
 }
-neck(v, root) {
+neck(v, root, wide) {
 // same chord picture as "Entendiendo el mástil" (drawn at 96px wide so the finger numbers come out at 12px); fret lines are paths so the neck-tap logic of the app ignores it
 const start = v.hi <= 5 ? 1 : v.lo, X0 = 15, SP = 15, Y0 = 24, FH = 21, ROWS = 5;
 const X = (k) => X0 + k * SP, Y = (f) => Y0 + (f - start) * FH + FH / 2;
 const num = (x, y, n, col) => '<text x="' + x + '" y="' + (y + 4.7) + '" text-anchor="middle" font-size="13.4" font-weight="800" font-family="Inter,system-ui,sans-serif" fill="' + col + '">' + n + '</text>';
 const bar = v.barre || null, fg = cfFingers(v);
-let h = '<svg viewBox="0 0 105 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + CF_ESC(this._aria(v)) + '" style="display:block;width:96px;max-width:100%;height:auto;margin:0 auto">';
+let h = '<svg viewBox="' + (wide ? '-12 0 117 132' : '0 0 105 132') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + CF_ESC(this._aria(v)) + '" style="display:block;width:' + (wide || 96) + 'px;max-width:100%;height:auto;margin:0 auto">';
+if (wide && start > 1) h += '<text x="-3" y="' + (Y0 + FH / 2 + 4.5) + '" text-anchor="middle" font-size="12" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="#F4EEE6">' + start + '</text>';
 h += '<rect x="' + (X0 - 8) + '" y="' + Y0 + '" width="' + (5 * SP + 16) + '" height="' + (ROWS * FH) + '" rx="3" fill="#26190f"/>';
 for (let r = 0; r <= ROWS; r++) {
 const nut = r === 0 && start === 1;
@@ -14543,34 +14553,37 @@ const lang = this.state.lang;
 const t = CF_D[lang];
 const p = this.cur();
 const ok = p.ok;
-const chipB = (on) => 'min-width: 0; height: 44px; padding: 0 4px; box-sizing: border-box; border: 0; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer; background: ' + (on ? '#121212' : '#E9E9E9') + '; color: ' + (on ? '#FFFFFF' : '#121212');
+const chipB = (on) => 'min-width: 44px; height: 36px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: ' + (on ? '#121212' : '#E9E9E9') + '; color: ' + (on ? '#FFFFFF' : '#121212');
 const rootPc = ok ? cfSpell(p)[0].pc : -1;
-this.paintNeck(ok ? p : null);
+const types = cfTypes(), allowed = ok && types.indexOf(p.q) >= 0;
+this.paintNeck(allowed ? p : null);
 const RS = [[0, 0], [0, 1], [1, 0], [2, -1], [2, 0], [3, 0], [3, 1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
-let h = '<div role="group" aria-label="' + CF_ESC(t.rootT) + '" style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; color: #5A5A5A">' + CF_ESC(t.rootT) + '</span><div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">';
+let h = '<div role="group" aria-label="' + CF_ESC(t.rootT) + '" style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; color: #5A5A5A">' + CF_ESC(t.rootT) + '</span><div style="display: flex; flex-wrap: wrap; gap: 6px">';
 RS.forEach((r, i) => {
 const nm = cfNoteName({ li: r[0], acc: r[1] }, lang);
 const on = rootPc >= 0 && (CF_LET[r[0]] + r[1] + 12) % 12 === rootPc;
 h += '<button type="button" data-a="root" data-i="' + i + '" aria-pressed="' + on + '" style="' + chipB(on) + '">' + CF_ESC(nm) + '</button>';
 });
 h += '</div></div>';
-const QK = ['maj', 'min', 'd7', 'maj7', 'm7', 'p5', 'six', 'dim', 'm7b5'];
-h += '<div role="group" aria-label="' + CF_ESC(t.typeT) + '" style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; color: #5A5A5A">' + CF_ESC(t.typeT) + '</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">';
-QK.forEach((k) => {
-const on = ok && p.q === k;
-h += '<button type="button" data-a="q" data-k="' + k + '" aria-pressed="' + on + '" style="' + chipB(on) + '">' + CF_ESC(t.qs[k]) + '</button>';
-});
-h += '</div></div>';
+h += '<label style="display: flex; flex-direction: column; gap: 6px; max-width: 300px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; color: #5A5A5A">' + CF_ESC(t.typeT) + '</span><select data-a="qsel" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #D9D9D9; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; color: #121212">'
++ (ok && types.indexOf(p.q) >= 0 ? '' : '<option value="" selected disabled>\u2014</option>')
++ types.map((k) => '<option value="' + k + '"' + (ok && p.q === k ? ' selected' : '') + '>' + CF_ESC(cfTypeLabel(k, lang)) + '</option>').join('') + '</select></label>';
 if (!ok) {
 h += '<p style="margin: 0; font-size: 14px; line-height: 20px; color: ' + (p.empty ? '#3A3A3A' : '#B3121A') + '">' + CF_ESC(p.empty ? t.empty : t.err) + '</p>';
 h += '<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; line-height: 16px; font-weight: 500; color: #5A5A5A">' + CF_ESC(t.tryT) + '</span><div style="display: flex; flex-wrap: wrap; gap: 6px">';
-t.ex.forEach((x) => { h += '<button type="button" data-a="ex" data-q="' + CF_ESC(x) + '" style="min-width: 0; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: #E9E9E9; color: #121212">' + CF_ESC(x) + '</button>'; });
+t.ex.filter((x) => { const q = cfParse(x); return q.ok && types.indexOf(q.q) >= 0; }).forEach((x) => { h += '<button type="button" data-a="ex" data-q="' + CF_ESC(x) + '" style="min-width: 0; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: #E9E9E9; color: #121212">' + CF_ESC(x) + '</button>'; });
 h += '</div></div>';
 out.innerHTML = h;
 this._bind(out);
 return;
 }
 const nm = cfName(p, lang);
+if (!allowed) {
+h += '<p style="margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A">' + CF_ESC((lang === 'en' ? '«' + nm.sym + '» is not one of the chord types of this lesson.' : '«' + nm.sym + '» no está entre los tipos de acorde de esta lección.') + (yrCan('hr') ? (lang === 'en' ? ' You’ll find every type in the chord finder under Tools.' : ' En el buscador de Herramientas tienes todos.') : '')) + '</p>';
+out.innerHTML = h;
+this._bind(out);
+return;
+}
 if (p.alt) {
 const b = { rootL: p.rootL, rootA: p.rootA, q: 'd7' };
 h += '<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #FFF1CC; font-size: 14px; line-height: 20px; color: #121212"><span>' + CF_ESC(t.alt.replace('{q}', this._q.trim()).replace('{a}', nm.long + ' (' + nm.sym + ')').replace('{b}', cfName(b, lang).long + ' (' + cfName(b, lang).sym + ')')) + '</span><button type="button" data-a="alt" style="align-self: flex-start; height: 40px; padding: 0 16px; border: 0; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: #121212; color: #FFFFFF">' + CF_ESC(t.altBtn.replace('{b}', cfName(b, lang).sym)) + '</button></div>';
@@ -14579,7 +14592,7 @@ if (p.slash) h += '<p style="margin: 0; font-size: 12px; line-height: 16px; colo
 out.innerHTML = h;
 this._bind(out);
 }
-// the neck: empty until a chord is picked, then its three positions
+// three small chord boxes, one per position: empty until a chord is picked
 paintNeck(p) {
 const host = document.getElementById('cfNeck');
 if (!host) return;
@@ -14589,57 +14602,26 @@ const key = p ? p.rootL + ':' + p.rootA + ':' + p.q : '';
 if (this._pk !== key) { this._pk = key; this._pos = 0; }
 const vs = R ? R.voicings : [];
 const pos = Math.min(this._pos || 0, Math.max(0, vs.length - 1));
-const v = vs[pos] || null, fingers = this._fing === true;
-const start = !v || v.hi <= 5 ? 1 : v.lo;
-const Y = (str) => 20 + (str - 1) * 40, X = (f) => (f === 0 ? 24 : 52 + (f - start + 0.5) * 60);
-const DEG = { 2: [t.d2, '#1F6FB2'], 4: [t.d4, '#1F6FB2'], 6: [t.d6, '#1F6FB2'], 7: [t.d7, '#6D4BC4'], 9: [t.d9, '#1F6FB2'] };
-let g = '<rect x="52" y="8" width="300" height="224" fill="#FAF6EC"/>';
-[3, 5, 7, 9, 12, 15].forEach((f) => { if (f >= start && f < start + 5) { if (f === 12) g += '<circle cx="' + X(f) + '" cy="80" r="6" fill="#E3DCC8"/><circle cx="' + X(f) + '" cy="160" r="6" fill="#E3DCC8"/>'; else g += '<circle cx="' + X(f) + '" cy="120" r="6" fill="#E3DCC8"/>'; } });
-for (let j = 0; j <= 5; j++) g += '<line x1="' + (52 + j * 60) + '" y1="8" x2="' + (52 + j * 60) + '" y2="232" stroke="#8A8A8A" stroke-width="' + (j === 0 && start === 1 ? 5 : 1.6) + '"/>';
-for (let str = 1; str <= 6; str++) g += '<line x1="52" y1="' + Y(str) + '" x2="352" y2="' + Y(str) + '" stroke="#5A5A5A" stroke-width="' + (1 + str * 0.45) + '"/>';
-for (let k = 0; k < 5; k++) g += '<text x="' + (82 + k * 60) + '" y="254" text-anchor="middle" font-size="19" fill="#5A5A5A" font-family="Inter, sans-serif">' + (start + k) + '</text>';
-const said = [], legend = [];
-if (v) {
-const fg = cfFingers(v);
-if (v.barre) g += '<rect x="' + (X(v.barre.fret) - 13) + '" y="' + (Y(6 - v.barre.to) - 13) + '" width="26" height="' + (Y(6 - v.barre.from) - Y(6 - v.barre.to) + 26) + '" rx="13" fill="#6E6A66" fill-opacity=".6"/>';
-v.f.forEach((o, i) => {
-const str = 6 - i;
-if (o < 0) { g += '<text x="24" y="' + (Y(str) + 9) + '" text-anchor="middle" font-size="28" font-weight="700" fill="#8A8A8A" font-family="Inter, sans-serif">&#215;</text>'; return; }
-const pc = (CF_OPEN[i] + o) % 12, tn = R.tones.find((x) => x.pc === pc) || R.tones[0];
-let role;
-if (tn.deg === 1) role = [t.dR, '#E31B23', '#FFFFFF'];
-else if (tn.deg === 3) role = ((pc - R.tones[0].pc + 12) % 12) === 4 ? [t.d3M, '#FFC400', '#121212'] : [t.d3m, '#FFE9A8', '#121212'];
-else if (tn.deg === 5) role = [t.d5, '#B07A00', '#FFFFFF'];
-else role = [DEG[tn.deg][0], DEG[tn.deg][1], '#FFFFFF'];
-if (!legend.some((x) => x[0] === role[0])) legend.push(role);
-const note = cfNoteName(tn, lang), label = fingers ? (o === 0 ? '0' : String(fg[i] || '')) : note;
-said.push(note + ' (' + role[0] + ')');
-g += '<circle cx="' + X(o) + '" cy="' + Y(str) + '" r="19" fill="' + role[1] + '" stroke="' + role[1] + '" stroke-width="2"/><text x="' + X(o) + '" y="' + (Y(str) + 6.5) + '" text-anchor="middle" font-size="' + (label.length > 3 ? 16 : 19) + '" font-weight="700" fill="' + role[2] + '" font-family="Inter, sans-serif">' + label + '</text>';
-});
-}
+const v = vs[pos] || null;
 const nm = p ? cfName(p, lang) : null;
 const sub = p ? nm.sym + ' · ' + t.notes + ': ' + R.tones.map((n) => cfNoteName(n, lang)).join(' · ') : t.neckEmptyX;
-const where = !v ? '' : (v.barre ? t.barreAt + ' ' + v.barre.fret : (v.hi <= 4 && v.f.some((f) => f === 0) ? t.openPos : t.fromFret + ' ' + v.lo));
-const aria = !v ? t.neckEmptyAria : t.neckAria.replace('{a}', nm.long).replace('{p}', pos + 1) + ': ' + said.join(', ');
-const seg = (label, items) => '<div data-seg="" class="m3-seg" role="group" aria-label="' + CF_ESC(label) + '">' + items.join('') + '</div>';
 let h = '<div class="cfn-head"><b class="cfn-name">' + CF_ESC(p ? nm.long : t.neckEmptyT) + '</b><span class="cfn-sub">' + CF_ESC(sub) + '</span></div>';
-h += seg(t.posGroup, [0, 1, 2].map((i) => '<button type="button" class="m3-sb" data-n="pos" data-i="' + i + '" aria-pressed="' + (!!v && i === pos) + '"' + (i < vs.length ? '' : ' disabled') + '>' + CF_ESC(t.pos) + ' ' + (i + 1) + '</button>'));
-h += '<svg viewBox="0 0 356 262" data-fit="" role="img" aria-label="' + CF_ESC(aria) + '">' + g + '</svg>';
-h += '<p class="cfn-where">' + CF_ESC(v ? where : t.neckEmptyWhere) + '</p>';
-h += '<div class="cfn-row">' + seg(t.showGroup, [false, true].map((x) => '<button type="button" class="m3-sb" data-n="show" data-i="' + (x ? 1 : 0) + '" aria-pressed="' + (fingers === x) + '">' + CF_ESC(x ? t.showFing : t.showNotes) + '</button>')) + '</div>';
-h += '<div class="cfn-row"><button type="button" class="cfn-b cfn-play" data-n="play"' + (v ? '' : ' disabled') + '>▶ ' + CF_ESC(t.listen) + '</button><button type="button" class="cfn-b" data-n="add"' + (v ? '' : ' disabled') + '>+ ' + CF_ESC(t.seqAddV) + '</button></div>';
-h += '<div class="bc-leg cfn-leg">' + legend.map((r) => '<span><i style="background:' + r[1] + '"></i>' + CF_ESC(r[0].charAt(0).toUpperCase() + r[0].slice(1)) + '</span>').join('') + '</div>';
-h += '<p class="cfn-key">' + CF_ESC(t.legend) + '</p>';
+if (vs.length) {
+h += '<div class="cf3" role="group" aria-label="' + CF_ESC(t.posGroup) + '">' + vs.map((x, i) => {
+const where = x.barre ? t.barreAt + ' ' + x.barre.fret : (x.hi <= 4 && x.f.some((f) => f === 0) ? t.openPos : t.fromFret + ' ' + x.lo);
+return '<button type="button" class="cf3-c" data-n="pos" data-i="' + i + '" aria-pressed="' + (i === pos) + '"><b>' + CF_ESC(t.pos) + ' ' + (i + 1) + '</b>' + this.neck(x, R.tones[0].pc, 116) + '<span>' + CF_ESC(where) + '</span></button>';
+}).join('') + '</div>';
+h += '<div class="cfn-row"><button type="button" class="cfn-b cfn-play" data-n="play">▶ ' + CF_ESC(t.listen) + '</button><button type="button" class="cfn-b" data-n="add">+ ' + CF_ESC(t.seqAddV) + '</button></div>';
+h += '<p class="cfn-key">' + CF_ESC(lang === 'en' ? 'Numbers: fretting fingers. Red: root. ×: don’t play that string. Tap a box to hear it.' : 'Números: dedos de la mano izquierda. En rojo, la tónica. ×: esa cuerda no se toca. Toca un diagrama para oírlo.') + '</p>';
+}
 host.innerHTML = h;
-try { tagNecks(host); } catch (e) {}
 host.onclick = (e) => {
 const b = e.target && e.target.closest ? e.target.closest('button[data-n]') : null;
 if (!b || b.disabled) return;
 const a = b.getAttribute('data-n'), i = +b.getAttribute('data-i');
-if (a === 'pos') { this._pos = i; this.paintNeck(p); if (vs[i]) this.pluck(vs[i]); }
-else if (a === 'show') { this._fing = i === 1; this.paintNeck(p); }
-else if (a === 'play' && v) this.pluck(v);
-else if (a === 'add' && v) this.addSeq(b, p, pos);
+if (a === 'pos') { this._pos = i; host.querySelectorAll('.cf3-c').forEach((c, k) => c.setAttribute('aria-pressed', k === i ? 'true' : 'false')); if (vs[i]) this.pluck(vs[i]); }
+else if (a === 'play' && v) this.pluck(vs[this._pos || 0] || v);
+else if (a === 'add' && v) this.addSeq(b, p, this._pos || 0);
 };
 }
 addSeq(b, p, v) {
@@ -14655,8 +14637,14 @@ b.textContent = '✓ ' + t.seqDone;
 back();
 }
 _bind(out) {
+out.onchange = (e) => {
+const el = e.target;
+if (!el || !el.getAttribute || el.getAttribute('data-a') !== 'qsel' || !el.value) return;
+const p = this.cur();
+this.setChord({ rootL: p.ok ? p.rootL : 0, rootA: p.ok ? p.rootA : 0, q: el.value });
+};
 out.onclick = (e) => {
-const b = e.target && e.target.closest ? e.target.closest('[data-a]') : null;
+const b = e.target && e.target.closest ? e.target.closest('[data-a]:not(select)') : null;
 if (!b) return;
 const a = b.getAttribute('data-a');
 const p = this.cur();
@@ -14703,7 +14691,7 @@ let h = '<div class="cfs" data-i="' + i + '" aria-pressed="' + on + '" style="di
 h += '<div style="display: flex; align-items: center; justify-content: space-between; width: 100%"><span data-drag="' + i + '" role="button" aria-label="' + CF_ESC(t.seqDrag) + '" title="' + CF_ESC(t.seqDrag) + '" style="display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: 999px; background: #F2F2F2; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; font-size: 13px; line-height: 18px; font-weight: 700; color: #3A3A3A"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>' + (i + 1) + '</span>' + (true ? '<button type="button" data-sq="rem" data-i="' + i + '" aria-label="' + CF_ESC(t.seqRem) + '" style="width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #5A5A5A; font-size: 20px; line-height: 1; cursor: pointer">\u00d7</button>' : '') + '</div>';
 h += '<div style="display: flex; gap: 4px; width: 100%">';
 h += '<select data-sq="r" data-i="' + i + '" aria-label="' + CF_ESC(t.seqRoot) + '" style="' + sel + '">' + this.sqRoots().map((r, k) => '<option value="' + k + '"' + (k === sl.r ? ' selected' : '') + '>' + CF_ESC(cfNoteName({ li: r[0], acc: r[1] }, lang)) + '</option>').join('') + '</select>';
-h += '<select data-sq="q" data-i="' + i + '" aria-label="' + CF_ESC(t.seqType) + '" style="' + sel + '">' + Object.keys(CF_Q).map((k) => '<option value="' + k + '"' + (k === sl.q ? ' selected' : '') + '>' + CF_ESC(t.qs[k] || CF_TYPED[k][lang === 'en' ? 1 : 0]) + '</option>').join('') + '</select>';
+h += '<select data-sq="q" data-i="' + i + '" aria-label="' + CF_ESC(t.seqType) + '" style="' + sel + '">' + (cfTypes().indexOf(sl.q) >= 0 ? cfTypes() : cfTypes().concat(sl.q)).map((k) => '<option value="' + k + '"' + (k === sl.q ? ' selected' : '') + '>' + CF_ESC(t.qs[k] || CF_TYPED[k][lang === 'en' ? 1 : 0]) + '</option>').join('') + '</select>';
 h += '</div>';
 h += '<div class="cfs-d" style="width: 100%; display: flex; flex-direction: column; align-items: center">' + this.sqDiagram(i) + '</div></div>';
 return h;
@@ -31938,8 +31926,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '13 dic 2026 · 19:30';
-  var BUILD_ID = '2026-12-13T19:30';
+  var BUILD = '13 dic 2026 · 20:00';
+  var BUILD_ID = '2026-12-13T20:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
