@@ -823,9 +823,12 @@ body.dark .cf-row b{color:#F2EDE4}
 body.dark .cf-row span,body.dark .cf-artist,body.dark .cf-soon{color:#BDB6AA}
 body.dark .cf-soon{border-color:#444444}
 body.dark .cf-link{color:#FF6B70}
-.bc-rem{display:flex;flex-direction:column;border:3px solid #FFC400;border-radius:16px;overflow:hidden;box-shadow:0 0 0 5px rgba(255,196,0,.22)}
-body #app .bc-rem .bc-rem-t{margin:0!important;padding:16px!important;background:#FFC400!important;color:#121212!important;font-family:'Archivo Black','Inter',sans-serif!important;font-weight:400!important;font-size:38px!important;line-height:1.05!important;letter-spacing:.08em!important;text-align:center!important;text-transform:uppercase!important}
-body #app .bc-rem .pz{border:0;border-radius:0}
+/* mismo formato que «Información clave» */
+.bc-rem{display:flex;flex-direction:column;gap:10px;padding:16px 16px 16px 18px;border:1px solid rgba(255,196,0,.55);border-left:6px solid #FFC400;border-radius:16px;background:#FFF1CC}
+body.dark .bc-rem{background:linear-gradient(90deg,rgba(255,196,0,.16),rgba(255,196,0,.05))}
+.bc-rem .bc-rem-t,html body.stage #app .bc-rem h2.bc-rem-t{align-self:flex-start;display:inline-flex!important;align-items:center;gap:6px;height:26px;margin:0!important;padding:0 12px!important;border-radius:999px;background:#FFC400!important;color:#0D0B0A!important;font-family:'Archivo Black','Inter',sans-serif!important;font-weight:400!important;font-size:12px!important;line-height:1!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+.bc-rem .bc-rem-t::before{content:'★'}
+.bc-rem .pz{border:0;border-radius:12px}
 #app .cfn{display:flex;flex-direction:column;gap:10px;padding:14px 10px;border:1px solid #D9D9D9;border-radius:20px;background:#FFFFFF}
 body #app .cfn .cf3{display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:8px}
 body #app .cfn button.cf3-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;padding:8px 4px;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font-family:inherit;cursor:pointer}
@@ -32219,8 +32222,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 23:00';
-  var BUILD_ID = '2026-12-14T23:00';
+  var BUILD = '14 dic 2026 · 23:30';
+  var BUILD_ID = '2026-12-14T23:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
