@@ -16111,7 +16111,7 @@ function hsSvg(kind) {
       + '<text class="hs-note" x="' + (st ? (q[5] - 162).toFixed(1) : (left ? -35 : 755)) + '" y="' + (q[3] + 22) + '" text-anchor="' + (left ? 'end' : 'start') + '"></text>'
       + '</g>';
   });
-  return '<svg class="hs" viewBox="' + (st ? '-320 36 940 1100' : '-310 36 1340 1100') + '" aria-hidden="true" data-nk="" data-fit="">'
+  return '<svg class="hs" viewBox="' + (st ? '-520 36 1340 1100' : '-310 36 1340 1100') + '" aria-hidden="true" data-nk="" data-fit="">'
     + (st ? '<path class="hs-line" stroke-width="6" d="M253 897C250 868 232 852 210 842C192 832 185 818 187 797L245 235C249 150 305 78 405 76C515 74 592 140 592 228C592 300 546 346 496 340C458 336 432 350 424 385C414 440 452 560 474 665C488 735 480 785 470 820C462 850 466 875 467 897"/>'
       : '<path class="hs-line" stroke-width="6" d="M255 895C255 850 248 820 225 790C205 765 194 750 195 725C197 690 199 620 197 540C193 450 175 370 158 295C152 270 150 245 150 215Q150 188 176 172L343 68Q360 57 377 68L544 172Q570 188 570 215C570 245 568 270 562 295C545 370 527 450 523 540C521 620 523 690 525 725C526 750 515 765 495 790C472 820 465 850 465 895"/>')
     + '<path class="hs-line" stroke-width="6" d="M253 928L250 1272M467 928L470 1272"/>'
@@ -32181,8 +32181,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 14:00';
-  var BUILD_ID = '2026-12-14T14:00';
+  var BUILD = '14 dic 2026 · 17:00';
+  var BUILD_ID = '2026-12-14T17:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
