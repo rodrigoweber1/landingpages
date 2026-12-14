@@ -1913,7 +1913,7 @@ body.stage #app .stg-quiz main{gap:18px!important}
 body.stage #app .stg-stats{font-family:var(--st-d)!important;font-weight:700!important;font-size:18px!important;letter-spacing:.06em;text-transform:uppercase;color:var(--st-redInk)!important}
 body.stage #app .stg-prog{background:var(--st-floor3)!important;height:6px!important}
 body.stage #app .stg-prog>div{height:6px!important;background:var(--st-red)!important;transition:width 400ms var(--st-ease)}
-body.stage #app .stg-quiz .stg-q{font-size:clamp(28px,7.6vw,44px)!important;line-height:.92!important}
+body.stage #app .stg-quiz .stg-q{font-size:clamp(20px,5.6vw,24px)!important;line-height:1.2!important}
 body.stage #app .stg-quiz .stg-sub{font-size:14px!important;line-height:20px!important;color:var(--st-mute)!important}
 body.stage #app .stg-spot{position:relative;isolation:isolate;margin:6px -24px 0;padding:22px 24px 8px}
 body.stage #app .stg-spot::before{content:'';position:absolute;z-index:-1;inset:-30px 0 0;background:radial-gradient(46% 80% at 58% 0%,rgba(255,59,66,.35),rgba(227,27,35,.08) 55%,rgba(227,27,35,0) 75%);pointer-events:none}
@@ -1942,7 +1942,7 @@ body.stage #app .stg-next[data-st="ok"]{background:var(--st-red)!important;color
 body.stage #app .stg-next[data-st="no"]{background:transparent!important;color:var(--st-ink)!important;box-shadow:inset 0 0 0 1.5px var(--st-ink2)!important}
 @media (min-width:900px){
   body.stage #app .stg-spot{margin:6px 0 0;padding:28px 0 8px}
-  body.stage #app .stg-quiz .stg-q{font-size:56px!important}
+  body.stage #app .stg-quiz .stg-q{font-size:28px!important}
   body.stage #app .stg-answers{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 
@@ -32219,8 +32219,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 22:00';
-  var BUILD_ID = '2026-12-14T22:00';
+  var BUILD = '14 dic 2026 · 23:00';
+  var BUILD_ID = '2026-12-14T23:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
