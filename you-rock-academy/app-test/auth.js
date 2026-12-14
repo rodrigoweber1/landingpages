@@ -150,7 +150,7 @@
 
   // ───────── pantalla de entrada ─────────
   var gate = el('div', { id: 'yr-auth', role: 'dialog', 'aria-modal': 'true' });
-  var mode = 'in';
+  var mode = /[?&]alta=1/.test(location.search) ? 'up' : 'in'; // ?alta=1: llega desde «Crear mi cuenta»
   // logo y nombre de la escuela (los mismos que usa la app); la app puede tardar en cargar, así que se reintenta
   function fillBrand(n) {
     var b = gate.querySelector('.brand');
