@@ -12828,6 +12828,27 @@ const YR_HITO = {};
 })();
 
 // ===== 1.5 Tu primer ejercicio: Coordinación = La Araña 1-2-3-4, de la 6.ª a la 1.ª cuerda y vuelta =====
+// mástil de madera del 1.5: cuerdas con su nombre, trastes 5-8 y el dedo de cada nota (amarillo = la que suena)
+function peNeck(steps, L, n, es) {
+  const host = document.getElementById('pe-neck'); if (!host) return;
+  const idle = n < 0, idx = idle ? 0 : n % steps.length, g0 = idx - (idx % L), grp = steps.slice(g0, g0 + L);
+  const X = 62, FW = 72.5, Y = 24, SP = 30, W = X + 4 * FW;
+  const names = es ? ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi'] : ['E', 'B', 'G', 'D', 'A', 'E'];
+  let g = '<rect class="pe-wood" x="' + X + '" y="8" width="' + (4 * FW) + '" height="182" rx="3"/>';
+  [21, 47, 83, 112, 139, 171].forEach((y, i) => { g += '<path class="pe-grain" d="M' + X + ' ' + y + 'q70 ' + (i % 2 ? 7 : -7) + ' 145 0t145 0"/>'; });
+  [0.5, 2.5].forEach((k) => { g += '<circle class="pe-inlay" cx="' + (X + k * FW) + '" cy="' + (Y + 2.5 * SP) + '" r="7"/>'; });
+  for (let i = 0; i <= 4; i++) g += '<rect class="pe-fret" x="' + (X + i * FW - 2) + '" y="8" width="4" height="182"/>';
+  for (let k = 0; k < 6; k++) {
+    g += '<rect class="pe-str" x="' + X + '" y="' + (Y + k * SP - (1 + k * 0.45) / 2) + '" width="' + (4 * FW) + '" height="' + (1 + k * 0.45) + '"/>';
+    g += '<text class="pe-t" x="' + (X - 12) + '" y="' + (Y + k * SP + 5) + '" text-anchor="end">' + (k + 1) + ' · ' + names[k] + '</text>';
+  }
+  for (let f = 0; f < 4; f++) g += '<text class="pe-t" x="' + (X + (f + 0.5) * FW) + '" y="214" text-anchor="middle">' + (5 + f) + '</text>';
+  grp.forEach((q, j) => {
+    const now = !idle && j === idx - g0, x = X + (q.fret - 5 + 0.5) * FW, y = Y + (5 - q.s) * SP;
+    g += '<circle class="pe-dot' + (now ? ' on' : '') + '" cx="' + x + '" cy="' + y + '" r="' + (now ? 15 : 13) + '"/><text class="pe-num' + (now ? ' on' : '') + '" x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + q.finger + '</text>';
+  });
+  host.innerHTML = '<svg viewBox="0 0 ' + (W + 4) + ' 222" data-nk="" data-fit="" aria-hidden="true">' + g + '</svg>';
+}
 C["PrimerEj"] = (DCLogic) => {
   const B = C["Aranha"](DCLogic);
   class Component extends B {
@@ -12860,6 +12881,8 @@ C["PrimerEj"] = (DCLogic) => {
         tipT: 'Quality before speed', tipX: 'If a note sounds dirty or you lose the pulse, slow down. Clean at 60 BPM beats messy at 120.',
         linkA: '', cta: 'Next: the metronome'
       });
+      const P = this.plan(), n = this.state.n;
+      setTimeout(() => peNeck(P.steps, P.L, n, es), 0);
       return o;
     }
   }
@@ -12874,6 +12897,10 @@ C["PrimerEj"] = (DCLogic) => {
   if (i0 > 0 && i1 > i0) t = t.slice(0, i0) + t.slice(i1);
   const a0 = t.lastIndexOf('<a ', t.indexOf('ManoDerecha.dc.html')), a1 = t.indexOf('<\/a>', a0) + 4;
   if (a0 > 0 && a1 > a0) t = t.slice(0, a0) + t.slice(a1);
+  const b0 = t.indexOf('<div role="img" aria-label="{{ariaBoard}}"'), b1 = t.indexOf('<\/div>', b0) + 6;
+  if (b0 >= 0 && b1 > b0) t = t.slice(0, b0) + '<div id="pe-neck" role="img" aria-label="{{ariaBoard}}"><\/div>' + t.slice(b1);
+  // leyenda con los colores del mástil: amarillo = la que suena, rojo = las demás de la cuerda
+  t = t.replace('background: #E31B23; border: 2px solid #E31B23', 'background: #FFC400; border: 2px solid #FFC400').replace('background: #121212; border: 2px solid #121212', 'background: #E31B23; border: 2px solid #E31B23');
   TPL['PrimerEj'] = t;
 })();
 
@@ -31878,6 +31905,14 @@ body.dark .pk-step svg{--l:#F4EEE6;--f:#3A302B}
 .pk-step .pk-o{stroke:var(--l)}.pk-step .pk-i{stroke:var(--f)}.pk-step .pk-c{stroke:var(--l);opacity:.6}
 .pk-step .pk-palm{fill:var(--f);stroke:var(--l);stroke-linecap:round}
 .pk-step .pk-pick{fill:#E31B23;stroke:#FF8A8F;stroke-linejoin:round}
+#pe-neck{width:100%;max-width:520px;margin:0 auto;min-height:180px}
+#pe-neck svg{display:block;width:100%;height:auto}
+#pe-neck .pe-wood{fill:#3A2A22}#pe-neck .pe-grain{fill:none;stroke:#271B15;stroke-width:3;opacity:.55}
+#pe-neck .pe-inlay{fill:#EADFCB;opacity:.7}#pe-neck .pe-fret{fill:#B9C0C8}#pe-neck .pe-str{fill:#E4E6E9}
+#pe-neck .pe-t{fill:#4A4A4A;font-size:14px;font-weight:500;font-family:Inter,system-ui,sans-serif}
+body.dark #pe-neck .pe-t{fill:#BDB5AC}
+#pe-neck .pe-dot{fill:#E31B23;stroke:#FFFFFF;stroke-width:2}#pe-neck .pe-dot.on{fill:#FFC400}
+#pe-neck .pe-num{fill:#FFFFFF;font-size:15px;font-weight:800;font-family:Inter,system-ui,sans-serif}#pe-neck .pe-num.on{fill:#121212}
 #hs-root .hs-num{font-size:.72em;font-weight:600;opacity:.75}
 #hs-root .hs-tree{fill:none;stroke:var(--ink);stroke-width:6px}
 /* ===== Clavijero del afinador ===== */
@@ -32196,8 +32231,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 18:00';
-  var BUILD_ID = '2026-12-14T18:00';
+  var BUILD = '14 dic 2026 · 19:00';
+  var BUILD_ID = '2026-12-14T19:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
