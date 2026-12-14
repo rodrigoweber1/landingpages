@@ -3204,6 +3204,7 @@ this.play(el.getAttribute('data-p'), P.evs, P.beats, P.click);
 renderVals() {
 const st = this.state, lang = st.lang, es = lang === 'es';
 const L = n2Data(id, (a, b) => (es ? a : b));
+if (!this._qp) { this._qp = 1; const p = parseInt(((this.props && this.props.q) || {}).p, 10); if (p >= 0) st.entry = p; }
 const idx = Math.min(st.entry, L.entries.length - 1), E = L.entries[idx];
 this._cfg = { es, id, entry: E, idx, entries: L.entries.map((x) => x.name), bpm: st.bpm || E.bpm || 70, part: L.part, partsAria: L.partsAria, ex: this._ex || 0, pk: this._pk,
 listen: es ? 'Escuchar' : 'Listen', stop: es ? 'Parar' : 'Stop' };
@@ -13063,28 +13064,64 @@ function rpRenumber(name) {
   while ((x = w.nextNode())) { const v = x.nodeValue, r = v.replace(/(Canción|Song) \d+(?=\s*·)/, (s, a) => a + ' ' + rpPos(n)); if (r !== v) x.nodeValue = r; }
 }
 
-const RUTA_NIVELES = [
-  { song: 'Can1', t: 'The Sky Is Crying', x: ['Tu primer blues: despacio y con pocas cosas a la vez.', 'Your first blues: slow and one thing at a time.'],
-    steps: [['Afinacion', 'Afina la guitarra', 'Tune your guitar'], ['Postura', 'Coloca cuerpo y manos', 'Posture and hands'], ['PrimerEj', 'Primer ejercicio de coordinación', 'First coordination exercise'], ['Tablatura', 'Aprende a leer tablatura', 'Learn to read tab'], ['DoubleStops', 'Tu primer riff: double-stops', 'Your first riff: double-stops']] },
-  { song: 'Can2', t: 'Tutti Frutti', x: ['Tres acordes, pulso firme y rock and roll.', 'Three chords, a steady beat and rock and roll.'],
-    steps: [['ComoPracticar', 'Practica con metrónomo', 'Practise with the metronome'], ['Abiertos', 'Los primeros acordes', 'Your first chords'], ['Ejercicios1', 'Cambios de acordes básicos', 'Basic chord changes'], ['QueRitmo', 'Qué es el ritmo', 'What rhythm is']] },
-  { song: 'Can6', t: 'Paint It Black', x: ['Un riff en menor con un pulso rápido y constante.', 'A minor riff over a fast, steady beat.'],
-    steps: [['Subdivision', 'Siente el ritmo', 'Feel the rhythm'], ['ManoDerecha', 'Usa la mano derecha', 'Use your right hand'], ['PowerChord', 'Power chords', 'Power chords'], ['RiffsFamosos', 'Riffs famosos', 'Famous riffs']] },
-  { song: 'Can7', t: 'Three Little Birds', x: ['El contratiempo del reggae con acordes abiertos.', 'The reggae offbeat with open chords.'],
-    steps: [['Cifras', 'Lee el cifrado americano', 'Read chord symbols'], ['Batidas', 'Ritmos de acompañamiento', 'Strumming rhythms'], ['Aranha', 'La Araña, para soltar los dedos', 'The Spider, to loosen your fingers']] },
-  { song: 'Can4', t: 'Easy', x: ['Llegan las cejillas y las séptimas.', 'Barre chords and sevenths arrive.'],
-    steps: [['TeoImp', 'Teoría de acordes', 'Chord theory'], ['Barre', 'Las primeras cejillas', 'Your first barre chords'], ['Septimas', 'Acordes con séptima', 'Seventh chords']] },
-  { song: 'Can9', t: 'This Is the Life', x: ['Rasgueo continuo sin que se te caiga el pulso.', 'Continuous strumming without losing the beat.'],
-    steps: [['Batidas', 'Ritmos de acompañamiento', 'Strumming rhythms'], ['ArpAcomp', 'Arpegios de acompañamiento', 'Accompaniment arpeggios'], ['Braco', 'Las notas en el mástil', 'Notes on the neck']] },
-  { song: 'Can10', t: 'Folsom Prison Blues', x: ['El «ritmo del tren» del country-rock, con cejillas.', 'The country-rock “train rhythm”, with barre chords.'],
-    steps: [['Barre', 'Cejillas sin ruidos', 'Clean barre chords'], ['Posicion', 'Posición de la mano izquierda', 'Left-hand position'], ['Tecnicas', 'Técnicas de mano izquierda', 'Left-hand techniques']] },
-  { song: 'Can5', t: 'Celebration', x: ['Semicorcheas disco y guitarra rítmica corta.', 'Disco sixteenths and short rhythm guitar.'],
-    steps: [['Subdivision', 'Semicorcheas y subdivisión', 'Sixteenths and subdivision'], ['ManoDerecha', 'Mano derecha apagada', 'Muted right hand'], ['Pentatonica', 'La escala pentatónica menor', 'The minor pentatonic']] },
-  { song: 'Can3', t: 'Fly Me to the Moon', x: ['Swing y acordes de cuatro notas.', 'Swing and four-note chords.'],
-    steps: [['Septimas', 'Acordes con séptima', 'Seventh chords'], ['Escalas', 'Qué son las escalas', 'What scales are'], ['QueEscala', 'Qué escala uso', 'Which scale to use'], ['HacerMusica', 'Haz música con la pentatónica', 'Make music with the pentatonic']] },
-  { song: 'Can8', t: 'Paranoid', x: ['Hard rock: power chords, velocidad y tu primer solo.', 'Hard rock: power chords, speed and your first solo.'],
-    steps: [['QueImprovisar', 'Trucos de improvisación', 'Improvisation tricks'], ['BluesImpro', 'Tu primera improvisación', 'Your first improvisation'], ['ImproEj', 'Improvisación guiada', 'Guided improvisation']] }
-];
+// Plan práctico de Guitarra Nivel 1: siete bloques de hitos (lista del profesor, 2026-12-14). Las canciones son ejemplos de cada concepto.
+// group: min = hitos necesarios (sin min, todos; 0 = solo recomendados) · item: pend = falta material, no cuenta
+const RUTA = (() => {
+  const I = (id, h, es, en, o) => Object.assign({ id, h, t: [es, en] }, o || {});
+  const G = (es, en, items, min) => ({ h: es ? [es, en] : null, items, min });
+  const RF = (id, riff, es, en, o) => I(id, 'RiffsFamosos', es, en, Object.assign({ rf: riff }, o || {}));
+  return [
+    { t: ['Básico', 'The basics'], x: ['Empieza a sincronizar las dos manos y a sacar sonidos de la guitarra. Practica siempre con metrónomo.', 'Start getting both hands in sync and making sounds. Always practise with the metronome.'],
+      groups: [
+        G('Antes de tocar', 'Before you play', [I('afina', 'Afinacion', 'Afina la guitarra', 'Tune your guitar'), I('postura', 'Postura', 'Coloca cuerpo y manos', 'Posture and hands'), I('metro', 'ComoPracticar', 'El metrónomo y por qué practicar con él', 'The metronome and why to practise with it'), I('tab', 'Tablatura', 'Aprende a leer tablatura', 'Learn to read tab')]),
+        G('Sincronización: 5 ejercicios de la Araña', 'Coordination: 5 Spider exercises', ['1-2-3-4', '4-3-2-1', '1-3-2-4', '4-2-3-1', '1-2-4-3'].map((v, i) => I('ar' + i, 'Aranha?p=' + i, 'Araña ' + v, 'Spider ' + v))),
+        G('Canción del reto', 'Challenge song', [RF('sna', 'seven-nation-army', 'Seven Nation Army (solo el riff)', 'Seven Nation Army (riff only)')])
+      ] },
+    { t: ['Tu primer riff: double-stops', 'Your first riff: double-stops'], x: ['Dos notas a la vez: tu primer riff de blues.', 'Two notes at once: your first blues riff.'],
+      groups: [
+        G(null, null, [I('doble', 'DoubleStops', 'Double-stops y blues de 12 compases', 'Double-stops and the 12-bar blues')]),
+        G('Canción de ejemplo', 'Example song', [I('sky', 'Can1', 'The Sky Is Crying', 'The Sky Is Crying')], 0)
+      ] },
+    { t: ['Tus primeros acordes', 'Your first chords'], x: ['Cambia a tiempo sobre cada canción. El ritmo de la mano derecha de momento no importa: ejercita la memoria muscular.', 'Change on time over each song. Your strumming rhythm doesn’t matter yet: build muscle memory.'],
+      groups: [
+        G('Repaso', 'Review', [I('abiertos', 'Abiertos', 'Los acordes abiertos', 'Open chords')], 0),
+        G('Cambia a tiempo', 'Change on time', [I('c-knock', 'Ejercicios1?s=0', 'Knockin’ on Heaven’s Door', 'Knockin’ on Heaven’s Door'), I('c-tutti', 'Can2', 'Tutti Frutti', 'Tutti Frutti'), I('c-bamba', 'Ejercicios1?s=1', 'La Bamba', 'La Bamba'), I('c-birds', 'Ejercicios1?s=3', 'Three Little Birds', 'Three Little Birds'), I('c-zombie', 'Ejercicios1?s=6', 'Zombie', 'Zombie')])
+      ] },
+    { t: ['Ritmos de acompañamiento', 'Accompaniment rhythms'], x: ['Primero la mano derecha; después, los estilos. Desbloquea al menos un ritmo para avanzar, y te recomiendo probarlos todos.', 'Right hand first, then the styles. Unlock at least one rhythm to move on, and I recommend trying them all.'],
+      groups: [
+        G('Técnica de mano derecha', 'Right-hand technique', [I('corch', 'Subdivision', 'Corcheas', 'Eighth notes'), I('acen', 'ManoDerecha?b=acc', 'Corcheas con acentos', 'Eighths with accents'), I('sil', 'ManoDerecha?b=sil', 'Corcheas con silencios', 'Eighths with rests')]),
+        G('Los 8 ritmos', 'The 8 rhythms', [
+          I('r1', 'Batidas?e=0', 'Ritmo básico', 'Basic rhythm', { song: ['Ejercicios1?s=4', 'Nada fue un error'] }),
+          I('r2', 'Batidas?e=1', 'Corcheas rock', 'Rock eighths', { song: ['Can8', 'Paranoid'] }),
+          I('r3', 'Batidas?e=2', 'Acento desplazado', 'Displaced accent'),
+          I('r4', 'Batidas?e=3', 'Country-rock', 'Country-rock', { song: ['Can9', 'This Is the Life'], song2: ['Can10', 'Folsom Prison Blues'] }),
+          I('r5', 'Batidas?e=4', 'Ritmo de 6/8', '6/8 rhythm'),
+          I('r6', 'Batidas?e=5', 'Vals', 'Waltz'),
+          I('r7', 'Batidas?e=6', 'Contratiempo (reggae)', 'Offbeat (reggae)', { song: ['Can7', 'Three Little Birds'] }),
+          I('r8', 'Batidas?e=7', 'Shuffle', 'Shuffle', { song: ['Can2', 'Tutti Frutti'] })
+        ], 1),
+        G('Las canciones de antes, ahora con su ritmo', 'Earlier songs, now with their rhythm', [I('s-knock', 'Ejercicios1?s=0', 'Knockin’ on Heaven’s Door', 'Knockin’ on Heaven’s Door'), I('s-tutti', 'Can2', 'Tutti Frutti', 'Tutti Frutti'), I('s-bamba', 'Ejercicios1?s=1', 'La Bamba', 'La Bamba'), I('s-birds', 'Ejercicios1?s=3', 'Three Little Birds', 'Three Little Birds'), I('s-zombie', 'Ejercicios1?s=6', 'Zombie', 'Zombie')], 0),
+        G('Otra canción de ejemplo', 'Another example song', [I('paint', 'Can6', 'Paint It Black', 'Paint It Black')], 0)
+      ] },
+    { t: ['Cejillas por el mástil', 'Barre chords up the neck'], x: ['Las mismas canciones, ahora con cejillas por todo el mástil. El reto final del bloque es Celebration con sus 3 posiciones.', 'The same songs, now with barre chords all over the neck. The final challenge is Celebration in its 3 positions.'],
+      groups: [
+        G(null, null, [I('barre', 'Barre', 'Ejercicio de introducción a la cejilla', 'Introductory barre exercise'), I('celeb', 'Can5', 'Celebration: las 3 posiciones de cejilla', 'Celebration: the 3 barre positions')]),
+        G('Canciones para tocar con cejilla', 'Songs to play with barre chords', [I('b-twist', 'Barre', 'Twist and Shout', 'Twist and Shout'), I('b-knock', 'Barre', 'Knockin’ on Heaven’s Door', 'Knockin’ on Heaven’s Door'), I('b-nopu', 'Barre', 'No puedo vivir sin ti', 'No puedo vivir sin ti'), I('b-bamba', 'Barre', 'La Bamba', 'La Bamba'), I('b-birds', 'Can7', 'Three Little Birds', 'Three Little Birds'), I('b-tutti', 'Can2', 'Tutti Frutti', 'Tutti Frutti'), I('b-zombie', 'Ejercicios1?s=6', 'Zombie', 'Zombie'), I('b-easy', 'Can4', 'Easy', 'Easy'), I('b-fly', 'Can3', 'Fly Me to the Moon', 'Fly Me to the Moon')], 0)
+      ] },
+    { t: ['Técnicas de mano izquierda', 'Left-hand techniques'], x: ['Memoriza la pentatónica menor aplicando cada técnica: primero en la posición 1 y después en la 2, la 3, la 4 y la 5.', 'Memorise the minor pentatonic using each technique: first in position 1, then 2, 3, 4 and 5.'],
+      groups: [
+        G('Ejercicio esencial: la pentatónica menor', 'Essential exercise: the minor pentatonic', [I('penta', 'Pentatonica', 'La escala pentatónica menor', 'The minor pentatonic scale'), I('e-ham', 'Tecnicas?p=0', 'Escala con hammer-on', 'Scale with hammer-ons'), I('e-pull', 'Tecnicas?p=1', 'Escala con pull-off', 'Scale with pull-offs'), I('e-slide', 'Tecnicas?p=2', 'Escala con slide', 'Scale with slides'), I('e-vib', 'Tecnicas?p=4', 'Escala con vibrato', 'Scale with vibrato')]),
+        G('Hammer-on: riffs', 'Hammer-on riffs', [I('h-para', 'Can8', 'Paranoid', 'Paranoid'), I('h-wish', 'Tecnicas?p=0', 'Wish You Were Here', 'Wish You Were Here', { pend: true })]),
+        G('Pull-off: riffs', 'Pull-off riffs', [RF('p-sat', 'satisfaction', 'Satisfaction', 'Satisfaction'), RF('p-bib', 'back-in-black', 'Back in Black', 'Back in Black')]),
+        G('Vibrato', 'Vibrato', [I('v-corto', 'Tecnicas?p=4', 'Vibrato corto (que no se convierta en bend)', 'Short vibrato (without turning into a bend)'), I('v-largo', 'Tecnicas?p=4', 'Vibrato largo (que no se convierta en bend)', 'Long vibrato (without turning into a bend)'), RF('v-sun', 'sunshine-of-your-love', 'Sunshine of Your Love: vibrato en el Fa agudo, la penúltima nota del riff', 'Sunshine of Your Love: vibrato on the high F, the riff’s second-to-last note')]),
+        G('Bendings: que suenen afinados', 'Bends: in tune', [I('be-1', 'Tecnicas?p=3', 'Bending de medio tono', 'Half-step bend'), I('be-2', 'Tecnicas?p=3', 'Bending de un tono', 'Whole-step bend'), I('be-3', 'Tecnicas?p=3', 'Bending de tono y medio', 'Step-and-a-half bend'), RF('be-bib', 'back-in-black', 'Riff: Back in Black', 'Riff: Back in Black'), I('be-blues', 'Tecnicas?p=3', 'Frases de blues con bendings', 'Blues phrases with bends', { pend: true })]),
+        G('Slides', 'Slides', [I('sl-birds', 'Can7', 'Three Little Birds: slide de Si a Do# en la segunda mitad del estribillo', 'Three Little Birds: slide from B to C# in the second half of the chorus')]),
+        G('Riff final', 'Final riff', [I('voodoo', 'Tecnicas?p=1', 'Voodoo Child', 'Voodoo Child', { pend: true })])
+      ] },
+    { t: ['Hito final: Something', 'Final milestone: Something'], x: ['El solo de Something, de los Beatles. Aquí se junta todo lo que has aprendido.', 'The solo from Something by the Beatles. Everything you’ve learned comes together.'],
+      groups: [G(null, null, [I('solo', 'Something', 'El solo de Something', 'The Something solo')])] }
+  ];
+})();
 
 const SV_Q = [
   { q: ['¿Qué sabes de la guitarra?', 'What do you know about the guitar?'], o: [['Absolutamente nada.', 'Absolutely nothing.'], ['Acordes básicos, pero no sé ritmos.', 'Basic chords, but no rhythms.'], ['Toco algunos temillas. Me defiendo.', 'I play a few songs. I get by.'], ['Piloto lo básico. Quisiera poder improvisar.', 'I’ve got the basics. I’d like to improvise.']] },
@@ -13093,15 +13130,35 @@ const SV_Q = [
   { q: ['¿Cuántos ritmos de mano derecha te sabes?', 'How many strumming rhythms do you know?'], x: ['Cada estilo de música tiene su ritmo particular.', 'Every style of music has its own rhythm.'], o: [['0', '0'], ['El típico que llevo tocando toda la vida.', 'The one I’ve been playing forever.'], ['Un par: puedo tocar más de un estilo.', 'A couple: I can play more than one style.'], ['Controlo varios estilos musicales y acompañamientos.', 'I’m at home in several styles and accompaniments.']] },
   { q: ['¿Has improvisado antes?', 'Have you improvised before?'], o: [['No, y no sé lo que es una pentatónica.', 'No, and I don’t know what a pentatonic is.'], ['No, pero he oído hablar de la pentatónica.', 'No, but I’ve heard of the pentatonic.'], ['A veces intento improvisar, pero no me sale nada.', 'I sometimes try, but nothing comes out.'], ['Consigo hacer solos decentes con la pentatónica.', 'I can play decent solos with the pentatonic.'], ['Domino varias escalas (mayor, menor, pentatónica) e improviso en diversos estilos.', 'I know several scales (major, minor, pentatonic) and improvise in different styles.']] }
 ];
-// starting level (1–9): the points of the five answers, never above what chords, barre chords and rhythms allow
+// starting block (1–6) from the answers: chords, strumming and barre chords decide
 function rutaNivel(a) {
   if (!a || a[0] === 0 || a[1] === 0) return 1;
-  const pts = a.reduce((s, v) => s + (v || 0), 0);
-  return Math.max(1, Math.min(Math.round(pts * 8 / 16) + 1, [1, 4, 7, 10][a[0]], [1, 4, 7, 10][a[1]], [4, 5, 8, 10][a[2]], [2, 4, 7, 10][a[3]]));
+  if (a[1] < 2) return 3;
+  if (a[3] < 2) return 4;
+  if (a[2] < 2) return 5;
+  return 6;
 }
-function rutaGet() { try { const o = JSON.parse(localStorage.getItem('yr.ruta') || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function rutaGet() {
+  try {
+    const o = JSON.parse(localStorage.getItem('yr.ruta') || 'null');
+    if (!o || typeof o !== 'object') return {};
+    // the first version placed students on ten song levels: place them again on the blocks
+    if (o.answers && o.v !== 2) { o.v = 2; o.level = rutaNivel(o.answers); o.done = {}; o.steps = {}; }
+    return o;
+  } catch (e) { return {}; }
+}
 function rutaSet(o) { try { localStorage.setItem('yr.ruta', JSON.stringify(o)); } catch (e) {} try { window.dispatchEvent(new Event('yr-ruta')); } catch (e) {} }
-function rutaActual(o) { let n = o.level || 1; const d = o.done || {}; while (n <= 10 && d[n]) n++; return Math.min(n, 10); }
+// how many of the required milestones of a block are ticked
+function rutaCuenta(b, steps) {
+  let have = 0, need = 0;
+  b.groups.forEach((g) => {
+    const it = g.items.filter((x) => !x.pend), n = g.min === undefined ? it.length : g.min;
+    need += n; have += Math.min(n, it.filter((x) => steps[x.id]).length);
+  });
+  return { have, need };
+}
+function rutaLista(b, steps) { const c = rutaCuenta(b, steps); return c.have >= c.need; }
+function rutaActual(o) { let n = o.level || 1; while (n <= RUTA.length && rutaLista(RUTA[n - 1], o.steps || {})) n++; return Math.min(n, RUTA.length); }
 
 (function () {
   const st = document.createElement('style');
@@ -13118,7 +13175,7 @@ function rutaActual(o) { let n = o.level || 1; const d = o.done || {}; while (n 
     + '.rg .hd{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;background:none;color:inherit;font:700 15px/20px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}'
     + '.rg .num{flex:none;width:34px;height:34px;border-radius:99px;display:flex;align-items:center;justify-content:center;background:#2A211C;color:#F4EEE6;font-weight:800}.rg .lv.ok .num{background:#FFC400;color:#17120F}.rg .lv.now .num{background:#E31B23;color:#fff}'
     + '.rg .hd small{display:block;font:500 12px/16px Inter,system-ui,sans-serif;color:#BDB6AA}.rg .bd{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}.rg .bd p{color:#CFC6BA}'
-    + '.rg .sp{display:flex;align-items:center;gap:8px}.rg .sp a{flex:1;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:10px;background:#221B17;color:#F4EEE6;text-decoration:none;font:600 14px/19px Inter,system-ui,sans-serif}'
+    + '.rg .sp{display:flex;align-items:center;gap:8px}.rg .sp .it{flex:1;min-width:0;border-radius:10px;background:#221B17}.rg .sp a{min-height:44px;display:flex;align-items:center;padding:6px 12px;color:#F4EEE6;text-decoration:none;font:600 14px/19px Inter,system-ui,sans-serif}.rg .sp a.sg{min-height:36px;padding-top:0;color:#FFC400;font-weight:500;font-size:13px}.rg h4{margin:10px 0 0;font:700 12px/17px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#FFC400}.rg h4 span{color:#BDB6AA;font-weight:500;text-transform:none;letter-spacing:0}.rg .pd{flex:none;width:64px;text-align:center;font:500 12px/16px Inter,system-ui,sans-serif;color:#BDB6AA}'
     + '.rg .ck{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid #3A302A;background:none;color:#BDB6AA;font-size:18px;cursor:pointer}.rg .ck[aria-pressed="true"]{background:#FFC400;border-color:#FFC400;color:#17120F}'
     + '.rg .song{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#E31B23;color:#fff;text-decoration:none;font:700 15px Inter,system-ui,sans-serif}'
     + '.rg .done{min-height:46px;border:1px solid #FFC400;border-radius:999px;background:none;color:#FFC400;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.rg .lk{align-self:flex-start;border:0;background:none;padding:6px 0;color:#E31B23;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}';
@@ -13155,9 +13212,9 @@ function yrSurvey() {
     if (b.hasAttribute('data-end')) {
       const styles = (document.getElementById('yr-sv-in').value || '').trim().split(/\s+/).slice(0, 10).join(' ');
       const level = rutaNivel(ans), U = window.YR_USER;
-      rutaSet({ answers: ans.slice(0, 5), styles: styles, level: level, done: {}, steps: {}, uid: U ? U.id : null });
-      const n = RUTA_NIVELES[level - 1];
-      box.innerHTML = '<div class="in"><span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Nivel ', 'Level ']) + level + ': ' + n.t + '</h2><p>' + n.x[L] + '</p><p>' + T(['En tu Plan de práctica tienes los pasos para llegar a tocarla. Cuando la domines, pasas a la siguiente.', 'Your Practice plan has the steps to get there. When you’ve nailed it, move on to the next one.']) + '</p><button type="button" class="go" data-plan="1">' + T(['Ir a mi plan de práctica', 'Go to my practice plan']) + '</button></div>';
+      rutaSet({ v: 2, answers: ans.slice(0, 5), styles: styles, level: level, done: {}, steps: {}, uid: U ? U.id : null });
+      const n = RUTA[level - 1];
+      box.innerHTML = '<div class="in"><span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Bloque ', 'Block ']) + level + ': ' + n.t[L] + '</h2><p>' + n.x[L] + '</p><p>' + T(['En tu Plan de práctica tienes los hitos de cada bloque. Márcalos según te salgan y avanzarás en la ruta.', 'Your Practice plan lists the milestones of each block. Tick them as you get them and you’ll move along the path.']) + '</p><button type="button" class="go" data-plan="1">' + T(['Ir a mi plan de práctica', 'Go to my practice plan']) + '</button></div>';
       return;
     }
     if (b.hasAttribute('data-plan')) { box.remove(); sideKey = ''; currentKey = null; if (location.hash.indexOf('#/Plan') === 0) route(); else location.hash = '#/Plan'; }
@@ -13180,19 +13237,25 @@ function yrSurveyCheck(name) {
       const root = document.getElementById('pl-root'), self = this;
       if (!root || this._qz) return;
       const L = this.state.lang === 'en' ? 1 : 0, T = (a) => a[L];
-      const o = rutaGet(), done = o.done || {}, steps = o.steps || {}, now = rutaActual(o), open = self._lv === undefined ? now : self._lv;
-      let h = '<h3>' + T(['Tu ruta', 'Your path']) + '</h3><p>' + (o.answers
-        ? T(['Estás en el nivel ', 'You are on level ']) + now + T([' de 10. Cada nivel es una canción: sigue los pasos y, cuando la toques, márcala como superada.', ' of 10. Each level is a song: follow the steps and, once you can play it, mark it as done.'])
-        : T(['Diez niveles, uno por canción. Responde el cuestionario y te digo por dónde empezar.', 'Ten levels, one per song. Take the questionnaire and I’ll tell you where to start.'])) + '</p>';
-      h += RUTA_NIVELES.map((lv, k) => {
-        const n = k + 1, ok = !!done[n], isNow = n === now, had = o.answers && n < (o.level || 1) && !ok, isOpen = open === n;
-        const tag = ok ? T(['Superado', 'Done']) : isNow ? T(['Estás aquí', 'You are here']) : had ? T(['Por debajo de tu nivel: repásalo si quieres', 'Below your level: review it if you like']) : T(['Más adelante', 'Later on']);
-        let s = '<div class="lv' + (ok ? ' ok' : isNow ? ' now' : '') + '"><button type="button" class="hd" data-lv="' + n + '" aria-expanded="' + isOpen + '"><span class="num">' + (ok ? '✓' : n) + '</span><span>' + lv.t + '<small>' + tag + '</small></span></button>';
+      const o = rutaGet(), steps = o.steps || {}, now = rutaActual(o), open = self._lv === undefined ? now : self._lv;
+      const all = RUTA.every((b, k) => k + 1 < (o.level || 1) || rutaLista(b, steps));
+      let h = '<h3>' + T(['Tu ruta · Nivel 1', 'Your path · Level 1']) + '</h3><p>' + (all
+        ? T(['¡Has desbloqueado todos los hitos del Nivel 1!', 'You’ve unlocked every Level 1 milestone!'])
+        : o.answers ? T(['Marca cada hito cuando te salga. Al completar un bloque avanzas al siguiente. Estás en el bloque ', 'Tick each milestone once you can play it. Finish a block and you move on. You are on block ']) + now + T([' de ', ' of ']) + RUTA.length + '.'
+        : T(['Siete bloques, de lo más básico a lo más avanzado. Responde el cuestionario y te digo por dónde empezar.', 'Seven blocks, from the basics upwards. Take the questionnaire and I’ll tell you where to start.'])) + '</p>';
+      h += RUTA.map((b, k) => {
+        const n = k + 1, ok = rutaLista(b, steps), isNow = !ok && n === now, had = o.answers && n < (o.level || 1) && !ok, isOpen = open === n, c = rutaCuenta(b, steps);
+        const tag = ok ? T(['Desbloqueado', 'Unlocked']) : (isNow ? T(['Estás aquí', 'You are here']) : had ? T(['Repásalo si quieres', 'Review it if you like']) : T(['Más adelante', 'Later on'])) + ' · ' + c.have + '/' + c.need;
+        let s = '<div class="lv' + (ok ? ' ok' : isNow ? ' now' : '') + '"><button type="button" class="hd" data-lv="' + n + '" aria-expanded="' + isOpen + '"><span class="num">' + (ok ? '✓' : n) + '</span><span>' + T(b.t) + '<small>' + tag + '</small></span></button>';
         if (isOpen) {
-          s += '<div class="bd"><p>' + lv.x[L] + '</p>' + lv.steps.map((p) => {
-            const id = n + ':' + p[0];
-            return '<div class="sp"><a href="#/' + p[0] + '">' + p[1 + L] + '</a><button type="button" class="ck" data-step="' + id + '" aria-pressed="' + !!steps[id] + '" aria-label="' + T(['Hecho: ', 'Done: ']) + p[1 + L] + '">✓</button></div>';
-          }).join('') + '<a class="song" href="#/' + lv.song + '">' + T(['Ir a la canción', 'Go to the song']) + '</a><button type="button" class="done" data-done="' + n + '">' + (ok ? T(['Quitar la marca de superado', 'Unmark as done']) : T(['Ya la toco: nivel superado', 'I can play it: level done'])) + '</button></div>';
+          s += '<div class="bd"><p>' + T(b.x) + '</p>' + b.groups.map((g) => {
+            const opt = g.min === 0 ? T(['recomendado', 'recommended']) : g.min ? T(['al menos ' + g.min, 'at least ' + g.min]) : '';
+            return (g.h ? '<h4>' + T(g.h) + (opt ? '<span> · ' + opt + '</span>' : '') + '</h4>' : '') + g.items.map((p) => {
+              const song = [p.song, p.song2].filter(Boolean).map((x) => '<a class="sg" href="#/' + x[0] + '">♪ ' + x[1] + '</a>').join('');
+              return '<div class="sp"><div class="it"><a href="#/' + p.h + '"' + (p.rf ? ' data-rf="' + p.rf + '"' : '') + '>' + T(p.t) + '</a>' + song + '</div>'
+                + (p.pend ? '<span class="pd">' + T(['Pendiente', 'Coming']) + '</span>' : '<button type="button" class="ck" data-step="' + p.id + '" aria-pressed="' + !!steps[p.id] + '" aria-label="' + T(['Hecho: ', 'Done: ']) + T(p.t) + '">✓</button>') + '</div>';
+            }).join('');
+          }).join('') + '</div>';
         }
         return s + '</div>';
       }).join('');
@@ -13201,12 +13264,18 @@ function yrSurveyCheck(name) {
       box.className = 'rg'; box.innerHTML = h;
       box.onclick = (e) => {
         e.stopPropagation();
+        const a = e.target.closest && e.target.closest('a[data-rf]');
+        if (a) { try { sessionStorage.setItem('rf.sel', a.getAttribute('data-rf')); } catch (er) {} return; }
         const b = e.target.closest && e.target.closest('button');
         if (!b) return;
         const c = rutaGet();
         if (b.hasAttribute('data-lv')) { const n = +b.getAttribute('data-lv'); self._lv = open === n ? 0 : n; }
-        else if (b.hasAttribute('data-step')) { const id = b.getAttribute('data-step'); c.steps = c.steps || {}; if (c.steps[id]) delete c.steps[id]; else c.steps[id] = 1; rutaSet(c); }
-        else if (b.hasAttribute('data-done')) { const n = +b.getAttribute('data-done'); c.done = c.done || {}; if (c.done[n]) delete c.done[n]; else c.done[n] = 1; rutaSet(c); self._lv = undefined; }
+        else if (b.hasAttribute('data-step')) {
+          const id = b.getAttribute('data-step'), before = rutaActual(c);
+          c.v = 2; c.steps = c.steps || {}; if (c.steps[id]) delete c.steps[id]; else c.steps[id] = 1; rutaSet(c);
+          // a finished block opens the next one; otherwise stay where the student is
+          self._lv = rutaActual(c) > before ? undefined : open;
+        }
         else if (b.hasAttribute('data-sv')) { yrSurvey(); return; }
         self.paint();
       };
@@ -25162,7 +25231,7 @@ constructor(props) {
 super(props);
 let lang = 'es';
 try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
-this.state = Object.assign({ lang }, { pat: 0, hardOpen: false, dir: 0, mov: 0, start: 5, bpm: 60, sub: 2, click: true, tone: false, run: false, n: -1 });
+this.state = Object.assign({ lang }, { pat: Math.max(0, parseInt(((props && props.q) || {}).p, 10) || 0), hardOpen: false, dir: 0, mov: 0, start: 5, bpm: 60, sub: 2, click: true, tone: false, run: false, n: -1 });
 
 }
 componentDidMount() {
@@ -32112,8 +32181,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 00:05';
-  var BUILD_ID = '2026-12-14T00:05';
+  var BUILD = '14 dic 2026 · 13:00';
+  var BUILD_ID = '2026-12-14T13:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
