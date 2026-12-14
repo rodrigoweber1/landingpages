@@ -30349,6 +30349,7 @@ function styleNeck(svg, nk) {
 // Tecnicas (5.2): the technique chips stay at the top, right under the intro, and each drill keeps its own order (tab, then neck)
 const NECK_FIRST_SKIP = ['Hotel', 'Buscador', 'Tecnicas'];
 function isNeckEl(e) {
+  if (e.id === 'pe-neck') return true; // el mástil del 1.5 se pinta un instante después de la pantalla
   if (e.tagName.toLowerCase() === 'svg') { if (e.classList.contains('rf-tab')) return false; try { return !!neckInfo(e); } catch (er) { return false; } }
   // a fretboard drawn with HTML cells (a group labelled as the neck)
   if (e.getAttribute('role') === 'group') return /mástil|fretboard|neck/i.test(e.getAttribute('aria-label') || '') && e.querySelectorAll('*').length >= 24;
@@ -32231,8 +32232,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 19:00';
-  var BUILD_ID = '2026-12-14T19:00';
+  var BUILD = '14 dic 2026 · 20:00';
+  var BUILD_ID = '2026-12-14T20:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
