@@ -2458,6 +2458,8 @@ body.stage #app>div>header [role="group"] button[aria-pressed="true"]{background
 /* body copy */
 body.stage #app main :is(p,li){color:var(--st-ink2)!important;line-height:1.55}
 body.stage #app main p{max-width:68ch}
+/* en escritorio, la frase de cada parte de una lección va en una sola línea si cabe */
+@media (min-width:900px){body.stage #app main .bt-head p{max-width:none}}
 body.stage #app a:not([class]):not(.rs):not(.it){color:var(--st-redInk)}
 
 /* rule lines and cards read as stage panels */
@@ -32232,8 +32234,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 20:00';
-  var BUILD_ID = '2026-12-14T20:00';
+  var BUILD = '14 dic 2026 · 21:00';
+  var BUILD_ID = '2026-12-14T21:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
