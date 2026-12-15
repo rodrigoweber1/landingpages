@@ -13155,27 +13155,72 @@ const RUTA = (() => {
   ];
 })();
 
+// Cuestionario de nivel (16 preguntas, 2026-12-15). Orden en pantalla: primera vez, afinar, figuras, tablatura, metrónomo, frase, acordes 1 y 2, cejillas, canción, más de 2, ritmos, punteo, escalas, bending, práctica semanal.
+// m = material visual de la pregunta (ver svMedia)
+const SV_YN = [['Sí', 'Yes'], ['No', 'No']];
 const SV_Q = [
-  { q: ['¿Qué sabes de la guitarra?', 'What do you know about the guitar?'], o: [['Absolutamente nada.', 'Absolutely nothing.'], ['Acordes básicos, pero no sé ritmos.', 'Basic chords, but no rhythms.'], ['Toco algunos temillas. Me defiendo.', 'I play a few songs. I get by.'], ['Piloto lo básico. Quisiera poder improvisar.', 'I’ve got the basics. I’d like to improvise.']] },
-  { q: ['¿Cuántos acordes sabes?', 'How many chords do you know?'], o: [['Ná de ná.', 'None at all.'], ['Los típicos: Do, Re, Sol, Lam. Pero cambio con dificultad.', 'The usual ones: C, D, G, Am. But changing is hard.'], ['Sé los acordes básicos y cambio entre ellos sin dificultades.', 'I know the basic chords and change between them easily.'], ['Puedo tocar casi cualquier acorde.', 'I can play almost any chord.']] },
-  { q: ['¿Sabes hacer cejillas?', 'Can you play barre chords?'], o: [['No.', 'No.'], ['Solo la de Fa.', 'Only the F.'], ['Manejo las típicas.', 'I handle the usual ones.'], ['Las hago por todo el mástil.', 'All over the neck.']] },
-  { q: ['¿Cuántos ritmos de mano derecha te sabes?', 'How many strumming rhythms do you know?'], x: ['Cada estilo de música tiene su ritmo particular.', 'Every style of music has its own rhythm.'], o: [['0', '0'], ['El típico que llevo tocando toda la vida.', 'The one I’ve been playing forever.'], ['Un par: puedo tocar más de un estilo.', 'A couple: I can play more than one style.'], ['Controlo varios estilos musicales y acompañamientos.', 'I’m at home in several styles and accompaniments.']] },
-  { q: ['¿Has improvisado antes?', 'Have you improvised before?'], o: [['No, y no sé lo que es una pentatónica.', 'No, and I don’t know what a pentatonic is.'], ['No, pero he oído hablar de la pentatónica.', 'No, but I’ve heard of the pentatonic.'], ['A veces intento improvisar, pero no me sale nada.', 'I sometimes try, but nothing comes out.'], ['Consigo hacer solos decentes con la pentatónica.', 'I can play decent solos with the pentatonic.'], ['Domino varias escalas (mayor, menor, pentatónica) e improviso en diversos estilos.', 'I know several scales (major, minor, pentatonic) and improvise in different styles.']] }
+  { id: 'first', q: ['¿Es la primera vez que coges una guitarra?', 'Is this the first time you’ve picked up a guitar?'], o: SV_YN },
+  { id: 'tune', q: ['¿Sabes afinar tu guitarra?', 'Do you know how to tune your guitar?'], o: SV_YN },
+  { id: 'notes', q: ['¿Entiendes la diferencia entre una redonda, una blanca, una negra, una corchea…?', 'Do you understand the difference between a whole note, a half note, a quarter note, an eighth note…?'], o: SV_YN, m: 'figuras' },
+  { id: 'tab', q: ['¿Sabes lo que es una tablatura?', 'Do you know what a tab is?'], o: [['No.', 'No.'], ['Sí, pero no puedo leerla rápido.', 'Yes, but I can’t read it quickly.'], ['Me manejo sin problemas.', 'I get along fine.']] },
+  { id: 'metro', q: ['¿Alguna vez has tocado con un metrónomo? ¿Sabes usarlo?', 'Have you ever played with a metronome? Do you know how to use it?'], o: SV_YN },
+  { id: 'riff', q: ['¿Puedes tocar una frase sencilla como esta?', 'Could you play a simple phrase like this one?'], x: ['Aunque te lleve un par de minutos hacerlo, ¿podrías? ¿Sabes lo que hay que hacer?', 'Even if it takes you a couple of minutes: could you? Do you know what to do?'], o: SV_YN, m: 'satisfaction' },
+  { id: 'ch1', q: ['Acordes. ¿Te sabes estos acordes? C, D, E, G, A', 'Chords. Do you know these chords? C, D, E, G, A'], o: SV_YN, m: 'abiertos1' },
+  { id: 'ch2', q: ['Acordes. ¿Sabes estos acordes? Dm, Em, Am', 'Chords. Do you know these chords? Dm, Em, Am'], o: SV_YN, m: 'abiertos2' },
+  { id: 'barre', q: ['¿Conoces la posición de cejilla de esos acordes?', 'Do you know the barre positions of those chords?'], o: SV_YN, m: 'cejillas' },
+  { id: 'song', q: ['Ritmos de mano derecha. ¿Sabes tocar alguna canción completa acompañando con la guitarra?', 'Right-hand rhythms. Can you play a whole song, accompanying on the guitar?'], x: ['Sin punteos ni nada: puramente rasgueo o arpegio durante toda la canción.', 'No lead lines or anything: purely strumming or arpeggios from start to finish.'], o: SV_YN },
+  { id: 'song2', q: ['¿Sabes más de 2?', 'Do you know more than 2?'], x: ['Aunque sean del mismo estilo.', 'Even if they’re in the same style.'], o: SV_YN },
+  { id: 'rhythm', q: ['¿Sabes más de un ritmo o canción?', 'Do you know more than one rhythm or song?'], x: ['Es decir, ¿puedes acompañar en distintos estilos musicales?', 'In other words: can you accompany in different musical styles?'], o: [['Solo el típico ritmo básico.', 'Only the typical basic rhythm.'], ['Sé un par de ritmos, pero siempre acabo haciendo lo mismo.', 'I know a couple of rhythms, but I always end up playing the same thing.'], ['Entiendo varios patrones rítmicos, pero no sé cómo usarlos correctamente.', 'I understand several rhythmic patterns, but I don’t know how to use them properly.'], ['Conozco, por lo menos, 6 estilos de acompañamiento en la guitarra.', 'I know at least 6 accompaniment styles on the guitar.']] },
+  { id: 'lead', q: ['Mano izquierda. ¿Alguna vez has tocado un punteo “sencillo”, como el de Satisfaction?', 'Left hand. Have you ever played a “simple” lead line, like the one in Satisfaction?'], x: ['Puntear es tocar las notas de forma individual, haciendo una melodía o un solo, en vez de tocar un acorde, donde las notas suenan en bloque.', 'Lead playing means playing notes one by one to make a melody or a solo, instead of a chord, where the notes sound together.'], o: [['Sí.', 'Yes.'], ['No.', 'No.'], ['Sí, pero no me suenan bien.', 'Yes, but they don’t sound good.']] },
+  { id: 'scale', q: ['¿Conoces alguna escala?', 'Do you know any scales?'], o: [['No.', 'No.'], ['Sí, la pentatónica menor.', 'Yes, the minor pentatonic.'], ['La pentatónica mayor y la pentatónica menor.', 'The major pentatonic and the minor pentatonic.'], ['La escala mayor y las pentatónicas.', 'The major scale and the pentatonics.'], ['La escala mayor, la menor y las 2 pentatónicas.', 'The major scale, the minor scale and the 2 pentatonics.'], ['Conozco también los modos griegos y escalas avanzadas (menor armónica, menor melódica…).', 'I also know the Greek modes and advanced scales (harmonic minor, melodic minor…).']] },
+  { id: 'bend', q: ['¿Sabes hacer un bending?', 'Can you play a bend?'], o: SV_YN },
+  { id: 'time', q: ['¿Cuánto vas a practicar a la semana?', 'How much will you practise each week?'], x: ['Sé realista: valen más 3 sesiones semanales de media hora que 2 horas el domingo por la tarde.', 'Be realistic: three half-hour sessions a week beat two hours on a Sunday afternoon.'], o: [['Menos de 1 hora a la semana.', 'Less than 1 hour a week.'], ['Entre 1 y 2 horas a la semana.', 'Between 1 and 2 hours a week.'], ['Más de 2 horas a la semana.', 'More than 2 hours a week.'], ['Más de 4 horas a la semana.', 'More than 4 hours a week.']] }
 ];
-// starting block (1–6) from the answers: chords, strumming and barre chords decide
+// the answers (positions of the options) by question id
+function svMap(a) { const m = {}; SV_Q.forEach((q, i) => { m[q.id] = a[i]; }); return m; }
+// starting block (1–7): each block is passed only if the answers show the student already does what it teaches
 function rutaNivel(a) {
-  if (!a || a[0] === 0 || a[1] === 0) return 1;
-  if (a[1] < 2) return 3;
-  if (a[3] < 2) return 4;
-  if (a[2] < 2) return 5;
-  return 6;
+  if (!a) return 1;
+  if (a.length < 16) { // first version of the questionnaire (5 questions)
+    if (a[0] === 0 || a[1] === 0) return 1;
+    if (a[1] < 2) return 3;
+    if (a[3] < 2) return 4;
+    if (a[2] < 2) return 5;
+    return 6;
+  }
+  const m = svMap(a), yes = (k) => m[k] === 0;
+  const pass = [
+    m.first === 1 && yes('tune') && yes('metro') && m.tab >= 1 && yes('riff'),   // 1 basics
+    yes('ch1'),                                                                   // 2 first riff: already plays the open chords
+    yes('ch2'),                                                                   // 3 first chords
+    yes('song') && yes('song2') && m.rhythm >= 2,                                 // 4 rhythms
+    yes('barre'),                                                                 // 5 barre chords
+    yes('lead') && m.scale >= 1 && yes('bend')                                    // 6 left-hand techniques
+  ];
+  let n = 1;
+  while (n <= pass.length && pass[n - 1]) n++;
+  return n;
+}
+// milestones we already know are done from the answers (only in the block they start on)
+function rutaPrevios(a, level) {
+  const s = {};
+  if (!a || a.length < 16) return s;
+  const m = svMap(a);
+  if (level === 1) {
+    if (m.first === 1) s.postura = true;
+    if (m.tune === 0) s.afina = true;
+    if (m.metro === 0) s.metro = true;
+    if (m.tab === 2) s.tab = true;
+  }
+  if (level === 6 && m.scale >= 1) s.penta = true;
+  return s;
 }
 function rutaGet() {
   try {
     const o = JSON.parse(localStorage.getItem('yr.ruta') || 'null');
     if (!o || typeof o !== 'object') return {};
     // the first version placed students on ten song levels: place them again on the blocks
-    if (o.answers && o.v !== 2) { o.v = 2; o.level = rutaNivel(o.answers); o.done = {}; o.steps = {}; }
+    if (o.answers && !(o.v >= 2)) { o.v = 2; o.level = rutaNivel(o.answers); o.done = {}; o.steps = {}; }
     return o;
   } catch (e) { return {}; }
 }
@@ -13215,41 +13260,135 @@ function rutaActual(o) { let n = o.level || 1; while (n <= RUTA.length && rutaLi
 })();
 
 function yrEn() { try { return localStorage.getItem('guitar.lang') === 'en'; } catch (e) { return false; } }
-// the welcome questionnaire: five questions that place the student, and a free one about favourite styles
+// the welcome questionnaire: 16 questions that place the student on the practice plan
+// ---- visual material for the questions ----
+const SV_OPEN = {
+  C: { f: [null, 3, 2, 0, 1, 0], d: [0, 3, 2, 0, 1, 0] }, D: { f: [null, null, 0, 2, 3, 2], d: [0, 0, 0, 1, 3, 2] },
+  E: { f: [0, 2, 2, 1, 0, 0], d: [0, 2, 3, 1, 0, 0] }, G: { f: [3, 2, 0, 0, 0, 3], d: [2, 1, 0, 0, 0, 3] },
+  A: { f: [null, 0, 2, 2, 2, 0], d: [0, 0, 1, 2, 3, 0] }, Dm: { f: [null, null, 0, 2, 3, 1], d: [0, 0, 0, 2, 3, 1] },
+  Em: { f: [0, 2, 2, 0, 0, 0], d: [0, 2, 3, 0, 0, 0] }, Am: { f: [null, 0, 2, 2, 1, 0], d: [0, 0, 2, 3, 1, 0] }
+};
+// chord box: f = fret per string (low E first; null = don't play), d = finger, b = barre {fret, from, to} (string indexes), base = first fret shown
+function svBox(name, c) {
+  const base = c.base || 1, W = 96, H = 118, x0 = 18, dx = 12, y0 = 28, dy = 17, nut = base === 1;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + name + '" class="svb"><text x="' + (x0 + dx * 2.5) + '" y="12" text-anchor="middle" class="svn">' + name + '</text>';
+  for (let k = 0; k < 6; k++) s += '<line x1="' + (x0 + k * dx) + '" y1="' + y0 + '" x2="' + (x0 + k * dx) + '" y2="' + (y0 + dy * 5) + '" stroke="#BDB6AA" stroke-width="1.2"/>';
+  for (let r = 0; r <= 5; r++) s += '<line x1="' + x0 + '" y1="' + (y0 + r * dy) + '" x2="' + (x0 + dx * 5) + '" y2="' + (y0 + r * dy) + '" stroke="' + (r === 0 && nut ? '#F4EEE6' : '#BDB6AA') + '" stroke-width="' + (r === 0 && nut ? 3.2 : 1.2) + '"/>';
+  if (!nut) s += '<text x="' + (x0 - 5) + '" y="' + (y0 + dy / 2 + 4) + '" text-anchor="end" class="svf">' + base + '</text>';
+  c.f.forEach((f, k) => {
+    const x = x0 + k * dx;
+    if (f === null) s += '<text x="' + x + '" y="' + (y0 - 7) + '" text-anchor="middle" class="svx">×</text>';
+    else if (f === 0) s += '<circle cx="' + x + '" cy="' + (y0 - 10) + '" r="3.4" fill="none" stroke="#F4EEE6" stroke-width="1.3"/>';
+  });
+  if (c.b) s += '<rect x="' + (x0 + c.b.from * dx - 5.5) + '" y="' + (y0 + (c.b.fret - base) * dy + dy / 2 - 5.5) + '" width="' + ((c.b.to - c.b.from) * dx + 11) + '" height="11" rx="5.5" fill="#E31B23"/>';
+  c.f.forEach((f, k) => {
+    if (!f) return;
+    const x = x0 + k * dx, y = y0 + (f - base) * dy + dy / 2, bar = c.b && c.b.fret === f && k >= c.b.from && k <= c.b.to;
+    if (!bar) s += '<circle cx="' + x + '" cy="' + y + '" r="6.2" fill="#E31B23"/>';
+    if (c.d && c.d[k] && !(bar && k !== c.b.from)) s += '<text x="' + x + '" y="' + (y + 3.6) + '" text-anchor="middle" class="svd">' + c.d[k] + '</text>';
+  });
+  return s + '</svg>';
+}
+// barre chords on natural roots: E-shape (root on the 6th string) and A-shape (root on the 5th)
+const SV_BAR = (() => {
+  const E = [['F', 1], ['G', 3], ['A', 5], ['B', 7], ['C', 8], ['D', 10]], A = [['B', 2], ['C', 3], ['D', 5], ['E', 7], ['F', 8], ['G', 10]], out = [];
+  E.forEach((r) => {
+    out.push({ n: r[0], c: { base: r[1], f: [r[1], r[1] + 2, r[1] + 2, r[1] + 1, r[1], r[1]], d: [1, 3, 4, 2, 1, 1], b: { fret: r[1], from: 0, to: 5 } } });
+    out.push({ n: r[0] + 'm', c: { base: r[1], f: [r[1], r[1] + 2, r[1] + 2, r[1], r[1], r[1]], d: [1, 3, 4, 1, 1, 1], b: { fret: r[1], from: 0, to: 5 } } });
+  });
+  A.forEach((r) => {
+    out.push({ n: r[0], c: { base: r[1], f: [null, r[1], r[1] + 2, r[1] + 2, r[1] + 2, r[1]], d: [0, 1, 2, 3, 4, 1], b: { fret: r[1], from: 1, to: 5 } } });
+    out.push({ n: r[0] + 'm', c: { base: r[1], f: [null, r[1], r[1] + 2, r[1] + 2, r[1] + 1, r[1]], d: [0, 1, 3, 4, 2, 1], b: { fret: r[1], from: 1, to: 5 } } });
+  });
+  return out;
+})();
+// the four note values on a staff: whole, half, quarter, eighth. No words.
+function svFiguras() {
+  const ly = [22, 32, 42, 52, 62], x = [70, 130, 190, 250], y = 52;
+  let s = '<svg viewBox="0 0 320 84" role="img" aria-label="♩" class="svfig">';
+  ly.forEach((v) => { s += '<line x1="20" y1="' + v + '" x2="300" y2="' + v + '" stroke="#BDB6AA" stroke-width="1.2"/>'; });
+  s += '<line x1="20" y1="22" x2="20" y2="62" stroke="#BDB6AA" stroke-width="1.6"/><line x1="296" y1="22" x2="296" y2="62" stroke="#BDB6AA" stroke-width="1.6"/><line x1="301" y1="22" x2="301" y2="62" stroke="#BDB6AA" stroke-width="3"/>';
+  const head = (cx, fill) => '<ellipse cx="' + cx + '" cy="' + y + '" rx="8.6" ry="6.2" transform="rotate(-20 ' + cx + ' ' + y + ')" fill="' + (fill ? '#F4EEE6' : 'none') + '" stroke="#F4EEE6" stroke-width="2"/>';
+  const stem = (cx) => '<line x1="' + (cx + 8) + '" y1="' + (y - 1) + '" x2="' + (cx + 8) + '" y2="' + (y - 34) + '" stroke="#F4EEE6" stroke-width="2"/>';
+  s += '<ellipse cx="' + x[0] + '" cy="' + y + '" rx="9.6" ry="6.4" fill="none" stroke="#F4EEE6" stroke-width="2"/><ellipse cx="' + x[0] + '" cy="' + y + '" rx="4" ry="6.6" transform="rotate(-25 ' + x[0] + ' ' + y + ')" fill="none" stroke="#F4EEE6" stroke-width="2"/>';
+  s += head(x[1], false) + stem(x[1]) + head(x[2], true) + stem(x[2]) + head(x[3], true) + stem(x[3]);
+  s += '<path d="M' + (x[3] + 8) + ' ' + (y - 34) + ' c1 10 14 12 9 26" fill="none" stroke="#F4EEE6" stroke-width="2.4" stroke-linecap="round"/>';
+  return s + '</svg>';
+}
+let svSnd = [];
+function svStop() { svSnd.forEach((o) => { try { o.stop(); } catch (e) {} }); svSnd = []; document.querySelectorAll('#yr-sv .svplay').forEach((b) => { b.textContent = b.getAttribute('data-l'); b.removeAttribute('data-on'); }); }
+// Satisfaction's riff: the same notes the riff lesson plays
+function svPlaySat(btn) {
+  if (btn.hasAttribute('data-on')) { svStop(); return; }
+  svStop();
+  const ac = pAudio(); if (!ac) return;
+  try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+  const e8 = 30 / SAT_BPM, t0 = ac.currentTime + 0.1;
+  SAT_BARS.forEach((bar, bi) => bar.forEach((n, i) => {
+    if (n.rest || n.tied) return;
+    const at = t0 + (bi * 8 + n.p) * e8, len = (n.len + (n.tie ? SAT_BARS[bi + 1][0].len : 0)) * e8, pulled = i > 0 && bar[i - 1].pull;
+    try { const so = pluck(45 + n.f, at, pulled ? 0.3 : 0.55); if (so) { so.stop(at + len * 0.96); svSnd.push(so); } } catch (er) {}
+  }));
+  btn.setAttribute('data-on', '1'); btn.textContent = btn.getAttribute('data-s');
+  setTimeout(() => { if (btn.hasAttribute('data-on')) svStop(); }, (16 * e8 + 0.4) * 1000);
+}
+let svBarPick = null;
+function svMedia(k, L) {
+  if (k === 'figuras') return '<div class="svm">' + svFiguras() + '</div>';
+  if (k === 'satisfaction') return '<div class="svm"><div class="rf-satw">' + satScore(L === 0).replace(/<p class="rf-satm">[\s\S]*?<\/p>/, '').replace(/<p class="pt-foot">[\s\S]*?<\/p>/, '') + '</div><button type="button" class="svplay" data-sat="1" data-l="' + (L ? '▶ Listen' : '▶ Escuchar') + '" data-s="' + (L ? '■ Stop' : '■ Parar') + '">' + (L ? '▶ Listen' : '▶ Escuchar') + '</button></div>';
+  if (k === 'abiertos1' || k === 'abiertos2') return '<div class="svm svrow">' + (k === 'abiertos1' ? ['C', 'D', 'E', 'G', 'A'] : ['Dm', 'Em', 'Am']).map((n) => svBox(n, SV_OPEN[n])).join('') + '</div>';
+  if (k === 'cejillas') {
+    if (!svBarPick) { const p = SV_BAR.slice(), o = []; while (o.length < 4) o.push(p.splice(Math.floor(Math.random() * p.length), 1)[0]); svBarPick = o; }
+    return '<div class="svm svrow">' + svBarPick.map((x) => svBox(x.n, x.c)).join('') + '</div>';
+  }
+  return '';
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '#yr-sv .svm{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 8px;border:1px solid #3A302A;border-radius:14px;background:#17120F}'
+    + '#yr-sv .svrow{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 4px}#yr-sv .svb{width:92px;height:auto;flex:none}'
+    + '#yr-sv .svn{font:400 14px "Archivo Black",Inter,sans-serif;fill:#F4EEE6}#yr-sv .svf{font:600 10px Inter,sans-serif;fill:#BDB6AA}#yr-sv .svx{font:700 11px Inter,sans-serif;fill:#BDB6AA}#yr-sv .svd{font:700 8.5px Inter,sans-serif;fill:#fff}'
+    + '#yr-sv .svfig{width:100%;max-width:340px;height:auto}'
+    + '#yr-sv .rf-satw{color:#F2EDE4;width:100%}#yr-sv .rf-satw svg{max-width:100%;height:auto}'
+    + '#yr-sv button.svplay{min-height:46px;padding:0 22px;border:0;border-radius:999px;background:#E31B23;color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}';
+  document.head.appendChild(st);
+})();
+
 function yrSurvey() {
   if (document.getElementById('yr-sv')) return;
-  const L = yrEn() ? 1 : 0, T = (a) => a[L], ans = [];
+  const L = yrEn() ? 1 : 0, T = (a) => a[L], ans = [], N = SV_Q.length;
   let i = 0;
+  svBarPick = null;
   const box = document.createElement('div');
   box.id = 'yr-sv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   document.body.appendChild(box);
-  const head = () => '<span class="k">' + T(['Pregunta ', 'Question ']) + (i + 1) + T([' de ', ' of ']) + '6</span><div class="bar"><i style="width:' + Math.round((i + 1) * 100 / 6) + '%"></i></div>';
+  const head = () => '<span class="k">' + T(['Pregunta ', 'Question ']) + (i + 1) + T([' de ', ' of ']) + N + '</span><div class="bar"><i style="width:' + Math.round((i + 1) * 100 / N) + '%"></i></div>';
   const paint = () => {
-    let h = '<div class="in">' + head();
-    if (i < 5) {
-      const q = SV_Q[i];
-      h += '<h2>' + T(q.q) + '</h2>' + (q.x ? '<p>' + T(q.x) + '</p>' : '') + q.o.map((o, k) => '<button type="button" class="o" data-o="' + k + '">' + T(o) + '</button>').join('');
-    } else {
-      h += '<h2>' + T(['Nombra tus 2 estilos musicales favoritos', 'Name your 2 favourite music styles']) + '</h2><p>' + T(['No cuenta para tu nivel: nos ayuda a mejorar la academia. Máximo 10 palabras.', 'It doesn’t affect your level: it helps us improve the academy. 10 words at most.']) + '</p>'
-        + '<input id="yr-sv-in" type="text" maxlength="90" autocomplete="off" placeholder="' + T(['Por ejemplo: blues y rock', 'For example: blues and rock']) + '"><button type="button" class="go" data-end="1">' + T(['Ver mi ruta', 'See my path']) + '</button>';
-    }
+    svStop();
+    const q = SV_Q[i];
+    let h = '<div class="in">' + head() + '<h2>' + T(q.q) + '</h2>' + (q.x ? '<p>' + T(q.x) + '</p>' : '') + (q.m ? svMedia(q.m, L) : '')
+      + q.o.map((o, k) => '<button type="button" class="o" data-o="' + k + '">' + T(o) + '</button>').join('');
     h += (i ? '<button type="button" class="lk" data-back="1">← ' + T(['Atrás', 'Back']) + '</button>' : '') + '</div>';
     box.innerHTML = h; box.scrollTop = 0;
+  };
+  const finish = () => {
+    svStop();
+    const level = rutaNivel(ans), U = window.YR_USER, m = svMap(ans);
+    rutaSet({ v: 3, answers: ans, level: level, done: {}, steps: rutaPrevios(ans, level), uid: U ? U.id : null });
+    const n = RUTA[level - 1];
+    const tip = [['Con menos de una hora a la semana, mejor varias sesiones cortas que una larga.', 'With under an hour a week, several short sessions beat one long one.'], ['Entre 1 y 2 horas: reparte el tiempo en 3 o 4 sesiones cortas.', 'Between 1 and 2 hours: spread it over 3 or 4 short sessions.'], ['Con más de 2 horas a la semana vas a avanzar rápido. Reparte las sesiones durante la semana.', 'With over 2 hours a week you’ll move fast. Spread the sessions through the week.'], ['Con más de 4 horas a la semana puedes ir muy rápido. No olvides descansar las manos.', 'With over 4 hours a week you can go very fast. Don’t forget to rest your hands.']][m.time];
+    box.innerHTML = '<div class="in"><span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Bloque ', 'Block ']) + level + ': ' + n.t[L] + '</h2><p>' + n.x[L] + '</p>'
+      + (level > 1 ? '<p>' + T(['Los bloques anteriores los verás marcados para repasar cuando quieras.', 'The earlier blocks stay available to review whenever you like.']) + '</p>' : '')
+      + (tip ? '<p>' + T(tip) + '</p>' : '')
+      + '<p>' + T(['En tu Plan de práctica tienes los hitos de cada bloque. Márcalos según te salgan y avanzarás en la ruta.', 'Your Practice plan lists the milestones of each block. Tick them as you get them and you’ll move along the path.']) + '</p><button type="button" class="go" data-plan="1">' + T(['Ir a mi plan de práctica', 'Go to my practice plan']) + '</button></div>';
   };
   box.onclick = (e) => {
     const b = e.target.closest && e.target.closest('button');
     if (!b) return;
-    if (b.hasAttribute('data-o')) { ans[i] = +b.getAttribute('data-o'); i++; paint(); return; }
+    if (b.hasAttribute('data-sat')) { svPlaySat(b); return; }
+    if (b.hasAttribute('data-o')) { ans[i] = +b.getAttribute('data-o'); if (i + 1 >= N) finish(); else { i++; paint(); } return; }
     if (b.hasAttribute('data-back')) { i--; paint(); return; }
-    if (b.hasAttribute('data-end')) {
-      const styles = (document.getElementById('yr-sv-in').value || '').trim().split(/\s+/).slice(0, 10).join(' ');
-      const level = rutaNivel(ans), U = window.YR_USER;
-      rutaSet({ v: 2, answers: ans.slice(0, 5), styles: styles, level: level, done: {}, steps: {}, uid: U ? U.id : null });
-      const n = RUTA[level - 1];
-      box.innerHTML = '<div class="in"><span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Bloque ', 'Block ']) + level + ': ' + n.t[L] + '</h2><p>' + n.x[L] + '</p><p>' + T(['En tu Plan de práctica tienes los hitos de cada bloque. Márcalos según te salgan y avanzarás en la ruta.', 'Your Practice plan lists the milestones of each block. Tick them as you get them and you’ll move along the path.']) + '</p><button type="button" class="go" data-plan="1">' + T(['Ir a mi plan de práctica', 'Go to my practice plan']) + '</button></div>';
-      return;
-    }
-    if (b.hasAttribute('data-plan')) { box.remove(); sideKey = ''; currentKey = null; if (location.hash.indexOf('#/Plan') === 0) route(); else location.hash = '#/Plan'; }
+    if (b.hasAttribute('data-plan')) { svStop(); box.remove(); sideKey = ''; currentKey = null; if (location.hash.indexOf('#/Plan') === 0) route(); else location.hash = '#/Plan'; }
   };
   paint();
 }
@@ -32222,8 +32361,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '14 dic 2026 · 23:50';
-  var BUILD_ID = '2026-12-14T23:50';
+  var BUILD = '15 dic 2026 · 10:00';
+  var BUILD_ID = '2026-12-15T10:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
