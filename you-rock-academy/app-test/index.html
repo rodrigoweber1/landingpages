@@ -13239,8 +13239,8 @@ function rutaActual(o) { let n = o.level || 1; while (n <= RUTA.length && rutaLi
 
 (function () {
   const st = document.createElement('style');
-  st.textContent = '#yr-sv{position:fixed;inset:0;z-index:8000;overflow-y:auto;background:#0D0B0A;color:#F4EEE6;font-family:Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}'
-    + '#yr-sv .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}#yr-sv .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFC400}'
+  st.textContent = '#yr-sv{position:fixed;inset:0;z-index:8000;overflow-y:auto;display:flex;background:#0D0B0A;color:#F4EEE6;font-family:Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}'
+    + '#yr-sv .in{width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:12px}#yr-sv .svlogo{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}#yr-sv .svlogo img{height:44px;width:auto;display:block;flex:none}#yr-sv .svlogo .yr-logo{--yr:28px;align-items:center;color:#F4EEE6}#yr-sv .svlogo .yr-by{color:#BDB6AA}#yr-sv .k,#yr-sv h2,#yr-sv p{text-align:center}#yr-sv .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFC400}'
     + '#yr-sv h2{margin:0;font:400 26px/32px "Archivo Black",Inter,sans-serif}#yr-sv p{margin:0;font-size:15px;line-height:22px;color:#CFC6BA}'
     + '#yr-sv button.o{min-height:52px;padding:12px 16px;text-align:left;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font:600 15px/21px Inter,system-ui,sans-serif;cursor:pointer}'
     + '#yr-sv button.go{min-height:50px;border:0;border-radius:999px;background:#E31B23;color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}'
@@ -13362,11 +13362,12 @@ function yrSurvey() {
   const box = document.createElement('div');
   box.id = 'yr-sv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   document.body.appendChild(box);
+  const svLogo = () => '<div class="svlogo" role="img" aria-label="You Rock Academy"><span class="yr-logo" aria-hidden="true"><span class="yr-w">YOU R<span class="yr-o"><svg viewBox="0 0 100 112" aria-hidden="true"><path d="M50 4C80 4 96 15 96 36C96 64 68 94 50 108C32 94 4 64 4 36C4 15 20 4 50 4Z" fill="#E31B23"/><path d="M50 16C72 16 84 24 84 39C84 60 63 83 50 94" fill="none" stroke="#FFFFFE" stroke-opacity="0.3" stroke-width="7" stroke-linecap="round"/></svg></span>CK ACADEMY</span></span></div>';
   const head = () => '<span class="k">' + T(['Pregunta ', 'Question ']) + (i + 1) + T([' de ', ' of ']) + N + '</span><div class="bar"><i style="width:' + Math.round((i + 1) * 100 / N) + '%"></i></div>';
   const paint = () => {
     svStop();
     const q = SV_Q[i];
-    let h = '<div class="in">' + head() + '<h2>' + T(q.q) + '</h2>' + (q.x ? '<p>' + T(q.x) + '</p>' : '') + (q.m ? svMedia(q.m, L) : '')
+    let h = '<div class="in">' + svLogo() + head() + '<h2>' + T(q.q) + '</h2>' + (q.x ? '<p>' + T(q.x) + '</p>' : '') + (q.m ? svMedia(q.m, L) : '')
       + q.o.map((o, k) => '<button type="button" class="o" data-o="' + k + '">' + T(o) + '</button>').join('');
     h += (i ? '<button type="button" class="lk" data-back="1">← ' + T(['Atrás', 'Back']) + '</button>' : '') + '</div>';
     box.innerHTML = h; box.scrollTop = 0;
@@ -13377,7 +13378,7 @@ function yrSurvey() {
     rutaSet({ v: 3, answers: ans, level: level, done: {}, steps: rutaPrevios(ans, level), uid: U ? U.id : null });
     const n = RUTA[level - 1];
     const tip = [['Con menos de una hora a la semana, mejor varias sesiones cortas que una larga.', 'With under an hour a week, several short sessions beat one long one.'], ['Entre 1 y 2 horas: reparte el tiempo en 3 o 4 sesiones cortas.', 'Between 1 and 2 hours: spread it over 3 or 4 short sessions.'], ['Con más de 2 horas a la semana vas a avanzar rápido. Reparte las sesiones durante la semana.', 'With over 2 hours a week you’ll move fast. Spread the sessions through the week.'], ['Con más de 4 horas a la semana puedes ir muy rápido. No olvides descansar las manos.', 'With over 4 hours a week you can go very fast. Don’t forget to rest your hands.']][m.time];
-    box.innerHTML = '<div class="in"><span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Bloque ', 'Block ']) + level + ': ' + n.t[L] + '</h2><p>' + n.x[L] + '</p>'
+    box.innerHTML = '<div class="in">' + svLogo() + '<span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Bloque ', 'Block ']) + level + ': ' + n.t[L] + '</h2><p>' + n.x[L] + '</p>'
       + (level > 1 ? '<p>' + T(['Los bloques anteriores los verás marcados para repasar cuando quieras.', 'The earlier blocks stay available to review whenever you like.']) + '</p>' : '')
       + (tip ? '<p>' + T(tip) + '</p>' : '')
       + '<p>' + T(['En tu Plan de práctica tienes los hitos de cada bloque. Márcalos según te salgan y avanzarás en la ruta.', 'Your Practice plan lists the milestones of each block. Tick them as you get them and you’ll move along the path.']) + '</p><button type="button" class="go" data-plan="1">' + T(['Ir a mi plan de práctica', 'Go to my practice plan']) + '</button></div>';
@@ -32361,8 +32362,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '20 dic 2026 · 12:00';
-  var BUILD_ID = '2026-12-20T12:00';
+  var BUILD = '20 dic 2026 · 13:00';
+  var BUILD_ID = '2026-12-20T13:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
