@@ -32361,8 +32361,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '15 dic 2026 · 10:00';
-  var BUILD_ID = '2026-12-15T10:00';
+  var BUILD = '20 dic 2026 · 12:00';
+  var BUILD_ID = '2026-12-20T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

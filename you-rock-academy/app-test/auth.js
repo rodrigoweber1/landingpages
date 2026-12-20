@@ -64,14 +64,14 @@
   var TX = {
     es: { title: 'Entrar', sub: 'Área de alumnos', mail: 'Correo', pass: 'Contraseña', in: 'Entrar', up: 'Crear cuenta', magic: 'Enviarme un enlace por correo', toUp: '¿Primera vez? Crea tu cuenta', toIn: 'Ya tengo cuenta',
       checkMail: 'Revisa tu correo para continuar.', created: 'Cuenta creada. Si te pide confirmar, revisa tu correo.', bad: 'Correo o contraseña incorrectos.', need: 'Escribe tu correo y tu contraseña.', needMail: 'Escribe tu correo.',
-      err: 'No se pudo completar. Inténtalo de nuevo.', acct: 'Cuenta', role: 'Rol', out: 'Salir', close: 'Cerrar', admin: 'Administración', users: 'Usuarios y accesos', loading: 'Cargando…', none: 'Sin usuarios.', saved: 'Guardado', roleAdmin: 'admin', roleTeste: 'prueba',
+      err: 'No se pudo completar. Inténtalo de nuevo.', acct: 'Cuenta', role: 'Rol', out: 'Salir', delAcc: 'Eliminar cuenta', delQ: 'Se borrarán tu cuenta y todos tus datos: tu cuestionario y tu progreso. No se puede deshacer.', delYes: 'Sí, eliminar mi cuenta', delNo: 'Cancelar', delOk: 'Tu cuenta se ha eliminado.', delLast: 'Eres el único administrador: nombra otro antes de borrar tu cuenta.', close: 'Cerrar', admin: 'Administración', users: 'Usuarios y accesos', loading: 'Cargando…', none: 'Sin usuarios.', saved: 'Guardado', roleAdmin: 'admin', roleTeste: 'prueba',
       openAdmin: 'Abrir página Admin', lessons: 'Lecciones', protectedL: 'Lecciones protegidas (prueba)', locked: 'Bloqueada · requiere el módulo', open: 'Abrir', newL: 'Nueva lección', edit: 'Editar', del: 'Borrar', save: 'Guardar',
       module: 'Módulo', titleEs: 'Título (ES)', titleEn: 'Title (EN)', bodyEs: 'Texto (ES)', bodyEn: 'Text (EN)', confirmDel: '¿Borrar esta lección?', noLessons: 'Aún no hay lecciones.', adminTitle: 'Admin', usersTab: 'Usuarios y accesos',
       viewAs: 'Ver la web como', vAdmin: 'Administrador', vStudent: 'Alumno', vNote: 'Así ve la web un alumno nuevo: solo los cursos marcados como «para todos». Añade aquí los cursos que quieras simular.', vPill: 'Vista de alumno · volver a admin',
       svT: 'Cuestionario de entrada', svNone: 'Todavía no lo ha respondido nadie (o falta ejecutar 005_cuestionario.sql).', svLevel: 'Nivel de partida', svStyles: 'Estilos', freeT: 'Cursos visibles para todos los alumnos', freeX: 'El resto solo lo ve quien tenga el curso activado en su ficha, más abajo.' },
     en: { title: 'Sign in', sub: 'Student area', mail: 'Email', pass: 'Password', in: 'Sign in', up: 'Create account', magic: 'Email me a link', toUp: 'First time? Create your account', toIn: 'I already have an account',
       checkMail: 'Check your email to continue.', created: 'Account created. If asked to confirm, check your email.', bad: 'Wrong email or password.', need: 'Enter your email and password.', needMail: 'Enter your email.',
-      err: 'Could not complete. Try again.', acct: 'Account', role: 'Role', out: 'Sign out', close: 'Close', admin: 'Administration', users: 'Users and access', loading: 'Loading…', none: 'No users.', saved: 'Saved', roleAdmin: 'admin', roleTeste: 'test',
+      err: 'Could not complete. Try again.', acct: 'Account', role: 'Role', out: 'Sign out', delAcc: 'Delete account', delQ: 'Your account and all your data will be deleted: your questionnaire and your progress. This cannot be undone.', delYes: 'Yes, delete my account', delNo: 'Cancel', delOk: 'Your account has been deleted.', delLast: 'You are the only administrator: appoint another one before deleting your account.', close: 'Close', admin: 'Administration', users: 'Users and access', loading: 'Loading…', none: 'No users.', saved: 'Saved', roleAdmin: 'admin', roleTeste: 'test',
       openAdmin: 'Open Admin page', lessons: 'Lessons', protectedL: 'Protected lessons (test)', locked: 'Locked · requires module', open: 'Open', newL: 'New lesson', edit: 'Edit', del: 'Delete', save: 'Save',
       module: 'Module', titleEs: 'Title (ES)', titleEn: 'Title (EN)', bodyEs: 'Text (ES)', bodyEn: 'Text (EN)', confirmDel: 'Delete this lesson?', noLessons: 'No lessons yet.', adminTitle: 'Admin', usersTab: 'Users and access',
       viewAs: 'View the site as', vAdmin: 'Administrator', vStudent: 'Student', vNote: 'This is what a new student sees: only the courses marked “for everyone”. Add the courses you want to simulate.', vPill: 'Student view · back to admin',
@@ -104,6 +104,7 @@
     '#yr-acct h3{margin:8px 0 0;font:400 15px/1.2 "Archivo Black",Inter,sans-serif;text-transform:uppercase;color:#FFC400}',
     '#yr-acct .kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#CFC6BA}',
     '#yr-acct .kv b{color:#F4EEE6;word-break:break-all;text-align:right}',
+    '#yr-acct .del{margin-top:24px;padding-top:16px;border-top:1px solid #3A302A;display:flex;flex-direction:column;gap:10px}#yr-acct .del p{margin:0;font-size:14px;line-height:20px;color:#CFC6BA}#yr-acct .b.d{background:none;border:1px solid #E31B23;color:#FF6B70}',
     '#yr-acct .row{display:flex;gap:10px;flex-wrap:wrap}',
     '#yr-acct button.b{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#E31B23;color:#fff;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}',
     '#yr-acct button.g{background:#2A211C;color:#F4EEE6}',
@@ -218,7 +219,8 @@
       + '<div class="kv"><span>' + t('role') + '</span><b>' + esc(profile ? profile.role : '…') + '</b></div>'
       + '<div class="row">' + (admin ? '<button class="b" id="yr-adm" type="button">' + t('openAdmin') + '</button>' : '') + '<button class="b g" id="yr-out" type="button">' + t('out') + '</button><button class="b g" id="yr-cl" type="button">' + t('close') + '</button></div>'
       + viewSection()
-      + '<h3>' + t('protectedL') + '</h3><div id="yr-less" class="note">' + t('loading') + '</div></div>';
+      + '<h3>' + t('protectedL') + '</h3><div id="yr-less" class="note">' + t('loading') + '</div>'
+      + '<div class="del"><button class="b d" id="yr-del" type="button">' + t('delAcc') + '</button><div id="yr-delbox" hidden><p>' + t('delQ') + '</p><div class="row"><button class="b d" id="yr-delyes" type="button">' + t('delYes') + '</button><button class="b g" id="yr-delno" type="button">' + t('delNo') + '</button></div><p id="yr-delmsg" class="note"></p></div></div></div>';
     Array.prototype.forEach.call(panel.querySelectorAll('[data-v]'), function (b) { b.addEventListener('click', function () { setView({ mode: b.getAttribute('data-v'), extra: getView().extra }); announce(); drawPanel(); }); });
     Array.prototype.forEach.call(panel.querySelectorAll('[data-x]'), function (b) { b.addEventListener('click', function () {
       var v = getView(), id = b.getAttribute('data-x'), i = v.extra.indexOf(id);
@@ -227,6 +229,18 @@
     panel.querySelector('#yr-cl').addEventListener('click', function () { panel.hidden = true; });
     panel.querySelector('#yr-out').addEventListener('click', function () { panel.hidden = true; SB.auth.signOut(); });
     var ab = panel.querySelector('#yr-adm'); if (ab) ab.addEventListener('click', function () { panel.hidden = true; openAdmin(); });
+    var dBtn = panel.querySelector('#yr-del'), dBox = panel.querySelector('#yr-delbox'), dMsg = panel.querySelector('#yr-delmsg');
+    dBtn.addEventListener('click', function () { dBtn.hidden = true; dBox.hidden = false; });
+    panel.querySelector('#yr-delno').addEventListener('click', function () { dBox.hidden = true; dBtn.hidden = false; dMsg.textContent = ''; });
+    panel.querySelector('#yr-delyes').addEventListener('click', function () {
+      var yes = panel.querySelector('#yr-delyes'); yes.disabled = true; dMsg.textContent = t('loading');
+      SB.rpc('delete_my_account').then(function (r) {
+        yes.disabled = false;
+        if (r && r.error) { dMsg.textContent = /last admin/.test(r.error.message || '') ? t('delLast') : t('err'); return; }
+        try { localStorage.removeItem('yr.ruta'); } catch (e) {}
+        panel.hidden = true; SB.auth.signOut(); try { alert(t('delOk')); } catch (e) {}
+      }, function () { yes.disabled = false; dMsg.textContent = t('err'); });
+    });
     loadLessons(panel.querySelector('#yr-less'));
   }
 
