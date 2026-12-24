@@ -833,6 +833,9 @@ body.dark .bc-rem{background:linear-gradient(90deg,rgba(255,196,0,.16),rgba(255,
 body #app .cfn .cf3{display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:8px}
 body #app .cfn button.cf3-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;padding:8px 4px;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font-family:inherit;cursor:pointer}
 body #app .cfn button.cf3-c[aria-pressed="true"]{border:2px solid #FFC400;padding:7px 3px}
+body #app .cfn .cf3.cf3-h{grid-template-columns:minmax(0,360px)}
+.cfn-view{display:flex;align-self:center;gap:4px;padding:4px;border:1px solid #3A302A;border-radius:999px;background:#17120F}
+body #app .cfn .cfn-view button{width:48px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:#BDB6AA;cursor:pointer}
 body #app .cfn .cf3-c b{font:700 13px/16px 'Inter',system-ui,sans-serif;color:#F4EEE6}
 body #app .cfn .cf3-c span{font:500 12px/15px 'Inter',system-ui,sans-serif;color:#BDB6AA;text-align:center}
 .cfn-head{display:flex;flex-direction:column;gap:2px;text-align:center}
@@ -14927,6 +14930,34 @@ o.stop(n + 1.7);
 }
 } catch (e) {}
 }
+neckH(v, root) {
+// the same chord lying down, like the fretboard in your hands: nut on the left, 1st string on top
+const start = v.hi <= 5 ? 1 : v.lo, X0 = 32, FW = 44, SP = 17, Y0 = 26, COLS = 5;
+const cx = (f) => X0 + (f - start) * FW + FW / 2, yS = (s) => Y0 + (5 - s) * SP;
+const num = (x, y, n, col) => '<text x="' + x + '" y="' + (y + 4.5) + '" text-anchor="middle" font-size="12.5" font-weight="800" font-family="Inter,system-ui,sans-serif" fill="' + col + '">' + n + '</text>';
+const bar = v.barre || null, fg = cfFingers(v), W = X0 + COLS * FW + 10;
+let h = '<svg viewBox="0 0 ' + W + ' 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + CF_ESC(this._aria(v)) + '" style="display:block;width:100%;max-width:340px;height:auto;margin:0 auto">';
+h += '<rect x="' + X0 + '" y="' + (Y0 - 9) + '" width="' + (COLS * FW) + '" height="' + (5 * SP + 18) + '" rx="3" fill="#26190f"/>';
+for (let r = 0; r <= COLS; r++) {
+const nut = r === 0 && start === 1;
+h += '<path d="M' + (X0 + r * FW) + ' ' + (Y0 - 9) + 'v' + (5 * SP + 18) + '" stroke="' + (nut ? '#f4ede6' : '#8c8379') + '" stroke-width="' + (nut ? 4 : 1.3) + '" fill="none"/>';
+}
+for (let k = 0; k < 6; k++) h += '<path d="M' + X0 + ' ' + yS(k) + 'h' + (COLS * FW) + '" stroke="#d8cfc3" stroke-width="' + (2 - k * 0.24).toFixed(2) + '" fill="none"/>';
+if (start > 1) h += '<text x="' + (X0 + FW / 2) + '" y="124" text-anchor="middle" font-size="12" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="#F4EEE6">' + start + '</text>';
+if (bar) h += '<rect x="' + (cx(bar.fret) - 7.5) + '" y="' + (yS(bar.to) - 7.5) + '" width="15" height="' + ((bar.to - bar.from) * SP + 15) + '" rx="7.5" fill="#e31b23" stroke="#fff" stroke-opacity=".5"/>';
+let onBar = 0;
+for (let s = 0; s < 6; s++) {
+const f = v.f[s], y = yS(s);
+if (f < 0) { h += '<path d="M' + (X0 - 19) + ' ' + (y - 4) + 'l8 8m0 -8l-8 8" stroke="#e31b23" stroke-width="2.2" stroke-linecap="round" fill="none"/>'; continue; }
+const isR = (CF_OPEN[s] + f) % 12 === root;
+if (f === 0) { h += '<circle cx="' + (X0 - 15) + '" cy="' + y + '" r="4.6" fill="none" stroke="' + (isR ? '#e31b23' : '#f4ede6') + '" stroke-width="2"/>'; continue; }
+if (bar && f === bar.fret && s >= bar.from && s <= bar.to) { if (!isR) continue; onBar++; }
+h += '<circle cx="' + cx(f) + '" cy="' + y + '" r="7.5" fill="' + (isR ? '#e31b23' : '#f4ede6') + '" stroke="' + (isR ? '#fff' : '#26190f') + '" stroke-width="1.2"/>';
+if (fg[s]) h += num(cx(f), y, fg[s], isR ? '#fff' : '#17120f');
+}
+if (bar && !onBar) h += num(cx(bar.fret), (yS(bar.from) + yS(bar.to)) / 2, 1, '#fff');
+return h + '</svg>';
+}
 neck(v, root, wide) {
 // same chord picture as "Entendiendo el mástil" (drawn at 96px wide so the finger numbers come out at 12px); fret lines are paths so the neck-tap logic of the app ignores it
 const start = v.hi <= 5 ? 1 : v.lo, X0 = 15, SP = 15, Y0 = 24, FH = 21, ROWS = 5;
@@ -15024,6 +15055,8 @@ const lang = this.state.lang, t = CF_D[lang];
 const R = p ? cfVoicings(p) : null;
 const key = p ? p.rootL + ':' + p.rootA + ':' + p.q : '';
 if (this._pk !== key) { this._pk = key; this._pos = 0; }
+if (!this._view) { try { this._view = localStorage.getItem('yr.cfview') === 'h' ? 'h' : 'v'; } catch (e) { this._view = 'v'; } }
+const hz = this._view === 'h';
 const vs = R ? R.voicings : [];
 const pos = Math.min(this._pos || 0, Math.max(0, vs.length - 1));
 const v = vs[pos] || null;
@@ -15031,9 +15064,12 @@ const nm = p ? cfName(p, lang) : null;
 const sub = p ? nm.sym + ' · ' + t.notes + ': ' + R.tones.map((n) => cfNoteName(n, lang)).join(' · ') : t.neckEmptyX;
 let h = '<div class="cfn-head"><b class="cfn-name">' + CF_ESC(p ? nm.long : t.neckEmptyT) + '</b><span class="cfn-sub">' + CF_ESC(sub) + '</span></div>';
 if (vs.length) {
-h += '<div class="cf3" role="group" aria-label="' + CF_ESC(t.posGroup) + '">' + vs.map((x, i) => {
+const en = lang === 'en';
+const ic = (hzIc) => '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (hzIc ? '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M2.5 10h19M2.5 14h19"/>' : '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 2.5v19M14 2.5v19"/>') + '</svg>';
+h += '<div class="cfn-view" role="group" aria-label="' + (en ? 'Diagram direction' : 'Orientación del diagrama') + '"><button type="button" data-n="view" data-v="v" aria-pressed="' + !hz + '" aria-label="' + (en ? 'Vertical diagram' : 'Diagrama vertical') + '">' + ic(false) + '</button><button type="button" data-n="view" data-v="h" aria-pressed="' + hz + '" aria-label="' + (en ? 'Horizontal diagram' : 'Diagrama horizontal') + '">' + ic(true) + '</button></div>';
+h += '<div class="cf3' + (hz ? ' cf3-h' : '') + '" role="group" aria-label="' + CF_ESC(t.posGroup) + '">' + vs.map((x, i) => {
 const where = x.barre ? t.barreAt + ' ' + x.barre.fret : (x.hi <= 4 && x.f.some((f) => f === 0) ? t.openPos : t.fromFret + ' ' + x.lo);
-return '<button type="button" class="cf3-c" data-n="pos" data-i="' + i + '" aria-pressed="' + (i === pos) + '"><b>' + CF_ESC(t.pos) + ' ' + (i + 1) + '</b>' + this.neck(x, R.tones[0].pc, 116) + '<span>' + CF_ESC(where) + '</span></button>';
+return '<button type="button" class="cf3-c" data-n="pos" data-i="' + i + '" aria-pressed="' + (i === pos) + '"><b>' + CF_ESC(t.pos) + ' ' + (i + 1) + '</b>' + (hz ? this.neckH(x, R.tones[0].pc) : this.neck(x, R.tones[0].pc, 116)) + '<span>' + CF_ESC(where) + '</span></button>';
 }).join('') + '</div>';
 h += '<div class="cfn-row"><button type="button" class="cfn-b cfn-play" data-n="play">▶ ' + CF_ESC(t.listen) + '</button><button type="button" class="cfn-b" data-n="add">+ ' + CF_ESC(t.seqAddV) + '</button></div>';
 h += '<p class="cfn-key">' + CF_ESC(lang === 'en' ? 'Numbers: fretting fingers. Red: root. ×: don’t play that string. Tap a box to hear it.' : 'Números: dedos de la mano izquierda. En rojo, la tónica. ×: esa cuerda no se toca. Toca un diagrama para oírlo.') + '</p>';
@@ -15043,7 +15079,8 @@ host.onclick = (e) => {
 const b = e.target && e.target.closest ? e.target.closest('button[data-n]') : null;
 if (!b || b.disabled) return;
 const a = b.getAttribute('data-n'), i = +b.getAttribute('data-i');
-if (a === 'pos') { this._pos = i; host.querySelectorAll('.cf3-c').forEach((c, k) => c.setAttribute('aria-pressed', k === i ? 'true' : 'false')); if (vs[i]) this.pluck(vs[i]); }
+if (a === 'view') { this._view = b.getAttribute('data-v') === 'h' ? 'h' : 'v'; try { localStorage.setItem('yr.cfview', this._view); } catch (er) {} this.paintNeck(p); }
+else if (a === 'pos') { this._pos = i; host.querySelectorAll('.cf3-c').forEach((c, k) => c.setAttribute('aria-pressed', k === i ? 'true' : 'false')); if (vs[i]) this.pluck(vs[i]); }
 else if (a === 'play' && v) this.pluck(vs[this._pos || 0] || v);
 else if (a === 'add' && v) this.addSeq(b, p, this._pos || 0);
 };
@@ -32362,8 +32399,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '20 dic 2026 · 13:00';
-  var BUILD_ID = '2026-12-20T13:00';
+  var BUILD = '24 dic 2026 · 12:00';
+  var BUILD_ID = '2026-12-24T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
