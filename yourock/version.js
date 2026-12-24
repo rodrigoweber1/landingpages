@@ -1,9 +1,10 @@
 // Versão do app: única fonte da verdade (usada pela tela Ajustes e pelo cache do service worker).
 // A cada publicação: aumente APP_VERSION (corrige = 1.0.1, novidade = 1.1.0, mudança grande = 2.0.0) e acrescente uma linha no topo de APP_NOTES.
-var APP_VERSION = '1.32.3';
-var APP_DATE = '2026-12-04';
+var APP_VERSION = '1.32.4';
+var APP_DATE = '2026-12-24';
 var APP_NOTES = [
   // a cada nova versão, acrescente aqui no topo uma linha { pt, en, es }
+  { pt: 'Acordes: os botões mostram os dois nomes (A#/Bb), e o acorde digitado com bemol continua com bemol', en: 'Chords: the buttons show both names (A#/Bb), and a chord typed with a flat stays flat', es: 'Acordes: los botones muestran los dos nombres (A#/Bb), y el acorde escrito con bemol se queda con bemol' },
   { pt: 'Corrigido: em Treinar, ao escolher mão esquerda, mão direita ou repertório, os quadros Beginner, Intermediate e Advanced agora mostram só os exercícios (ou músicas) daquela categoria', en: 'Fixed: in Train, when you pick left hand, right hand or repertoire, the Beginner, Intermediate and Advanced boxes now count only the exercises (or songs) of that category', es: 'Corregido: en Entrenar, al elegir mano izquierda, mano derecha o repertorio, los cuadros Beginner, Intermediate y Advanced cuentan solo los ejercicios (o canciones) de esa categoría' },
   { pt: 'Mudou: os quadros de nível em Treinar ficaram menores, numa faixa só', en: 'Changed: the level boxes in Train are smaller now, in a single strip', es: 'Cambió: los cuadros de nivel en Entrenar son más pequeños, en una sola franja' },
   { pt: 'Mudou: em Hoje e em Treinar, primeiro vêm as categorias (mão esquerda, mão direita e repertório) e só depois os níveis; o teste grátis voltou a ficar separado do app, com um botão para ver as telas em Hoje', en: 'Changed: in Today and Train, categories (left hand, right hand and repertoire) now come first and levels after; the free trial is separate from the app again, with a button in Today to see its screens', es: 'Cambio: en Hoy y Entrenar, primero van las categorías (mano izquierda, mano derecha y repertorio) y después los niveles; la prueba gratis vuelve a estar separada de la app, con un botón en Hoy para ver sus pantallas' },

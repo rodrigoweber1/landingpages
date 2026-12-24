@@ -209,7 +209,10 @@ function parseChord(txt) {
   const q = QUAL.find(x => x.al.includes(rest)); if (!q) return null;
   return { root: parsePc(m[1], m[2]), q: q.k, bass };
 }
-function chordTitle(c) { const q = QUAL.find(x => x.k === c.q); return pcName(c.root, true) + q.k + (c.bass != null ? '/' + pcName(c.bass, true) : ''); }
+// se o aluno digitou o acorde com bemol (Bb) ou sustenido (A#), o resultado mantém essa escrita
+const chName = pc => CH.mode !== 'seq' && CH.pref ? (CH.pref === 'b' ? PC_FL : PC_SH)[pc % 12] : pcName(pc, true);
+const rootLabel = pc => PC_SH[pc] === PC_FL[pc] ? pcName(pc, true) : PC_SH[pc] + '/' + PC_FL[pc];   // nos botões: A#/Bb
+function chordTitle(c) { const q = QUAL.find(x => x.k === c.q); return chName(c.root) + q.k + (c.bass != null ? '/' + chName(c.bass) : ''); }
 
 function findVoicings(root, iv, bass, limit) {
   const set = new Set(iv.map(i => (root + i) % 12)), req = new Set(iv.length >= 4 ? iv.filter(i => i !== 7).map(i => (root + i) % 12) : [...set]);
@@ -410,7 +413,7 @@ function chordGroups(root, q, bass) {
 }
 function chordRes() {
   const q = QUAL.find(x => x.k === CH.q), cm = { root: CH.root, q: CH.q, bass: CH.bass };
-  const names = q.iv.map(i => pcName(CH.root + i)).join(' · '), ivs = q.iv.map(i => (q.k === 'sus2' && i === 2 ? '2' : q.k === 'add9' && i === 2 ? '9' : IVN[i])).join(' · ');
+  const names = q.iv.map(i => CH.pref && S().names !== 'solfejo' ? chName(CH.root + i) : pcName(CH.root + i)).join(' · '), ivs = q.iv.map(i => (q.k === 'sus2' && i === 2 ? '2' : q.k === 'add9' && i === 2 ? '9' : IVN[i])).join(' · ');
   const all = [], groups = chordGroups(CH.root, q, CH.bass);
   CH.best = findVoicings(CH.root, q.iv, CH.bass, 1)[0] || null;
   const list = groups.map(g => { const title = chordTitle({ root: CH.root, q: CH.q, bass: g.bass }); return `<h3 class="chgh"><span>${g.n}</span><span>${esc(title)}</span></h3><div class="chgrid">${g.v.map(v => chordTile(all, { v, root: CH.root, q: CH.q, title })).join('')}</div>`; }).join('');
@@ -461,9 +464,9 @@ function viewChords() {
     <div class="small mut" id="chErr" style="margin-top:6px;min-height:18px"></div>
     <div id="chBuild" style="display:none;margin-top:10px"><div class="row" style="gap:8px"><label class="small mut" for="chsQ">Tipo do acorde</label><select id="chsQ" style="width:auto">${QUAL.map(q => `<option value="${q.k}">${q.n}${q.k ? ' (' + q.k + ')' : ''}</option>`).join('')}</select></div>
       <div class="small mut" style="margin:8px 0 6px">Toque numa nota para adicionar o acorde ao fim da sequência</div>
-      <div class="row">${Array.from({ length: 12 }, (_, pc) => `<span class="chip" data-act="chsRoot" data-pc="${pc}">${pcName(pc, true)}</span>`).join('')}</div>
+      <div class="row">${Array.from({ length: 12 }, (_, pc) => `<span class="chip" data-act="chsRoot" data-pc="${pc}" translate="no">${rootLabel(pc)}</span>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="chsDel">Remover último</button><button type="button" class="btn sm" data-act="chsClr">Limpar</button></div></div>
-    <div id="chOne"><div class="row" id="chRoots" style="margin-top:8px">${Array.from({ length: 12 }, (_, pc) => `<span class="chip" data-act="chRoot" data-pc="${pc}">${pcName(pc, true)}</span>`).join('')}</div>
+    <div id="chOne"><div class="row" id="chRoots" style="margin-top:8px">${Array.from({ length: 12 }, (_, pc) => `<span class="chip" data-act="chRoot" data-pc="${pc}" translate="no">${rootLabel(pc)}</span>`).join('')}</div>
     <div class="row" style="margin-top:10px"><select id="chQ" data-tin="chq" style="width:auto">${QUAL.map(q => `<option value="${q.k}">${q.n}${q.k ? ' (' + q.k + ')' : ''}</option>`).join('')}</select></div></div></div>
   <div id="chRes"></div>
   <div id="seq" style="margin-top:26px"></div>`;
@@ -513,7 +516,7 @@ const toolActs = {
   nacc(d) { if (d.v === 'nat') NT.show = 'nat'; else { NT.show = 'all'; S().acc = d.v; save(); } viewNotes(); },
   nsel(d) { const pc = +d.pc; NT.sel = pc < 0 || NT.sel === pc ? null : pc; notesDraw(); },
   nplay(d) { ensureCtx(); const s = +d.s, f = +d.f, pc = (OPEN[s] + f) % 12; pluck(AC.currentTime, OPEN[s] + f, 1.6); NT.sel = NT.sel === pc && d.sel !== '1' ? NT.sel : pc; notesDraw(); },
-  chRoot(d) { CH.root = +d.pc; if (CH.bass != null) CH.bass = null; chordSync(); chordUpdateText(); chordRes(); },
+  chRoot(d) { CH.pref = null; CH.root = +d.pc; if (CH.bass != null) CH.bass = null; chordSync(); chordUpdateText(); chordRes(); },
   chSel(d) { const i = +d.i; if (CH.sel === i && $('#chBar')) { chordClose(); return; } chordBar(i); if (CH.items[i]) chordStrum(CH.items[i].v); },
   chBarPlay() { const it = CH.items[CH.sel]; if (it) chordStrum(it.v); },
   chBarAdd() {
@@ -558,7 +561,7 @@ const toolIn = {
     if (CH.mode === 'seq') { CH.stext = v; seqRes(); return; }
     // vários acordes digitados no modo de um acorde só: liga a sequência sozinho
     if (/\s/.test(v.trim()) && !parseChord(v) && parseSeq(v).chords.length >= 2) { CH.mode = 'seq'; CH.stext = v; chordMode(); toast(T('Modo sequência ligado')); return; }
-    CH.text = v; const c = parseChord(v); const err = $('#chErr'); if (!c) { err.textContent = v.trim() ? 'Não reconheci esse acorde. Exemplos: Am, F#m7, Bb, C7, G/B, Dsus4.' : ''; return; } err.textContent = ''; CH.root = c.root; CH.q = c.q; CH.bass = c.bass; chordSync(); chordRes(); },
+    CH.text = v; const c = parseChord(v); const err = $('#chErr'); if (!c) { err.textContent = v.trim() ? 'Não reconheci esse acorde. Exemplos: Am, F#m7, Bb, C7, G/B, Dsus4.' : ''; return; } err.textContent = ''; CH.pref = (/^[A-Ga-g]([#b♯♭])/.exec(v.trim()) || [])[1] || null; if (CH.pref) CH.pref = /[b♭]/.test(CH.pref) ? 'b' : '#'; CH.root = c.root; CH.q = c.q; CH.bass = c.bass; chordSync(); chordRes(); },
 };
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.tin; if (!k || !toolIn[k]) return; const t = e.target;
