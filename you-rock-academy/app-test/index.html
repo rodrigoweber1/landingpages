@@ -15187,8 +15187,7 @@ sqDiagram(i) {
 const sl = this.SQ.sl[i], t = CF_D[this.state.lang], v = this.sqV(i), p = this.sqP(i), nm = cfName(p, this.state.lang);
 if (!v) return '<span style="font-size: 13px; line-height: 18px; color: #5A5A5A; padding: 40px 0">' + CF_ESC(t.none) + '</span>';
 const n = sl._vs.length, sub = v.barre ? t.barreAt + ' ' + v.barre.fret : (v.lo <= 4 && v.f.some((f) => f === 0) ? t.openPos : t.fret + ' ' + v.lo);
-return '<button type="button" data-sq="cyc" data-i="' + i + '" aria-label="' + CF_ESC(t.seqCycle + ' · ' + nm.long) + '" style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 4px 0 0; border: 0; background: transparent; color: #121212; font-family: inherit; cursor: pointer">' + (this._view === 'h' ? this.neckH(v, cfSpell(p)[0].pc) : this.neck(v, cfSpell(p)[0].pc, 107)) +
-'<span style="margin-top: 6px; font-size: 13px; line-height: 18px; color: #5A5A5A">' + CF_ESC(t.seqPos + ' ' + ((sl.v % n) + 1) + '/' + n) + '</span></button>';
+return '<button type="button" data-sq="cyc" data-i="' + i + '" aria-label="' + CF_ESC(t.seqCycle + ' · ' + nm.long + ' · ' + t.seqPos + ' ' + ((sl.v % n) + 1) + '/' + n) + '" style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 4px 0 4px; border: 0; background: transparent; color: #121212; font-family: inherit; cursor: pointer">' + (this._view === 'h' ? this.neckH(v, cfSpell(p)[0].pc) : this.neck(v, cfSpell(p)[0].pc, 107)) + '</button>';
 }
 sqSlot(i) {
 const sl = this.SQ.sl[i], lang = this.state.lang, t = CF_D[lang], on = this.SQ.run && this.SQ.cur === i;
@@ -32556,8 +32555,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '24 dic 2026 · 17:00';
-  var BUILD_ID = '2026-12-24T17:00';
+  var BUILD = '24 dic 2026 · 18:00';
+  var BUILD_ID = '2026-12-24T18:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
