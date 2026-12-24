@@ -1297,6 +1297,13 @@ html body #app .lc .lc-sh h4{font-size:14px!important;line-height:20px!important
 html body #app .lc p:is(.lc-key,.lc-foot){margin:0;font-size:13px!important;line-height:19px!important;color:#CFC5B8!important}
 html body #app .lc p.lc-foot{font-size:12px!important;color:#A3978A!important}
 .lc-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.yr-dtog{display:flex;align-self:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:4px auto 8px;padding:4px;border:1px solid rgba(138,128,118,.45);border-radius:999px}
+html body #app .yr-dtog button{width:48px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+html body #app .yr-dtog button[aria-pressed="true"]{background:#E31B23;color:#FFFFFF}
+html body #app .yr-dh[style*="grid"],html body #app .yr-dh.lc-map,html body #app .yr-dh.ej-diags{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body #app .lc .yr-dh .lc-ch svg{max-width:100%!important}
+html body #app .yr-dh svg[data-cbo]{max-width:176px!important}
+@media (min-width:700px){html body #app .yr-dh[style*="grid"],html body #app .yr-dh.ej-diags{grid-template-columns:repeat(3,minmax(0,1fr))!important}html body #app .yr-dh.lc-map{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 html body #app .lc button.lc-ch{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-width:0;min-height:0;margin:0;padding:4px 1px;border:1.5px solid transparent!important;border-radius:10px!important;background:#221B17!important;box-shadow:none!important;color:#F4EEE6!important;cursor:pointer}
 html body #app .lc button.lc-ch[data-on="true"]{border-color:#E31B23!important;background:#3A1E20!important}
 .lc-ch b{font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
@@ -30317,7 +30324,7 @@ function pluckBuf(ac, midi, long) {
 }
 // ---------- upright chord box (same drawing as "Entendiendo el mástil", with the note / degree names inside the dots) ----------
 // o = { start (first fret shown), n (rows), marks: [{ s: string 1 (high e) … 6, f, label, bg, bd, fg }], mutes: [string], barre: { f, s1, s2 } }
-function cbSvg(o, aria) {
+function cbSvgV(o, aria) {
   const n = o.n || 5, start = o.start || 1, X0 = 26, SP = 24, Y0 = 30, FH = 30;
   const W = X0 * 2 + 5 * SP + 14, H = Y0 + n * FH + 8;
   const X = (s) => X0 + (6 - s) * SP, Y = (f) => Y0 + (f - start) * FH + FH / 2;
@@ -30341,6 +30348,116 @@ function cbSvg(o, aria) {
   });
   return h + '</svg>';
 }
+// the student picks once how every chord picture is drawn: standing up like a chord box ('v') or lying down like the neck in your hands ('h')
+function yrDiagPref() { try { return localStorage.getItem('yr.cfview') === 'h' ? 'h' : 'v'; } catch (e) { return 'v'; } }
+function cbSvg(o, aria) {
+  const h = yrDiagPref() === 'h', svg = h ? cbSvgH(o, aria) : cbSvgV(o, aria);
+  let j = ''; try { j = JSON.stringify(o).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); } catch (e) {}
+  const a = String(aria || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return svg.replace('<svg ', '<svg data-cbd="' + (h ? 'h' : 'v') + '"' + (j ? ' data-cbo="' + j + '" data-cba="' + a + '"' : '') + ' ');
+}
+// same chord box lying down: nut on the left, 1st string on top
+function cbSvgH(o, aria) {
+  const n = o.n || 5, start = o.start || 1, X0 = 44, SP = 24, Y0 = 26, FW = 30;
+  const W = X0 + n * FW + 16, H = Y0 + 5 * SP + 30;
+  const Y = (s) => Y0 + (s - 1) * SP, X = (f) => X0 + (f - start) * FW + FW / 2;
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let h = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(aria || '') + '" style="display:block;width:' + W + 'px;max-width:100%;height:auto;margin:0 auto">';
+  h += '<rect x="' + X0 + '" y="' + (Y0 - 8) + '" width="' + (n * FW) + '" height="' + (5 * SP + 16) + '" rx="3" fill="#26190f"/>';
+  for (let r = 0; r <= n; r++) { const nut = r === 0 && start === 1; h += '<path d="M' + (X0 + r * FW) + ' ' + (Y0 - 8) + 'v' + (5 * SP + 16) + '" stroke="' + (nut ? '#f4ede6' : '#8c8379') + '" stroke-width="' + (nut ? 4 : 1.3) + '" fill="none"/>'; }
+  for (let k = 0; k < 6; k++) h += '<path d="M' + X0 + ' ' + (Y0 + k * SP) + 'h' + (n * FW) + '" stroke="#d8cfc3" stroke-width="' + (0.76 + k * 0.24).toFixed(2) + '" fill="none"/>';
+  if (start > 1) h += '<text x="' + (X0 + FW / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="#f4ede6">' + start + 'fr</text>';
+  if (o.barre) { const bb = o.barre; h += '<rect x="' + (X(bb.f) - 11) + '" y="' + (Y(bb.s1) - 11) + '" width="22" height="' + (Y(bb.s2) - Y(bb.s1) + 22) + '" rx="11" fill="#e31b23" fill-opacity=".45"/>'; }
+  (o.mutes || []).forEach((s) => { h += '<path d="M' + (X0 - 24) + ' ' + (Y(s) - 4.5) + 'l9 9m0 -9l-9 9" stroke="#e31b23" stroke-width="2.2" stroke-linecap="round" fill="none"/>'; });
+  (o.marks || []).forEach((m) => {
+    const lab = m.label === undefined || m.label === null ? '' : String(m.label);
+    const white = /^#fff(fff)?$/i.test(m.bg || '');
+    const bg = white ? '#f4ede6' : m.bg, fg = white ? '#17120f' : m.fg, bd = m.bd || bg;
+    const L = lab.length, fs = L >= 4 ? 10.5 : L === 3 ? 11.5 : 13;
+    if (m.f === 0) { h += '<circle cx="' + (X0 - 19) + '" cy="' + Y(m.s) + '" r="7.5" fill="' + (white ? 'none' : bg) + '" stroke="' + bd + '" stroke-width="2"/>'; if (lab) h += '<text x="' + (X0 - 19) + '" y="' + (Y(m.s) + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" font-family="Inter,system-ui,sans-serif" fill="' + (white ? '#f4ede6' : fg) + '">' + esc(lab) + '</text>'; return; }
+    h += '<circle cx="' + X(m.f) + '" cy="' + Y(m.s) + '" r="11.5" fill="' + bg + '" stroke="' + bd + '" stroke-width="2"/>';
+    if (lab) h += '<text x="' + X(m.f) + '" y="' + (Y(m.s) + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" font-family="Inter,system-ui,sans-serif" fill="' + fg + '">' + esc(lab) + '</text>';
+  });
+  return h + '</svg>';
+}
+// the plain chord pictures drawn straight into some screens (Hotel California, the song exercises): lines, dots and letters only,
+// so they can be turned by swapping their coordinates
+function yrDiagFlip(svg, toH) {
+  if (toH === !!svg.__yh) return;
+  if (!toH) {
+    const o = svg.__yo; if (!o) return;
+    svg.setAttribute('viewBox', o.vb); if (o.w === null) svg.removeAttribute('width'); else svg.setAttribute('width', o.w);
+    svg.innerHTML = o.html; svg.__yh = false; return;
+  }
+  svg.__yo = { vb: svg.getAttribute('viewBox'), w: svg.getAttribute('width'), html: svg.innerHTML };
+  const num = (e, a) => parseFloat(e.getAttribute(a)), set = (e, a, v) => e.setAttribute(a, String(Math.round(v * 100) / 100));
+  const els = Array.prototype.slice.call(svg.children);
+  const xmax = Math.max.apply(null, els.filter((e) => e.tagName === 'line' && num(e, 'x1') === num(e, 'x2')).map((e) => num(e, 'x1')));
+  const f = (y) => 36 + (y - 30) * 1.2, g = (x) => 26 + (xmax - x), MK = 22;
+  els.forEach((e) => {
+    const t = e.tagName;
+    if (t === 'line') {
+      const x1 = num(e, 'x1'), y1 = num(e, 'y1'), x2 = num(e, 'x2'), y2 = num(e, 'y2');
+      if (x1 === x2) { set(e, 'x1', f(y1)); set(e, 'x2', f(y2)); set(e, 'y1', g(x1)); set(e, 'y2', g(x1)); }
+      else { set(e, 'x1', f(y1)); set(e, 'x2', f(y1)); set(e, 'y1', g(x1)); set(e, 'y2', g(x2)); }
+    } else if (t === 'circle') {
+      const cx = num(e, 'cx'), cy = num(e, 'cy');
+      set(e, 'cx', cy < 28 ? MK : f(cy)); set(e, 'cy', g(cx));
+    } else if (t === 'text') {
+      const x = num(e, 'x'), y = num(e, 'y');
+      if (y <= 14) { set(e, 'x', 67); }
+      else if (y < 30) { set(e, 'x', MK); set(e, 'y', g(x) + 4); }
+      else { set(e, 'x', f(y - 4.2)); set(e, 'y', g(x) + 4.2); }
+    }
+  });
+  svg.setAttribute('viewBox', '0 0 134 112'); if (svg.getAttribute('width')) svg.setAttribute('width', '134');
+  svg.__yh = true;
+}
+function yrDiagTog() {
+  const en = yrEn(), d = document.createElement('div');
+  d.className = 'yr-dtog'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', en ? 'Diagram direction' : 'Orientación del diagrama');
+  const ic = (hz) => '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (hz ? '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M2.5 10h19M2.5 14h19"/>' : '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 2.5v19M14 2.5v19"/>') + '</svg>';
+  d.innerHTML = '<button type="button" data-yv="v" aria-label="' + (en ? 'Vertical diagram' : 'Diagrama vertical') + '">' + ic(false) + '</button><button type="button" data-yv="h" aria-label="' + (en ? 'Horizontal diagram' : 'Diagrama horizontal') + '">' + ic(true) + '</button>';
+  return d;
+}
+function yrDiagApply(root) {
+  const want = yrDiagPref(), r = root || document, app2 = document.getElementById('app') || document;
+  r.querySelectorAll('svg[data-cbo]').forEach((sv) => {
+    if (sv.getAttribute('data-cbd') === want) return;
+    try { const tmp = document.createElement('div'); tmp.innerHTML = cbSvg(JSON.parse(sv.getAttribute('data-cbo')), sv.getAttribute('data-cba') || ''); if (tmp.firstChild) sv.replaceWith(tmp.firstChild); } catch (e) {}
+  });
+  const boxes = Array.prototype.filter.call(r.querySelectorAll('svg[viewBox="0 0 96 112"],svg[viewBox="0 0 98 112"]'), (sv) => sv.querySelectorAll('line').length >= 10);
+  boxes.forEach((sv) => { try { yrDiagFlip(sv, want === 'h'); } catch (e) {} });
+  const conts = [];
+  const add = (c) => { if (c && conts.indexOf(c) < 0) conts.push(c); };
+  boxes.forEach((sv) => add(sv.closest('.ej-diags') || sv.parentElement));
+  r.querySelectorAll('svg[data-cbo]').forEach((sv) => add(sv.closest('.lc-map') || sv.closest('.cp-map') || sv.closest('#cbH') || sv.parentElement));
+  conts.forEach((c) => {
+    if (!c.parentNode) return;
+    c.classList.toggle('yr-dh', want === 'h');
+    const prev = c.previousElementSibling;
+    const card = c.closest('.pt-card,.lc-card');
+    if ((!prev || !prev.classList.contains('yr-dtog')) && !(card && card.querySelector('.yr-dtog'))) c.parentNode.insertBefore(yrDiagTog(), c);
+  });
+  app2.querySelectorAll('.yr-dtog button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-yv') === want)));
+}
+(function () {
+  let t = 0;
+  const go = () => { t = 0; try { yrDiagApply(document.getElementById('app')); } catch (e) {} };
+  const q = () => { if (!t) t = requestAnimationFrame(go); };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.yr-dtog button');
+    if (!b) return;
+    try { localStorage.setItem('yr.cfview', b.getAttribute('data-yv') === 'h' ? 'h' : 'v'); } catch (er) {}
+    yrDiagApply(document.getElementById('app'));
+  });
+  const start = () => {
+    const host = document.getElementById('app'); if (!host) { setTimeout(start, 300); return; }
+    new MutationObserver((muts) => { for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1 && !(n instanceof SVGElement) && !n.classList.contains('yr-dtog')) { q(); return; } }).observe(host, { childList: true, subtree: true });
+    q();
+  };
+  start();
+})();
 function cbPaint(o, aria, self) {
   // the search index builds every screen off-screen: only the one on display may paint
   setTimeout(() => { if (self && current !== self) return; const host = document.getElementById('cbH'); if (host && o) host.innerHTML = cbSvg(o, aria); }, 0);
@@ -32432,8 +32549,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '24 dic 2026 · 13:00';
-  var BUILD_ID = '2026-12-24T13:00';
+  var BUILD = '24 dic 2026 · 15:00';
+  var BUILD_ID = '2026-12-24T15:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
