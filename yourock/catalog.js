@@ -398,7 +398,7 @@ function catHook(w) {
   } else if (w === 'trilha') {
     const dd = view.querySelector('#lvlDetail .exdd'); if (!dd) return;
     const tabs = ['left', 'right', 'rep', 'all'].map(k => `<button class="catb ${TC.cat === k ? 'on' : ''}" data-act="tcCat" data-k="${k}" aria-pressed="${TC.cat === k}"><b>${k === 'all' ? T('Todas') : CATS[k].n}</b></button>`).join('');
-    const chips = (TC.cat === 'left' || TC.cat === 'right') ? `<div class="row chips" style="margin:8px 0">${['all', ...Object.keys(CATS[TC.cat].subs)].map(k => `<span class="chip ${TC.sub === k ? 'on' : ''}" data-act="tcSub" data-k="${k}">${k === 'all' ? T('Todos') : SUBNAME[k]}</span>`).join('')}</div>` : '';
+    const chips = (TC.cat === 'left' || TC.cat === 'right') ? `<div class="row chips" style="margin-top:8px;margin-bottom:8px">${['all', ...Object.keys(CATS[TC.cat].subs)].map(k => `<span class="chip ${TC.sub === k ? 'on' : ''}" data-act="tcSub" data-k="${k}">${k === 'all' ? T('Todos') : SUBNAME[k]}</span>`).join('')}</div>` : '';
     const lg = view.querySelector('.g3m');   // categoria vem antes dos níveis
     (lg || dd).insertAdjacentHTML('beforebegin', `<div class="cats c4" style="margin:12px 0">${tabs}</div>${chips}`);
     if (TC.cat === 'all') return;
