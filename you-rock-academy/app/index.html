@@ -749,6 +749,41 @@ body.dark .ep-arrow{fill:#F2EDE4}
 .ea-pill.ea-h2{background:#E31B23;color:#FFFFFF}
 .ea-row{display:flex;flex-direction:column;gap:4px}
 .ea-lead{font:600 12px/16px 'Inter',system-ui,sans-serif;color:#475569}
+#sf-root .sf-h{display:block;margin:6px 0 0}
+#sf-root .sf-gh{display:block;margin:8px 0 -2px;font:700 12px/16px 'Inter',system-ui,sans-serif;color:#64748B}
+#sf-root .sf-grid{display:grid;gap:8px}
+#sf-root .sf-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sf-root .sf-g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+#sf-root .sf-g8{grid-template-columns:repeat(8,minmax(0,1fr))}
+@media (min-width:700px){#sf-root .sf-g2{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#sf-root .sf-grid .ej-chip{align-items:center;justify-content:center;text-align:center;padding:6px 4px;min-height:48px}
+#sf-root .sf-roots .ej-chip small{font:600 11px/14px 'Inter',system-ui,sans-serif;color:#64748B}
+#sf-root .sf-pick{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;width:100%;text-align:left!important;padding:8px 14px!important}
+#sf-root .sf-pick b{font:700 15px/20px 'Inter',system-ui,sans-serif}
+#sf-root .sf-facts{display:flex;flex-direction:column;gap:6px}
+#sf-root .sf-facts span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#sf-root .sf-facts i{font:normal 600 12px/18px 'Inter',system-ui,sans-serif;color:#64748B;min-width:58px}
+#sf-root .sf-facts b{font:700 14px/20px 'Inter',system-ui,sans-serif}
+#sf-root .sf-bd{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#sf-root .sf-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 13px/18px 'Inter',system-ui,sans-serif}
+#sf-root .sf-dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+#sf-root .sf-dr{background:#E31B23}
+#sf-root .sf-dn{background:#F4EEE6;border:1.5px solid #8A8A8A;box-sizing:border-box}
+#sf-root .sf-note{margin:0;font-size:13px;line-height:18px;color:#64748B}
+#sf-root .sf-wood{fill:#F4F1EA}
+#sf-root .sf-fr{stroke:#BDBDBD;stroke-width:1}
+#sf-root .sf-nut{stroke:#121212;stroke-width:3.4}
+#sf-root .sf-st{stroke:#8A8A8A}
+#sf-root .sf-in{fill:#DDD7CB}
+#sf-root .sf-n{fill:#F4EEE6;stroke:#F4EEE6}
+#sf-root .sf-r{fill:#E31B23;stroke:#E31B23}
+#sf-root .sf-t{fill:#FFFFFF;font-weight:700;font-family:'Inter',system-ui,sans-serif}
+#sf-root .sf-num{fill:#5A5A5A;font:600 11px 'Inter',system-ui,sans-serif}
+#sf-root .sf-br0{fill:#E31B23;opacity:.9}
+#sf-root .sf-br1{fill:#475569;opacity:.9}
+#sf-root .sf-brt{fill:#FFFFFF;font:700 9px 'Inter',system-ui,sans-serif}
+body.dark #sf-root .sf-gh,body.dark #sf-root .sf-note,body.dark #sf-root .sf-facts i,body.dark #sf-root .sf-roots .ej-chip small{color:#A99F94}
+body.dark #sf-root .sf-num{fill:#A99F94}
 .ea-chips{display:flex;gap:4px}
 .ea-chip{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:8px;border:1px solid #E2E8F0;background:#F1F5F9}
 .ea-chip i{font:normal 600 11px/14px 'Inter',system-ui,sans-serif;color:#64748B}
@@ -2667,7 +2702,7 @@ const TPL = {
 "Estilo": "<div style=\"width: 100%; min-height: var(--mh, 100vh); box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; color: #121212\">\n\n<header style=\"height: 56px; box-sizing: border-box; padding: 0 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; align-items: center; border-bottom: 1px solid #E6E6E6\">\n<div style=\"display: flex; align-items: center; gap: 4px\"><a href=\"Main.dc.html\" aria-label=\"{{t.backAria}}\" style=\"width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #121212\">\n<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"/><\/svg>\n<\/a><img src=\"@@U0@@\" alt=\"You Rock\" style=\"height: 40px; width: auto; display: block\"><\/div>\n<h1 style=\"margin: 0; text-align: center; font-size: 16px; line-height: 1.33; font-weight: 700; color: #121212\">{{t.title}}<\/h1>\n<div role=\"group\" aria-label=\"{{t.langAria}}\" style=\"justify-self: end; display: flex; gap: 2px; padding: 2px; height: 44px; box-sizing: border-box; border-radius: 6px; background: #F2F2F2\">\n<sc-for list=\"{{langs}}\" as=\"l\" hint-placeholder-count=\"2\">\n<button type=\"button\" aria-pressed=\"{{l.pressed}}\" aria-label=\"{{l.aria}}\" onClick=\"{{l.pick}}\" style=\"width: 44px; height: 40px; padding: 0; border: 0; border-radius: 4px; background: {{l.bg}}; color: {{l.fg}}; box-shadow: {{l.sh}}; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/header>\n\n<main style=\"padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px\">\n<div style=\"display: flex; flex-direction: column; gap: 4px\">\n<span style=\"font-size: 12px; line-height: 16px; font-weight: 500; color: #B3121A\">{{t.eyebrow}}<\/span>\n<p style=\"margin: 0; font-size: 14px; line-height: 20px; color: #3A3A3A\">{{t.intro}}<\/p>\n<\/div>\n<div id=\"cs-root\" style=\"display: flex; flex-direction: column; gap: 14px\"><\/div>\n<a class=\"cta\" href=\"Grabacion.dc.html\" style=\"height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #E31B23; color: #FFFFFF; font-size: 16px; line-height: 1.3; font-weight: 500\">{{t.cta}}<\/a>\n<\/main>\n<\/div>"
 };
 
-const ORDER = ["Inicio", "Herramientas", "Avanzada", "Bajo", "BjQueEs", "BjTuBajo", "BjAfinacion", "BjPostura", "BjPrimerEj", "BjMetronomo", "BjSonido", "BjAfinador", "BjPartitura", "BjTablatura", "BjCifrado", "BjMastil", "BjTeoria", "BjNotas", "BjQuinta", "BjTriadas", "BjOctavas", "BjShuffle", "BjRitmo", "BjSubdivision", "BjDedos", "BjEjDedos", "BjPua", "BjEjPua", "BjArana", "BjLineas", "BjPosicion", "BjTecnicas", "BjMoviendo", "BjRiffs", "BjStandBy", "BjCelebration", "BjCountry", "BjEscalas", "BjQueNotas", "BjWalking", "BjCreacion", "BjCuaderno", "N2Ritmos", "N2ManoDer", "N2Arpegios", "N2Triadas", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales", "Main", "TeoImp", "RiffsFamosos", "Relativo", "QueEscala", "PrimerEj", "ManoDerecha", "QueRitmo", "Subdivision", "QueGuitarra", "ControlesTono", "Partitura", "Braco", "Quiz", "Abiertos", "CambioAcordes", "TeoriaAcordes", "BarreDos", "EntMastil", "Canciones", "Buscador", "PowerChord", "Shapes", "Barre", "PowerQuiz", "Afinacion", "OtrasAfinaciones", "Postura", "ComoPracticar", "Pulso", "Batidas", "ArpAcomp", "Tablatura", "Cifras", "Posicion", "Tecnicas", "Escalas", "Pentatonica", "Progresiones", "Plan", "Teoria", "Caged", "Septimas", "Blues", "Sistema32", "Improvisacion", "Modos", "RitmoAvanzado", "TecnicaPro", "Oido", "Sonido", "RecAfinador", "Repertorio", "Grabacion", "Posiciones", "Arpegios", "ModosCurso", "MenoresAv", "ImproEj", "ArmoniaMov", "Reducida", "ManoDer", "Hotel", "Aranha", "Cancionero", "Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10", "Estilo", "Ejercicios1", "QueImprovisar", "BluesImpro", "Trucos", "Conciertos"];
+const ORDER = ["Inicio", "Herramientas", "Avanzada", "Bajo", "BjQueEs", "BjTuBajo", "BjAfinacion", "BjPostura", "BjPrimerEj", "BjMetronomo", "BjSonido", "BjAfinador", "BjPartitura", "BjTablatura", "BjCifrado", "BjMastil", "BjTeoria", "BjNotas", "BjQuinta", "BjTriadas", "BjOctavas", "BjShuffle", "BjRitmo", "BjSubdivision", "BjDedos", "BjEjDedos", "BjPua", "BjEjPua", "BjArana", "BjLineas", "BjPosicion", "BjTecnicas", "BjMoviendo", "BjRiffs", "BjStandBy", "BjCelebration", "BjCountry", "BjEscalas", "BjQueNotas", "BjWalking", "BjCreacion", "BjCuaderno", "N2Ritmos", "N2ManoDer", "N2Arpegios", "N2Triadas", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales", "Main", "TeoImp", "RiffsFamosos", "Relativo", "QueEscala", "PrimerEj", "ManoDerecha", "QueRitmo", "Subdivision", "QueGuitarra", "ControlesTono", "Partitura", "Braco", "Quiz", "Abiertos", "CambioAcordes", "TeoriaAcordes", "BarreDos", "EntMastil", "Canciones", "Buscador", "PowerChord", "Shapes", "Barre", "PowerQuiz", "Afinacion", "OtrasAfinaciones", "Postura", "ComoPracticar", "Pulso", "Batidas", "ArpAcomp", "Tablatura", "Cifras", "Posicion", "Tecnicas", "Escalas", "Pentatonica", "Progresiones", "Plan", "Teoria", "Caged", "Septimas", "Blues", "Sistema32", "Improvisacion", "Modos", "RitmoAvanzado", "TecnicaPro", "Oido", "Sonido", "RecAfinador", "Repertorio", "Grabacion", "Posiciones", "BuscaEscalas", "Arpegios", "ModosCurso", "MenoresAv", "ImproEj", "ArmoniaMov", "Reducida", "ManoDer", "Hotel", "Aranha", "Cancionero", "Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10", "Estilo", "Ejercicios1", "QueImprovisar", "BluesImpro", "Trucos", "Conciertos"];
 const NAV = {"es": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿Qué es una guitarra?", "href": "QueGuitarra"}, {"label": "Tu guitarra", "href": "ControlesTono"}, {"label": "Afinación de una guitarra", "href": "Afinacion"}, {"label": "Postura y manos", "href": "Postura"}, {"label": "Tu primer ejercicio: Coordinación", "href": "PrimerEj"}, {"label": "El metrónomo", "href": "ComoPracticar"}, {"label": "Sonido y equipo", "href": "Sonido"}, {"label": "Recurso: Afinador", "href": "RecAfinador"}]}, {"title": "Leer música", "steps": [{"label": "La Partitura", "href": "Partitura"}, {"label": "La Tablatura", "href": "Tablatura"}, {"label": "Cifrado Americano", "href": "Cifras"}, {"label": "Las notas en la guitarra", "href": "Braco"}]}, {"title": "Acordes", "steps": [{"label": "Teoría imprescindible", "href": "TeoImp"}, {"label": "Los primeros acordes", "href": "Abiertos"}, {"label": "Ejercicio 1: Cambios básicos", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Acordes con séptima", "href": "Septimas"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Recurso: Buscador de acordes", "href": "Buscador"}]}, {"title": "Mano derecha y Riffs", "steps": [{"label": "¿Qué es el ritmo?", "href": "QueRitmo"}, {"label": "Cómo se siente el ritmo", "href": "Subdivision"}, {"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "El primer riff: Double-stops", "href": "DoubleStops"}, {"label": "Ritmos de acompañamiento", "href": "Batidas"}, {"label": "Arpegios de acompañamiento", "href": "ArpAcomp"}, {"label": "Ejercicios: La Araña", "href": "Aranha"}]}, {"title": "Mano izquierda", "steps": [{"label": "Posición", "href": "Posicion"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Hacer música con la pentatónica", "href": "HacerMusica"}]}, {"title": "Repertorio y práctica", "steps": [{"label": "Riffs famosos", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Ritmo Country-Rock: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solo e improvisación", "steps": [{"label": "¿Qué son las escalas?", "href": "Escalas"}, {"label": "¿Qué escala uso?", "href": "QueEscala"}, {"label": "Trucos de improvisación", "href": "QueImprovisar"}, {"label": "Tu primera improvisación: el Blues", "href": "BluesImpro"}, {"label": "Improvisación guiada", "href": "ImproEj"}]}, {"title": "Cuaderno de ejercicios", "steps": [{"label": "Plan de práctica", "href": "Plan"}, {"label": "Grabación y autoevaluación", "href": "Grabacion"}, {"label": "Progresiones: Entendiendo el mástil", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatónica en 5 posiciones", "steps": [{"label": "La Escala Pentatónica Menor", "href": "Pentatonica"}, {"label": "Escalas en posiciones", "href": "Posiciones?scale=pmin&root=9"}, {"label": "Sistema 3:2", "href": "Sistema32"}]}, {"title": "Escala mayor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Escala menor en 5 posiciones", "steps": [{"label": "Escalas en posiciones", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Arpegios mayores y menores", "steps": [{"label": "Arpegios", "href": "Arpegios"}]}, {"title": "Arpegios de 7ª mayor y menor", "steps": [{"label": "Arpegios", "href": "Arpegios"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Los modos como concepto", "steps": [{"label": "Modos como concepto", "href": "ModosCurso"}, {"label": "Mixolidio y dórico", "href": "Modos"}]}, {"title": "Improvisación I", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Improvisar sobre 12 compases", "href": "Improvisacion"}]}, {"title": "Improvisación II", "steps": [{"label": "Improvisación guiada", "href": "ImproEj"}, {"label": "Pentatónica y blues", "href": "Blues"}]}, {"title": "Mano izquierda I: bending y vibrato", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Mano izquierda II: slides y ligados", "steps": [{"label": "Técnicas de mano izquierda", "href": "Tecnicas"}, {"label": "Técnica refinada", "href": "TecnicaPro"}]}, {"title": "Armonía I: cejilla, 7ª y 9ª", "steps": [{"label": "Sistema CAGED", "href": "Caged"}, {"label": "Las primeras cejillas (A y E)", "href": "Barre"}, {"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Acordes con séptima", "href": "Septimas"}]}, {"title": "Armonía II: sus2, sus4 y guitarra reducida", "steps": [{"label": "Acordes móviles", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}]}, {"title": "Mano derecha I: acentuación y ritmos", "steps": [{"label": "Usando la mano derecha", "href": "ManoDerecha"}, {"label": "La araña", "href": "Aranha"}, {"label": "Ritmo avanzado", "href": "RitmoAvanzado"}, {"label": "Patrones de ritmo", "href": "Batidas"}]}, {"title": "Mano derecha II: arpegios y palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano izquierda", "href": "Tecnicas"}]}, {"title": "Avanzado y repertorio", "steps": [{"label": "Menor armónica y melódica", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Cancionero esencial", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Mano derecha", "steps": [{"label": "Ritmos avanzados", "href": "N2Ritmos"}, {"label": "Arpegios avanzados", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Técnicas de mano derecha: trémolo y armónicos de púa", "href": "N2ManoDer"}]}, {"title": "Acordes avanzados", "steps": [{"label": "Acordes con cejilla (D y C)", "href": "BarreDos"}, {"label": "Otros tipos de acordes", "href": "ArmoniaMov"}, {"label": "Guitarra reducida", "href": "Reducida"}, {"label": "Arpegios avanzados", "href": "N2Arpegios"}, {"label": "Inversiones y tríadas", "href": "N2Triadas"}, {"label": "Sistema CAGED", "href": "Caged"}]}, {"title": "Mano izquierda", "steps": [{"label": "La escala mayor y la escala menor", "href": "N2Escalas"}, {"label": "Técnicas de mano izquierda: vibrato, bends agresivos y slide", "href": "N2ManoIzq"}]}, {"title": "Sonido", "steps": [{"label": "Tipos de guitarra", "href": "N2Guitarras"}, {"label": "Las pastillas de la guitarra", "href": "N2Pastillas"}, {"label": "La importancia del ampli", "href": "N2Ampli"}, {"label": "Pedales básicos", "href": "N2Pedales"}]}]}, "bass": {"mods": [{"title": "Primeros pasos", "steps": [{"label": "¿Qué es un bajo eléctrico?", "href": "BjQueEs"}, {"label": "Tu bajo", "href": "BjTuBajo"}, {"label": "Afinación del bajo", "href": "BjAfinacion"}, {"label": "Postura y manos", "href": "BjPostura"}, {"label": "Tu primer ejercicio: Coordinación", "href": "BjPrimerEj"}, {"label": "El metrónomo", "href": "BjMetronomo"}, {"label": "Sonido y equipo", "href": "BjSonido"}, {"label": "Recurso: Afinador", "href": "BjAfinador"}]}, {"title": "Leer música", "steps": [{"label": "La Partitura", "href": "BjPartitura"}, {"label": "La Tablatura", "href": "BjTablatura"}, {"label": "Cifrado Americano", "href": "BjCifrado"}, {"label": "Las notas en el bajo", "href": "BjMastil"}]}, {"title": "Notas y tríadas", "steps": [{"label": "Teoría imprescindible", "href": "BjTeoria"}, {"label": "Notas básicas", "href": "BjNotas"}, {"label": "Tónica y 5ª", "href": "BjQuinta"}, {"label": "Tríadas (mayor y menor)", "href": "BjTriadas"}, {"label": "Octavas", "href": "BjOctavas"}, {"label": "El shuffle", "href": "BjShuffle"}]}, {"title": "Mano derecha", "steps": [{"label": "¿Qué es el ritmo?", "href": "BjRitmo"}, {"label": "Cómo se siente el ritmo", "href": "BjSubdivision"}, {"label": "Técnica de dedos", "href": "BjDedos"}, {"label": "Ejercicios de dedos", "href": "BjEjDedos"}, {"label": "Púa", "href": "BjPua"}, {"label": "Ejercicios de púa", "href": "BjEjPua"}, {"label": "La Araña", "href": "BjArana"}, {"label": "Líneas clásicas", "href": "BjLineas"}]}, {"title": "Mano izquierda", "steps": [{"label": "Posición", "href": "BjPosicion"}, {"label": "Técnicas de mano izquierda", "href": "BjTecnicas"}, {"label": "Moviéndose por el mástil", "href": "BjMoviendo"}]}, {"title": "Repertorio y práctica", "steps": [{"label": "Riffs famosos", "href": "BjRiffs"}, {"label": "Stand by Me", "href": "BjStandBy"}, {"label": "Celebration", "href": "BjCelebration"}, {"label": "Ritmo Country-Rock", "href": "BjCountry"}]}, {"title": "Crear una línea de bajo", "steps": [{"label": "¿Qué son las escalas?", "href": "BjEscalas"}, {"label": "¿Qué notas puedo usar?", "href": "BjQueNotas"}, {"label": "Tu primera línea: walking de blues", "href": "BjWalking"}, {"label": "Creación guiada", "href": "BjCreacion"}]}, {"title": "Cuaderno de ejercicios", "steps": [{"label": "Retos y repertorio", "href": "BjCuaderno"}]}]}}, "en": {"mods": [{"title": "First steps", "steps": [{"label": "What is a guitar?", "href": "QueGuitarra"}, {"label": "Your guitar", "href": "ControlesTono"}, {"label": "Tuning a guitar", "href": "Afinacion"}, {"label": "Posture and hands", "href": "Postura"}, {"label": "Your first exercise: Coordination", "href": "PrimerEj"}, {"label": "The metronome", "href": "ComoPracticar"}, {"label": "Sound and gear", "href": "Sonido"}, {"label": "Resource: Tuner", "href": "RecAfinador"}]}, {"title": "Reading music", "steps": [{"label": "Sheet music", "href": "Partitura"}, {"label": "Tablature", "href": "Tablatura"}, {"label": "Chord symbols", "href": "Cifras"}, {"label": "Notes on the guitar", "href": "Braco"}]}, {"title": "Chords", "steps": [{"label": "Must-Know Theory", "href": "TeoImp"}, {"label": "The first chords", "href": "Abiertos"}, {"label": "Exercise 1: Basic changes", "href": "Ejercicios1"}, {"label": "Power Chords", "href": "PowerChord"}, {"label": "Seventh chords", "href": "Septimas"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Resource: Chord finder", "href": "Buscador"}]}, {"title": "Right hand and riffs", "steps": [{"label": "What is rhythm?", "href": "QueRitmo"}, {"label": "Feeling the rhythm", "href": "Subdivision"}, {"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The first riff: Double-stops", "href": "DoubleStops"}, {"label": "Accompaniment rhythms", "href": "Batidas"}, {"label": "Accompaniment arpeggios", "href": "ArpAcomp"}, {"label": "Exercises: The Spider", "href": "Aranha"}]}, {"title": "Left hand", "steps": [{"label": "Hand position", "href": "Posicion"}, {"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Making music with the pentatonic", "href": "HacerMusica"}]}, {"title": "Repertoire and practice", "steps": [{"label": "Famous riffs", "href": "RiffsFamosos"}, {"label": "Something", "href": "Something"}, {"label": "Hotel California", "href": "Hotel"}, {"label": "Country-Rock rhythm: Folsom Prison Blues", "href": "Can10"}]}, {"title": "Solos and improvisation", "steps": [{"label": "What are scales?", "href": "Escalas"}, {"label": "Which scale do I use?", "href": "QueEscala"}, {"label": "Improvisation tricks", "href": "QueImprovisar"}, {"label": "Your first improvisation: the Blues", "href": "BluesImpro"}, {"label": "Guided improvisation", "href": "ImproEj"}]}, {"title": "Exercise book", "steps": [{"label": "Practice plan", "href": "Plan"}, {"label": "Recording and self-review", "href": "Grabacion"}, {"label": "Progressions: Understanding the neck", "href": "EntMastil"}]}], "course": {"mods": [{"title": "Pentatonic in 5 positions", "steps": [{"label": "The Minor Pentatonic Scale", "href": "Pentatonica"}, {"label": "Scales in positions", "href": "Posiciones?scale=pmin&root=9"}, {"label": "3:2 system", "href": "Sistema32"}]}, {"title": "Major scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=maj&root=0"}]}, {"title": "Minor scale in 5 positions", "steps": [{"label": "Scales in positions", "href": "Posiciones?scale=min&root=9"}]}, {"title": "Major and minor arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}]}, {"title": "Major and minor 7th arpeggios", "steps": [{"label": "Arpeggios", "href": "Arpegios"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Modes as a concept", "steps": [{"label": "Modes as a concept", "href": "ModosCurso"}, {"label": "Mixolydian and Dorian", "href": "Modos"}]}, {"title": "Improvisation I", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Improvising over 12 bars", "href": "Improvisacion"}]}, {"title": "Improvisation II", "steps": [{"label": "Guided improvisation", "href": "ImproEj"}, {"label": "Pentatonic and blues", "href": "Blues"}]}, {"title": "Left hand I: bending and vibrato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Left hand II: slides and legato", "steps": [{"label": "Left-hand techniques", "href": "Tecnicas"}, {"label": "Refined technique", "href": "TecnicaPro"}]}, {"title": "Harmony I: barre, 7th and 9th", "steps": [{"label": "CAGED system", "href": "Caged"}, {"label": "Your first barre chords (A and E)", "href": "Barre"}, {"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Seventh chords", "href": "Septimas"}]}, {"title": "Harmony II: sus2, sus4 and reduced guitar", "steps": [{"label": "Movable chords", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}]}, {"title": "Right hand I: accents and rhythms", "steps": [{"label": "Using your right hand", "href": "ManoDerecha"}, {"label": "The spider", "href": "Aranha"}, {"label": "Advanced rhythm", "href": "RitmoAvanzado"}, {"label": "Rhythm patterns", "href": "Batidas"}]}, {"title": "Right hand II: arpeggios and palm-mute", "steps": [{"label": "Palm mute", "href": "ManoDer"}, {"label": "Left-hand techniques", "href": "Tecnicas"}]}, {"title": "Advanced and repertoire", "steps": [{"label": "Harmonic and melodic minor", "href": "MenoresAv"}, {"label": "Hotel California", "href": "Hotel"}]}]}, "music": {"mods": [{"title": "Essential songbook", "steps": [{"label": "The Sky Is Crying", "href": "Can1"}, {"label": "Tutti Frutti", "href": "Can2"}, {"label": "Fly Me to the Moon", "href": "Can3"}, {"label": "Easy", "href": "Can4"}, {"label": "Celebration", "href": "Can5"}, {"label": "Paint It Black", "href": "Can6"}, {"label": "Three Little Birds", "href": "Can7"}, {"label": "Paranoid", "href": "Can8"}, {"label": "This Is the Life", "href": "Can9"}, {"label": "Folsom Prison Blues", "href": "Can10"}]}]}, "n2": {"mods": [{"title": "Right hand", "steps": [{"label": "Advanced rhythms", "href": "N2Ritmos"}, {"label": "Advanced arpeggios", "href": "N2ArpAv"}, {"label": "Palm mute", "href": "ManoDer"}, {"label": "Right-hand techniques: tremolo picking and pinch harmonics", "href": "N2ManoDer"}]}, {"title": "Advanced chords", "steps": [{"label": "Barre chords (D and C)", "href": "BarreDos"}, {"label": "Other chord types", "href": "ArmoniaMov"}, {"label": "Reduced guitar", "href": "Reducida"}, {"label": "Advanced arpeggios", "href": "N2Arpegios"}, {"label": "Inversions and triads", "href": "N2Triadas"}, {"label": "CAGED system", "href": "Caged"}]}, {"title": "Left hand", "steps": [{"label": "The major and minor scales", "href": "N2Escalas"}, {"label": "Left-hand techniques: vibrato, aggressive bends and slide", "href": "N2ManoIzq"}]}, {"title": "Sound", "steps": [{"label": "Types of guitar", "href": "N2Guitarras"}, {"label": "Guitar pickups", "href": "N2Pastillas"}, {"label": "Why the amp matters", "href": "N2Ampli"}, {"label": "Basic pedals", "href": "N2Pedales"}]}]}, "bass": {"mods": [{"title": "First steps", "steps": [{"label": "What is an electric bass?", "href": "BjQueEs"}, {"label": "Your bass", "href": "BjTuBajo"}, {"label": "Tuning the bass", "href": "BjAfinacion"}, {"label": "Posture and hands", "href": "BjPostura"}, {"label": "Your first exercise: Coordination", "href": "BjPrimerEj"}, {"label": "The metronome", "href": "BjMetronomo"}, {"label": "Tone and gear", "href": "BjSonido"}, {"label": "Resource: Tuner", "href": "BjAfinador"}]}, {"title": "Reading music", "steps": [{"label": "Sheet music", "href": "BjPartitura"}, {"label": "Tablature", "href": "BjTablatura"}, {"label": "Chord symbols", "href": "BjCifrado"}, {"label": "Notes on the bass", "href": "BjMastil"}]}, {"title": "Notes and triads", "steps": [{"label": "Must-know theory", "href": "BjTeoria"}, {"label": "Basic notes", "href": "BjNotas"}, {"label": "Root and 5th", "href": "BjQuinta"}, {"label": "Triads (major and minor)", "href": "BjTriadas"}, {"label": "Octaves", "href": "BjOctavas"}, {"label": "The shuffle", "href": "BjShuffle"}]}, {"title": "Right hand", "steps": [{"label": "What is rhythm?", "href": "BjRitmo"}, {"label": "Feeling the rhythm", "href": "BjSubdivision"}, {"label": "Fingerstyle technique", "href": "BjDedos"}, {"label": "Finger exercises", "href": "BjEjDedos"}, {"label": "Pick", "href": "BjPua"}, {"label": "Pick exercises", "href": "BjEjPua"}, {"label": "The Spider", "href": "BjArana"}, {"label": "Classic lines", "href": "BjLineas"}]}, {"title": "Left hand", "steps": [{"label": "Hand position", "href": "BjPosicion"}, {"label": "Left-hand techniques", "href": "BjTecnicas"}, {"label": "Moving around the neck", "href": "BjMoviendo"}]}, {"title": "Repertoire and practice", "steps": [{"label": "Famous riffs", "href": "BjRiffs"}, {"label": "Stand by Me", "href": "BjStandBy"}, {"label": "Celebration", "href": "BjCelebration"}, {"label": "Country-Rock rhythm", "href": "BjCountry"}]}, {"title": "Creating a bass line", "steps": [{"label": "What are scales?", "href": "BjEscalas"}, {"label": "Which notes can I use?", "href": "BjQueNotas"}, {"label": "Your first line: blues walking", "href": "BjWalking"}, {"label": "Guided creation", "href": "BjCreacion"}]}, {"title": "Exercise book", "steps": [{"label": "Challenges and repertoire", "href": "BjCuaderno"}]}]}}};
 const SEQS = {"ruta": ["QueGuitarra", "ControlesTono", "Afinacion", "Postura", "PrimerEj", "ComoPracticar", "Sonido", "RecAfinador", "Partitura", "Tablatura", "Cifras", "Braco", "TeoImp", "Abiertos", "Ejercicios1", "PowerChord", "Septimas", "Barre", "Buscador", "QueRitmo", "Subdivision", "ManoDerecha", "DoubleStops", "Batidas", "ArpAcomp", "Aranha", "Posicion", "Tecnicas", "Pentatonica", "HacerMusica", "RiffsFamosos", "Something", "Hotel", "Can10", "Escalas", "QueEscala", "QueImprovisar", "BluesImpro", "ImproEj", "Plan", "Grabacion", "EntMastil"], "curso": ["Pentatonica", "Posiciones?scale=pmin&root=9", "Sistema32", "Arpegios", "Septimas", "ModosCurso", "Modos", "ImproEj", "Improvisacion", "Blues", "Tecnicas", "TecnicaPro", "Caged", "Barre", "ArmoniaMov", "Reducida", "ManoDerecha", "Aranha", "RitmoAvanzado", "Batidas", "ManoDer", "MenoresAv", "Hotel"], "musica": ["Can1", "Can2", "Can3", "Can4", "Can5", "Can6", "Can7", "Can8", "Can9", "Can10"], "n2": ["N2Ritmos", "N2ArpAv", "ManoDer", "N2ManoDer", "BarreDos", "ArmoniaMov", "Reducida", "N2Arpegios", "N2Triadas", "Caged", "N2Escalas", "N2ManoIzq", "N2Guitarras", "N2Pastillas", "N2Ampli", "N2Pedales"], "bajo": ["BjQueEs", "BjTuBajo", "BjAfinacion", "BjPostura", "BjPrimerEj", "BjMetronomo", "BjSonido", "BjAfinador", "BjPartitura", "BjTablatura", "BjCifrado", "BjMastil", "BjTeoria", "BjNotas", "BjQuinta", "BjTriadas", "BjOctavas", "BjShuffle", "BjRitmo", "BjSubdivision", "BjDedos", "BjEjDedos", "BjPua", "BjEjPua", "BjArana", "BjLineas", "BjPosicion", "BjTecnicas", "BjMoviendo", "BjRiffs", "BjStandBy", "BjCelebration", "BjCountry", "BjEscalas", "BjQueNotas", "BjWalking", "BjCreacion", "BjCuaderno"]};
 // Level 1 index: theory screens and pure practice screens stand out (colour + icon, explained in a legend)
@@ -2904,6 +2939,8 @@ const D = {
   "iEscX": "Cómo se construye una escala: tonos y semitonos.",
   "iPosT": "Escalas en 5 posiciones",
   "iPosX": "Las cinco posiciones de la escala sobre el mástil.",
+  "iBeT": "Buscador de escalas",
+  "iBeX": "Elige cualquier escala y mírala en el mástil, en todas sus posiciones.",
   "iArpT": "Arpegios en el mástil",
   "iArpX": "Los arpegios de los acordes sobre el mástil.",
   "iModT": "Modos: mixolidio y dórico",
@@ -2975,6 +3012,8 @@ const D = {
   "iEscX": "How a scale is built: whole steps and half steps.",
   "iPosT": "Scales in 5 positions",
   "iPosX": "The five positions of the scale on the neck.",
+  "iBeT": "Scale finder",
+  "iBeX": "Pick any scale and see it on the neck, in every position.",
   "iArpT": "Arpeggios on the fretboard",
   "iArpX": "Chord arpeggios on the neck.",
   "iModT": "Modes: mixolydian and dorian",
@@ -2992,7 +3031,7 @@ const langs = ['es', 'en'].map((l) => {
 const on = lang === l;
 return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) };
 });
-const IT = [['OtrasAfinaciones', 'iOa'], ['Pulso', 'i1'], ['Braco', 'i2'], ['Biblioteca', 'iBib'], ['Oido', 'iOid'], ['Buscador', 'i3'], ['CambioAcordes', 'i4'], ['PowerQuiz', 'iPq'], ['Cejillas', 'iCej'], ['ManoDerecha', 'i9'], ['Aranha', 'i11'], ['Pizarra', 'iPiz'], ['Repertorio', 'iRep'], ['Sistema32', 'iS32'], ['Trucos', 'iTru'], ['Canciones', 'iCan'], ['TeoriaAcordes', 'iTeo'], ['Batidas', 'i8'], ['RitmoAvanzado', 'i10'], ['ImproEj', 'i12'], ['Teoria', 'iEsc'], ['Posiciones', 'iPos'], ['Arpegios', 'iArp'], ['Modos', 'iMod'], ['ModosCurso', 'iMoc'], ['MenoresAv', 'iMen']];
+const IT = [['OtrasAfinaciones', 'iOa'], ['Pulso', 'i1'], ['Braco', 'i2'], ['Biblioteca', 'iBib'], ['Oido', 'iOid'], ['Buscador', 'i3'], ['CambioAcordes', 'i4'], ['PowerQuiz', 'iPq'], ['Cejillas', 'iCej'], ['ManoDerecha', 'i9'], ['Aranha', 'i11'], ['Pizarra', 'iPiz'], ['Repertorio', 'iRep'], ['Sistema32', 'iS32'], ['Trucos', 'iTru'], ['Canciones', 'iCan'], ['TeoriaAcordes', 'iTeo'], ['Batidas', 'i8'], ['RitmoAvanzado', 'i10'], ['ImproEj', 'i12'], ['Teoria', 'iEsc'], ['Posiciones', 'iPos'], ['BuscaEscalas', 'iBe'], ['Arpegios', 'iArp'], ['Modos', 'iMod'], ['ModosCurso', 'iMoc'], ['MenoresAv', 'iMen']];
 // every tool and Level 2 lesson in one list, alphabetical in the current language
 const items = IT.map((r) => ({ href: '#/' + r[0], t: t[r[1] + 'T'], x: t[r[1] + 'X'] })).sort((a, b) => a.t.localeCompare(b.t, lang, { sensitivity: 'base' }));
 return { t, langs, items };
@@ -22617,6 +22656,252 @@ return Object.assign({ t, langs }, out);
 }
 
  return Component; };
+// ===== Buscador de escalas (Herramientas): cualquier escala, en todas sus posiciones =====
+const SF_SC = [
+  { k: 'maj', es: 'Mayor', en: 'Major', iv: [0, 2, 4, 5, 7, 9, 11], off: 9, d: ['La escala de siempre, la del «do re mi fa sol la si do».', 'The classic scale, the “do re mi fa sol la ti do” one.'] },
+  { k: 'min', es: 'Menor natural', en: 'Natural minor', iv: [0, 2, 3, 5, 7, 8, 10], off: 0, d: ['Es la escala mayor empezando por su 6.º grado.', 'It is the major scale starting on its 6th degree.'] },
+  { k: 'pmin', es: 'Pentatónica menor', en: 'Minor pentatonic', iv: [0, 3, 5, 7, 10], off: 0, d: ['La menor natural sin el 2.º y el 6.º grados: 5 notas.', 'The natural minor without its 2nd and 6th degrees: 5 notes.'] },
+  { k: 'pmaj', es: 'Pentatónica mayor', en: 'Major pentatonic', iv: [0, 2, 4, 7, 9], off: 9, d: ['La mayor sin el 4.º y el 7.º grados: 5 notas.', 'The major scale without its 4th and 7th degrees: 5 notes.'] },
+  { k: 'bmin', es: 'Blues menor', en: 'Minor blues', iv: [0, 3, 5, 6, 7, 10], off: 0, d: ['La pentatónica menor más la ♭5, la «nota blue».', 'The minor pentatonic plus the ♭5, the “blue note”.'] },
+  { k: 'bmaj', es: 'Blues mayor', en: 'Major blues', iv: [0, 2, 3, 4, 7, 9], off: 9, d: ['La pentatónica mayor más la ♭3, que da el toque blues.', 'The major pentatonic plus the ♭3, which adds the bluesy touch.'] },
+  { k: 'dor', es: 'Dórico', en: 'Dorian', iv: [0, 2, 3, 5, 7, 9, 10], off: 7, d: ['Una menor con la 6.ª mayor. Es el 2.º modo de la escala mayor.', 'A minor scale with a major 6th. It is the 2nd mode of the major scale.'] },
+  { k: 'phr', es: 'Frigio', en: 'Phrygian', iv: [0, 1, 3, 5, 7, 8, 10], off: 5, d: ['Una menor con la 2.ª bemol. Es el 3.er modo de la escala mayor.', 'A minor scale with a flat 2nd. It is the 3rd mode of the major scale.'] },
+  { k: 'lyd', es: 'Lidio', en: 'Lydian', iv: [0, 2, 4, 6, 7, 9, 11], off: 4, g: ['R', '2', '3', '♯4', '5', '6', '7'], d: ['Una mayor con la 4.ª aumentada. Es el 4.º modo de la escala mayor.', 'A major scale with a raised 4th. It is the 4th mode of the major scale.'] },
+  { k: 'mix', es: 'Mixolidio', en: 'Mixolydian', iv: [0, 2, 4, 5, 7, 9, 10], off: 2, d: ['Una mayor con la 7.ª menor. Es el 5.º modo de la escala mayor.', 'A major scale with a flat 7th. It is the 5th mode of the major scale.'] },
+  { k: 'loc', es: 'Locrio', en: 'Locrian', iv: [0, 1, 3, 5, 6, 8, 10], off: 10, d: ['Una menor con la 2.ª y la 5.ª bemol. Es el 7.º modo de la escala mayor.', 'A minor scale with a flat 2nd and flat 5th. It is the 7th mode of the major scale.'] },
+  { k: 'harm', es: 'Menor armónica', en: 'Harmonic minor', iv: [0, 2, 3, 5, 7, 8, 11], off: 0, d: ['La menor natural con la 7.ª subida un semitono.', 'The natural minor with its 7th raised by a semitone.'] },
+  { k: 'mel', es: 'Menor melódica', en: 'Melodic minor', iv: [0, 2, 3, 5, 7, 9, 11], off: 0, d: ['La menor natural con la 6.ª y la 7.ª subidas un semitono (versión ascendente).', 'The natural minor with its 6th and 7th raised by a semitone (ascending form).'] },
+  { k: 'frd', es: 'Frigio dominante', en: 'Phrygian dominant', iv: [0, 1, 4, 5, 7, 8, 10], off: 5, d: ['El frigio con la 3.ª mayor. Es el 5.º modo de la menor armónica.', 'Phrygian with a major 3rd. It is the 5th mode of the harmonic minor.'] },
+  { k: 'whole', es: 'Tonos enteros', en: 'Whole tone', iv: [0, 2, 4, 6, 8, 10], off: 0, g: ['R', '2', '3', '♯4', '♯5', '♭7'], d: ['Seis notas, todas a un tono de distancia de la siguiente.', 'Six notes, each one a whole tone from the next.'] },
+  { k: 'dim', es: 'Disminuida', en: 'Diminished', iv: [0, 2, 3, 5, 6, 8, 9, 11], off: 0, g: ['R', '2', '♭3', '4', '♭5', '♭6', '6', '7'], d: ['Ocho notas que alternan tono y semitono.', 'Eight notes alternating whole tone and semitone.'] }
+];
+const SF_GROUPS = [
+  { es: 'Las básicas', en: 'The basics', ks: ['maj', 'min'] },
+  { es: 'Pentatónicas y blues', en: 'Pentatonics and blues', ks: ['pmin', 'pmaj', 'bmin', 'bmaj'] },
+  { es: 'Modos de la escala mayor', en: 'Modes of the major scale', ks: ['dor', 'phr', 'lyd', 'mix', 'loc'] },
+  { es: 'Otras menores', en: 'Other minors', ks: ['harm', 'mel', 'frd'] },
+  { es: 'Simétricas', en: 'Symmetrical', ks: ['whole', 'dim'] }
+];
+const SF_LET = [0, 2, 4, 5, 7, 9, 11];
+const SF_NAMES = { es: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'], en: ['C', 'D', 'E', 'F', 'G', 'A', 'B'] };
+const SF_SHARP = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0]];
+const SF_FLAT = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
+const SF_DL = { 0: 'R', 1: '♭2', 2: '2', 3: '♭3', 4: '3', 5: '4', 6: '♭5', 7: '5', 8: '♭6', 9: '6', 10: '♭7', 11: '7' };
+const SF_OPENPC = [4, 9, 2, 7, 11, 4];
+const SF_OPENABS = [0, 5, 10, 15, 19, 24];
+const SF_WIN = [[0, 3], [2, 5], [4, 8], [7, 10], [9, 12]];
+const SF_INLAY = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 2, 15: 1, 17: 1 };
+const SF_FULL = 15;
+function sfFlatKey(root, sc) { return [2, 7, 0, 5, 10, 3].indexOf((root + sc.off) % 12) >= 0; }
+function sfSpell(root, sc) {
+  const tab = sfFlatKey(root, sc) ? SF_FLAT : SF_SHARP, rs = tab[root];
+  if (sc.iv.length === 7) {
+    const out = sc.iv.map((d, k) => { const pc = (root + d) % 12, l = (rs[0] + k) % 7; return { l, a: ((pc - SF_LET[l] + 18) % 12) - 6 }; });
+    if (out.every((x) => Math.abs(x.a) <= 1)) return out;
+  }
+  return sc.iv.map((d) => { const x = tab[(root + d) % 12]; return { l: x[0], a: x[1] }; });
+}
+const sfName = (x, L) => SF_NAMES[L][x.l] + (x.a > 0 ? '#' : x.a < 0 ? 'b' : '');
+// the five boxes of the scale along the neck, numbered from the one that holds the root low on the 6th string
+function sfWin(root, sc, i) {
+  const m = (((root + sc.off) % 12) - 4 + 12) % 12, rho = ((-sc.off % 12) + 12) % 12;
+  let j0 = 0, best = 99;
+  for (let j = 0; j < 5; j++) { const d = (((rho - SF_WIN[j][0]) % 12) + 12) % 12; if (d <= SF_WIN[j][1] - SF_WIN[j][0] && d < best) { best = d; j0 = j; } }
+  const jj = j0 + i, W = SF_WIN[jj % 5];
+  let a = m + W[0] + (jj >= 5 ? 12 : 0) - (sc.iv.length >= 7 ? 1 : 0), b = m + W[1] + (jj >= 5 ? 12 : 0);
+  while (a >= 12) { a -= 12; b -= 12; }
+  if (b < 0) { a += 12; b += 12; } else if (a < 0) a = 0;
+  return [a, b];
+}
+function sfNotesIn(root, sc, a, b) {
+  const out = [];
+  for (let s = 0; s < 6; s++) for (let f = Math.max(0, a); f <= b; f++) {
+    const d = (SF_OPENPC[s] + f - root + 120) % 12, k = sc.iv.indexOf(d);
+    if (k >= 0) out.push({ s, f, k, d });
+  }
+  return out;
+}
+function sfNps(root, sc, p) {
+  const set = sc.iv;
+  if (set.length !== 7) return [];
+  const r0 = (root - 4 + 12) % 12, seq = [];
+  for (let o = -1; o < 4; o++) set.forEach((d, k) => seq.push({ abs: r0 + 12 * o + d, d, k }));
+  let s0 = -1;
+  for (let i = 0; i < seq.length; i++) if (seq[i].k === p && seq[i].abs >= 0) { s0 = i; break; }
+  for (let lift = 0; lift <= 7; lift += 7) {
+    const out = [];
+    let ok = true;
+    for (let s = 0; s < 6 && ok; s++) for (let q = 0; q < 3; q++) {
+      const n = seq[s0 + lift + 3 * s + q];
+      if (!n) { ok = false; break; }
+      const f = n.abs - SF_OPENABS[s];
+      if (f < 0 || f > 22) { ok = false; break; }
+      out.push({ s, f, k: n.k, d: n.d });
+    }
+    if (ok) return out;
+  }
+  return [];
+}
+const sfEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+// the neck, lying down: nut on the left, 1st string on top (like the other scale screens)
+function sfBoard(notes, o) {
+  const VW = o.full ? 700 : 380, X0 = 26, RW = 8, RH = 26, TOP = o.brk ? 38 : 12;
+  const start = o.start, sp = o.hi - start + 1, w = (VW - X0 - RW) / sp;
+  const cx = (f) => X0 + (f - start + 0.5) * w, ys = (s) => TOP + 13 + (5 - s) * RH, yb = ys(0) + 13;
+  const H = yb + 24, r1 = (x) => Math.round(x * 10) / 10;
+  let h = '<svg class="sf-svg" viewBox="0 0 ' + VW + ' ' + H + '" role="img" aria-label="' + sfEsc(o.aria) + '" style="display:block;width:100%;' + (o.full ? 'min-width:640px;' : '') + 'height:auto">';
+  h += '<rect class="sf-wood" x="' + X0 + '" y="' + (TOP) + '" width="' + (sp * w) + '" height="' + (yb - TOP) + '" rx="3"/>';
+  for (let f = start; f <= o.hi; f++) if (SF_INLAY[f]) {
+    const x = r1(cx(f)), y = (ys(2) + ys(3)) / 2;
+    h += SF_INLAY[f] === 2 ? '<circle class="sf-in" cx="' + x + '" cy="' + r1(y - RH) + '" r="3.2"/><circle class="sf-in" cx="' + x + '" cy="' + r1(y + RH) + '" r="3.2"/>' : '<circle class="sf-in" cx="' + x + '" cy="' + r1(y) + '" r="3.6"/>';
+  }
+  for (let i = 0; i <= sp; i++) {
+    const nut = (start === 0 && i === 1) || (start === 1 && i === 0), x = r1(X0 + i * w);
+    h += '<line class="' + (nut ? 'sf-nut' : 'sf-fr') + '" x1="' + x + '" y1="' + TOP + '" x2="' + x + '" y2="' + yb + '"/>';
+  }
+  for (let s = 0; s < 6; s++) h += '<line class="sf-st" x1="' + X0 + '" y1="' + ys(s) + '" x2="' + (X0 + sp * w) + '" y2="' + ys(s) + '" stroke-width="' + (2.5 - s * 0.3).toFixed(2) + '"/>';
+  (o.brk || []).forEach((b) => {
+    const x1 = r1(X0 + (Math.max(b.a, start) - start) * w + 2), x2 = r1(X0 + (Math.min(b.b, o.hi) - start + 1) * w - 2), y = 4 + b.lane * 11;
+    if (x2 > x1) h += '<rect class="sf-br sf-br' + (b.i % 2) + '" x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="10" rx="5"/><text class="sf-brt" x="' + r1((x1 + x2) / 2) + '" y="' + (y + 8) + '" text-anchor="middle">' + b.n + '</text>';
+  });
+  notes.forEach((n) => {
+    const x = r1(cx(n.f)), y = ys(n.s);
+    h += '<circle class="' + (n.k === 0 ? 'sf-r' : 'sf-n') + '" cx="' + x + '" cy="' + y + '" r="' + o.r + '"/><text class="sf-t' + (n.k === 0 ? '' : ' lk-on') + '" x="' + x + '" y="' + r1(y + o.fs * 0.36) + '" text-anchor="middle" font-size="' + (n.lab.length > 2 ? o.fs - 1.5 : o.fs) + '">' + n.lab + '</text>';
+  });
+  for (let f = start; f <= o.hi; f++) h += '<text class="sf-num" x="' + r1(cx(f)) + '" y="' + (yb + 16) + '" text-anchor="middle">' + f + '</text>';
+  return h + '</svg>';
+}
+C["BuscaEscalas"] = (DCLogic) => {
+  class Component extends DCLogic {
+    constructor(props) {
+      super(props);
+      let lang = 'es';
+      try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
+      this.state = { lang };
+      let st = {};
+      try { st = JSON.parse(localStorage.getItem('yr.bs') || '{}') || {}; } catch (e) {}
+      const q = (props && props.q) || {}, r = parseInt(q.root, 10);
+      this._bs = { root: st.root >= 0 && st.root <= 11 ? st.root : 9, k: 'min', sys: st.sys === 'nps' ? 'nps' : 'caged', pos: st.pos == null ? 'all' : st.pos, lab: st.lab === 'n' ? 'n' : 'd' };
+      if (SF_SC.some((s) => s.k === st.k)) this._bs.k = st.k;
+      if (SF_SC.some((s) => s.k === q.scale)) this._bs.k = q.scale;
+      if (r >= 0 && r <= 11) this._bs.root = r;
+    }
+    componentDidMount() {
+      try { window.addEventListener('storage', (e) => { if (e.key === 'guitar.lang' && (e.newValue === 'es' || e.newValue === 'en')) this.setState({ lang: e.newValue }); }); } catch (e) {}
+    }
+    componentWillUnmount() { this._bsStop(); }
+    setLang(l) { this.setState({ lang: l }); try { localStorage.setItem('guitar.lang', l); } catch (e) {} }
+    _bsStop() { (this._bsTm || []).forEach(clearTimeout); this._bsTm = []; (this._bsOs || []).forEach((o) => { try { o.stop(); } catch (e) {} }); this._bsOs = []; this._bsPl = false; }
+    _bsSave() { try { localStorage.setItem('yr.bs', JSON.stringify(this._bs)); } catch (e) {} }
+    _bsPlay(sc) {
+      const ac = pAudio(); if (!ac) return;
+      const was = this._bsPl; this._bsStop();
+      if (was) { this.paint(); return; }
+      try { pUnlock(); } catch (e) {}
+      const base = 40 + ((this._bs.root + 8) % 12), ms = sc.iv.map((d) => base + d).concat([base + 12]);
+      ms.push(...ms.slice(0, -1).reverse());
+      const t0 = ac.currentTime + 0.08;
+      ms.forEach((m, k) => { const n = pluck(m, t0 + k * 0.3, 0.55); if (n) { try { n.stop(t0 + k * 0.3 + 1.0); } catch (e) {} this._bsOs.push(n); } });
+      this._bsPl = true;
+      this._bsTm.push(setTimeout(() => { this._bsPl = false; this.paint(); }, (ms.length * 0.3 + 0.8) * 1000));
+    }
+    paint() {
+      const root = document.getElementById('sf-root');
+      if (!root) return;
+      const L = this.state.lang, es = L === 'es', S = this._bs;
+      const T = es ? {
+        intro: 'Elige la tónica y la escala, y mira dónde está en el mástil: en todas sus posiciones a la vez o una por una.',
+        root: 'Tónica', scale: 'Escala', view: 'Qué ver', all: 'Todas', sys: 'Sistema', caged: '5 posiciones', nps: '3 notas por cuerda', lab: 'Etiquetas', deg: 'Grados', nts: 'Notas',
+        notes: 'Notas', degs: 'Grados', steps: 'Pasos', listen: '▶ Escuchar la escala', stop: '■ Parar', pos: 'Posición ', root_l: 'Tónica (R)', oth: 'Otras notas de la escala',
+        allInfo: 'Toda la escala en los primeros 15 trastes. Las barras de arriba marcan dónde está cada una de las 5 posiciones; se solapan un poco. Desliza el mástil si no cabe.',
+        cInfo: (a, b) => 'Trastes ' + a + '–' + b + '. Cada posición acaba donde empieza la siguiente: con las cinco recorres todo el mástil.',
+        nInfo: (d, n) => 'Empiezas en el grado ' + d + ' (' + n + ') de la 6.ª cuerda y tocas 3 notas en cada cuerda.',
+        tip: 'La posición 1 es la que tiene la tónica en la 6.ª cuerda en su parte baja. Es una numeración mía: tu profesor puede numerarlas de otra forma. Lo que importa es el dibujo.',
+        nps7: 'Los 3 notas por cuerda solo existen en escalas de 7 notas.', aria: (n, r) => 'Mástil con la escala ' + n + ' de ' + r, T: 'T', S: 'S', TS: 'T½'
+      } : {
+        intro: 'Pick the root and the scale, and see where it lives on the neck: every position at once or one by one.',
+        root: 'Root', scale: 'Scale', view: 'What to show', all: 'All', sys: 'System', caged: '5 positions', nps: '3 notes per string', lab: 'Labels', deg: 'Degrees', nts: 'Notes',
+        notes: 'Notes', degs: 'Degrees', steps: 'Steps', listen: '▶ Hear the scale', stop: '■ Stop', pos: 'Position ', root_l: 'Root (R)', oth: 'Other notes of the scale',
+        allInfo: 'The whole scale over the first 15 frets. The bars on top mark where each of the 5 positions is; they overlap a little. Swipe the neck if it does not fit.',
+        cInfo: (a, b) => 'Frets ' + a + '–' + b + '. Each position ends where the next one starts: with all five you cover the whole neck.',
+        nInfo: (d, n) => 'You start on degree ' + d + ' (' + n + ') on the 6th string and play 3 notes on every string.',
+        tip: 'Position 1 is the one with the root low on the 6th string. It is my own numbering: your teacher may number them differently. What matters is the shape.',
+        nps7: '3 notes per string only exists for 7-note scales.', aria: (n, r) => 'Fretboard with the ' + n + ' scale of ' + r, T: 'T', S: 'S', TS: 'T½'
+      };
+      const sc = SF_SC.find((x) => x.k === S.k) || SF_SC[1];
+      const seven = sc.iv.length === 7, sys = seven ? S.sys : 'caged', maxPos = sys === 'caged' ? 5 : 7;
+      if (S.pos !== 'all' && S.pos >= maxPos) S.pos = 0;
+      const sp = sfSpell(S.root, sc), nm = sp.map((x) => sfName(x, L)), rootNm = nm[0];
+      const deg = sc.g || sc.iv.map((d) => SF_DL[d]);
+      const steps = sc.iv.map((d, k) => { const df = (k + 1 < sc.iv.length ? sc.iv[k + 1] : 12) - d; return df === 1 ? T.S : df === 2 ? T.T : df === 3 ? T.TS : String(df); }).join(' ');
+      const labOf = (k) => (S.lab === 'n' ? nm[k] : deg[k]);
+      const showAll = S.pos === 'all';
+      let notes, o;
+      if (showAll) {
+        notes = sfNotesIn(S.root, sc, 0, SF_FULL);
+        const brk = [];
+        for (let i = 0; i < 5; i++) { const w = sfWin(S.root, sc, i); [-12, 0, 12].forEach((sh) => { const a = w[0] + sh, b = w[1] + sh; if (b >= 0 && a <= SF_FULL) brk.push({ a, b, i, n: i + 1, lane: i % 3 }); }); }
+        o = { start: 0, hi: SF_FULL, full: true, brk, r: 8.6, fs: 8.2 };
+      } else {
+        notes = sys === 'caged' ? (() => { const w = sfWin(S.root, sc, S.pos); return sfNotesIn(S.root, sc, w[0], w[1]); })() : sfNps(S.root, sc, S.pos);
+        const fr = notes.map((n) => n.f), a = Math.min.apply(null, fr), b = Math.max.apply(null, fr);
+        let hi = b; const need = sys === 'caged' ? 7 : 9;
+        if (hi - a + 1 < need) hi = a + need - 1;
+        o = { start: a, hi, full: false, brk: null, r: 11.5, fs: 10.5 };
+      }
+      notes.forEach((n) => { n.lab = labOf(n.k); });
+      const cap = (es ? sc.es : sc.en) + (es ? ' de ' : ' in ') + rootNm;
+      o.aria = T.aria(es ? sc.es : sc.en, rootNm) + '. ' + T.notes + ': ' + nm.join(', ');
+      const fr2 = notes.map((n) => n.f);
+      const info = showAll ? T.allInfo : sys === 'caged' ? T.cInfo(Math.min.apply(null, fr2), Math.max.apply(null, fr2)) : T.nInfo(S.pos + 1, nm[S.pos]);
+      const chip = (attr, val, on, html) => '<button type="button" class="ej-chip" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + html + '</button>';
+      const rootChips = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((pc) => {
+        const a = SF_SHARP[pc], b = SF_FLAT[pc], one = a[0] === b[0] && a[1] === b[1];
+        return chip('data-bsr', pc, S.root === pc, '<b>' + sfName({ l: a[0], a: a[1] }, L) + '</b>' + (one ? '' : '<small>' + sfName({ l: b[0], a: b[1] }, L) + '</small>'));
+      }).join('');
+      const groups = SF_GROUPS.map((g) => '<b class="sf-gh">' + (es ? g.es : g.en) + '</b><div class="sf-grid sf-g2">'
+        + g.ks.map((k) => { const s2 = SF_SC.find((x) => x.k === k); return chip('data-bsk', k, S.k === k, (es ? s2.es : s2.en)); }).join('') + '</div>').join('');
+      const posChips = [chip('data-bsp', 'all', showAll, T.all)].concat(Array.from({ length: maxPos }, (_, i) => chip('data-bsp', i, !showAll && S.pos === i, String(i + 1)))).join('');
+      const sysBlock = seven ? '<b class="ea-h sf-h">' + T.sys + '</b><div class="sf-grid sf-g2">' + chip('data-bss', 'caged', sys === 'caged', T.caged) + chip('data-bss', 'nps', sys === 'nps', T.nps) + '</div>' : '<p class="pt-p sf-note">' + T.nps7 + '</p>';
+      const pick = '<button type="button" class="ej-chip sf-pick" data-bsopen="1" aria-expanded="' + !!S.open + '"><b>' + (es ? sc.es : sc.en) + '</b><span aria-hidden="true">' + (S.open ? '▴' : '▾') + '</span></button>';
+      root.innerHTML = '<p class="pt-p" style="margin:0">' + T.intro + '</p>'
+        + '<div class="pt-card"><b class="ea-h sf-h">' + T.root + '</b><div class="sf-grid sf-g6 sf-roots">' + rootChips + '</div>'
+        + '<b class="ea-h sf-h">' + T.scale + '</b>' + pick + (S.open ? groups : '') + '</div>'
+        + '<div class="pt-card"><h2 class="bt-h3" style="margin:0">' + cap + '</h2>'
+        + '<div class="sf-grid ' + (maxPos === 5 ? 'sf-g6' : 'sf-g8') + '" role="group" aria-label="' + T.view + '">' + posChips + '</div>'
+        + '<div class="sf-bd">' + sfBoard(notes, o) + '</div>'
+        + '<div class="sf-leg"><span><i class="sf-dot sf-dr"></i>' + T.root_l + '</span><span><i class="sf-dot sf-dn"></i>' + T.oth + '</span></div>'
+        + '<p class="pt-p" style="margin:0">' + info + '</p>' + (showAll ? '' : '<p class="pt-p sf-note">' + T.tip + '</p>')
+        + sysBlock + '<b class="ea-h sf-h">' + T.lab + '</b><div class="sf-grid sf-g2">' + chip('data-bsl', 'd', S.lab === 'd', T.deg) + chip('data-bsl', 'n', S.lab === 'n', T.nts) + '</div></div>'
+        + '<div class="pt-card"><p class="pt-p" style="margin:0">' + (es ? sc.d[0] : sc.d[1]) + '</p>'
+        + '<div class="sf-facts"><span><i>' + T.notes + '</i><b>' + nm.join(' · ') + '</b></span><span><i>' + T.degs + '</i><b>' + deg.join(' · ') + '</b></span><span><i>' + T.steps + '</i><b>' + steps + '</b></span></div>'
+        + '<div class="ds-ctl"><button type="button" class="rt-play" data-bsplay="1">' + (this._bsPl ? T.stop : T.listen) + '</button></div></div>';
+      root.onclick = (e) => {
+        const g = (a) => { const b = e.target.closest && e.target.closest('[' + a + ']'); return b ? b.getAttribute(a) : null; };
+        let v;
+        if ((v = g('data-bsr')) != null) S.root = +v;
+        else if (g('data-bsopen') != null) { S.open = !S.open; this.paint(); return; }
+        else if ((v = g('data-bsk')) != null) { S.k = v; S.open = false; if (S.pos !== 'all' && S.pos >= (SF_SC.find((x) => x.k === v).iv.length === 7 ? (S.sys === 'nps' ? 7 : 5) : 5)) S.pos = 0; }
+        else if ((v = g('data-bsp')) != null) S.pos = v === 'all' ? 'all' : +v;
+        else if ((v = g('data-bss')) != null) { S.sys = v; if (S.pos !== 'all' && S.pos >= (v === 'nps' ? 7 : 5)) S.pos = 0; }
+        else if ((v = g('data-bsl')) != null) S.lab = v;
+        else if (g('data-bsplay') != null) { this._bsPlay(sc); return; }
+        else return;
+        this._bsStop(); this._bsSave(); this.paint();
+      };
+    }
+    renderVals() {
+      const lang = this.state.lang, es = lang === 'es';
+      const T = { langAria: es ? 'Idioma' : 'Language', backAria: es ? 'Volver' : 'Back', title: es ? 'Buscador de escalas' : 'Scale finder', eyebrow: es ? 'Herramientas' : 'Tools', intro: '', cta: es ? 'Volver a Herramientas' : 'Back to Tools' };
+      setTimeout(() => this.paint(), 0);
+      const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
+      return { t: T, langs };
+    }
+  }
+  return Component;
+};
+TPL['BuscaEscalas'] = TPL.Escalas.replace('id="ea-root"', 'id="sf-root"').replace('Pentatonica.dc.html', 'Herramientas.dc.html');
+// ===== fin Buscador de escalas =====
 C["Arpegios"] = (DCLogic) => { 
 class Component extends DCLogic {
 constructor(props) {
@@ -29513,9 +29798,9 @@ function slSideMeta(m, i, dn, en) {
 }
 // side menu lists for Música (songs) and Herramientas: same numbered rows as the Principiante menu
 const HUBLIST = {
-  es: { tl: [["OtrasAfinaciones", "Afinador", "Afina con el micrófono en estándar, medio tono abajo o Drop D."], ["Pulso", "Metrónomo", "BPM, compás y sonido del clic."], ["Braco", "Las notas en la guitarra", "Todas las notas sobre el mástil."], ["Biblioteca", "Biblioteca", "Todas las lecciones y canciones en una lista, con buscador y filtros."], ["Oido", "Entrenamiento de oído", "Reconoce intervalos, acordes y notas sin mirar el mástil."], ["Buscador", "Buscador de acordes", "Escribe un acorde y te enseño sus posiciones."], ["CambioAcordes", "Cambio de acordes", "Un mástil animado al ritmo del metrónomo."], ["Pizarra", "Pizarra", "Un pentagrama en blanco para escribir notas en clase."], ["PowerQuiz", "Quiz de power chords", "Mira el diagrama y adivina qué power chord es."], ["Cejillas", "Acordes con cejilla", "Las formas de Mi, La, Re y Do recorriendo el mástil."], ["ManoDerecha", "Usando la mano derecha", "Acentos y silencios con la púa, paso a paso."], ["Aranha", "La araña", "Ejercicio de digitación para la mano izquierda."], ["TeoriaAcordes", "Teoría esencial", "Cómo se forman los acordes: tríadas, séptimas y novenas."], ["Batidas", "Ritmos de acompañamiento", "Patrones de rasgueo para practicar."], ["RitmoAvanzado", "Ritmo avanzado", "Seis patrones: corcheas, semicorcheas, galope, síncopa, contratiempo y shuffle."], ["ImproEj", "Improvisación guiada", "Lleva una frase por varias posiciones y muévete por todo el mástil."], ["Teoria", "Teoría de escalas", "Cómo se construye una escala: tonos y semitonos."], ["Posiciones", "Escalas en 5 posiciones", "Las cinco posiciones de la escala sobre el mástil."], ["Arpegios", "Arpegios en el mástil", "Los arpegios de los acordes sobre el mástil."], ["Modos", "Modos: mixolidio y dórico", "Los modos mixolidio y dórico sobre el mástil."], ["ModosCurso", "Modos como concepto", "Qué son los modos y de dónde salen."], ["MenoresAv", "Menor armónica y melódica", "Las escalas menor armónica y menor melódica."], ["Repertorio", "Repertorio y banda", "La forma de una canción, leer una cifra y repartir papeles entre dos guitarras."], ["Sistema32", "Sistema 3:2", "Ve la pentatónica en todo el mástil con una sola regla, en diagonal."], ["Trucos", "Trucos de improvisación", "Repetición, silencio, contraste… ideas sencillas para improvisar mejor."], ["Canciones", "Canciones", "Las 9 canciones del método, una por estilo: ritmos, punteos y acordes."]],
+  es: { tl: [["OtrasAfinaciones", "Afinador", "Afina con el micrófono en estándar, medio tono abajo o Drop D."], ["Pulso", "Metrónomo", "BPM, compás y sonido del clic."], ["Braco", "Las notas en la guitarra", "Todas las notas sobre el mástil."], ["Biblioteca", "Biblioteca", "Todas las lecciones y canciones en una lista, con buscador y filtros."], ["Oido", "Entrenamiento de oído", "Reconoce intervalos, acordes y notas sin mirar el mástil."], ["Buscador", "Buscador de acordes", "Escribe un acorde y te enseño sus posiciones."], ["CambioAcordes", "Cambio de acordes", "Un mástil animado al ritmo del metrónomo."], ["Pizarra", "Pizarra", "Un pentagrama en blanco para escribir notas en clase."], ["PowerQuiz", "Quiz de power chords", "Mira el diagrama y adivina qué power chord es."], ["Cejillas", "Acordes con cejilla", "Las formas de Mi, La, Re y Do recorriendo el mástil."], ["ManoDerecha", "Usando la mano derecha", "Acentos y silencios con la púa, paso a paso."], ["Aranha", "La araña", "Ejercicio de digitación para la mano izquierda."], ["TeoriaAcordes", "Teoría esencial", "Cómo se forman los acordes: tríadas, séptimas y novenas."], ["Batidas", "Ritmos de acompañamiento", "Patrones de rasgueo para practicar."], ["RitmoAvanzado", "Ritmo avanzado", "Seis patrones: corcheas, semicorcheas, galope, síncopa, contratiempo y shuffle."], ["ImproEj", "Improvisación guiada", "Lleva una frase por varias posiciones y muévete por todo el mástil."], ["Teoria", "Teoría de escalas", "Cómo se construye una escala: tonos y semitonos."], ["Posiciones", "Escalas en 5 posiciones", "Las cinco posiciones de la escala sobre el mástil."], ["BuscaEscalas", "Buscador de escalas", "Elige cualquier escala y mírala en el mástil, en todas sus posiciones."], ["Arpegios", "Arpegios en el mástil", "Los arpegios de los acordes sobre el mástil."], ["Modos", "Modos: mixolidio y dórico", "Los modos mixolidio y dórico sobre el mástil."], ["ModosCurso", "Modos como concepto", "Qué son los modos y de dónde salen."], ["MenoresAv", "Menor armónica y melódica", "Las escalas menor armónica y menor melódica."], ["Repertorio", "Repertorio y banda", "La forma de una canción, leer una cifra y repartir papeles entre dos guitarras."], ["Sistema32", "Sistema 3:2", "Ve la pentatónica en todo el mástil con una sola regla, en diagonal."], ["Trucos", "Trucos de improvisación", "Repetición, silencio, contraste… ideas sencillas para improvisar mejor."], ["Canciones", "Canciones", "Las 9 canciones del método, una por estilo: ritmos, punteos y acordes."]],
     song: ["Slow Blues","Rock n' Roll","Jazz / Swing","Balada","Disco","Rock","Reggae","Hard rock","Country"] },
-  en: { tl: [["OtrasAfinaciones", "Tuner", "Tune with the microphone in standard, half step down or Drop D."], ["Pulso", "Metronome", "BPM, time signature and click sound."], ["Braco", "Notes on the guitar", "Every note on the fretboard."], ["Biblioteca", "Library", "All lessons and songs in one list, with search and filters."], ["Oido", "Ear training", "Recognise intervals, chords and notes without looking at the neck."], ["Buscador", "Chord finder", "Type a chord and I’ll show you its positions."], ["CambioAcordes", "Chord changes", "An animated neck in time with the metronome."], ["Pizarra", "Whiteboard", "A blank staff to write notes on in class."], ["PowerQuiz", "Power chord quiz", "Look at the diagram and guess which power chord it is."], ["Cejillas", "Barre chords", "The E, A, D and C shapes travelling along the neck."], ["ManoDerecha", "Using your right hand", "Accents and rests with the pick, step by step."], ["Aranha", "The spider", "Fingering exercise for the left hand."], ["TeoriaAcordes", "Essential theory", "How chords are built: triads, sevenths and ninths."], ["Batidas", "Accompaniment rhythms", "Strumming patterns to practice."], ["RitmoAvanzado", "Advanced rhythm", "Six patterns: eighths, sixteenths, gallop, syncopation, offbeat and shuffle."], ["ImproEj", "Guided improvisation", "Take a phrase through several positions and move around the whole neck."], ["Teoria", "Scale theory", "How a scale is built: whole steps and half steps."], ["Posiciones", "Scales in 5 positions", "The five positions of the scale on the neck."], ["Arpegios", "Arpeggios on the fretboard", "Chord arpeggios on the neck."], ["Modos", "Modes: mixolydian and dorian", "The mixolydian and dorian modes on the neck."], ["ModosCurso", "Modes as a concept", "What modes are and where they come from."], ["MenoresAv", "Harmonic and melodic minor", "The harmonic and melodic minor scales."], ["Repertorio", "Repertoire and band", "Song form, reading a chart and splitting roles between two guitars."], ["Sistema32", "3:2 system", "See the pentatonic across the whole neck with a single rule, on the diagonal."], ["Trucos", "Improvisation tricks", "Repetition, silence, contrast… simple ideas to improvise better."], ["Canciones", "Songs", "The 9 songs of the method, one per style: rhythms, leads and chords."]],
+  en: { tl: [["OtrasAfinaciones", "Tuner", "Tune with the microphone in standard, half step down or Drop D."], ["Pulso", "Metronome", "BPM, time signature and click sound."], ["Braco", "Notes on the guitar", "Every note on the fretboard."], ["Biblioteca", "Library", "All lessons and songs in one list, with search and filters."], ["Oido", "Ear training", "Recognise intervals, chords and notes without looking at the neck."], ["Buscador", "Chord finder", "Type a chord and I’ll show you its positions."], ["CambioAcordes", "Chord changes", "An animated neck in time with the metronome."], ["Pizarra", "Whiteboard", "A blank staff to write notes on in class."], ["PowerQuiz", "Power chord quiz", "Look at the diagram and guess which power chord it is."], ["Cejillas", "Barre chords", "The E, A, D and C shapes travelling along the neck."], ["ManoDerecha", "Using your right hand", "Accents and rests with the pick, step by step."], ["Aranha", "The spider", "Fingering exercise for the left hand."], ["TeoriaAcordes", "Essential theory", "How chords are built: triads, sevenths and ninths."], ["Batidas", "Accompaniment rhythms", "Strumming patterns to practice."], ["RitmoAvanzado", "Advanced rhythm", "Six patterns: eighths, sixteenths, gallop, syncopation, offbeat and shuffle."], ["ImproEj", "Guided improvisation", "Take a phrase through several positions and move around the whole neck."], ["Teoria", "Scale theory", "How a scale is built: whole steps and half steps."], ["Posiciones", "Scales in 5 positions", "The five positions of the scale on the neck."], ["BuscaEscalas", "Scale finder", "Pick any scale and see it on the neck, in every position."], ["Arpegios", "Arpeggios on the fretboard", "Chord arpeggios on the neck."], ["Modos", "Modes: mixolydian and dorian", "The mixolydian and dorian modes on the neck."], ["ModosCurso", "Modes as a concept", "What modes are and where they come from."], ["MenoresAv", "Harmonic and melodic minor", "The harmonic and melodic minor scales."], ["Repertorio", "Repertoire and band", "Song form, reading a chart and splitting roles between two guitars."], ["Sistema32", "3:2 system", "See the pentatonic across the whole neck with a single rule, on the diagonal."], ["Trucos", "Improvisation tricks", "Repetition, silence, contrast… simple ideas to improvise better."], ["Canciones", "Songs", "The 9 songs of the method, one per style: rhythms, leads and chords."]],
     song: ["Slow Blues","Rock n' Roll","Jazz / Swing","Ballad","Disco","Rock","Reggae","Hard rock","Country"] }
 };
 const SD_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -29587,7 +29872,7 @@ function renderSide(name, lang) {
   });
 }
 // in-page links follow the active menu (next button, back arrow)
-const TOOLS = ['Pizarra', 'OtrasAfinaciones', 'Pulso', 'Braco', 'Biblioteca', 'Oido', 'TeoriaAcordes', 'Buscador', 'CambioAcordes', 'PowerQuiz', 'Cejillas', 'Batidas', 'ManoDerecha', 'RitmoAvanzado', 'Aranha', 'ImproEj', 'Teoria', 'Posiciones', 'Arpegios', 'Modos', 'ModosCurso', 'MenoresAv', 'Sistema32', 'Trucos', 'Canciones', 'Repertorio'];
+const TOOLS = ['Pizarra', 'OtrasAfinaciones', 'Pulso', 'Braco', 'Biblioteca', 'Oido', 'TeoriaAcordes', 'Buscador', 'CambioAcordes', 'PowerQuiz', 'Cejillas', 'Batidas', 'ManoDerecha', 'RitmoAvanzado', 'Aranha', 'ImproEj', 'Teoria', 'Posiciones', 'BuscaEscalas', 'Arpegios', 'Modos', 'ModosCurso', 'MenoresAv', 'Sistema32', 'Trucos', 'Canciones', 'Repertorio'];
 let toolsMode = false;
 // ----- access by course: the account version (auth.js) sets window.YR_ACCESS and says which courses this user sees; without it everything shows -----
 const YR_MKEY = { ruta: 'n1', n2: 'n2', bajo: 'bajo' };
@@ -32553,8 +32838,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '24 dic 2026 · 19:00';
-  var BUILD_ID = '2026-12-24T19:00';
+  var BUILD = '28 dic 2026 · 12:00';
+  var BUILD_ID = '2026-12-28T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
