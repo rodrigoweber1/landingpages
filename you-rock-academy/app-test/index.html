@@ -22748,7 +22748,7 @@ function sfNps(root, sc, p) {
 const sfEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 // the neck, lying down: nut on the left, 1st string on top (like the other scale screens)
 function sfBoard(notes, o) {
-  const X0 = 26, RW = 8, RH = 26, TOP = o.brk ? 52 : 12, FW = 34;
+  const X0 = 26, RW = 8, RH = 26, TOP = o.brk ? 8 + (o.lanes || 3) * 15 : 12, FW = 34;
   const start = o.start, sp = o.hi - start + 1, w = FW, VW = Math.round(X0 + sp * FW + RW);
   const cx = (f) => X0 + (f - start + 0.5) * w, ys = (s) => TOP + 13 + (5 - s) * RH, yb = ys(0) + 13;
   const H = yb + 24, r1 = (x) => Math.round(x * 10) / 10;
@@ -22791,8 +22791,10 @@ C["BuscaEscalas"] = (DCLogic) => {
     }
     componentDidMount() {
       try { window.addEventListener('storage', (e) => { if (e.key === 'guitar.lang' && (e.newValue === 'es' || e.newValue === 'en')) this.setState({ lang: e.newValue }); }); } catch (e) {}
+      this._sfRz = () => { const r = document.getElementById('sf-root'); if (r && (r.getBoundingClientRect().width >= 440) !== this._sfWide) this.paint(); };
+      try { window.addEventListener('resize', this._sfRz); } catch (e) {}
     }
-    componentWillUnmount() { this._bsStop(); }
+    componentWillUnmount() { this._bsStop(); try { window.removeEventListener('resize', this._sfRz); } catch (e) {} }
     setLang(l) { this.setState({ lang: l }); try { localStorage.setItem('guitar.lang', l); } catch (e) {} }
     _bsStop() { (this._bsTm || []).forEach(clearTimeout); this._bsTm = []; (this._bsOs || []).forEach((o) => { try { o.stop(); } catch (e) {} }); this._bsOs = []; this._bsPl = false; }
     _bsSave() { try { localStorage.setItem('yr.bs', JSON.stringify(this._bs)); } catch (e) {} }
@@ -22839,7 +22841,9 @@ C["BuscaEscalas"] = (DCLogic) => {
       const steps = sc.iv.map((d, k) => { const df = (k + 1 < sc.iv.length ? sc.iv[k + 1] : 12) - d; return df === 1 ? T.S : df === 2 ? T.T : df === 3 ? T.TS : String(df); }).join(' ');
       const labOf = (k) => (S.lab === 'n' ? nm[k] : deg[k]);
       const showAll = S.pos === 'all';
-      let notes, o;
+      const wide = root.getBoundingClientRect().width >= 440;
+      this._sfWide = wide;
+      let notes, o, rng = null;
       if (showAll) {
         notes = sfNotesIn(S.root, sc, 0, SF_FULL);
         const brk = [];
@@ -22851,12 +22855,23 @@ C["BuscaEscalas"] = (DCLogic) => {
         let hi = b; const need = sys === 'caged' ? 7 : 9;
         if (hi - a + 1 < need) hi = a + need - 1;
         o = { start: a, hi, full: false, brk: null, r: 11.5, fs: 12 };
+        rng = [a, b];
+        // on a wide screen the whole neck stays on show, as in «All», and only this position lights up
+        if (wide) {
+          const fa = Math.max(0, a), fb = b;
+          const brk = [];
+          [-12, 0, 12].forEach((sh) => { if (fb + sh >= 0 && fa + sh <= SF_FULL) brk.push({ a: fa + sh, b: fb + sh, i: S.pos, n: S.pos + 1, lane: 0 }); });
+          const all = notes.slice();
+          notes = [];
+          all.forEach((n) => { [-12, 0, 12].forEach((sh) => { const f = n.f + sh; if (f >= 0 && f <= SF_FULL) notes.push({ s: n.s, f, k: n.k, d: n.d }); }); });
+          o = { start: 0, hi: SF_FULL, full: true, brk, lanes: 1, r: 11.5, fs: 12 };
+        }
       }
       notes.forEach((n) => { n.lab = labOf(n.k); });
       const cap = (es ? sc.es : sc.en) + (es ? ' de ' : ' in ') + rootNm;
       o.aria = T.aria(es ? sc.es : sc.en, rootNm) + '. ' + T.notes + ': ' + nm.join(', ');
       const fr2 = notes.map((n) => n.f);
-      const info = showAll ? T.allInfo : sys === 'caged' ? T.cInfo(Math.min.apply(null, fr2), Math.max.apply(null, fr2)) : T.nInfo(S.pos + 1, nm[S.pos]);
+      const info = showAll ? T.allInfo : sys === 'caged' ? T.cInfo(rng[0], rng[1]) : T.nInfo(S.pos + 1, nm[S.pos]);
       const chip = (attr, val, on, html) => '<button type="button" class="ej-chip" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + html + '</button>';
       const rootChips = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((pc) => {
         const a = SF_SHARP[pc], b = SF_FLAT[pc], one = a[0] === b[0] && a[1] === b[1];
@@ -32841,8 +32856,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '28 dic 2026 · 14:00';
-  var BUILD_ID = '2026-12-28T14:00';
+  var BUILD = '28 dic 2026 · 15:00';
+  var BUILD_ID = '2026-12-28T15:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
