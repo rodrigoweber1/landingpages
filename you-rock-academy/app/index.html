@@ -22749,7 +22749,7 @@ function sfBoard(notes, o) {
   const start = o.start, sp = o.hi - start + 1, w = (VW - X0 - RW) / sp;
   const cx = (f) => X0 + (f - start + 0.5) * w, ys = (s) => TOP + 13 + (5 - s) * RH, yb = ys(0) + 13;
   const H = yb + 24, r1 = (x) => Math.round(x * 10) / 10;
-  let h = '<svg class="sf-svg" viewBox="0 0 ' + VW + ' ' + H + '" role="img" aria-label="' + sfEsc(o.aria) + '" style="display:block;width:100%;' + (o.full ? 'min-width:640px;' : '') + 'height:auto">';
+  let h = '<svg class="sf-svg" viewBox="0 0 ' + VW + ' ' + H + '" role="img" aria-label="' + sfEsc(o.aria) + '" style="display:block;width:100%;margin:0 auto;' + (o.full ? 'min-width:540px;max-width:620px;' : 'max-width:300px;') + 'height:auto">';
   h += '<rect class="sf-wood" x="' + X0 + '" y="' + (TOP) + '" width="' + (sp * w) + '" height="' + (yb - TOP) + '" rx="3"/>';
   for (let f = start; f <= o.hi; f++) if (SF_INLAY[f]) {
     const x = r1(cx(f)), y = (ys(2) + ys(3)) / 2;
@@ -32838,8 +32838,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '28 dic 2026 · 12:00';
-  var BUILD_ID = '2026-12-28T12:00';
+  var BUILD = '28 dic 2026 · 13:00';
+  var BUILD_ID = '2026-12-28T13:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
