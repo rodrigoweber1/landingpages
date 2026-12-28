@@ -781,10 +781,10 @@ body.dark .ep-arrow{fill:#F2EDE4}
 #sf-root .sf-n{fill:#F4EEE6;stroke:#F4EEE6}
 #sf-root .sf-r{fill:#E31B23;stroke:#E31B23}
 #sf-root .sf-t{fill:#FFFFFF;font-weight:700;font-family:'Inter',system-ui,sans-serif}
-#sf-root .sf-num{fill:#5A5A5A;font:600 11px 'Inter',system-ui,sans-serif}
+#sf-root .sf-num{fill:#5A5A5A;font:600 12px 'Inter',system-ui,sans-serif}
 #sf-root .sf-br0{fill:#E31B23;opacity:.9}
 #sf-root .sf-br1{fill:#475569;opacity:.9}
-#sf-root .sf-brt{fill:#FFFFFF;font:700 9px 'Inter',system-ui,sans-serif}
+#sf-root .sf-brt{fill:#FFFFFF;font:700 12px 'Inter',system-ui,sans-serif}
 body.dark #sf-root .sf-gh,body.dark #sf-root .sf-note,body.dark #sf-root .sf-facts i,body.dark #sf-root .sf-roots .ej-chip small{color:#A99F94}
 body.dark #sf-root .sf-num{fill:#A99F94}
 .ea-chips{display:flex;gap:4px}
@@ -22748,11 +22748,11 @@ function sfNps(root, sc, p) {
 const sfEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 // the neck, lying down: nut on the left, 1st string on top (like the other scale screens)
 function sfBoard(notes, o) {
-  const VW = o.full ? 700 : 380, X0 = 26, RW = 8, RH = 26, TOP = o.brk ? 38 : 12;
-  const start = o.start, sp = o.hi - start + 1, w = (VW - X0 - RW) / sp;
+  const X0 = 26, RW = 8, RH = 26, TOP = o.brk ? 52 : 12, FW = 34;
+  const start = o.start, sp = o.hi - start + 1, w = FW, VW = Math.round(X0 + sp * FW + RW);
   const cx = (f) => X0 + (f - start + 0.5) * w, ys = (s) => TOP + 13 + (5 - s) * RH, yb = ys(0) + 13;
   const H = yb + 24, r1 = (x) => Math.round(x * 10) / 10;
-  let h = '<svg class="sf-svg" viewBox="0 0 ' + VW + ' ' + H + '" role="img" aria-label="' + sfEsc(o.aria) + '" style="display:block;width:100%;margin:0 auto;' + (o.full ? 'min-width:540px;max-width:620px;' : 'max-width:300px;') + 'height:auto">';
+  let h = '<svg class="sf-svg" viewBox="0 0 ' + VW + ' ' + H + '" role="img" aria-label="' + sfEsc(o.aria) + '" style="display:block;width:100%;margin:0 auto;' + (o.full ? 'max-width:' + VW + 'px;' : 'width:' + Math.round(VW * 0.86) + 'px;max-width:100%;') + 'height:auto">';
   h += '<rect class="sf-wood" x="' + X0 + '" y="' + (TOP) + '" width="' + (sp * w) + '" height="' + (yb - TOP) + '" rx="3"/>';
   for (let f = start; f <= o.hi; f++) if (SF_INLAY[f]) {
     const x = r1(cx(f)), y = (ys(2) + ys(3)) / 2;
@@ -22764,12 +22764,12 @@ function sfBoard(notes, o) {
   }
   for (let s = 0; s < 6; s++) h += '<line class="sf-st" x1="' + X0 + '" y1="' + ys(s) + '" x2="' + (X0 + sp * w) + '" y2="' + ys(s) + '" stroke-width="' + (2.5 - s * 0.3).toFixed(2) + '"/>';
   (o.brk || []).forEach((b) => {
-    const x1 = r1(X0 + (Math.max(b.a, start) - start) * w + 2), x2 = r1(X0 + (Math.min(b.b, o.hi) - start + 1) * w - 2), y = 4 + b.lane * 11;
-    if (x2 > x1) h += '<rect class="sf-br sf-br' + (b.i % 2) + '" x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="10" rx="5"/><text class="sf-brt" x="' + r1((x1 + x2) / 2) + '" y="' + (y + 8) + '" text-anchor="middle">' + b.n + '</text>';
+    const x1 = r1(X0 + (Math.max(b.a, start) - start) * w + 2), x2 = r1(X0 + (Math.min(b.b, o.hi) - start + 1) * w - 2), y = 4 + b.lane * 15;
+    if (x2 > x1) h += '<rect class="sf-br sf-br' + (b.i % 2) + '" x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="14" rx="7"/><text class="sf-brt" x="' + r1((x1 + x2) / 2) + '" y="' + (y + 11) + '" text-anchor="middle">' + b.n + '</text>';
   });
   notes.forEach((n) => {
     const x = r1(cx(n.f)), y = ys(n.s);
-    h += '<circle class="' + (n.k === 0 ? 'sf-r' : 'sf-n') + '" cx="' + x + '" cy="' + y + '" r="' + o.r + '"/><text class="sf-t' + (n.k === 0 ? '' : ' lk-on') + '" x="' + x + '" y="' + r1(y + o.fs * 0.36) + '" text-anchor="middle" font-size="' + (n.lab.length > 2 ? o.fs - 1.5 : o.fs) + '">' + n.lab + '</text>';
+    h += '<circle class="' + (n.k === 0 ? 'sf-r' : 'sf-n') + '" cx="' + x + '" cy="' + y + '" r="' + o.r + '"/><text class="sf-t' + (n.k === 0 ? '' : ' lk-on') + '" x="' + x + '" y="' + r1(y + o.fs * 0.36) + '" text-anchor="middle" font-size="' + o.fs + '">' + n.lab + '</text>';
   });
   for (let f = start; f <= o.hi; f++) h += '<text class="sf-num" x="' + r1(cx(f)) + '" y="' + (yb + 16) + '" text-anchor="middle">' + f + '</text>';
   return h + '</svg>';
@@ -22844,13 +22844,13 @@ C["BuscaEscalas"] = (DCLogic) => {
         notes = sfNotesIn(S.root, sc, 0, SF_FULL);
         const brk = [];
         for (let i = 0; i < 5; i++) { const w = sfWin(S.root, sc, i); [-12, 0, 12].forEach((sh) => { const a = w[0] + sh, b = w[1] + sh; if (b >= 0 && a <= SF_FULL) brk.push({ a, b, i, n: i + 1, lane: i % 3 }); }); }
-        o = { start: 0, hi: SF_FULL, full: true, brk, r: 8.6, fs: 8.2 };
+        o = { start: 0, hi: SF_FULL, full: true, brk, r: 11.5, fs: 12 };
       } else {
         notes = sys === 'caged' ? (() => { const w = sfWin(S.root, sc, S.pos); return sfNotesIn(S.root, sc, w[0], w[1]); })() : sfNps(S.root, sc, S.pos);
         const fr = notes.map((n) => n.f), a = Math.min.apply(null, fr), b = Math.max.apply(null, fr);
         let hi = b; const need = sys === 'caged' ? 7 : 9;
         if (hi - a + 1 < need) hi = a + need - 1;
-        o = { start: a, hi, full: false, brk: null, r: 11.5, fs: 10.5 };
+        o = { start: a, hi, full: false, brk: null, r: 11.5, fs: 12 };
       }
       notes.forEach((n) => { n.lab = labOf(n.k); });
       const cap = (es ? sc.es : sc.en) + (es ? ' de ' : ' in ') + rootNm;
@@ -32841,8 +32841,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '28 dic 2026 · 13:00';
-  var BUILD_ID = '2026-12-28T13:00';
+  var BUILD = '28 dic 2026 · 14:00';
+  var BUILD_ID = '2026-12-28T14:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
