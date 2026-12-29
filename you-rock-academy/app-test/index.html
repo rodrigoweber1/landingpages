@@ -7948,9 +7948,9 @@ window.addEventListener('resize', this._gcRz);
 }
 if (wide) {
 root.innerHTML = '<div id="n2-root" style="display: flex; flex-direction: column; gap: 16px">' + n2Build(c.types) + '</div>' + this.buildWide(c);
-// each guitar family: the text on the left and the teacher video on the right (it stays in view while you read)
-const art = root.querySelector('#n2-root .bt-art'), vid = art && art.querySelector('.rt-video');
-if (vid) { const left = document.createElement('div'); left.className = 'gc-left'; [...art.children].forEach((ch) => { if (ch !== vid) left.appendChild(ch); }); art.appendChild(left); art.appendChild(vid); }
+// each guitar family: row 1 = title block | video title, row 2 = text and cards | teacher video (the video box stays in view while you read)
+const art = root.querySelector('#n2-root .bt-art'), vid = art && art.querySelector('.rt-video'), hd = art && art.querySelector('.bt-head');
+if (vid && hd) { const rest = document.createElement('div'); rest.className = 'gc-rest'; [...art.children].forEach((ch) => { if (ch !== vid && ch !== hd) rest.appendChild(ch); }); art.appendChild(rest); }
 root.querySelectorAll('#n2-root [data-e]').forEach((b) => b.addEventListener('click', () => this.setState({ entry: +b.getAttribute('data-e') })));
 return;
 }
@@ -32581,10 +32581,14 @@ body.wide #qg-root .qg-cards .pt-card:last-child:nth-child(odd){grid-column:auto
 body.wide #gc-root{display:contents!important}
 #gc-root #n2-root{grid-column:1/-1;grid-row:2}
 #gc-root #n2-root .bt-art{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:28px;align-items:start}
-#gc-root #n2-root .gc-left{display:flex;flex-direction:column;gap:14px;min-width:0}
-#gc-root #n2-root .bt-art>.rt-video{position:sticky;top:112px}
-#gc-root #n2-root .gc-left .bt-two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-#gc-root #n2-root .gc-left .bt-two>*:last-child:nth-child(odd){grid-column:1/-1}
+#gc-root #n2-root .bt-art{row-gap:14px}
+#gc-root #n2-root .bt-art>.bt-head{grid-column:1;grid-row:1;align-self:end;min-width:0}
+#gc-root #n2-root .bt-art>.rt-video{display:contents}
+#gc-root #n2-root .bt-art>.rt-video>b{grid-column:2;grid-row:1;align-self:end;margin:0}
+#gc-root #n2-root .bt-art>.rt-video>.rt-vbox{grid-column:2;grid-row:2;align-self:start;position:sticky;top:112px}
+#gc-root #n2-root .gc-rest{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:14px;min-width:0}
+#gc-root #n2-root .gc-rest .bt-two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#gc-root #n2-root .gc-rest .bt-two>*:last-child:nth-child(odd){grid-column:1/-1}
 #gc-root .gc-intro{grid-column:1/5;grid-row:3;display:flex;flex-direction:column;gap:12px}
 #gc-root .gc-vt{grid-column:5/9;grid-row:3;display:flex;flex-direction:column;gap:12px}
 #gc-root .gc-bars{grid-column:9/13;grid-row:3;align-self:start}
@@ -32961,8 +32965,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '29 dic 2026 · 16:00';
-  var BUILD_ID = '2026-12-29T16:00';
+  var BUILD = '29 dic 2026 · 17:00';
+  var BUILD_ID = '2026-12-29T17:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
