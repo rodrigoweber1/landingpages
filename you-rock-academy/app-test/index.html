@@ -7923,6 +7923,8 @@ return h2(T.s1T) + p(T.s1X) + '<div class="pt-card">' + bar + p(T.s1N) + '</div>
 // desktop version (from 1360px wide): same pieces as build(), laid out as a grid that uses the whole width
 buildWide(c) {
 const T = c.t;
+// the controls are about the electric guitar: on desktop they only show under the «Eléctricas» tab (second one)
+if (c.types.idx !== 1) return '';
 const p = (x) => '<p class="pt-p">' + x + '</p>';
 const h2 = (x) => '<h2 class="cr-h">' + x + '</h2>';
 const leg = (arr) => '<ol class="gc-leg">' + arr.map((x) => '<li><b>' + x[0] + '</b> ' + x[1] + '</li>').join('') + '</ol>';
@@ -32601,7 +32603,7 @@ body.wide #gc-root{display:contents!important}
 #gc-root .gc-grid .gc-leg{font-size:15px;line-height:22px;gap:6px}
 #gc-root .gc-intro .cr-h,#gc-root .gc-vt .cr-h,#gc-root .gc-where .cr-h{margin:0}
 #gc-root .gc-intro p,#gc-root .gc-vt p,#gc-root .gc-where p{max-width:none!important}
-body[data-wide="ControlesTono"] #app main>a.cta{grid-row:6}
+body[data-wide="ControlesTono"] #app main>a.cta{grid-row:auto}
 }
 @media (min-width:1600px){
 /* con sitio de sobra, cada guitarra pone la foto a la izquierda y la leyenda a la derecha */
@@ -32965,8 +32967,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '29 dic 2026 · 17:00';
-  var BUILD_ID = '2026-12-29T17:00';
+  var BUILD = '29 dic 2026 · 18:00';
+  var BUILD_ID = '2026-12-29T18:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
