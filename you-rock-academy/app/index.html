@@ -32569,6 +32569,18 @@ body.wide #qg-root .qg-cards{grid-column:1/6;grid-row:3;display:flex;flex-direct
 body.wide #qg-root .qg-cards .pt-card{padding:18px 20px}
 body.wide #app main>a.cta{grid-column:1/-1;grid-row:4;justify-self:end;min-width:280px}
 }
+/* ===== Escritorio ancho: cabecera y buscador fijos y opacos; borde inferior alineado en 1.1 ===== */
+@media (min-width:1360px){
+body.wide #stage{padding-top:0!important}
+body.wide #app{border-top-left-radius:0;border-top-right-radius:0}
+body.wide #app>div>header{background:#0D0B0A!important;z-index:80}
+body.wide #app #sbar{background:#0D0B0A!important;z-index:79}
+body.wide #qg-root .qg-r{position:sticky;top:124px}
+}
+@media (min-width:1600px){
+body.wide #qg-root .qg-r{position:static;align-self:stretch}
+body.wide #qg-root .qg-r .qv{flex:1;align-content:center}
+}
 /* ===== 1.2 en escritorio ancho (propuesta) ===== */
 @media (min-width:1360px){
 body.wide #gc-root{display:contents!important}
@@ -32958,8 +32970,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '29 dic 2026 · 20:00';
-  var BUILD_ID = '2026-12-29T20:00';
+  var BUILD = '29 dic 2026 · 21:00';
+  var BUILD_ID = '2026-12-29T21:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
