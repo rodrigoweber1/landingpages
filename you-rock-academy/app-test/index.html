@@ -1686,6 +1686,7 @@ body.dark #app .m3-seg button{color:#A3978A}
 body.dark #app .m3-seg button[aria-pressed="true"]{color:#FFFFFF}
 .bc-var{width:100%;max-width:200px;box-sizing:border-box}
 .fc-neck,.pw-neck{display:block;width:100%;height:auto;max-width:560px;align-self:center}
+.fc-neck.fc-v{max-width:352px}
 .fc-sn{font:600 13px 'Inter',system-ui,sans-serif;fill:#5A5A5A}
 body.dark .fc-sn{fill:#CFC5B8}
 .fc-open{fill:none;stroke:#121212;stroke-width:2.2}
@@ -5237,7 +5238,7 @@ return { vVB: '0 0 222 ' + (Y0 + n * FH + 28), vBH: n * FH, vBy: Y0, vStrs: strs
 componentWillUnmount() { fcStop(); }
 renderVals() {
 const R = this.renderVals0();
-setTimeout(() => fcEnsure(this, this.state.lang), 0);
+setTimeout(() => fcEnsure(this, this.state.lang, this.state.view), 0);
 return Object.assign({}, R, R.hnObj);
 }
 renderVals0() {
@@ -12646,24 +12647,37 @@ function fcStop() {
   if (FCS.tm) { clearInterval(FCS.tm); FCS.tm = 0; yrCut(); }
 }
 const FC_X = (f) => (f === 0 ? 25 : 40 + (f - 0.5) * 72), FC_Y = (str) => 18 + (str - 1) * 24;
+// on wide screens the changes diagram can stand up like a chord box (same choice as the chord picture above it)
+const fcXY = (s, f) => (FCS.v ? [36 + (6 - s) * 30, f === 0 ? 28 : 44 + (f - 0.5) * 34] : [FC_X(f), FC_Y(s)]);
+const fcWantV = (view) => view === 'v' && document.body.classList.contains('wide') && window.matchMedia('(min-width:1360px)').matches;
 function fcPos(ch, finger) { const i = ch.d.indexOf(finger); return i < 0 ? null : { s: 6 - i, f: ch.f[i] }; }
-function fcEnsure(inst, lang) {
+function fcEnsure(inst, lang, view) {
   if (typeof current !== 'undefined' && inst && current !== inst) return;
   const host = document.getElementById('fc-root');
-  if (!host || (host.__lang === lang && host.firstChild)) return;
-  host.__lang = lang;
+  const wv = fcWantV(view);
+  if (!host || (host.__lang === lang + (wv ? 'v' : 'h') && host.firstChild)) return;
+  host.__lang = lang + (wv ? 'v' : 'h');
+  FCS.v = wv;
   fcStop();
   const T = FC_TX[lang], es = lang === 'es';
   const nm = (c) => (es ? FC_CH[c].es : c);
   const paint = () => {
     const P = FC_PAIRS[FCS.pair], ids = [P.a, P.b];
     FCS.side = 0; FCS.k = -FCS.per;
-    let g = '<rect x="40" y="6" width="288" height="144" fill="#FAF6EC"/><circle cx="220" cy="78" r="5" fill="#E3DCC8"/>';
-    [40, 112, 184, 256, 328].forEach((x, k) => { g += '<line x1="' + x + '" y1="6" x2="' + x + '" y2="150" stroke="#8A8A8A" stroke-width="' + (k ? 1.6 : 5) + '"/>'; });
-    for (let s = 1; s <= 6; s++) g += '<line x1="40" y1="' + FC_Y(s) + '" x2="328" y2="' + FC_Y(s) + '" stroke="#5A5A5A" stroke-width="' + (1 + s * 0.3) + '"/><text class="fc-sn" x="7" y="' + (FC_Y(s) + 4.5) + '" text-anchor="middle">' + s + '</text>';
-    [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="' + FC_X(f) + '" y="167" text-anchor="middle">' + f + '</text>'; });
+    let g = '';
+    if (FCS.v) {
+      g = '<rect x="30" y="44" width="162" height="136" fill="#3A2A22"/><circle cx="111" cy="129" r="6" fill="#EADFCB"/>';
+      [44, 78, 112, 146, 180].forEach((y, k) => { g += '<line x1="30" y1="' + y + '" x2="192" y2="' + y + '" stroke="' + (k ? '#9DA3AB' : '#EFE6D2') + '" stroke-width="' + (k ? 2.4 : 5) + '"/>'; });
+      for (let s2 = 1; s2 <= 6; s2++) { const x = 36 + (6 - s2) * 30; g += '<line x1="' + x + '" y1="44" x2="' + x + '" y2="180" stroke="#D8D4CC" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="' + x + '" y="199" text-anchor="middle">' + s2 + '</text>'; }
+      [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="14" y="' + (44 + (f - 0.5) * 34 + 4.5) + '" text-anchor="middle">' + f + '</text>'; });
+    } else {
+      g = '<rect x="40" y="6" width="288" height="144" fill="#FAF6EC"/><circle cx="220" cy="78" r="5" fill="#E3DCC8"/>';
+      [40, 112, 184, 256, 328].forEach((x, k) => { g += '<line x1="' + x + '" y1="6" x2="' + x + '" y2="150" stroke="#8A8A8A" stroke-width="' + (k ? 1.6 : 5) + '"/>'; });
+      for (let s2 = 1; s2 <= 6; s2++) g += '<line x1="40" y1="' + FC_Y(s2) + '" x2="328" y2="' + FC_Y(s2) + '" stroke="#5A5A5A" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="7" y="' + (FC_Y(s2) + 4.5) + '" text-anchor="middle">' + s2 + '</text>';
+      [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="' + FC_X(f) + '" y="167" text-anchor="middle">' + f + '</text>'; });
+    }
     g += '<g data-f="marks"></g>';
-    [1, 2, 3, 4].forEach((d) => { g += '<g class="fc-dot" data-d="' + d + '" style="opacity:0"><circle r="12" fill="#E31B23" stroke="#FFFFFF" stroke-width="1.8"/><text y="5.2" text-anchor="middle">' + d + '</text></g>'; });
+    [1, 2, 3, 4].forEach((d) => { g += '<g class="fc-dot" data-d="' + d + '" style="opacity:0"><circle r="' + (FCS.v ? 11 : 12) + '" fill="#E31B23" stroke="#FFFFFF" stroke-width="1.8"/><text y="5.2" text-anchor="middle">' + d + '</text></g>'; });
     g += '<g data-f="ghost"></g>';
     const cell = (c, d) => { const p = fcPos(FC_CH[c], d); return p ? T.str + ' ' + p.s + ' · ' + T.fret + ' ' + p.f : T.free; };
     const list = (c, v) => { const a = []; FC_CH[c].f.forEach((f, i) => { if (f === v) a.push(6 - i); }); return a.length ? a.join(', ') : T.none; };
@@ -12674,7 +12688,7 @@ function fcEnsure(inst, lang) {
     host.innerHTML = '<span class="m3-eye">' + T.eye + '</span><h2 class="cr-h m3-h">' + T.title + '</h2><p class="pt-p">' + T.intro + '</p>'
       + '<div class="fc-pairs" role="group" aria-label="' + T.pick + '">' + FC_PAIRS.map((p, i) => '<button type="button" class="m3-chip" data-pair="' + i + '" aria-pressed="' + (i === FCS.pair) + '"><b>' + p.a + ' ↔ ' + p.b + '</b>' + (es ? '<small>' + nm(p.a) + ' – ' + nm(p.b) + '</small>' : '') + '</button>').join('') + '</div>'
       + '<div class="pt-card fc-card"><div class="ej-now"><div><small>' + T.now + '</small><b data-f="now"></b></div><div class="ej-next"><small>' + T.next + '</small><span data-f="next"></span></div></div>'
-      + '<svg class="fc-neck" viewBox="0 0 334 172" data-fit="" role="img" data-f="neck">' + g + '</svg>'
+      + '<svg class="fc-neck' + (FCS.v ? ' fc-v' : '') + '" viewBox="' + (FCS.v ? '0 0 222 208' : '0 0 334 172') + '" data-fit="" role="img" data-f="neck">' + g + '</svg>'
       + '<div data-seg="" class="m3-seg" role="group" aria-label="' + T.view + '">' + ids.map((c, i) => '<button type="button" class="m3-sb" data-side="' + i + '">' + T.see + nm(c) + '</button>').join('') + '</div>'
       + '<div class="ej-beats" aria-hidden="true" data-f="beats"></div><p class="pt-p ej-msg" data-f="msg" aria-live="polite"></p>'
       + '<div class="fc-ctl"><button type="button" class="rt-play fc-play" data-a="play"></button><button type="button" class="rt-play fc-snd" data-a="snd"></button></div>'
@@ -12698,15 +12712,15 @@ function fcEnsure(inst, lang) {
     host.querySelectorAll('.fc-dot').forEach((el) => {
       const p = fcPos(c, +el.getAttribute('data-d'));
       el.style.opacity = p ? '1' : '0';
-      if (p) el.style.transform = 'translate(' + FC_X(p.f) + 'px,' + FC_Y(p.s) + 'px)';
+      if (p) { const xy = fcXY(p.s, p.f); el.style.transform = 'translate(' + xy[0] + 'px,' + xy[1] + 'px)'; }
     });
-    q('marks').innerHTML = c.f.map((f, i) => (f === 0 ? '<circle class="fc-open" cx="25" cy="' + FC_Y(6 - i) + '" r="6.5"/>' : (f < 0 ? '<text class="fc-x" x="25" y="' + (FC_Y(6 - i) + 6) + '" text-anchor="middle">×</text>' : ''))).join('');
+    q('marks').innerHTML = c.f.map((f, i) => { const xy = fcXY(6 - i, 0); return (f === 0 ? '<circle class="fc-open" cx="' + xy[0] + '" cy="' + xy[1] + '" r="6.5"/>' : (f < 0 ? '<text class="fc-x" x="' + xy[0] + '" y="' + (xy[1] + 6) + '" text-anchor="middle">×</text>' : '')); }).join('');
     // where each finger is heading; if another finger still sits there, only a ring and a small number
     q('ghost').innerHTML = !ghost ? '' : [1, 2, 3, 4].map((d) => {
       const p = fcPos(other, d), h = fcPos(c, d);
       if (!p || (h && h.s === p.s && h.f === p.f)) return '';
       const busy = [1, 2, 3, 4].some((o) => { const x = fcPos(c, o); return x && x.s === p.s && x.f === p.f; });
-      return '<g class="fc-ghost' + (busy ? ' busy' : '') + '" transform="translate(' + FC_X(p.f) + ' ' + FC_Y(p.s) + ')"><circle r="' + (busy ? 16 : 14) + '"/>'
+      return '<g class="fc-ghost' + (busy ? ' busy' : '') + '" transform="translate(' + fcXY(p.s, p.f).join(' ') + ')"><circle r="' + (busy ? 16 : 14) + '"/>'
         + (busy ? '<g transform="translate(19 -8)"><circle class="tag" r="8.5"/><text class="tag" y="4.4" text-anchor="middle">' + d + '</text></g>' : '<text y="5.2" text-anchor="middle">' + d + '</text>') + '</g>';
     }).join('');
     q('now').textContent = nm(ids[side]); q('next').textContent = nm(ids[1 - side]);
@@ -31125,11 +31139,12 @@ function tagNecks(root) {
   Array.prototype.forEach.call(list, (svg) => {
     if (svg.hasAttribute('data-nk')) return;
     // vertical chord box (Abiertos): give it the same wooden board as the horizontal neck
-    const vb = !svg.hasAttribute('data-vk') && svg.querySelector(':scope>rect[x="30"][y="44"]');
-    if (vb && +vb.getAttribute('width') === 162) {
+    const fcv = svg.classList.contains('fc-v');
+    const vb = !svg.hasAttribute('data-vk') && (svg.querySelector(':scope>rect[x="30"][y="44"]') || (fcv && svg.querySelector(':scope>rect')));
+    if (vb && (fcv || +vb.getAttribute('width') === 162)) {
       svg.setAttribute('data-vk', '');
       vb.classList.add('nk-board');
-      const w = +vb.getAttribute('width'), h = +vb.getAttribute('height'), cx = 30 + w / 2, cy = 44 + h / 2;
+      const w = +vb.getAttribute('width'), h = +vb.getAttribute('height'), cx = +vb.getAttribute('x') + w / 2, cy = +vb.getAttribute('y') + h / 2;
       const im = document.createElementNS(SVGNS, 'image');
       im.setAttribute('x', cx - h / 2); im.setAttribute('y', cy - w / 2);
       im.setAttribute('width', h); im.setAttribute('height', w);
@@ -32790,8 +32805,9 @@ body[data-wide="TeoImp"] #app main>p.tq-hint{grid-column:1/-1;grid-row:5;max-wid
 body[data-wide="TeoImp"] #app main>a.cta{grid-column:1/-1;grid-row:6;justify-self:end;min-width:280px}
 body[data-wide="Abiertos"] #app main>p:nth-child(1){grid-column:1/6;grid-row:1;max-width:none!important;margin:0}
 body[data-wide="Abiertos"] #app main>div:nth-child(2){grid-column:1/6;grid-row:2}
-body[data-wide="Abiertos"] #app main>svg{grid-column:6/13;grid-row:1/7;align-self:center;justify-self:center;width:auto!important;max-width:100%;height:auto!important;max-height:330px}
-body[data-wide="Abiertos"] #app main>svg[viewBox="-44 0 364 170"]{width:352px!important;max-width:100%;max-height:none}
+body[data-wide="Abiertos"] #app main{position:relative}
+body[data-wide="Abiertos"] #app main>svg{grid-column:6/13;grid-row:2/7;position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;max-height:none;margin:0!important}
+body[data-wide="Abiertos"] #app main>svg[viewBox="-44 0 364 170"]{position:static;inset:auto;width:352px!important;height:auto!important;align-self:center;justify-self:center;max-width:100%}
 body[data-wide="Abiertos"] #app main>p.nk-hint{grid-column:6/13;grid-row:7;align-self:end;justify-self:center;margin:0}
 body[data-wide="Abiertos"] #app main>div:nth-child(5){grid-column:1/6;grid-row:3}
 body[data-wide="Abiertos"] #app main>div:nth-child(6){grid-column:1/6;grid-row:4}
@@ -32805,6 +32821,7 @@ body[data-wide="Abiertos"] #fc-root .fc-pairs .m3-chip{width:auto!important;min-
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:10px;align-items:start}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-now{grid-column:1;grid-row:1}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg{grid-column:1;grid-row:2/5;justify-self:center;align-self:center;width:100%!important;max-width:520px;height:auto!important}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg.fc-v{width:380px!important;max-width:100%;max-height:none}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.m3-seg{grid-column:1;grid-row:5}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-beats{grid-column:1;grid-row:6}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.pt-p{grid-column:2;grid-row:1/3;align-self:start}
@@ -32812,6 +32829,10 @@ body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.fc-ctl{grid-column:2;gri
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.bt-tempo{grid-column:2;grid-row:4}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.fc-per{grid-column:2;grid-row:5}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.fc-leg{grid-column:2;grid-row:6;align-self:end}
+body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"]){grid-column:6/13;grid-row:1;justify-self:end;align-self:start;width:76px!important;height:30px!important;padding:2px!important;border-radius:999px!important;z-index:2;gap:2px!important}
+body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button{min-width:0!important;height:100%!important;padding:0!important;border-radius:999px!important;flex:1 1 0!important}
+body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button svg{width:15px!important;height:15px!important}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:not(.fc-v){max-width:352px}
 body[data-wide="Abiertos"] #app main>a.cta{grid-column:1/-1;grid-row:9;justify-self:end;min-width:280px}
 body[data-wide="Ejercicios1"] #app main>div:first-child{grid-column:1/-1;grid-row:1}
 body[data-wide="Ejercicios1"] #app main>div:first-child p{max-width:none!important}
@@ -33277,8 +33298,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '30 dic 2026 · 20:00';
-  var BUILD_ID = '2026-12-30T20:00';
+  var BUILD = '30 dic 2026 · 21:00';
+  var BUILD_ID = '2026-12-30T21:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
