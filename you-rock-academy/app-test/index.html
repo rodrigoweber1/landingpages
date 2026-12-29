@@ -32838,8 +32838,12 @@ body[data-wide="Abiertos"] #fc-root p.pt-p{max-width:none!important}
 body[data-wide="Abiertos"] #fc-root .fc-pairs{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:8px!important}
 body[data-wide="Abiertos"] #fc-root .fc-pairs .m3-chip{width:auto!important;min-width:0}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:10px;align-items:start}
-body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-now{grid-column:1;grid-row:1}
-body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg{grid-column:1;grid-row:2/5;justify-self:center;align-self:center;width:100%!important;max-width:520px;height:auto!important}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-now{grid-column:1;grid-row:1/5;flex-direction:column;align-items:flex-start;justify-content:center;align-self:center;justify-self:start;gap:24px;padding-left:20px;z-index:1}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-now b{font-size:34px}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-next{text-align:left}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-next span{font-size:24px}
+@media (max-width:1599px){body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:is(.fc-v,.fc-w){justify-self:end}}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg{grid-column:1;grid-row:1/5;justify-self:center;align-self:center;width:100%!important;max-width:520px;height:auto!important}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:is(.fc-v,.fc-w){width:356px!important;height:356px!important;max-width:none;max-height:none}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.m3-seg{grid-column:1;grid-row:5}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-beats{grid-column:1;grid-row:6}
@@ -33337,8 +33341,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 09:00';
-  var BUILD_ID = '2026-12-31T09:00';
+  var BUILD = '31 dic 2026 · 10:00';
+  var BUILD_ID = '2026-12-31T10:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
