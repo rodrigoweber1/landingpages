@@ -12677,7 +12677,7 @@ function fcEnsure(inst, lang, view) {
       for (let s2 = 1; s2 <= 6; s2++) { const x = 36 + (6 - s2) * 30; g += '<line x1="' + x + '" y1="44" x2="' + x + '" y2="180" stroke="#D8D4CC" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="' + x + '" y="199" text-anchor="middle">' + s2 + '</text>'; }
       [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="14" y="' + (44 + (f - 0.5) * 34 + 4.5) + '" text-anchor="middle">' + f + '</text>'; });
     } else if (FCS.w) {
-      g = '<rect x="40" y="13" width="136" height="162" fill="#FAF6EC"/><circle cx="108" cy="94" r="6" fill="#E3DCC8"/>';
+      g = '<rect x="40" y="13" width="136" height="162" fill="#FAF6EC"/><circle cx="125" cy="94" r="6" fill="#E3DCC8"/>';
       [40, 74, 108, 142, 176].forEach((x, k) => { g += '<line x1="' + x + '" y1="13" x2="' + x + '" y2="175" stroke="#8A8A8A" stroke-width="' + (k ? 1.6 : 5) + '"/>'; });
       for (let s2 = 1; s2 <= 6; s2++) g += '<line x1="40" y1="' + (19 + (s2 - 1) * 30) + '" x2="176" y2="' + (19 + (s2 - 1) * 30) + '" stroke="#5A5A5A" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="10" y="' + (19 + (s2 - 1) * 30 + 4.5) + '" text-anchor="middle">' + s2 + '</text>';
       [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="' + (40 + (f - 0.5) * 34) + '" y="194" text-anchor="middle">' + f + '</text>'; });
@@ -32847,6 +32847,7 @@ body[data-wide="Abiertos"] #app main>svg circle[fill="#E31B23"]{fill:#E31B23!imp
 body[data-wide="Abiertos"] #app main>svg circle[fill="#FFFFFF"][stroke="#E31B23"]{fill:none!important;stroke:#F4EEE6!important;stroke-width:2.2px!important;r:6.5px}
 body[data-wide="Abiertos"] #app main>svg text[fill="#FFFFFF"][font-size="12"]{font-size:15px!important;font-weight:700!important;transform:translateY(1px)}
 body[data-wide="Abiertos"] #app main>svg text[font-size="18"]{fill:#FF6B70!important}
+body[data-wide="Abiertos"] #app :is(main>svg,.fc-neck) circle[r="6"]{fill:#EADFCB!important;opacity:.7!important}
 body[data-wide="Abiertos"] #app main>a.cta{grid-column:1/-1;grid-row:9;justify-self:end;min-width:280px}
 body[data-wide="Ejercicios1"] #app main>div:first-child{grid-column:1/-1;grid-row:1}
 body[data-wide="Ejercicios1"] #app main>div:first-child p{max-width:none!important}
@@ -33320,8 +33321,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 01:00';
-  var BUILD_ID = '2026-12-31T01:00';
+  var BUILD = '31 dic 2026 · 02:00';
+  var BUILD_ID = '2026-12-31T02:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
