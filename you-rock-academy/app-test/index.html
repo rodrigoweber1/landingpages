@@ -32842,6 +32842,11 @@ body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagra
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button{min-width:0!important;height:100%!important;padding:0!important;border-radius:999px!important;flex:1 1 0!important}
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button svg{width:15px!important;height:15px!important}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:not(.fc-v):not(.fc-w){max-width:352px}
+/* 3.2: los puntos de arriba siguen el patron de abajo: rojo, numero blanco, contorno blanco; aros al aire blancos */
+body[data-wide="Abiertos"] #app main>svg circle[fill="#E31B23"]{fill:#E31B23!important;stroke:#FFFFFF!important;stroke-width:1.8px!important}
+body[data-wide="Abiertos"] #app main>svg circle[fill="#FFFFFF"][stroke="#E31B23"]{fill:none!important;stroke:#F4EEE6!important;stroke-width:2.2px!important;r:6.5px}
+body[data-wide="Abiertos"] #app main>svg text[fill="#FFFFFF"][font-size="12"]{font-size:15px!important;font-weight:700!important;transform:translateY(1px)}
+body[data-wide="Abiertos"] #app main>svg text[font-size="18"]{fill:#FF6B70!important}
 body[data-wide="Abiertos"] #app main>a.cta{grid-column:1/-1;grid-row:9;justify-self:end;min-width:280px}
 body[data-wide="Ejercicios1"] #app main>div:first-child{grid-column:1/-1;grid-row:1}
 body[data-wide="Ejercicios1"] #app main>div:first-child p{max-width:none!important}
@@ -33315,8 +33320,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 00:00';
-  var BUILD_ID = '2026-12-31T00:00';
+  var BUILD = '31 dic 2026 · 01:00';
+  var BUILD_ID = '2026-12-31T01:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
