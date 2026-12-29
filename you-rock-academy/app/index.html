@@ -5186,7 +5186,7 @@ const wd = window.matchMedia('(min-width:1360px)').matches;
 const n = o.n || 5, start = o.start || 1, FW = wd ? 34 : 280 / n;
 const Y = (s) => (wd ? 19 + (s - 1) * 30 : 24 + (s - 1) * 22);
 const CX = (f) => (f === 0 ? 18 : 34 + (f - start) * FW + FW / 2);
-const strs = [1, 2, 3, 4, 5, 6].map((s) => ({ y: Y(s), ty: Y(s) + 4, sw: 1 + (s - 1) * 0.25, label: s + ' · ' + o.names[s - 1] }));
+const strs = [1, 2, 3, 4, 5, 6].map((s) => ({ y: Y(s), ty: Y(s) + 4, sw: 1 + (s - 1) * 0.25, label: (wd ? '' : s + ' · ') + o.names[s - 1] }));
 const frets = [];
 const nums = [];
 const inlays = [];
@@ -33334,8 +33334,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 04:00';
-  var BUILD_ID = '2026-12-31T04:00';
+  var BUILD = '31 dic 2026 · 05:00';
+  var BUILD_ID = '2026-12-31T05:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
