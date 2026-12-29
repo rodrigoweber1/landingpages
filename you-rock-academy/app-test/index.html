@@ -12671,15 +12671,16 @@ function fcEnsure(inst, lang, view) {
     const P = FC_PAIRS[FCS.pair], ids = [P.a, P.b];
     FCS.side = 0; FCS.k = -FCS.per;
     let g = '';
+    const SN = es ? ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi'] : ['E', 'B', 'G', 'D', 'A', 'E'];
     if (FCS.v) {
       g = '<rect x="30" y="44" width="162" height="136" fill="#3A2A22"/><circle cx="111" cy="129" r="6" fill="#EADFCB"/>';
       [44, 78, 112, 146, 180].forEach((y, k) => { g += '<line x1="30" y1="' + y + '" x2="192" y2="' + y + '" stroke="' + (k ? '#9DA3AB' : '#EFE6D2') + '" stroke-width="' + (k ? 2.4 : 5) + '"/>'; });
-      for (let s2 = 1; s2 <= 6; s2++) { const x = 36 + (6 - s2) * 30; g += '<line x1="' + x + '" y1="44" x2="' + x + '" y2="180" stroke="#D8D4CC" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="' + x + '" y="199" text-anchor="middle">' + s2 + '</text>'; }
+      for (let s2 = 1; s2 <= 6; s2++) { const x = 36 + (6 - s2) * 30; g += '<line x1="' + x + '" y1="44" x2="' + x + '" y2="180" stroke="#D8D4CC" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="' + x + '" y="199" text-anchor="middle">' + SN[s2 - 1] + '</text>'; }
       [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="14" y="' + (44 + (f - 0.5) * 34 + 4.5) + '" text-anchor="middle">' + f + '</text>'; });
     } else if (FCS.w) {
       g = '<rect x="40" y="13" width="136" height="162" fill="#FAF6EC"/><circle cx="125" cy="94" r="6" fill="#E3DCC8"/>';
       [40, 74, 108, 142, 176].forEach((x, k) => { g += '<line x1="' + x + '" y1="13" x2="' + x + '" y2="175" stroke="#8A8A8A" stroke-width="' + (k ? 1.6 : 5) + '"/>'; });
-      for (let s2 = 1; s2 <= 6; s2++) g += '<line x1="40" y1="' + (19 + (s2 - 1) * 30) + '" x2="176" y2="' + (19 + (s2 - 1) * 30) + '" stroke="#5A5A5A" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="10" y="' + (19 + (s2 - 1) * 30 + 4.5) + '" text-anchor="middle">' + s2 + '</text>';
+      for (let s2 = 1; s2 <= 6; s2++) g += '<line x1="40" y1="' + (19 + (s2 - 1) * 30) + '" x2="176" y2="' + (19 + (s2 - 1) * 30) + '" stroke="#5A5A5A" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="13" y="' + (19 + (s2 - 1) * 30 + 4.5) + '" text-anchor="end">' + SN[s2 - 1] + '</text>';
       [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="' + (40 + (f - 0.5) * 34) + '" y="194" text-anchor="middle">' + f + '</text>'; });
     } else {
       g = '<rect x="40" y="6" width="288" height="144" fill="#FAF6EC"/><circle cx="220" cy="78" r="5" fill="#E3DCC8"/>';
@@ -12699,7 +12700,7 @@ function fcEnsure(inst, lang, view) {
     host.innerHTML = '<span class="m3-eye">' + T.eye + '</span><h2 class="cr-h m3-h">' + T.title + '</h2><p class="pt-p">' + T.intro + '</p>'
       + '<div class="fc-pairs" role="group" aria-label="' + T.pick + '">' + FC_PAIRS.map((p, i) => '<button type="button" class="m3-chip" data-pair="' + i + '" aria-pressed="' + (i === FCS.pair) + '"><b>' + p.a + ' ↔ ' + p.b + '</b>' + (es ? '<small>' + nm(p.a) + ' – ' + nm(p.b) + '</small>' : '') + '</button>').join('') + '</div>'
       + '<div class="pt-card fc-card"><div class="ej-now"><div><small>' + T.now + '</small><b data-f="now"></b></div><div class="ej-next"><small>' + T.next + '</small><span data-f="next"></span></div></div>'
-      + '<svg class="fc-neck' + (FCS.v ? ' fc-v' : '') + (FCS.w ? ' fc-w' : '') + '" viewBox="' + (FCS.v || FCS.w ? '0 0 222 208' : '0 0 334 172') + '" data-fit="" role="img" data-f="neck">' + g + '</svg>'
+      + '<svg class="fc-neck' + (FCS.v ? ' fc-v' : '') + (FCS.w ? ' fc-w' : '') + '" viewBox="' + (FCS.v ? '0 0 222 208' : FCS.w ? '-3 0 222 208' : '0 0 334 172') + '" data-fit="" role="img" data-f="neck">' + g + '</svg>'
       + '<div data-seg="" class="m3-seg" role="group" aria-label="' + T.view + '">' + ids.map((c, i) => '<button type="button" class="m3-sb" data-side="' + i + '">' + T.see + nm(c) + '</button>').join('') + '</div>'
       + '<div class="ej-beats" aria-hidden="true" data-f="beats"></div><p class="pt-p ej-msg" data-f="msg" aria-live="polite"></p>'
       + '<div class="fc-ctl"><button type="button" class="rt-play fc-play" data-a="play"></button><button type="button" class="rt-play fc-snd" data-a="snd"></button></div>'
@@ -32852,6 +32853,7 @@ body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagra
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button{min-width:0!important;height:100%!important;padding:0!important;border-radius:999px!important;flex:1 1 0!important}
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button svg{width:15px!important;height:15px!important}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:not(.fc-v):not(.fc-w){max-width:352px}
+body[data-wide="Abiertos"] #fc-root svg.fc-w{overflow:visible}
 /* 3.2: los puntos de arriba siguen el patron de abajo: rojo, numero blanco, contorno blanco; aros al aire blancos */
 body[data-wide="Abiertos"] #app main>svg circle[fill="#E31B23"]{fill:#E31B23!important;stroke:#FFFFFF!important;stroke-width:1.8px!important}
 body[data-wide="Abiertos"] #app main>svg circle[fill="#FFFFFF"][stroke="#E31B23"]{fill:none!important;stroke:#F4EEE6!important;stroke-width:2.2px!important;r:6.5px}
@@ -33337,8 +33339,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 05:00';
-  var BUILD_ID = '2026-12-31T05:00';
+  var BUILD = '31 dic 2026 · 06:00';
+  var BUILD_ID = '2026-12-31T06:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
