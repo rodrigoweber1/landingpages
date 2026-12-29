@@ -27887,7 +27887,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -32694,6 +32694,20 @@ body[data-wide="Sonido"] #app main>div:nth-child(10){grid-column:8/13;grid-row:9
 body[data-wide="Sonido"] #app main>div:nth-child(8) p,body[data-wide="Sonido"] #app main>div:nth-child(9) p,body[data-wide="Sonido"] #app main>div:nth-child(10) p,body[data-wide="Sonido"] #app main>div:nth-child(3) p{max-width:none!important}
 body[data-wide="Sonido"] #app main>a.cta{grid-column:1/-1;grid-row:10;justify-self:end;min-width:280px}
 }
+/* ===== 1.8 en escritorio ancho: afinador a todo el ancho, mástil a la izquierda e instrumento a la derecha ===== */
+@media (min-width:1360px){
+body[data-wide="RecAfinador"] #app main>div:nth-child(1){grid-column:1/-1;grid-row:1}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2){grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:40px;row-gap:14px;align-items:start;padding:24px 28px!important}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>h2{grid-column:1/-1;grid-row:1}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>button{grid-column:1;grid-row:2}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>p[role="alert"]{grid-column:1;grid-row:3}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>#hs-pick{grid-column:1;grid-row:4;justify-self:center}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>#hs-root{grid-column:1;grid-row:5/8;justify-self:center}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>div:nth-of-type(3){grid-column:2;grid-row:2/6;align-self:center}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>div:nth-of-type(4){grid-column:2;grid-row:6;align-self:end}
+body[data-wide="RecAfinador"] #app main>div:nth-child(2)>div:nth-of-type(5){grid-column:2;grid-row:7;align-self:end}
+body[data-wide="RecAfinador"] #app main>a.cta{grid-column:1/-1;grid-row:3;justify-self:end;min-width:280px}
+}
 /* ===== 1.2 en escritorio ancho (propuesta) ===== */
 @media (min-width:1360px){
 body.wide #gc-root{display:contents!important}
@@ -33083,8 +33097,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '30 dic 2026 · 04:00';
-  var BUILD_ID = '2026-12-30T04:00';
+  var BUILD = '30 dic 2026 · 05:00';
+  var BUILD_ID = '2026-12-30T05:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
