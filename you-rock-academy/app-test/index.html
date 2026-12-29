@@ -1688,9 +1688,6 @@ body.dark #app .m3-seg button[aria-pressed="true"]{color:#FFFFFF}
 .fc-neck,.pw-neck{display:block;width:100%;height:auto;max-width:560px;align-self:center}
 .fc-neck.fc-v,.fc-neck.fc-w{max-width:352px}
 .fc-sn{font:600 13px 'Inter',system-ui,sans-serif;fill:#5A5A5A}
-.fc-nn{font:700 16px 'Inter',system-ui,sans-serif;fill:#B3121A}
-body.dark .fc-nn{fill:#FF6B70}
-.fc-nc{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 body.dark .fc-sn{fill:#CFC5B8}
 .fc-open{fill:none;stroke:#121212;stroke-width:2.2}
 body.dark .fc-open{stroke:#F4EEE6}
@@ -12690,7 +12687,7 @@ function fcEnsure(inst, lang, view) {
       for (let s2 = 1; s2 <= 6; s2++) g += '<line x1="40" y1="' + FC_Y(s2) + '" x2="328" y2="' + FC_Y(s2) + '" stroke="#5A5A5A" stroke-width="' + (1 + s2 * 0.3) + '"/><text class="fc-sn" x="7" y="' + (FC_Y(s2) + 4.5) + '" text-anchor="middle">' + s2 + '</text>';
       [1, 2, 3, 4].forEach((f) => { g += '<text class="fc-sn" x="' + FC_X(f) + '" y="167" text-anchor="middle">' + f + '</text>'; });
     }
-    g += '<g data-f="notes"></g><g data-f="marks"></g>';
+    g += '<g data-f="marks"></g>';
     [1, 2, 3, 4].forEach((d) => { g += '<g class="fc-dot" data-d="' + d + '" style="opacity:0"><circle r="' + (FCS.v || FCS.w ? 11 : 12) + '" fill="#E31B23" stroke="#FFFFFF" stroke-width="1.8"/><text y="5.2" text-anchor="middle">' + d + '</text></g>'; });
     g += '<g data-f="ghost"></g>';
     const cell = (c, d) => { const p = fcPos(FC_CH[c], d); return p ? T.str + ' ' + p.s + ' · ' + T.fret + ' ' + p.f : T.free; };
@@ -12702,7 +12699,7 @@ function fcEnsure(inst, lang, view) {
     host.innerHTML = '<span class="m3-eye">' + T.eye + '</span><h2 class="cr-h m3-h">' + T.title + '</h2><p class="pt-p">' + T.intro + '</p>'
       + '<div class="fc-pairs" role="group" aria-label="' + T.pick + '">' + FC_PAIRS.map((p, i) => '<button type="button" class="m3-chip" data-pair="' + i + '" aria-pressed="' + (i === FCS.pair) + '"><b>' + p.a + ' ↔ ' + p.b + '</b>' + (es ? '<small>' + nm(p.a) + ' – ' + nm(p.b) + '</small>' : '') + '</button>').join('') + '</div>'
       + '<div class="pt-card fc-card"><div class="ej-now"><div><small>' + T.now + '</small><b data-f="now"></b></div><div class="ej-next"><small>' + T.next + '</small><span data-f="next"></span></div></div>'
-      + '<svg class="fc-neck' + (FCS.v ? ' fc-v' : '') + (FCS.w ? ' fc-w' : '') + '" viewBox="' + (FCS.v ? '0 0 222 208' : FCS.w ? '-3 0 222 208' : '0 0 334 172') + '" data-fit="" role="img" data-f="neck">' + g + '</svg>'
+      + '<svg class="fc-neck' + (FCS.v ? ' fc-v' : '') + (FCS.w ? ' fc-w' : '') + '" viewBox="' + (FCS.v || FCS.w ? '0 0 222 208' : '0 0 334 172') + '" data-fit="" role="img" data-f="neck">' + g + '</svg>'
       + '<div data-seg="" class="m3-seg" role="group" aria-label="' + T.view + '">' + ids.map((c, i) => '<button type="button" class="m3-sb" data-side="' + i + '">' + T.see + nm(c) + '</button>').join('') + '</div>'
       + '<div class="ej-beats" aria-hidden="true" data-f="beats"></div><p class="pt-p ej-msg" data-f="msg" aria-live="polite"></p>'
       + '<div class="fc-ctl"><button type="button" class="rt-play fc-play" data-a="play"></button><button type="button" class="rt-play fc-snd" data-a="snd"></button></div>'
@@ -12738,17 +12735,6 @@ function fcEnsure(inst, lang, view) {
         + (busy ? '<g transform="translate(19 -8)"><circle class="tag" r="8.5"/><text class="tag" y="4.4" text-anchor="middle">' + d + '</text></g>' : '<text y="5.2" text-anchor="middle">' + d + '</text>') + '</g>';
     }).join('');
     q('now').textContent = nm(ids[side]); q('next').textContent = nm(ids[1 - side]);
-    // wide boxes: the notes this chord plays, to the left of the diagram and centred on it
-    const nt = q('notes');
-    if (nt) {
-      if (FCS.v || FCS.w) {
-        const PCN = es ? ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'] : ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-        const OPEN = [4, 9, 2, 7, 11, 4], got = [];
-        c.f.forEach((f, i) => { if (f >= 0) { const n2 = PCN[(OPEN[i] + f) % 12]; if (got.indexOf(n2) < 0) got.push(n2); } });
-        const cy = FCS.v ? 112 : 94, nx = FCS.v ? -8 : -10, top = cy - (got.length * 24) / 2 + 17;
-        nt.innerHTML = '<text class="fc-sn fc-nc" x="' + nx + '" y="' + (top - 14) + '" text-anchor="end">' + (es ? 'Notas' : 'Notes') + '</text>' + got.map((n2, k) => '<text class="fc-nn" x="' + nx + '" y="' + (top + 10 + k * 24) + '" text-anchor="end">' + n2 + '</text>').join('');
-      } else nt.innerHTML = '';
-    }
     q('neck').setAttribute('aria-label', T.neck + nm(ids[side]) + ': ' + c.f.map((f, i) => T.str + ' ' + (6 - i) + (f < 0 ? ' ×' : (f === 0 ? ' ○' : ', ' + T.fret + ' ' + f + ', ' + T.finger.toLowerCase() + ' ' + c.d[i]))).join('; '));
     host.querySelectorAll('[data-side]').forEach((b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-side') === side)));
   };
@@ -32866,8 +32852,6 @@ body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagra
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button{min-width:0!important;height:100%!important;padding:0!important;border-radius:999px!important;flex:1 1 0!important}
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button svg{width:15px!important;height:15px!important}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:not(.fc-v):not(.fc-w){max-width:352px}
-body[data-wide="Abiertos"] #fc-root svg:is(.fc-w,.fc-v){overflow:visible}
-@media (max-width:1599px){body[data-wide="Abiertos"] #fc-root svg:is(.fc-w,.fc-v){position:relative;left:26px}}
 /* 3.2: los puntos de arriba siguen el patron de abajo: rojo, numero blanco, contorno blanco; aros al aire blancos */
 body[data-wide="Abiertos"] #app main>svg circle[fill="#E31B23"]{fill:#E31B23!important;stroke:#FFFFFF!important;stroke-width:1.8px!important}
 body[data-wide="Abiertos"] #app main>svg circle[fill="#FFFFFF"][stroke="#E31B23"]{fill:none!important;stroke:#F4EEE6!important;stroke-width:2.2px!important;r:6.5px}
@@ -33353,8 +33337,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 08:00';
-  var BUILD_ID = '2026-12-31T08:00';
+  var BUILD = '31 dic 2026 · 09:00';
+  var BUILD_ID = '2026-12-31T09:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
