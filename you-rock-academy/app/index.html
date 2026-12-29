@@ -27884,7 +27884,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -32822,6 +32822,17 @@ body[data-wide="PowerChord"] #pw-songs .pw-ej>.pt-card:nth-child(4){grid-column:
 body[data-wide="PowerChord"] #pw-songs .pw-ej>.pt-card:nth-child(3){grid-column:7/13;grid-row:1/4;justify-content:space-between}
 body[data-wide="PowerChord"] #pw-songs .pw-ej>.pt-card:nth-child(5){grid-column:1/-1;grid-row:4}
 body[data-wide="PowerChord"] #app main>a.cta{grid-column:1/-1;grid-row:8;justify-self:end;min-width:280px}
+body[data-wide="Septimas"] #app main>div:nth-child(1){grid-column:1/-1;grid-row:1}
+body[data-wide="Septimas"] #app main>div:nth-child(1) p{max-width:none!important}
+body[data-wide="Septimas"] #app main>#s7-neck{grid-column:1/8;grid-row:2/6;align-self:stretch;justify-content:center}
+body[data-wide="Septimas"] #app main>#s7-neck>svg{width:100%!important;height:auto!important;max-width:760px;align-self:center}
+body[data-wide="Septimas"] #app main>div:nth-child(3){grid-column:8/13;grid-row:2}
+body[data-wide="Septimas"] #app main>div:nth-child(4){grid-column:8/13;grid-row:3}
+body[data-wide="Septimas"] #app main>div:nth-child(5){grid-column:8/13;grid-row:4}
+body[data-wide="Septimas"] #app main>div:nth-child(6){grid-column:8/13;grid-row:5;align-self:stretch}
+body[data-wide="Septimas"] #app main>div:nth-child(7){grid-column:1/7;grid-row:6;align-self:stretch}
+body[data-wide="Septimas"] #app main>div:nth-child(8){grid-column:7/13;grid-row:6;align-self:stretch}
+body[data-wide="Septimas"] #app main>a.cta{grid-column:1/-1;grid-row:7;justify-self:end;min-width:280px}
 }
 /* ===== 1.2 en escritorio ancho (propuesta) ===== */
 @media (min-width:1360px){
@@ -33212,8 +33223,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '30 dic 2026 · 15:00';
-  var BUILD_ID = '2026-12-30T15:00';
+  var BUILD = '30 dic 2026 · 16:00';
+  var BUILD_ID = '2026-12-30T16:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
