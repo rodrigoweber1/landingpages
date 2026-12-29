@@ -32583,12 +32583,15 @@ body.wide #gc-root{display:contents!important}
 #gc-root #n2-root .bt-art{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:28px;align-items:start}
 #gc-root #n2-root .gc-left{display:flex;flex-direction:column;gap:14px;min-width:0}
 #gc-root #n2-root .bt-art>.rt-video{position:sticky;top:112px}
+#gc-root #n2-root .gc-left .bt-two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#gc-root #n2-root .gc-left .bt-two>*:last-child:nth-child(odd){grid-column:1/-1}
 #gc-root .gc-intro{grid-column:1/5;grid-row:3;display:flex;flex-direction:column;gap:12px}
 #gc-root .gc-vt{grid-column:5/9;grid-row:3;display:flex;flex-direction:column;gap:12px}
 #gc-root .gc-bars{grid-column:9/13;grid-row:3;align-self:start}
 #gc-root .gc-where{grid-column:1/8;grid-row:4;display:flex;flex-direction:column;gap:12px}
 #gc-root .gc-tip{grid-column:8/13;grid-row:4;align-self:center}
-#gc-root .gc-grid{grid-column:1/-1;grid-row:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+#gc-root .gc-grid{grid-column:1/-1;grid-row:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+#gc-root .gc-grid .gc-svg{height:420px;width:auto;max-width:100%;margin:0 auto}
 #gc-root .gc-grid .pt-card{padding:18px 20px}
 #gc-root .gc-grid .gc-name{font-size:16px;line-height:22px}
 #gc-root .gc-grid .gc-leg{font-size:15px;line-height:22px;gap:6px}
@@ -32598,10 +32601,10 @@ body[data-wide="ControlesTono"] #app main>a.cta{grid-row:6}
 }
 @media (min-width:1600px){
 /* con sitio de sobra, cada guitarra pone la foto a la izquierda y la leyenda a la derecha */
-#gc-root .gc-grid .pt-card{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);column-gap:28px;row-gap:12px;align-items:start}
+#gc-root .gc-grid .pt-card{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;row-gap:12px;align-items:start}
 #gc-root .gc-grid .gc-name{grid-column:1/-1}
-#gc-root .gc-grid .gc-svg{grid-column:1;max-width:260px;margin:0}
-#gc-root .gc-grid .gc-leg{grid-column:2}
+#gc-root .gc-grid .gc-svg{grid-column:1;margin:0;justify-self:center}
+#gc-root .gc-grid .gc-leg{grid-column:2;align-self:start}
 }
 /* ===== 1.1: cuerdas vibrando ===== */
 #qg-root .qv{display:flex;flex-direction:column;gap:0;margin:0;padding:4px 14px 14px;border:1px solid var(--st-rule,#D9D9D9);border-radius:16px;background:rgba(244,238,230,0.04)}
@@ -32958,8 +32961,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '29 dic 2026 · 15:00';
-  var BUILD_ID = '2026-12-29T15:00';
+  var BUILD = '29 dic 2026 · 16:00';
+  var BUILD_ID = '2026-12-29T16:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
