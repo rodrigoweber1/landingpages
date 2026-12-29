@@ -27884,7 +27884,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -32651,6 +32651,28 @@ body[data-wide="PrimerEj"] #app main>ul:nth-child(7){grid-column:1/6;grid-row:8}
 body[data-wide="PrimerEj"] #app main>span:nth-child(8){grid-column:6/13;grid-row:8}
 body[data-wide="PrimerEj"] #app main>a.cta{grid-column:1/-1;grid-row:9;justify-self:end;min-width:280px}
 }
+/* ===== 1.6 en escritorio ancho: texto + vídeo estándar arriba, metrónomo a todo el ancho, método en dos columnas ===== */
+@media (min-width:1360px){
+body[data-wide="ComoPracticar"] #app main>div:nth-child(1){grid-column:1/6;grid-row:1;align-self:end}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(1) p{max-width:none!important}
+body[data-wide="ComoPracticar"] #app main>#cp-vid,body[data-wide="ComoPracticar"] #cp-vid .rt-video{display:contents}
+body[data-wide="ComoPracticar"] #cp-vid .rt-video>b{grid-column:6/13;grid-row:1;align-self:end}
+body[data-wide="ComoPracticar"] #cp-vid .rt-video>.rt-vbox{grid-column:6/13;grid-row:2/5;align-self:start}
+body[data-wide="ComoPracticar"] #cp-vid .rt-video>p{grid-column:6/13;grid-row:5;margin:0}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(2){grid-column:1/6;grid-row:2;align-self:start}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(2) p,body[data-wide="ComoPracticar"] #app main>div:nth-child(5) p{max-width:none!important}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(5){grid-column:1/6;grid-row:3;align-self:start}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(7){grid-column:1/6;grid-row:4;align-self:start;padding-top:6px!important;padding-bottom:6px!important}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(3){grid-column:1/-1;grid-row:5;display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:40px;row-gap:14px;align-items:start}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(3)>div:nth-child(1){grid-column:1;grid-row:1/5}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(3)>div:nth-child(2){grid-column:2;grid-row:1}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(3)>div:nth-child(3){grid-column:2;grid-row:2}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(3)>div:nth-child(4){grid-column:2;grid-row:3}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(3)>div:nth-child(5){grid-column:2;grid-row:4}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(6){grid-column:1/-1;grid-row:6}
+body[data-wide="ComoPracticar"] #app main>div:nth-child(6)>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:12px;align-items:start}
+body[data-wide="ComoPracticar"] #app main>a.cta{grid-column:1/-1;grid-row:7;justify-self:end;min-width:280px}
+}
 /* ===== 1.2 en escritorio ancho (propuesta) ===== */
 @media (min-width:1360px){
 body.wide #gc-root{display:contents!important}
@@ -33040,8 +33062,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '30 dic 2026 · 01:00';
-  var BUILD_ID = '2026-12-30T01:00';
+  var BUILD = '30 dic 2026 · 02:00';
+  var BUILD_ID = '2026-12-30T02:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
