@@ -274,6 +274,7 @@ body.dark .mk-sig{color:#F2EDE4}
 #app svg[data-nk] circle[data-nt]{cursor:pointer}
 /* neck diagrams: same instrument look in every lesson, light and night */
 #app svg[data-nk] .nk-board{fill:#3A2A22!important}
+#app svg[data-vk] .nk-grain{display:none}
 #app svg[data-nk] .nk-grain{pointer-events:none;clip-path:inset(0 round 4px)}
 #app svg[data-nk] .nk-fret{stroke:#9DA3AB!important;stroke-width:3.4!important}
 #app svg[data-nk] .nk-fret-hi{stroke:#F4F6F8;stroke-width:1.1;pointer-events:none}
@@ -31120,6 +31121,22 @@ function tagNecks(root) {
   const list = r.tagName && r.tagName.toLowerCase() === 'svg' ? [r] : r.querySelectorAll('svg');
   Array.prototype.forEach.call(list, (svg) => {
     if (svg.hasAttribute('data-nk')) return;
+    // vertical chord box (Abiertos): give it the same wooden board as the horizontal neck
+    const vb = !svg.hasAttribute('data-vk') && svg.querySelector(':scope>rect[x="30"][y="44"]');
+    if (vb && +vb.getAttribute('width') === 162) {
+      svg.setAttribute('data-vk', '');
+      vb.classList.add('nk-board');
+      const w = +vb.getAttribute('width'), h = +vb.getAttribute('height'), cx = 30 + w / 2, cy = 44 + h / 2;
+      const im = document.createElementNS(SVGNS, 'image');
+      im.setAttribute('x', cx - h / 2); im.setAttribute('y', cy - w / 2);
+      im.setAttribute('width', h); im.setAttribute('height', w);
+      im.setAttribute('transform', 'rotate(90 ' + cx + ' ' + cy + ')');
+      im.setAttribute('href', woodTexture());
+      im.setAttribute('preserveAspectRatio', 'none');
+      im.setAttribute('class', 'nk-grain');
+      vb.insertAdjacentElement('afterend', im);
+      return;
+    }
     const nk = neckInfo(svg);
     if (!nk) return;
     svg.setAttribute('data-nk', '');
@@ -32864,6 +32881,8 @@ body[data-wide="Buscador"] #app main>#cfSeq{grid-column:1/-1;grid-row:5}
 body[data-wide="Buscador"] #app main>#cfSeq p{max-width:none!important}
 body[data-wide="Buscador"] #app main>p:nth-child(7){grid-column:1/-1;grid-row:6;max-width:none!important}
 body[data-wide="Buscador"] #app main>a.cta{grid-column:1/-1;grid-row:7;justify-self:end;min-width:280px}
+body.wide #app svg[data-vk] .nk-board{fill:#3A2A22!important}
+body.wide #app svg[data-vk] .nk-grain{display:inline;pointer-events:none;clip-path:inset(0 round 4px)}
 }
 /* ===== 1.2 en escritorio ancho (propuesta) ===== */
 @media (min-width:1360px){
@@ -33254,8 +33273,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '30 dic 2026 · 18:00';
-  var BUILD_ID = '2026-12-30T18:00';
+  var BUILD = '30 dic 2026 · 19:00';
+  var BUILD_ID = '2026-12-30T19:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
