@@ -27887,7 +27887,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -32762,6 +32762,15 @@ body[data-wide="Braco"] #app main>div:nth-child(7)>p.nk-hint{grid-column:2;grid-
 body[data-wide="Braco"] #app main>div:nth-child(7)>div{grid-column:3;grid-row:1/4;align-self:center;justify-self:start}
 body[data-wide="Braco"] #app main>div:nth-child(7)>p:last-of-type{grid-column:1;grid-row:3}
 body[data-wide="Braco"] #app main>a.cta{grid-column:1/-1;grid-row:6;justify-self:end;min-width:280px}
+body[data-wide="TeoImp"] #app main>p.key-info{grid-column:1/-1;grid-row:1;margin:0;max-width:none!important}
+body[data-wide="TeoImp"] #app main>.ti-vid{grid-column:6/13;grid-row:2;align-self:stretch;aspect-ratio:16/9;min-height:0!important}
+body[data-wide="TeoImp"] #app main>section.pz{grid-column:1/6;grid-row:2;align-self:stretch;min-width:0;justify-content:center}
+body[data-wide="TeoImp"] #app main>section.cr{grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;row-gap:12px;align-items:stretch}
+body[data-wide="TeoImp"] #app main>section.cr>.cr-h,body[data-wide="TeoImp"] #app main>section.cr>p.pt-p,body[data-wide="TeoImp"] #app main>section.cr>.cr-imp{grid-column:1/-1;max-width:none!important}
+body[data-wide="TeoImp"] #app main>section.cr>.pt-card{grid-column:auto;margin:0}
+body[data-wide="TeoImp"] #app main>section#tq{grid-column:1/-1;grid-row:4}
+body[data-wide="TeoImp"] #app main>p.tq-hint{grid-column:1/-1;grid-row:5;max-width:none!important;margin:0}
+body[data-wide="TeoImp"] #app main>a.cta{grid-column:1/-1;grid-row:6;justify-self:end;min-width:280px}
 }
 /* ===== 1.2 en escritorio ancho (propuesta) ===== */
 @media (min-width:1360px){
@@ -33152,8 +33161,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '30 dic 2026 · 11:00';
-  var BUILD_ID = '2026-12-30T11:00';
+  var BUILD = '30 dic 2026 · 12:00';
+  var BUILD_ID = '2026-12-30T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
