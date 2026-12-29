@@ -8041,7 +8041,7 @@ const root = document.getElementById('qg-root');
 if (!root) return;
 const T = this._cfg.t;
 const p = (x) => '<p class="pt-p">' + x + '</p>';
-// desktop layout (from 1360px wide): the lesson is a grid that uses the whole width: intro + video on top, explanation + animation in the middle, the three concept cards side by side
+// desktop layout (from 1360px wide), same standard as 1.2: left column (5/12) = intro, explanation and cards; right column (7/12) = the 16:9 video and the animation
 const wide = document.body.classList.contains('wide') && window.innerWidth >= 1360;
 this._qgW = wide;
 if (!this._qgRz) {
@@ -8050,9 +8050,8 @@ window.addEventListener('resize', this._qgRz);
 }
 const card = (c, i) => '<div class="pt-card"><h3 class="bt-h3" style="margin:0">' + c[0] + '</h3>' + c.slice(1).map(p).join('') + '</div>';
 if (wide) {
-root.innerHTML = truVideo(T.vT, T.vS)
+root.innerHTML = '<div class="qg-r">' + truVideo(T.vT, T.vS) + qgVib(T.vib) + '</div>'
 + '<div class="qg-sec"><h2 class="cr-h">' + T.h + '</h2>' + p(T.p1) + '</div>'
-+ qgVib(T.vib)
 + '<div class="qg-cards">' + T.cards.map(card).join('') + '</div>';
 } else {
 root.innerHTML = truVideo(T.vT, T.vS)
@@ -32555,28 +32554,23 @@ body.dark #app .po-list li{color:#F2EDE4!important}
 /* ===== 1.1 en escritorio ancho: cuadrícula que usa todo el ancho (prototipo) ===== */
 @media (min-width:1360px){
 body.wide #app main{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px!important;row-gap:24px!important;align-items:start;padding:24px 40px 32px!important}
-body[data-wide="QueGuitarra"] #app main>div:first-child{grid-column:1/8;grid-row:1;align-self:center}
-body[data-wide="QueGuitarra"] #app main>div:first-child p{font-size:19px!important;line-height:29px!important;max-width:none!important}
+body[data-wide="QueGuitarra"] #app main>div:first-child{grid-column:1/6;grid-row:1;align-self:end}
+body[data-wide="QueGuitarra"] #app main>div:first-child p{font-size:18px!important;line-height:28px!important;max-width:none!important}
 body[data-wide="ControlesTono"] #app main>div:first-child{grid-column:1/-1;grid-row:1}
 body[data-wide="ControlesTono"] #app main>div:first-child p{max-width:none!important}
 body.wide #qg-root{display:contents!important}
-body.wide #qg-root .rt-video{grid-column:8/13;grid-row:1}
+body.wide #qg-root .qg-r{grid-column:6/13;grid-row:1/4;display:flex;flex-direction:column;gap:24px;min-width:0;align-self:start}
 body.wide #qg-root .qg-sec{grid-column:1/6;grid-row:2;display:flex;flex-direction:column;gap:12px}
-body.wide #qg-root .qg-sec .cr-h{margin:0;font-size:24px;line-height:1.25}
-body.wide #qg-root .qg-sec p{max-width:none!important;font-size:17px!important;line-height:27px!important}
-body.wide #qg-root .qv{grid-column:6/13;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:0;padding:8px 0 16px}
+body.wide #qg-root .qg-sec .cr-h{margin:0;font-size:22px;line-height:1.25}
+body.wide #qg-root .qg-sec p{max-width:none!important;font-size:16px!important;line-height:25px!important}
+body.wide #qg-root .qv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:0;padding:8px 0 16px}
 body.wide #qg-root .qv-row{padding:12px 24px}
 body.wide #qg-root .qv-row+.qv-row{border-top:0;border-left:1px dashed var(--st-rule,#D9D9D9)}
 body.wide #qg-root .qv-btn{grid-column:1/-1;justify-self:center;margin:8px 0 0}
 body.wide #qg-root .qv figcaption{grid-column:1/-1;text-align:center;margin:0 18px}
-body.wide #qg-root .qg-cards{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
-body.wide #qg-root .qg-cards .pt-card:last-child:nth-child(odd){grid-column:1/-1}
+body.wide #qg-root .qg-cards{grid-column:1/6;grid-row:3;display:flex;flex-direction:column;gap:16px}
 body.wide #qg-root .qg-cards .pt-card{padding:18px 20px}
 body.wide #app main>a.cta{grid-column:1/-1;grid-row:4;justify-self:end;min-width:280px}
-}
-@media (min-width:1600px){
-body.wide #qg-root .qg-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
-body.wide #qg-root .qg-cards .pt-card:last-child:nth-child(odd){grid-column:auto}
 }
 /* ===== 1.2 en escritorio ancho (propuesta) ===== */
 @media (min-width:1360px){
@@ -32967,8 +32961,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '29 dic 2026 · 19:00';
-  var BUILD_ID = '2026-12-29T19:00';
+  var BUILD = '29 dic 2026 · 20:00';
+  var BUILD_ID = '2026-12-29T20:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
