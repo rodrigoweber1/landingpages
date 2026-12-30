@@ -30388,6 +30388,26 @@ function deskAnat() {
   ul.style.gridTemplateColumns = '1fr'; ul.style.gap = '14px';
   v.style.width = '420px'; v.style.height = 'auto'; v.style.maxWidth = '100%';
 }
+function deskFit() {
+  // en una rejilla de escritorio el tablero solo dispone de su columna: se escala a ese ancho para no taparse con los controles vecinos
+  if (document.documentElement.clientWidth < DESK) return;
+  app.querySelectorAll('[data-deskboard]').forEach((el) => {
+    if (!el.dataset.bw) el.dataset.bw = String(px(el.style.width));
+    const bw = parseFloat(el.dataset.bw); if (!bw) return;
+    const par = el.parentElement, pcs = getComputedStyle(par), ecs = getComputedStyle(el);
+    let cw = 0;
+    if (pcs.display === 'grid') {
+      const cols = pcs.gridTemplateColumns.split(' ').map(parseFloat);
+      const a = parseInt(ecs.gridColumnStart, 10), b = parseInt(ecs.gridColumnEnd, 10), gap = parseFloat(pcs.columnGap) || 0;
+      if (a > 0 && b > a && cols.length >= b - 1) { for (let c = a - 1; c < b - 1; c++) cw += cols[c]; cw += gap * (b - a - 1); }
+    }
+    if (!cw) cw = par.clientWidth - px(pcs.paddingLeft) - px(pcs.paddingRight);
+    const k = cw > 100 ? Math.min(1, cw / bw) : 1;
+    el.style.zoom = k < 0.995 ? String(k) : '';
+  });
+}
+let deskFitT = 0;
+window.addEventListener('resize', () => { clearTimeout(deskFitT); deskFitT = setTimeout(deskFit, 120); });
 function deskReflow(name) {
   if (document.documentElement.clientWidth < DESK) return;
   app.querySelectorAll('[style*="position: relative"]').forEach((el) => {
@@ -30395,7 +30415,7 @@ function deskReflow(name) {
     const par = el.parentElement;
     const cp = getComputedStyle(par);
     const Wt = Math.min(880, par.clientWidth - px(cp.paddingLeft) - px(cp.paddingRight));
-    try { reflowBoard(el, name, Wt); } catch (e) { if (window.console) console.warn('reflow', name, e); }
+    try { reflowBoard(el, name, Wt); el.setAttribute('data-deskboard', ''); } catch (e) { if (window.console) console.warn('reflow', name, e); }
   });
   deskSvg(name);
   if (name === 'Anatomia') deskAnat();
@@ -32436,6 +32456,7 @@ function mount(name, q) {
     if (name !== 'CambioAcordes') { document.body.classList.remove('stg-live-on'); document.querySelectorAll('body > .stg-live, body > .stg-tk-wrap').forEach((n) => n.remove()); }
     fit();
     deskReflow(name);
+    deskFit(); requestAnimationFrame(deskFit); setTimeout(deskFit, 0); setTimeout(deskFit, 90);
     renderSide(name, l || 'es');
     followMenu(name, l || 'es');
     themeUI(l || 'es');
@@ -33919,8 +33940,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 13:00';
-  var BUILD_ID = '2027-01-01T13:00';
+  var BUILD = '1 ene 2027 · 14:00';
+  var BUILD_ID = '2027-01-01T14:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
