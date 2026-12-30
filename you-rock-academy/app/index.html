@@ -1656,6 +1656,7 @@ body.dark .ej-open{stroke:#BDB6AA}
 .ej-spd-btn{height:40px;min-width:104px}
 .ej-spd-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;display:flex;flex-direction:column;gap:2px;min-width:132px;padding:6px;border-radius:12px;background:#FFFFFF;box-shadow:0 10px 28px rgba(18,18,18,0.18),0 0 0 1px rgba(18,18,18,0.06)}
 .ej-spd-menu[hidden]{display:none}
+.em2-dock .ej-spd-menu{top:auto;bottom:calc(100% + 6px);right:auto;left:0}
 .cfs-dock .ej-spd-menu{top:auto;bottom:calc(100% + 6px)}
 .cfs-dock .ej-spd-menu{right:auto;left:0}
 .ej-spd-menu button{height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#121212;font:600 14px 'Inter',system-ui,sans-serif;text-align:left;cursor:pointer}
@@ -31455,6 +31456,15 @@ function bpClock(gn) {
   BPS.gn = gn;
   return true;
 }
+function bpPlay(gn) {
+  if (BPS.run && BPS.gn === gn) return;
+  if (!bpClock(gn)) return;
+  const S = bpState(gn), st = bpSteps(BP_SONGS[S.song]);
+  BPS.run = true;
+  if (S.paused) BPS.beat = st[Math.min(S.cur, st.length - 1)].at; else { S.cur = 0; BPS.beat = 0; }
+  S.paused = false;
+  bpSched(); bpPaint();
+}
 function bpToggle(gn) {
   if (BPS.run && BPS.gn === gn) { bpStop(); return; }
   if (!bpClock(gn)) return;
@@ -31482,22 +31492,24 @@ function bpStop(quiet) {
 // lights the step that sounds and the diagram of its chord
 function bpSync() {
   const h = document.getElementById('bp-prac'); if (!h) return;
-  const gn = h.__gn, S = bpState(gn), st = bpSteps(BP_SONGS[S.song]), cur = st[Math.min(S.cur, st.length - 1)], on = BPS.run && BPS.gn === gn;
+  const gn = h.__gn, S = bpState(gn), st = bpSteps(BP_SONGS[S.song]), cur = st[Math.min(S.cur, st.length - 1)], on = (BPS.run && BPS.gn === gn) || !!S.paused;
   h.querySelectorAll('[data-s]').forEach((x) => x.setAttribute('aria-pressed', on && +x.dataset.s === S.cur ? 'true' : 'false'));
   h.querySelectorAll('[data-ch]').forEach((x) => x.setAttribute('aria-pressed', on && !x.classList.contains('ab-x') && x.dataset.ch === cur.c ? 'true' : 'false'));
 }
 function bpClick(e) {
   const host = e.currentTarget, gn = host.__gn, b = e.target.closest && e.target.closest('button'); if (!b || !gn) return;
   const S = bpState(gn), d = b.dataset;
-  if (d.song !== undefined) { bpStop(true); S.song = +d.song; S.cur = 0; bpPaint(); }
-  else if (d.shape !== undefined) { bpStop(true); S.shape = +d.shape; S.cur = 0; bpPaint(); }
+  if (d.song !== undefined) { bpStop(true); S.paused = false; S.song = +d.song; S.cur = 0; bpPaint(); }
+  else if (d.shape !== undefined) { bpStop(true); S.paused = false; S.shape = +d.shape; S.cur = 0; bpPaint(); }
   else if (d.s !== undefined) {
     const st = bpSteps(BP_SONGS[S.song]), ac = pAudio(); S.cur = +d.s;
     if (BPS.run && BPS.gn === gn && ac) { BPS.beat = st[S.cur].at; BPS.next = ac.currentTime + 0.05; } else { BPS.gn = gn; bpStrum(bpChord(gn, S.shape, st[S.cur].c).fr, null, 0.55); }
     bpSync();
   }
   else if (d.ch !== undefined) { BPS.gn = gn; bpStrum(bpChord(gn, S.shape, d.ch).fr, null, 0.55); }
-  else if (d.play !== undefined) bpToggle(gn);
+  else if (d.play !== undefined) bpPlay(gn);
+  else if (d.pause !== undefined) { if (BPS.run && BPS.gn === gn) { S.paused = true; bpStop(); } }
+  else if (d.stopb !== undefined) { S.paused = false; S.cur = 0; bpStop(); }
   else if (d.mute !== undefined) { S.mute = !S.mute; bpPaint(); }
   else if (d.metro !== undefined) bpMetro(gn);
   else if (d.beats !== undefined) { S.beats = S.beats === 2 ? 4 : 2; bpPaint(); }
@@ -31505,7 +31517,7 @@ function bpClick(e) {
 }
 function bpHtml(gn, lang) {
   const t = BP_TX[lang], S = bpState(gn), G = BP_GROUPS[gn], sg = BP_SONGS[Math.min(S.song, BP_SONGS.length - 1)], nm = BP_NAME[lang], li = lang === 'es' ? 0 : 1;
-  const st = bpSteps(sg), cur = st[Math.min(S.cur, st.length - 1)], on = BPS.run && BPS.gn === gn;
+  const st = bpSteps(sg), cur = st[Math.min(S.cur, st.length - 1)], on = BPS.run && BPS.gn === gn, hl = on || !!S.paused;
   let h = '<span class="ab-eye">' + t.eye + '</span><p class="ab-intro">' + t.intro[gn] + '</p>';
   h += '<span class="bp-lab">' + t.shape + '</span><div class="ab-songs bp-shapes" role="toolbar" aria-label="' + t.shapeAria + '">' + G.shapes.map((x, i) => '<button type="button" class="ab-song" data-shape="' + i + '" aria-pressed="' + (i === S.shape) + '"><b>' + x.name[li] + '</b><span>' + x.sub[li] + '</span></button>').join('') + '</div>';
   h += '<span class="bp-lab">' + t.song + '</span><div class="ab-songs" role="toolbar" aria-label="' + t.pick + '">' + BP_SONGS.map((x, i) => '<button type="button" class="ab-song" data-song="' + i + '" aria-pressed="' + (i === S.song) + '"><b>♪ ' + x.n + '</b><span>' + x.a + ' · ' + x.k[li] + '</span></button>').join('') + '</div>';
@@ -31516,23 +31528,27 @@ function bpHtml(gn, lang) {
     const c = bpChord(gn, S.shape, x[0]);
     if (c.open) anyOpen = true;
     if (c.borrowed) anyBorrow = true;
-    return '<button type="button" class="ab-cc' + (x[1] ? ' ab-x' : '') + '" data-ch="' + x[0] + '" aria-pressed="' + (on && !x[1] && x[0] === cur.c) + '">' + bpSvg(c, BP_ROOT[x[0]]) + '<b>' + (x[1] ? '(' + nm[x[0]] + ')' : nm[x[0]]) + '</b>' + (c.open ? '<small>' + t.open + '</small>' : '') + '</button>';
+    return '<button type="button" class="ab-cc' + (x[1] ? ' ab-x' : '') + '" data-ch="' + x[0] + '" aria-pressed="' + (hl && !x[1] && x[0] === cur.c) + '">' + bpSvg(c, BP_ROOT[x[0]]) + '<b>' + (x[1] ? '(' + nm[x[0]] + ')' : nm[x[0]]) + '</b>' + (c.open ? '<small>' + t.open + '</small>' : '') + '</button>';
   }).join('') + '</div>';
   h += '<div class="ab-leg"><span><i style="background:#e31b23"></i>' + t.root + '</span><span><i style="background:#f4ede6"></i>' + t.other + '</span></div>';
   const bars = []; st.forEach((x, i) => { const k = Math.floor(x.at / 4); (bars[k] = bars[k] || []).push([x, i]); });
-  h += '<div class="ab-bars stg-plain" role="group" aria-label="' + t.bars + '" style="grid-template-columns:repeat(' + Math.min(bars.length, 4) + ',minmax(0,1fr))">' + bars.map((bar) => '<div class="ab-bar">' + bar.map((y) => '<button type="button" class="ab-step" data-s="' + y[1] + '" aria-pressed="' + (on && y[1] === S.cur) + '" aria-label="' + nm[y[0].c] + ', ' + t.beats(y[0].len) + '" style="flex:' + y[0].len + ' 1 0">' + nm[y[0].c] + '</button>').join('') + '</div>').join('') + '</div>';
+  h += '<div class="ab-bars stg-plain" role="group" aria-label="' + t.bars + '" style="grid-template-columns:repeat(' + Math.min(bars.length, 4) + ',minmax(0,1fr))">' + bars.map((bar) => '<div class="ab-bar">' + bar.map((y) => '<button type="button" class="ab-step" data-s="' + y[1] + '" aria-pressed="' + (hl && y[1] === S.cur) + '" aria-label="' + nm[y[0].c] + ', ' + t.beats(y[0].len) + '" style="flex:' + y[0].len + ' 1 0">' + nm[y[0].c] + '</button>').join('') + '</div>').join('') + '</div>';
   h += '<p class="ab-how">' + sg.note[li] + '</p>';
   if (anyBorrow) h += '<p class="ab-how">' + t.fb + '</p>';
   if (anyOpen) h += '<p class="ab-how">' + t.openTip + '</p>';
   const ic = on ? '<path d="M7 6h10v12H7z" fill="currentColor" stroke="none"/>' : '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>';
   const bpm = S.bpm || 80, nb = S.beats === 2 ? 2 : 4, plain = t.play.replace(/^[^\wÀ-ÿ]+/, ''), stopT = t.stop.replace(/^[^\wÀ-ÿ]+/, '');
   const sv = (p, w) => '<svg viewBox="0 0 24 24" width="' + (w || 22) + '" height="' + (w || 22) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p + '</svg>';
+  const es = lang !== 'en', Lp = es ? { pause: 'Pausa', stop: 'Stop', resume: 'Continuar' } : { pause: 'Pause', stop: 'Stop', resume: 'Resume' };
+  const pl = S.paused ? Lp.resume : plain;
   h += '<div class="em2-dock" style="flex-wrap: wrap"><div class="em2-ctl">';
-  h += '<button type="button" class="em2-play" data-play aria-pressed="' + on + '" aria-label="' + (on ? stopT : plain) + '" title="' + (on ? stopT : plain) + '"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' + ic + '</svg></button>';
-  h += '<button type="button" class="em2-mute" data-mute aria-pressed="' + !!S.mute + '" aria-label="' + (S.mute ? t.unmute : t.mute) + '" title="' + (S.mute ? t.unmute : t.mute) + '">' + sv('<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/>' + (S.mute ? '<path d="m16 9 5 6m0-6-5 6"/>' : '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>')) + '</button>';
-  h += '<button type="button" class="em2-mute em2-met" data-metro aria-pressed="' + !!S.metro + '" aria-label="' + t.metro + '" title="' + t.metro + '">' + sv('<path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/>') + '</button>';
-  h += '<button type="button" class="em2-mute em2-met" data-beats aria-label="' + t.bpb.replace('{n}', nb) + '" title="' + t.bpb.replace('{n}', nb) + '" style="font-size: 18px; font-weight: 700; line-height: 1">' + nb + '</button></div>';
-  h += '<div class="em2-tempo stg-plain" role="group" aria-label="' + t.tempo + '"><button type="button" data-bpm="-1" aria-label="' + t.slower + '" title="' + t.slower + '">−</button><span class="em2-bpm" aria-live="polite"><b id="bp-bpm">' + bpm + '</b><small>BPM</small></span><button type="button" data-bpm="1" aria-label="' + t.faster + '" title="' + t.faster + '">+</button></div></div>';
+  h += '<button type="button" class="rt-play hc-ico" data-play data-on="' + on + '" aria-label="' + pl + '" title="' + pl + '">\u25B6</button>';
+  h += '<button type="button" class="rt-play hc-ico" data-pause aria-label="' + Lp.pause + '" title="' + Lp.pause + '"' + (on ? '' : ' style="opacity: .45"') + '>\u275A\u275A</button>';
+  h += '<button type="button" class="rt-play hc-ico" data-stopb aria-label="' + Lp.stop + '" title="' + Lp.stop + '">\u25A0</button>';
+  h += '<button type="button" class="rt-play hc-ico" data-mute aria-pressed="' + !!S.mute + '" aria-label="' + (S.mute ? t.unmute : t.mute) + '" title="' + (S.mute ? t.unmute : t.mute) + '">' + (S.mute ? '\uD83D\uDD07' : '\uD83D\uDD0A') + '</button>';
+  h += '<div class="ej-spd" id="bp-spd"></div></div>';
+  h += '<div class="em2-ctl"><button type="button" class="em2-mute em2-met" data-metro aria-pressed="' + !!S.metro + '" aria-label="' + t.metro + '" title="' + t.metro + '">' + sv('<path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/>') + '</button>';
+  h += '<button type="button" class="em2-mute em2-met" data-beats aria-label="' + t.bpb.replace('{n}', nb) + '" title="' + t.bpb.replace('{n}', nb) + '" style="font-size: 18px; font-weight: 700; line-height: 1">' + nb + '</button></div></div>';
   return h;
 }
 function bpPaint(gn, lang) {
@@ -31552,7 +31568,16 @@ function bpPaint(gn, lang) {
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => host.addEventListener(ev, stopRep));
   }
+  if (host.__spd && host.__spd._out) document.removeEventListener('click', host.__spd._out);
   host.innerHTML = bpHtml(host.__gn, host.__lang || 'es');
+  const spd = host.querySelector('#bp-spd');
+  if (spd) {
+    host.__spd = spd;
+    const gn2 = host.__gn, cur = bpState(gn2).bpm || 80, base = [40, 50, 60, 70, 80, 90, 100, 120, 140];
+    if (base.indexOf(cur) < 0) base.push(cur);
+    base.sort((a, b) => a - b);
+    ejMenu(spd, base.map((v) => ({ v, label: v + ' BPM' })), cur, (v) => bpBpm(gn2, v), (BP_TX[host.__lang || 'es'] || {}).tempo || 'Tempo');
+  }
 }
 // the screen re-renders on every tap of its own controls: only paint when the host is empty or the language changed
 function bpEnsure(gn, lang) {
@@ -33070,6 +33095,7 @@ body[data-wide="Barre"] #app main>div:nth-child(4)>button.bc-mute{grid-column:1;
 body[data-wide="Barre"] #app main>div:nth-child(4)>div:nth-of-type(4){grid-column:1;grid-row:7}
 body[data-wide="Barre"] #app main>#bp-prac{grid-column:1/-1;grid-row:4;display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:28px;row-gap:12px;align-items:start}
 body[data-wide="Barre"] #bp-prac>*{grid-column:1/-1;max-width:none!important}
+html body[data-wide="Barre"] #app main>#bp-prac{box-sizing:border-box;padding:20px 24px!important;background:#17120F;border:1px solid #3A302A;border-radius:16px}
 body[data-wide="Barre"] #bp-prac>.bp-lab:nth-of-type(2){grid-column:1;grid-row:3}
 body[data-wide="Barre"] #bp-prac>.ab-songs:nth-of-type(1){grid-column:1;grid-row:4}
 body[data-wide="Barre"] #bp-prac>.bp-lab:nth-of-type(3){grid-column:2;grid-row:3}
@@ -33492,8 +33518,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 00:00';
-  var BUILD_ID = '2027-01-01T00:00';
+  var BUILD = '1 ene 2027 · 01:00';
+  var BUILD_ID = '2027-01-01T01:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
