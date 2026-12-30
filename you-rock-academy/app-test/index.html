@@ -6663,7 +6663,7 @@ const es = this.state.lang === 'es', pz = S.paused && !S.run;
 const lPlay = pz ? (es ? 'Continuar' : 'Resume') : t.play, lPause = es ? 'Pausa' : 'Pause', lStop = t.stop;
 const SVM = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/></svg>';
 h += '<div class="em2-dock" style="flex-wrap: wrap">';
-h += '<div class="ej-ctl nk-ctl" role="group" aria-label="' + t.tempo + '" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">'
+h += '<div class="ej-ctl nk-ctl stg-plain" role="group" aria-label="' + t.tempo + '" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">'
 + '<button type="button" class="rt-play hc-ico" data-play data-on="' + !!S.run + '" aria-label="' + lPlay + '" title="' + lPlay + '">\u25B6</button>'
 + '<button type="button" class="rt-play hc-ico" data-pause aria-label="' + lPause + '" title="' + lPause + '" style="opacity:' + (S.run ? '1' : '.45') + '">\u275A\u275A</button>'
 + '<button type="button" class="rt-play hc-ico" data-stop aria-label="' + lStop + '" title="' + lStop + '">\u25A0</button>'
@@ -34071,6 +34071,7 @@ body[data-wide="Barre"] #bp-prac>*{grid-column:1/-1;max-width:none!important}
 html body[data-wide="Barre"] #app main>#bp-prac{box-sizing:border-box;padding:20px 24px!important;background:#17120F;border:1px solid #3A302A;border-radius:16px}
 /* 3.6: la barra de controles de la practica va sin contorno ni fondo, dentro del cuadro */
 html body.stage[data-wide="Barre"] #app #bp-prac .em2-dock{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html body.stage[data-wide="EntMastil"] #app .stg-em .em2-dock{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 body[data-wide="Barre"] #bp-prac>.bp-lab:nth-of-type(2){grid-column:1;grid-row:3}
 body[data-wide="Barre"] #bp-prac>.ab-songs:nth-of-type(1){grid-column:1;grid-row:4}
 body[data-wide="Barre"] #bp-prac>.bp-lab:nth-of-type(3){grid-column:2;grid-row:3}
@@ -34511,8 +34512,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 15:00';
-  var BUILD_ID = '2027-01-02T15:00';
+  var BUILD = '2 ene 2027 · 16:00';
+  var BUILD_ID = '2027-01-02T16:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
