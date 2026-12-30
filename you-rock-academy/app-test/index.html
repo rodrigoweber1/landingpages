@@ -13415,21 +13415,22 @@ const SV_Q = [
   { id: 'tune', q: ['¿Sabes afinar tu guitarra?', 'Do you know how to tune your guitar?'], o: SV_YN },
   { id: 'notes', q: ['¿Entiendes la diferencia entre una redonda, una blanca, una negra, una corchea…?', 'Do you understand the difference between a whole note, a half note, a quarter note, an eighth note…?'], o: SV_YN, m: 'figuras' },
   { id: 'tab', q: ['¿Sabes lo que es una tablatura?', 'Do you know what a tab is?'], o: [['No.', 'No.'], ['Sí, pero no puedo leerla rápido.', 'Yes, but I can’t read it quickly.'], ['Me manejo sin problemas.', 'I get along fine.']] },
-  { id: 'metro', q: ['¿Alguna vez has tocado con un metrónomo? ¿Sabes usarlo?', 'Have you ever played with a metronome? Do you know how to use it?'], o: SV_YN },
-  { id: 'riff', q: ['¿Puedes tocar una frase sencilla como esta?', 'Could you play a simple phrase like this one?'], x: ['Aunque te lleve un par de minutos hacerlo, ¿podrías? ¿Sabes lo que hay que hacer?', 'Even if it takes you a couple of minutes: could you? Do you know what to do?'], o: SV_YN, m: 'satisfaction' },
+  { id: 'metro', q: ['¿Alguna vez has tocado con un metrónomo? ¿Sabes usarlo?', 'Have you ever played with a metronome? Do you know how to use it?'], o: [['Sí', 'Yes'], ['No', 'No'], ['Sé lo que es pero nunca lo uso', 'I know what it is but I never use it']] },
+  { id: 'riff', q: ['¿Puedes tocar una frase sencilla como esta?', 'Could you play a simple phrase like this one?'], x: ['Aunque te lleve un par de minutos, ¿podrías?', 'Even if it takes a couple of minutes: could you?'], xs: 1, o: [['Lo haría en menos de 2 minutos.', 'I could do it in under 2 minutes.'], ['No sabría qué hacer', 'I wouldn’t know what to do'], ['Podría pero me costaría mucho', 'I could, but it would be really hard'], ['Lo puedo leer a primera vista', 'I can sight-read it']], ord: [1, 2, 0, 3], m: 'satisfaction' },
+  { id: 'amer', q: ['¿Conoces el cifrado americano?', 'Do you know American chord notation?'], x: ['La = A, Si = B, etc.', 'A = La, B = Si, and so on.'], o: [['No', 'No'], ['Sí, pero me confundo mucho.', 'Yes, but I get really confused.'], ['Sí, pero me confundo un poco.', 'Yes, but I get a little confused.'], ['Sin problemas', 'No problem']] },
   { id: 'ch1', q: ['Acordes. ¿Te sabes estos acordes? C, D, E, G, A', 'Chords. Do you know these chords? C, D, E, G, A'], o: SV_YN, m: 'abiertos1' },
   { id: 'ch2', q: ['Acordes. ¿Sabes estos acordes? Dm, Em, Am', 'Chords. Do you know these chords? Dm, Em, Am'], o: SV_YN, m: 'abiertos2' },
   { id: 'barre', q: ['¿Conoces la posición de cejilla de esos acordes?', 'Do you know the barre positions of those chords?'], o: SV_YN, m: 'cejillas' },
-  { id: 'song', q: ['Ritmos de mano derecha. ¿Sabes tocar alguna canción completa acompañando con la guitarra?', 'Right-hand rhythms. Can you play a whole song, accompanying on the guitar?'], x: ['Sin punteos ni nada: puramente rasgueo o arpegio durante toda la canción.', 'No lead lines or anything: purely strumming or arpeggios from start to finish.'], o: SV_YN },
+  { id: 'song', q: ['Ritmos de mano derecha. ¿Sabes tocar alguna canción completa acompañando con la guitarra?', 'Right-hand rhythms. Can you play a whole song, accompanying on the guitar?'], x: ['Sin punteos ni nada: puramente rasgueo o arpegio durante toda la canción.', 'No lead lines or anything: purely strumming or arpeggios from start to finish.'], o: SV_YN, sk: 'rhythm' },
   { id: 'song2', q: ['¿Sabes más de 2?', 'Do you know more than 2?'], x: ['Aunque sean del mismo estilo.', 'Even if they’re in the same style.'], o: SV_YN },
-  { id: 'rhythm', q: ['¿Sabes más de un ritmo o canción?', 'Do you know more than one rhythm or song?'], x: ['Es decir, ¿puedes acompañar en distintos estilos musicales?', 'In other words: can you accompany in different musical styles?'], o: [['Solo el típico ritmo básico.', 'Only the typical basic rhythm.'], ['Sé un par de ritmos, pero siempre acabo haciendo lo mismo.', 'I know a couple of rhythms, but I always end up playing the same thing.'], ['Entiendo varios patrones rítmicos, pero no sé cómo usarlos correctamente.', 'I understand several rhythmic patterns, but I don’t know how to use them properly.'], ['Conozco, por lo menos, 6 estilos de acompañamiento en la guitarra.', 'I know at least 6 accompaniment styles on the guitar.']] },
+  { id: 'rhythm', q: ['Aunque no sepas una canción, ¿sabes algún ritmo de acompañamiento?', 'Even if you don’t know a song, do you know any accompaniment rhythm?'], x: ['Es decir, ¿puedes acompañar en distintos estilos musicales?', 'In other words: can you accompany in different musical styles?'], o: [['Solo el típico ritmo básico.', 'Only the typical basic rhythm.'], ['Sé un par de ritmos, pero siempre acabo haciendo lo mismo.', 'I know a couple of rhythms, but I always end up playing the same thing.'], ['Entiendo varios patrones rítmicos, pero no sé cómo usarlos correctamente.', 'I understand several rhythmic patterns, but I don’t know how to use them properly.'], ['Conozco, por lo menos, 6 estilos de acompañamiento en la guitarra.', 'I know at least 6 accompaniment styles on the guitar.'], ['Ninguno', 'None']], ord: [4, 0, 1, 2, 3] },
   { id: 'lead', q: ['Mano izquierda. ¿Alguna vez has tocado un punteo “sencillo”, como el de Satisfaction?', 'Left hand. Have you ever played a “simple” lead line, like the one in Satisfaction?'], x: ['Puntear es tocar las notas de forma individual, haciendo una melodía o un solo, en vez de tocar un acorde, donde las notas suenan en bloque.', 'Lead playing means playing notes one by one to make a melody or a solo, instead of a chord, where the notes sound together.'], o: [['Sí.', 'Yes.'], ['No.', 'No.'], ['Sí, pero no me suenan bien.', 'Yes, but they don’t sound good.']] },
   { id: 'scale', q: ['¿Conoces alguna escala?', 'Do you know any scales?'], o: [['No.', 'No.'], ['Sí, la pentatónica menor.', 'Yes, the minor pentatonic.'], ['La pentatónica mayor y la pentatónica menor.', 'The major pentatonic and the minor pentatonic.'], ['La escala mayor y las pentatónicas.', 'The major scale and the pentatonics.'], ['La escala mayor, la menor y las 2 pentatónicas.', 'The major scale, the minor scale and the 2 pentatonics.'], ['Conozco también los modos griegos y escalas avanzadas (menor armónica, menor melódica…).', 'I also know the Greek modes and advanced scales (harmonic minor, melodic minor…).']] },
-  { id: 'bend', q: ['¿Sabes hacer un bending?', 'Can you play a bend?'], o: SV_YN },
+  { id: 'bend', q: ['¿Sabes hacer un bending?', 'Can you play a bend?'], o: [['Sí', 'Yes'], ['No', 'No'], ['¿Eso qué es?', 'What’s that?']] },
   { id: 'time', q: ['¿Cuánto vas a practicar a la semana?', 'How much will you practise each week?'], x: ['Sé realista: valen más 3 sesiones semanales de media hora que 2 horas el domingo por la tarde.', 'Be realistic: three half-hour sessions a week beat two hours on a Sunday afternoon.'], o: [['Menos de 1 hora a la semana.', 'Less than 1 hour a week.'], ['Entre 1 y 2 horas a la semana.', 'Between 1 and 2 hours a week.'], ['Más de 2 horas a la semana.', 'More than 2 hours a week.'], ['Más de 4 horas a la semana.', 'More than 4 hours a week.']] }
 ];
 // the answers (positions of the options) by question id
-function svMap(a) { const m = {}; SV_Q.forEach((q, i) => { m[q.id] = a[i]; }); return m; }
+function svMap(a) { const m = {}, qs = a && a.length === 16 ? SV_Q.filter((q) => q.id !== 'amer') : SV_Q; qs.forEach((q, i) => { m[q.id] = a[i]; }); return m; }
 // starting block (1–7): each block is passed only if the answers show the student already does what it teaches
 function rutaNivel(a) {
   if (!a) return 1;
@@ -13442,10 +13443,10 @@ function rutaNivel(a) {
   }
   const m = svMap(a), yes = (k) => m[k] === 0;
   const pass = [
-    m.first === 1 && yes('tune') && yes('metro') && m.tab >= 1 && yes('riff'),   // 1 basics
+    m.first === 1 && yes('tune') && yes('metro') && m.tab >= 1 && (m.riff === 0 || m.riff === 3),   // 1 basics
     yes('ch1'),                                                                   // 2 first riff: already plays the open chords
     yes('ch2'),                                                                   // 3 first chords
-    yes('song') && yes('song2') && m.rhythm >= 2,                                 // 4 rhythms
+    yes('song') && yes('song2') && (m.rhythm === 2 || m.rhythm === 3),                                 // 4 rhythms
     yes('barre'),                                                                 // 5 barre chords
     yes('lead') && m.scale >= 1 && yes('bend')                                    // 6 left-hand techniques
   ];
@@ -13493,7 +13494,7 @@ function rutaActual(o) { let n = o.level || 1; while (n <= RUTA.length && rutaLi
   const st = document.createElement('style');
   st.textContent = '#yr-sv{position:fixed;inset:0;z-index:8000;overflow-y:auto;display:flex;background:#0D0B0A;color:#F4EEE6;font-family:Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}'
     + '#yr-sv .in{width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:12px}#yr-sv .svlogo{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}#yr-sv .svlogo img{height:44px;width:auto;display:block;flex:none}#yr-sv .svlogo .yr-logo{--yr:28px;align-items:center;color:#F4EEE6}#yr-sv .svlogo .yr-by{color:#BDB6AA}#yr-sv .k,#yr-sv h2,#yr-sv p{text-align:center}#yr-sv .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFC400}'
-    + '#yr-sv h2{margin:0;font:400 26px/32px "Archivo Black",Inter,sans-serif}#yr-sv p{margin:0;font-size:15px;line-height:22px;color:#CFC6BA}'
+    + '#yr-sv h2{margin:0;font:400 26px/32px "Archivo Black",Inter,sans-serif}#yr-sv p{margin:0;font-size:15px;line-height:22px;color:#CFC6BA}#yr-sv h2{text-wrap:balance}#yr-sv p.x1{white-space:nowrap;font-size:min(15px,3.6vw)}'
     + '#yr-sv button.o{min-height:52px;padding:12px 16px;text-align:left;border:1px solid #3A302A;border-radius:14px;background:#17120F;color:#F4EEE6;font:600 15px/21px Inter,system-ui,sans-serif;cursor:pointer}'
     + '#yr-sv button.go{min-height:50px;border:0;border-radius:999px;background:#E31B23;color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}'
     + '#yr-sv button.lk{align-self:flex-start;border:0;background:none;color:#BDB6AA;font:500 14px Inter,system-ui,sans-serif;padding:8px 0;cursor:pointer}'
@@ -13609,7 +13610,7 @@ function svMedia(k, L) {
 function yrSurvey() {
   if (document.getElementById('yr-sv')) return;
   const L = yrEn() ? 1 : 0, T = (a) => a[L], ans = [], N = SV_Q.length;
-  let i = 0;
+  let i = 0; const hist = [];
   svBarPick = null;
   const box = document.createElement('div');
   box.id = 'yr-sv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
@@ -13619,8 +13620,8 @@ function yrSurvey() {
   const paint = () => {
     svStop();
     const q = SV_Q[i];
-    let h = '<div class="in">' + svLogo() + head() + '<h2>' + T(q.q) + '</h2>' + (q.x ? '<p>' + T(q.x) + '</p>' : '') + (q.m ? svMedia(q.m, L) : '')
-      + q.o.map((o, k) => '<button type="button" class="o" data-o="' + k + '">' + T(o) + '</button>').join('');
+    let h = '<div class="in">' + svLogo() + head() + '<h2>' + T(q.q) + '</h2>' + (q.x ? '<p' + (q.xs ? ' class="x1"' : '') + '>' + T(q.x) + '</p>' : '') + (q.m ? svMedia(q.m, L) : '')
+      + (q.ord || q.o.map((o, k) => k)).map((k) => '<button type="button" class="o" data-o="' + k + '">' + T(q.o[k]) + '</button>').join('');
     h += (i ? '<button type="button" class="lk" data-back="1">← ' + T(['Atrás', 'Back']) + '</button>' : '') + '</div>';
     box.innerHTML = h; box.scrollTop = 0;
   };
@@ -13639,8 +13640,8 @@ function yrSurvey() {
     const b = e.target.closest && e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-sat')) { svPlaySat(b); return; }
-    if (b.hasAttribute('data-o')) { ans[i] = +b.getAttribute('data-o'); if (i + 1 >= N) finish(); else { i++; paint(); } return; }
-    if (b.hasAttribute('data-back')) { i--; paint(); return; }
+    if (b.hasAttribute('data-o')) { ans[i] = +b.getAttribute('data-o'); hist.push(i); let nx = i + 1; const q0 = SV_Q[i]; if (q0.sk && ans[i] === 1) { const t = SV_Q.findIndex((z) => z.id === q0.sk); for (let j = i + 1; j < t; j++) ans[j] = 1; nx = t; } if (nx >= N) finish(); else { i = nx; paint(); } return; }
+    if (b.hasAttribute('data-back')) { i = hist.length ? hist.pop() : i - 1; paint(); return; }
     if (b.hasAttribute('data-plan')) { svStop(); box.remove(); sideKey = ''; currentKey = null; if (location.hash.indexOf('#/Plan') === 0) route(); else location.hash = '#/Plan'; }
   };
   paint();
@@ -34083,8 +34084,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 01:00';
-  var BUILD_ID = '2027-01-02T01:00';
+  var BUILD = '2 ene 2027 · 02:00';
+  var BUILD_ID = '2027-01-02T02:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
