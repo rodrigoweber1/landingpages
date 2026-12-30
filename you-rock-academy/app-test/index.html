@@ -33662,10 +33662,11 @@ body[data-wide="ImproEj"] #app main>a.cta{grid-column:7/13;grid-row:9;justify-se
 body[data-wide="Plan"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
 body[data-wide="Plan"] #app main>:nth-child(1){grid-column:1/-1;grid-row:1}
 body[data-wide="Plan"] #app main>:nth-child(1) p{max-width:none!important}
-body[data-wide="Plan"] #app main>#pl-root{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:28px;row-gap:16px;grid-template-rows:auto repeat(4,1fr);align-items:start;min-width:0}
+body[data-wide="Plan"] #app main>#pl-root{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:minmax(0,8fr) minmax(0,5fr);column-gap:28px;row-gap:16px;grid-template-rows:auto repeat(4,1fr);align-items:start;min-width:0}
 body[data-wide="Plan"] #app main>#pl-root>.rg{grid-column:1;grid-row:1/6;align-self:stretch;min-width:0;margin-bottom:0!important}
 body[data-wide="Plan"] #app main>#pl-root>.rg>h3:last-child{display:none}
-body[data-wide="Plan"] #app main>#pl-root>p.pt-p{grid-column:2;grid-row:1;max-width:none!important;margin:0}
+body[data-wide="Plan"] #app main>#pl-root>p.pt-p{grid-column:2;grid-row:1;max-width:none!important;margin:0;min-height:74px}
+body[data-wide="Plan"] #app main>#pl-root>.rg>p{min-height:50px}
 body[data-wide="Plan"] #app main>#pl-root>p.pt-p[data-h]::before{content:attr(data-h);display:block;margin:0 0 8px;font:400 18px/19.8px "Archivo Black",Inter,sans-serif;text-transform:uppercase;color:#F4EEE6}
 body[data-wide="Plan"] #app main>#pl-root>.pt-card{grid-column:2;align-self:stretch;min-width:0}
 body[data-wide="Plan"] #app main>a.cta{grid-column:7/13;grid-row:3;justify-self:end;min-width:280px}
@@ -34479,8 +34480,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 10:00';
-  var BUILD_ID = '2027-01-02T10:00';
+  var BUILD = '2 ene 2027 · 11:00';
+  var BUILD_ID = '2027-01-02T11:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
