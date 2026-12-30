@@ -33166,6 +33166,12 @@ body[data-wide="Aranha"] #app main>:nth-child(4){position:relative}
 body[data-wide="Aranha"] #app main>:nth-child(4)>div:nth-child(4){position:absolute!important;left:0;right:0;top:calc(100% + 8px);z-index:5;margin:0}
 body[data-wide="Aranha"] #app main:has(>:nth-child(4)>div:nth-child(4)[style*="display: grid"]){padding-bottom:calc(32px + 240px)!important}
 body[data-wide="Aranha"] #app main:has(>:nth-child(4)>div:nth-child(4)[style*="display: grid"])>:is(:nth-child(3),:nth-child(11),:nth-child(17),:nth-child(18)){transform:translateY(240px)}
+/* 4.7: «Traste inicial» con el mismo formato que las otras etiquetas, con contorno y pegado bajo «Cuerdas» */
+body[data-wide="Aranha"] #app main>:nth-child(7){flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;align-self:start!important;margin-top:-51px}
+body[data-wide="Aranha"] #app main>:nth-child(7)>span:first-child{font-size:12px!important;line-height:16px!important;font-weight:700!important;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400!important}
+body[data-wide="Aranha"] #app main>:nth-child(7)>div{box-sizing:border-box;height:54px;padding:4px!important;gap:0!important;justify-content:space-between!important;background:#17120F;border:1px solid #3A302A;border-radius:999px}
+body[data-wide="Aranha"] #app main>:nth-child(7)>div>button{border-radius:999px!important;background:transparent!important}
+body[data-wide="Aranha"] #app main>:nth-child(7)>div>button:hover{background:#221B17!important}
 body[data-wide="Aranha"] #app main>:nth-child(10){grid-column:9/13;grid-row:8;align-self:start}
 body[data-wide="Aranha"] #app main>:nth-child(12){grid-column:9/13;grid-row:9;align-self:start}
 body[data-wide="Aranha"] #app main>:nth-child(11){grid-column:1/8;grid-row:10;align-self:start}
@@ -33945,8 +33951,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 17:00';
-  var BUILD_ID = '2027-01-01T17:00';
+  var BUILD = '1 ene 2027 · 18:00';
+  var BUILD_ID = '2027-01-01T18:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
