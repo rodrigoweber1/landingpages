@@ -13444,32 +13444,51 @@ function rutaNivel(a) {
     if (a[2] < 2) return 5;
     return 6;
   }
-  const m = svMap(a), yes = (k) => m[k] === 0;
+  const m = svMap(a), yes = (k) => m[k] === 0, cnt = (...c) => c.filter(Boolean).length;
+  // flexible: a block is passed when the answers show most of what it teaches, so one gap does not hold anybody back
+  // (what they do not know yet stays open in their plan, and what they know is ticked by rutaPrevios)
   const pass = [
-    m.first === 1 && yes('tune') && yes('metro') && m.tab >= 1 && (m.riff === 0 || m.riff === 3),   // 1 basics
+    cnt(m.first === 1, yes('tune'), yes('metro'), m.tab >= 1, m.riff === 0 || m.riff === 3) >= 4,   // 1 basics: four of the five
     yes('ch1'),                                                                   // 2 first riff: already plays the open chords
     yes('ch2'),                                                                   // 3 first chords
-    yes('song') && yes('song2') && (m.rhythm === 2 || m.rhythm === 3),                                 // 4 rhythms
+    (m.rhythm === 2 || m.rhythm === 3) && (yes('song') || yes('song2')),          // 4 rhythms: several patterns and at least one whole song
     yes('barre'),                                                                 // 5 barre chords
-    yes('lead') && m.scale >= 1 && yes('bend')                                    // 6 left-hand techniques
+    cnt(yes('lead'), m.scale >= 1, yes('bend')) >= 2                              // 6 left-hand techniques: two of the three
   ];
   let n = 1;
   while (n <= pass.length && pass[n - 1]) n++;
   return n;
 }
 // milestones we already know are done from the answers (only in the block they start on)
-function rutaPrevios(a, level) {
+function rutaPrevios(a) {
   const s = {};
   if (!a || a.length < 16) return s;
-  const m = svMap(a);
-  if (level === 1) {
-    if (m.first === 1) s.postura = true;
-    if (m.tune === 0) s.afina = true;
-    if (m.metro === 0) s.metro = true;
-    if (m.tab === 2) s.tab = true;
-  }
-  if (level === 6 && m.scale >= 1) s.penta = true;
+  const m = svMap(a), yes = (k) => m[k] === 0, put = (l) => l.forEach((k) => { s[k] = true; });
+  // every milestone the answers already show, in any block
+  if (m.first === 1) s.postura = true;
+  if (yes('tune')) s.afina = true;
+  if (yes('metro')) s.metro = true;
+  if (m.tab === 2) s.tab = true;
+  if (m.riff === 3) put(['sna', 'ar0', 'ar1', 'ar2', 'ar3', 'ar4']);
+  else if (m.riff === 0) put(['sna', 'ar0', 'ar1']);
+  if (yes('ch1') && yes('ch2')) s.abiertos = true;
+  // right hand: the more rhythms they know, the further along the list they start
+  put({ 0: ['r1'], 1: ['r1', 'r2', 'corch'], 2: ['r1', 'r2', 'corch', 'acen', 'sil'], 3: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'corch', 'acen', 'sil'] }[m.rhythm] || []);
+  if (yes('song')) s.r1 = true;
+  if (yes('barre')) s.barre = true;
+  if (m.scale >= 1) s.penta = true;
+  if (yes('bend')) put(['be-1', 'be-2']);
   return s;
+}
+// the first milestone still open in a block (optional groups are skipped): where a student starts
+function rutaPrimero(b, steps) {
+  for (const g of b.groups) {
+    const it = g.items.filter((x) => !x.pend), n = g.min === undefined ? it.length : g.min;
+    if (n === 0 || it.filter((x) => steps[x.id]).length >= n) continue;
+    const f = it.find((x) => !steps[x.id]);
+    if (f) return f;
+  }
+  return null;
 }
 function rutaGet() {
   try {
@@ -13509,6 +13528,7 @@ function rutaActual(o) { let n = o.level || 1; while (n <= RUTA.length && rutaLi
     + '.rg .num{flex:none;width:34px;height:34px;border-radius:99px;display:flex;align-items:center;justify-content:center;background:#2A211C;color:#F4EEE6;font-weight:800}.rg .lv.ok .num{background:#FFC400;color:#17120F}.rg .lv.now .num{background:#E31B23;color:#fff}'
     + '.rg .hd small{display:block;font:500 12px/16px Inter,system-ui,sans-serif;color:#BDB6AA}.rg .bd{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}.rg .bd p{color:#CFC6BA}'
     + '.rg .sp{display:flex;align-items:center;gap:8px}.rg .sp .it{flex:1;min-width:0;border-radius:10px;background:#221B17}.rg .sp a{min-height:44px;display:flex;align-items:center;padding:6px 12px;color:#F4EEE6;text-decoration:none;font:600 14px/19px Inter,system-ui,sans-serif}.rg .sp a.sg{min-height:36px;padding-top:0;color:#FFC400;font-weight:500;font-size:13px}.rg h4{margin:10px 0 0;font:700 12px/17px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#FFC400}.rg h4 span{color:#BDB6AA;font-weight:500;text-transform:none;letter-spacing:0}.rg .pd{flex:none;width:64px;text-align:center;font:500 12px/16px Inter,system-ui,sans-serif;color:#BDB6AA}'
+    + '.rg .sp .it .hr{display:inline-block;margin:0 0 8px 12px;padding:2px 9px;border-radius:999px;background:#E31B23;color:#fff;font:700 11px/16px Inter,system-ui,sans-serif}'
     + '.rg .ck{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid #3A302A;background:none;color:#BDB6AA;font-size:18px;cursor:pointer}.rg .ck[aria-pressed="true"]{background:#FFC400;border-color:#FFC400;color:#17120F}'
     + '.rg .song{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#E31B23;color:#fff;text-decoration:none;font:700 15px Inter,system-ui,sans-serif}'
     + '.rg .done{min-height:46px;border:1px solid #FFC400;border-radius:999px;background:none;color:#FFC400;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.rg .lk{align-self:flex-start;border:0;background:none;padding:6px 0;color:#E31B23;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}';
@@ -13633,11 +13653,14 @@ function yrSurvey() {
   const finish = () => {
     svStop();
     const level = rutaNivel(ans), U = window.YR_USER, m = svMap(ans);
-    rutaSet({ v: 3, answers: ans, level: level, done: {}, steps: rutaPrevios(ans, level), uid: U ? U.id : null });
-    const n = RUTA[level - 1];
+    const known = rutaPrevios(ans), cur = rutaActual({ level: level, steps: known }), first = rutaPrimero(RUTA[cur - 1], known), nKnown = Object.keys(known).length;
+    rutaSet({ v: 3, answers: ans, level: cur, done: {}, steps: known, uid: U ? U.id : null });
+    const n = RUTA[cur - 1];
     const tip = [['Con menos de una hora a la semana, mejor varias sesiones cortas que una larga.', 'With under an hour a week, several short sessions beat one long one.'], ['Entre 1 y 2 horas: reparte el tiempo en 3 o 4 sesiones cortas.', 'Between 1 and 2 hours: spread it over 3 or 4 short sessions.'], ['Con más de 2 horas a la semana vas a avanzar rápido. Reparte las sesiones durante la semana.', 'With over 2 hours a week you’ll move fast. Spread the sessions through the week.'], ['Con más de 4 horas a la semana puedes ir muy rápido. No olvides descansar las manos.', 'With over 4 hours a week you can go very fast. Don’t forget to rest your hands.']][m.time];
-    box.innerHTML = '<div class="in">' + svLogo() + '<span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Bloque ', 'Block ']) + level + ': ' + n.t[L] + '</h2><p>' + n.x[L] + '</p>'
-      + (level > 1 ? '<p>' + T(['Los bloques anteriores los verás marcados para repasar cuando quieras.', 'The earlier blocks stay available to review whenever you like.']) + '</p>' : '')
+    box.innerHTML = '<div class="in">' + svLogo() + '<span class="k">' + T(['Tu punto de partida', 'Your starting point']) + '</span><h2>' + T(['Bloque ', 'Block ']) + cur + ': ' + n.t[L] + '</h2><p>' + n.x[L] + '</p>'
+      + (nKnown ? '<p>' + T(['Ya te he marcado como hechos ' + nKnown + ' hitos que sabes. Si alguno no te sale, desmárcalo en tu plan.', 'I’ve already ticked ' + nKnown + ' milestones you know. If one doesn’t work for you, untick it in your plan.']) + '</p>' : '')
+      + (first && nKnown ? '<p>' + T(['Empieza por: ', 'Start with: ']) + '<b>' + first.t[L] + '</b>.</p>' : '')
+      + (cur > 1 ? '<p>' + T(['Los bloques anteriores los verás marcados para repasar cuando quieras.', 'The earlier blocks stay available to review whenever you like.']) + '</p>' : '')
       + (tip ? '<p>' + T(tip) + '</p>' : '')
       + '<p>' + T(['En tu Plan de práctica tienes los hitos de cada bloque. Márcalos según te salgan y avanzarás en la ruta.', 'Your Practice plan lists the milestones of each block. Tick them as you get them and you’ll move along the path.']) + '</p><button type="button" class="go" data-plan="1">' + T(['Ir a mi plan de práctica', 'Go to my practice plan']) + '</button></div>';
   };
@@ -13674,7 +13697,7 @@ function yrSurveyCheck(name) {
         : o.answers ? T(['Marca cada hito cuando te salga. Al completar un bloque avanzas al siguiente. Estás en el bloque ', 'Tick each milestone once you can play it. Finish a block and you move on. You are on block ']) + now + T([' de ', ' of ']) + RUTA.length + '.'
         : T(['Siete bloques, de lo más básico a lo más avanzado. Responde el cuestionario y te digo por dónde empezar.', 'Seven blocks, from the basics upwards. Take the questionnaire and I’ll tell you where to start.'])) + '</p>';
       h += RUTA.map((b, k) => {
-        const n = k + 1, ok = rutaLista(b, steps), isNow = !ok && n === now, had = o.answers && n < (o.level || 1) && !ok, isOpen = open === n, c = rutaCuenta(b, steps);
+        const n = k + 1, ok = rutaLista(b, steps), isNow = !ok && n === now, had = o.answers && n < (o.level || 1) && !ok, isOpen = open === n, c = rutaCuenta(b, steps), first = isNow && o.answers ? rutaPrimero(b, steps) : null;
         const tag = ok ? T(['Desbloqueado', 'Unlocked']) : (isNow ? T(['Estás aquí', 'You are here']) : had ? T(['Repásalo si quieres', 'Review it if you like']) : T(['Más adelante', 'Later on'])) + ' · ' + c.have + '/' + c.need;
         let s = '<div class="lv' + (ok ? ' ok' : isNow ? ' now' : '') + '"><button type="button" class="hd" data-lv="' + n + '" aria-expanded="' + isOpen + '"><span class="num">' + (ok ? '✓' : n) + '</span><span>' + T(b.t) + '<small>' + tag + '</small></span></button>';
         if (isOpen) {
@@ -13682,7 +13705,7 @@ function yrSurveyCheck(name) {
             const opt = g.min === 0 ? T(['recomendado', 'recommended']) : g.min ? T(['al menos ' + g.min, 'at least ' + g.min]) : '';
             return (g.h ? '<h4>' + T(g.h) + (opt ? '<span> · ' + opt + '</span>' : '') + '</h4>' : '') + g.items.map((p) => {
               const song = [p.song, p.song2].filter(Boolean).map((x) => '<a class="sg" href="#/' + x[0] + '">♪ ' + x[1] + '</a>').join('');
-              return '<div class="sp"><div class="it"><a href="#/' + p.h + '"' + (p.rf ? ' data-rf="' + p.rf + '"' : '') + '>' + T(p.t) + '</a>' + song + '</div>'
+              return '<div class="sp"><div class="it"><a href="#/' + p.h + '"' + (p.rf ? ' data-rf="' + p.rf + '"' : '') + '>' + T(p.t) + '</a>' + song + (first && first.id === p.id ? '<span class="hr">' + T(['Empieza aquí', 'Start here']) + '</span>' : '') + '</div>'
                 + (p.pend ? '<span class="pd">' + T(['Pendiente', 'Coming']) + '</span>' : '<button type="button" class="ck" data-step="' + p.id + '" aria-pressed="' + !!steps[p.id] + '" aria-label="' + T(['Hecho: ', 'Done: ']) + T(p.t) + '">✓</button>') + '</div>';
             }).join('');
           }).join('') + '</div>';
@@ -34304,8 +34327,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 07:00';
-  var BUILD_ID = '2027-01-02T07:00';
+  var BUILD = '2 ene 2027 · 08:00';
+  var BUILD_ID = '2027-01-02T08:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
