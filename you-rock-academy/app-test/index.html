@@ -28156,7 +28156,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -33176,6 +33176,108 @@ body[data-wide="Aranha"] #app main>:nth-child(7)>div{box-sizing:border-box;heigh
 html body[data-wide="Aranha"] #app main>:nth-child(7)>div{border-radius:27px!important;border-top-left-radius:27px!important;border-top-right-radius:27px!important;border-bottom-left-radius:27px!important;border-bottom-right-radius:27px!important;overflow:hidden}
 body[data-wide="Aranha"] #app main>:nth-child(7)>div>button{border-radius:999px!important;background:#221B17!important;border:1px solid #3A302A!important;width:44px;height:44px;flex:0 0 44px}
 body[data-wide="Aranha"] #app main>:nth-child(7)>div>button:hover{background:#2C231E!important;border-color:#4A3F37!important}
+/* ===== Módulo 5: Mano izquierda (5.1 a 5.4) ===== */
+body[data-wide="Posicion"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
+body[data-wide="Posicion"] #app main>:first-child{grid-column:1/6;grid-row:1}
+body[data-wide="Posicion"] #app main>:nth-child(2){display:contents!important}
+body[data-wide="Posicion"] #app main .bt-art{display:contents!important}
+body[data-wide="Posicion"] #app main .bt-art>.bt-head{grid-column:1/6;grid-row:2;align-self:start}
+body[data-wide="Posicion"] #app main .bt-art>.rt-video{grid-column:6/13;grid-row:1/5}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(3){grid-column:1/6;grid-row:3;align-self:start}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(4){grid-column:1/6;grid-row:4;align-self:end}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(5){grid-column:1/5;grid-row:5}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(6){grid-column:1/5;grid-row:6}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(7){grid-column:5/9;grid-row:5}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(8){grid-column:5/9;grid-row:6}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(9){grid-column:9/13;grid-row:5}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(10){grid-column:9/13;grid-row:6}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(11){grid-column:1/7;grid-row:7}
+body[data-wide="Posicion"] #app main .bt-art>:nth-child(12){grid-column:7/13;grid-row:7}
+body[data-wide="Posicion"] #app main>a.cta{grid-column:7/13;grid-row:8;justify-self:end;min-width:280px}
+body[data-wide="Tecnicas"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
+body[data-wide="Tecnicas"] #app main>:first-child{grid-column:1/-1;grid-row:1}
+body[data-wide="Tecnicas"] #app main>:nth-child(2){display:contents!important}
+body[data-wide="Tecnicas"] #app main .bt-entries{grid-column:1/-1;grid-row:2}
+body[data-wide="Tecnicas"] #app main .bt-art{display:contents!important}
+body[data-wide="Tecnicas"] #app main .bt-art>.n2-drill{display:contents!important}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>.bt-head{grid-column:1/6;grid-row:3;align-self:start}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>.rt-video{grid-column:6/13;grid-row:3/7}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>.n2-drill>.md-route{grid-column:1/6;grid-row:4}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>.bt-h3{grid-column:1/6;grid-row:5}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>.bt-two{grid-column:1/6;grid-row:6;align-self:end}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>.n2-drill>.pt-card{grid-column:1/-1;grid-row:7}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>.pt-note:nth-of-type(1){grid-column:1/7;grid-row:8}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>:nth-child(6){grid-column:1/7;grid-row:8}
+body[data-wide="Tecnicas"] #app main .bt-art:not(:has(>:nth-child(8)))>:nth-child(7){grid-column:7/13;grid-row:8}
+body[data-wide="Tecnicas"] #app main>a.cta{grid-column:7/13;grid-row:auto;justify-self:end;min-width:280px}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>.bt-head{grid-column:1/6;grid-row:3;align-self:start}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>.rt-video{grid-column:6/13;grid-row:3/7}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>:nth-child(3){grid-column:1/6;grid-row:4}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>:nth-child(4){grid-column:1/6;grid-row:5}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>.n2-drill>.md-route{grid-column:1/6;grid-row:6;align-self:end}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>.n2-drill>.pt-card{grid-column:1/-1;grid-row:7}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>:nth-child(6){grid-column:1/-1;grid-row:8}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>:nth-child(7){grid-column:1/-1;grid-row:9}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>:nth-child(8){grid-column:1/7;grid-row:10}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(9)):not(:has(>:nth-child(10)))>:nth-child(9){grid-column:7/13;grid-row:10}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>.bt-head{grid-column:1/6;grid-row:3;align-self:start}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>.rt-video{grid-column:6/13;grid-row:3/7}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(3){grid-column:1/6;grid-row:4}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(4){grid-column:1/6;grid-row:5}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(5){grid-column:1/6;grid-row:6;align-self:end}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(6){grid-column:1/-1;grid-row:7}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(7){grid-column:1/-1;grid-row:8}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(8){grid-column:1/-1;grid-row:9}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>.n2-drill>.md-route{grid-column:1/-1;grid-row:10}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>.n2-drill>.pt-card{grid-column:1/-1;grid-row:11}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(10){grid-column:1/-1;grid-row:12}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(11){grid-column:1/-1;grid-row:13}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(12){grid-column:1/7;grid-row:14}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>:nth-child(13){grid-column:7/13;grid-row:14}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-car{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:12px;align-items:start;justify-items:stretch}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-car>*{grid-column:1/-1;min-width:0}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-car>.bt-tempo{justify-self:center}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-car>svg{justify-self:center;width:min(100%,560px);height:auto}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-car>svg.n2-tab:has(+svg.n2-neck){grid-column:1;justify-self:end}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-car>svg.n2-neck{grid-column:2;justify-self:start}
+body[data-wide="Pentatonica"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
+body[data-wide="Pentatonica"] #app main>:nth-child(1){grid-column:1/8;grid-row:1;align-self:start}
+body[data-wide="Pentatonica"] #app main>:nth-child(2){grid-column:8/13;grid-row:1;align-self:start}
+body[data-wide="Pentatonica"] #app main>:nth-child(3){grid-column:1/9;grid-row:2/6;align-self:center}
+body[data-wide="Pentatonica"] #app main>:nth-child(4){grid-column:9/13;grid-row:2}
+body[data-wide="Pentatonica"] #app main>:nth-child(5){grid-column:9/13;grid-row:3}
+body[data-wide="Pentatonica"] #app main>:nth-child(6){grid-column:9/13;grid-row:4}
+body[data-wide="Pentatonica"] #app main>:nth-child(7){grid-column:9/13;grid-row:5}
+body[data-wide="Pentatonica"] #app main>:nth-child(8){grid-column:1/-1;grid-row:6}
+body[data-wide="Pentatonica"] #app main>a.cta{grid-column:7/13;grid-row:7;justify-self:end;min-width:280px}
+body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:12px;align-items:start}
+body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card>*{grid-column:1;min-width:0}
+body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card>svg{grid-column:2;grid-row:1/span 4;justify-self:center}
+body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card>.nk-hint{grid-column:2;grid-row:5}
+body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card>.nk-leg{grid-column:2;grid-row:6}
+body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card>:nth-child(10),body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card>:nth-child(11),body[data-wide="Pentatonica"] #app main>:nth-child(8)>.pt-card>.ds-ctl{grid-column:1/-1}
+body[data-wide="HacerMusica"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
+body[data-wide="HacerMusica"] #app main>:nth-child(1){grid-column:1/6;grid-row:1}
+body[data-wide="HacerMusica"] #app main>:nth-child(2){display:contents!important}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(1){grid-column:1/6;grid-row:2}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(2){grid-column:1/-1;grid-row:6}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(3){grid-column:1/6;grid-row:3}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(4){grid-column:1/6;grid-row:4}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(5){grid-column:1/7;grid-row:7}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(6){grid-column:1/7;grid-row:8}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(7){grid-column:1/6;grid-row:5;align-self:end}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(8){grid-column:7/13;grid-row:7/9}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(9){grid-column:1/-1;grid-row:9}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(10){grid-column:6/13;grid-row:1/6}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(1),body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(3),body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(4),body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(7){margin-top:-7px}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(3),body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(5){margin-top:0!important;margin-bottom:0}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(3){margin-top:-7px!important}
+body[data-wide="HacerMusica"] #app main>:nth-child(2)>:nth-child(8){align-self:stretch}
+body[data-wide="Tecnicas"] #app main .bt-art>.pt-note{align-self:stretch}
+body[data-wide="Tecnicas"] #app main .bt-art:has(>:nth-child(13))>.vb-ways{zoom:.83}
+body[data-wide="Posicion"] #app main .bt-art>.pt-note{align-self:stretch}
+body[data-wide="HacerMusica"] #app main>a.cta{grid-column:7/13;grid-row:10;justify-self:end;min-width:280px}
+
 body[data-wide="Aranha"] #app main>:nth-child(10){grid-column:9/13;grid-row:8;align-self:start}
 body[data-wide="Aranha"] #app main>:nth-child(12){grid-column:9/13;grid-row:9;align-self:start}
 body[data-wide="Aranha"] #app main>:nth-child(11){grid-column:1/8;grid-row:10;align-self:start}
@@ -33955,8 +34057,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 21:00';
-  var BUILD_ID = '2027-01-01T21:00';
+  var BUILD = '1 ene 2027 · 22:00';
+  var BUILD_ID = '2027-01-01T22:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
