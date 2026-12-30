@@ -32879,6 +32879,14 @@ body[data-wide="Ejercicios1"] #ej-root>.pt-card{margin:0!important;min-width:0}
 body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(1){grid-column:1/8;grid-row:1}
 body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(2){grid-column:8/13;grid-row:1}
 body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(3){grid-column:1/8;grid-row:2/4;justify-content:space-between}
+/* 3.3: Ahora/Luego a la izquierda del pentagrama, apilados, alineados a la izquierda y centrados con el */
+html body[data-wide="Ejercicios1"] #ej-root>.ej-play{display:grid!important;grid-template-columns:104px minmax(0,1fr);column-gap:16px;row-gap:12px;align-content:space-between}
+html body[data-wide="Ejercicios1"] #ej-root>.ej-play>*{grid-column:1/-1}
+html body[data-wide="Ejercicios1"] #ej-root>.ej-play>.ej-now{grid-column:1;grid-row:2;flex-direction:column;align-items:flex-start;justify-content:center;align-self:center;gap:16px;margin-top:20px}
+html body[data-wide="Ejercicios1"] #ej-root>.ej-play>.ej-now b{font-size:34px}
+html body[data-wide="Ejercicios1"] #ej-root>.ej-play>.ej-now .ej-next{text-align:left}
+html body[data-wide="Ejercicios1"] #ej-root>.ej-play>.ej-now .ej-next span{font-size:24px}
+html body[data-wide="Ejercicios1"] #ej-root>.ej-play>.ej-score{grid-column:2;grid-row:2;align-self:center;margin-top:0}
 body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(4){grid-column:8/13;grid-row:2}
 body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(5){grid-column:8/13;grid-row:3}
 body[data-wide="Ejercicios1"] #app main>a.cta{grid-column:1/-1;grid-row:3;justify-self:end;min-width:280px}
@@ -33350,8 +33358,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 11:00';
-  var BUILD_ID = '2026-12-31T11:00';
+  var BUILD = '31 dic 2026 · 12:00';
+  var BUILD_ID = '2026-12-31T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
