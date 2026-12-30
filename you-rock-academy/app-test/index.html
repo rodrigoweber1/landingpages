@@ -30785,6 +30785,7 @@ function yrDiagFlip(svg, toH) {
     } else if (t === 'text') {
       const x = num(e, 'x'), y = num(e, 'y');
       if (y <= 14) { set(e, 'x', 67); }
+      else if (x < 10) { set(e, 'x', 46.8); set(e, 'y', 108); }
       else if (y < 30) { set(e, 'x', MK); set(e, 'y', g(x) + 4); }
       else { set(e, 'x', f(y - 4.2)); set(e, 'y', g(x) + 4.2); }
     }
@@ -30805,7 +30806,7 @@ function yrDiagApply(root) {
     if (sv.getAttribute('data-cbd') === want) return;
     try { const tmp = document.createElement('div'); tmp.innerHTML = cbSvg(JSON.parse(sv.getAttribute('data-cbo')), sv.getAttribute('data-cba') || ''); if (tmp.firstChild) sv.replaceWith(tmp.firstChild); } catch (e) {}
   });
-  const boxes = Array.prototype.filter.call(r.querySelectorAll('svg[viewBox="0 0 96 112"],svg[viewBox="0 0 98 112"],svg[viewBox="0 0 134 112"]'), (sv) => (sv.getAttribute('viewBox') !== '0 0 134 112' || sv.__yo) && sv.querySelectorAll('line').length >= 10);
+  const boxes = Array.prototype.filter.call(r.querySelectorAll('svg[viewBox="0 0 96 112"],svg[viewBox="0 0 98 112"],svg[viewBox="-14 0 112 112"],svg[viewBox="0 0 134 112"]'), (sv) => (sv.getAttribute('viewBox') !== '0 0 134 112' || sv.__yo) && sv.querySelectorAll('line').length >= 10);
   boxes.forEach((sv) => { try { yrDiagFlip(sv, want === 'h'); } catch (e) {} });
   const conts = [];
   const add = (c) => { if (c && conts.indexOf(c) < 0) conts.push(c); };
@@ -33443,8 +33444,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 19:00';
-  var BUILD_ID = '2026-12-31T19:00';
+  var BUILD = '31 dic 2026 · 20:00';
+  var BUILD_ID = '2026-12-31T20:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
