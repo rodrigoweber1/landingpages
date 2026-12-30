@@ -33687,6 +33687,9 @@ body[data-wide="Plan"] #app main>#pl-root>p.pt-p{grid-column:2;grid-row:1;max-wi
 body[data-wide="Plan"] #app main>#pl-root>.rg>p{min-height:50px}
 body[data-wide="Plan"] #app main>#pl-root>p.pt-p[data-h]::before{content:attr(data-h);display:block;margin:0 0 8px;font:400 18px/19.8px "Archivo Black",Inter,sans-serif;text-transform:uppercase;color:#F4EEE6}
 body[data-wide="Plan"] #app main>#pl-root>.pt-card{grid-column:2;align-self:stretch;min-width:0}
+body[data-wide="Plan"] #app main>#pl-root:has(.pl-all[aria-expanded="true"]){grid-template-rows:auto auto auto auto 1fr}
+body[data-wide="Plan"] #app main>#pl-root:has(.pl-all[aria-expanded="true"])>.pt-card{align-self:start}
+body[data-wide="Plan"] #app main>#pl-root:has(.pl-all[aria-expanded="true"])>.pt-card:last-of-type{align-self:stretch}
 body[data-wide="Plan"] #app main>a.cta{grid-column:7/13;grid-row:3;justify-self:end;min-width:280px}
 body[data-wide="Grabacion"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
 body[data-wide="Grabacion"] #app main>:nth-child(1){grid-column:1/-1;grid-row:1}
@@ -34502,8 +34505,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 12:00';
-  var BUILD_ID = '2027-01-02T12:00';
+  var BUILD = '2 ene 2027 · 13:00';
+  var BUILD_ID = '2027-01-02T13:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
