@@ -33043,25 +33043,15 @@ html body.stage #app .stg-home .tk-now .tk-b span{display:block;height:100%;back
 html body.stage #app .stg-home .tk-now .tk-n{font:500 12px/15px 'Inter',system-ui,sans-serif!important;white-space:nowrap;color:#B9B0A6!important;font-variant-numeric:tabular-nums}
 html body.stage #app .stg-home .stg-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin-top:0!important;border-top:0!important}
 @media (min-width:700px){html body.stage #app .stg-home .stg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-/* PROPUESTA indice del nivel en escritorio: objetivos a la izquierda, los 8 modulos como tarjetas a la derecha */
+/* Indice del nivel en escritorio: sin tarjetas de modulos (estan en el menu lateral); objetivos en dos columnas a todo el ancho */
 @media (min-width:1360px){
 html body:has(#sl-root) #app{width:min(1480px,calc(100vw - 96px))!important}
-html body:has(#sl-root) #sl-root{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px;row-gap:18px;align-items:start}
-html body:has(#sl-root) #sl-root .sl-head{grid-column:1/-1;grid-row:1}
-html body:has(#sl-root) #sl-root .sl-goals{grid-column:1;grid-row:2/4;align-self:stretch;max-width:none!important;margin:0!important;justify-content:space-between}
-html body:has(#sl-root) #sl-root .sl-goals ol{flex:1;justify-content:space-between}
-html body:has(#sl-root) #sl-root .knd-leg{grid-column:2;grid-row:2;padding:0 2px!important;background:transparent!important;position:static!important}
-html body:has(#sl-root) #sl-root .sl-list{display:grid!important;grid-column:2;grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0!important;border-top:0!important;align-items:start}
-html body:has(#sl-root) #sl-root .sl-foot,html body:has(#sl-root) #sl-root .sl-hint{display:none!important}
-html body:has(#sl-root) #sl-root .sl-song{min-height:99px;box-sizing:border-box;border:1px solid rgba(244,238,230,.12)!important;border-radius:16px;background:#1A1513;overflow:hidden}
-html body:has(#sl-root) #sl-root .sl-song.sl-now{border-color:#5A2123!important;background:#1E1815}
-html body:has(#sl-root) #sl-root .sl-row{grid-template-columns:56px minmax(0,1fr) auto!important;gap:12px!important;padding:18px 16px!important;min-height:0!important}
-html body:has(#sl-root) #sl-root .sl-num{font-size:36px!important}
-html body:has(#sl-root) #sl-root .sl-ttl b{font-size:18px!important}
-@media (max-width:1599px){html body:has(#sl-root) #sl-root .sl-ttl b{font-size:15px!important;line-height:1.2!important}html body:has(#sl-root) #sl-root .sl-num{font-size:32px!important}html body:has(#sl-root) #sl-root .sl-row{grid-template-columns:46px minmax(0,1fr) auto!important}}
-html body:has(#sl-root) #sl-root:has(.sl-row[aria-expanded="true"]) .sl-goals{align-self:start;justify-content:flex-start}
-html body:has(#sl-root) #sl-root:has(.sl-row[aria-expanded="true"]) .sl-goals ol{flex:none;justify-content:flex-start}
-html body:has(#sl-root) #sl-root .sl-steps{padding:0 12px 14px!important}
+html body:has(#sl-root) #sl-root{display:grid!important;grid-template-columns:minmax(0,1fr);row-gap:18px;align-items:start}
+html body:has(#sl-root) #sl-root .sl-head{grid-row:1}
+html body:has(#sl-root) #sl-root .sl-goals{grid-row:2;max-width:none!important;margin:0!important}
+html body:has(#sl-root) #sl-root .sl-goals ol{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:18px 56px}
+html body:has(#sl-root) #sl-root .knd-leg{grid-row:3;padding:0 2px!important;background:transparent!important;position:static!important}
+html body:has(#sl-root) #sl-root .sl-list,html body:has(#sl-root) #sl-root .sl-foot,html body:has(#sl-root) #sl-root .sl-hint{display:none!important}
 }
 /* PROPUESTA portada en escritorio: portada a todo el ancho, texto y continuar a la izquierda, tarjetas de modulos a la derecha */
 @media (min-width:1360px){
@@ -34562,8 +34552,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 20:00';
-  var BUILD_ID = '2027-01-02T20:00';
+  var BUILD = '2 ene 2027 · 21:00';
+  var BUILD_ID = '2027-01-02T21:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
