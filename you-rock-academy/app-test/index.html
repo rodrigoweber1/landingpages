@@ -13529,7 +13529,7 @@ const RUTA = (() => {
   ];
 })();
 
-// Cuestionario de nivel (16 preguntas, 2026-12-15). Orden en pantalla: primera vez, afinar, figuras, tablatura, metrónomo, frase, acordes 1 y 2, cejillas, canción, más de 2, ritmos, punteo, escalas, bending, práctica semanal.
+// Cuestionario de nivel (19 preguntas; las dos de cambio de acordes y posiciones de cejilla se añadieron el 2027-01-03). Orden en pantalla: primera vez, afinar, figuras, tablatura, metrónomo, frase, cifrado, acordes 1 y 2, cambio de acordes, cejillas, posiciones de Do, canción, más de 2, ritmos, punteo, escalas, bending, práctica semanal.
 // m = material visual de la pregunta (ver svMedia)
 const SV_YN = [['Sí', 'Yes'], ['No', 'No']];
 const SV_Q = [
@@ -13542,7 +13542,9 @@ const SV_Q = [
   { id: 'amer', q: ['¿Conoces el cifrado americano?', 'Do you know American chord notation?'], x: ['La = A, Si = B, etc.', 'A = La, B = Si, and so on.'], o: [['No', 'No'], ['Sí, pero me confundo mucho.', 'Yes, but I get really confused.'], ['Sí, pero me confundo un poco.', 'Yes, but I get a little confused.'], ['Sin problemas', 'No problem']] },
   { id: 'ch1', q: ['Acordes. ¿Te sabes estos acordes? C, D, E, G, A', 'Chords. Do you know these chords? C, D, E, G, A'], o: SV_YN, m: 'abiertos1' },
   { id: 'ch2', q: ['Acordes. ¿Sabes estos acordes? Dm, Em, Am', 'Chords. Do you know these chords? Dm, Em, Am'], o: SV_YN, m: 'abiertos2' },
+  { id: 'chchg', q: ['¿Puedes cambiar con rapidez entre los acordes?', 'Can you switch quickly between chords?'], x: ['De Do a Sol, de Re a Mi…', 'From C to G, from D to E…'], o: [['No, sólo puedo tocarlos por separado', 'No, I can only play them one at a time'], ['Puedo cambiar pero muy despacio', 'I can switch, but very slowly'], ['Puedo cambiar al tempo de una canción', 'I can switch at the tempo of a song']] },
   { id: 'barre', q: ['¿Conoces la posición de cejilla de esos acordes?', 'Do you know the barre positions of those chords?'], o: SV_YN, m: 'cejillas' },
+  { id: 'barrepos', q: ['¿En cuántas posiciones del mástil sabes tocar un acorde?', 'In how many positions on the neck can you play a chord?'], x: ['Usamos Do (C) como ejemplo.', 'We’re using C as an example.'], o: [['1', '1'], ['2', '2'], ['3', '3']], m: 'cposiciones' },
   { id: 'song', q: ['Ritmos de mano derecha. ¿Sabes tocar alguna canción completa acompañando con la guitarra?', 'Right-hand rhythms. Can you play a whole song, accompanying on the guitar?'], x: ['Sin punteos ni nada: puramente rasgueo o arpegio durante toda la canción.', 'No lead lines or anything: purely strumming or arpeggios from start to finish.'], o: SV_YN, sk: 'rhythm' },
   { id: 'song2', q: ['¿Sabes más de 2?', 'Do you know more than 2?'], x: ['Aunque sean del mismo estilo.', 'Even if they’re in the same style.'], o: SV_YN },
   { id: 'rhythm', q: ['Aunque no sepas una canción, ¿sabes algún ritmo de acompañamiento?', 'Even if you don’t know a song, do you know any accompaniment rhythm?'], x: ['Es decir, ¿puedes acompañar en distintos estilos musicales?', 'In other words: can you accompany in different musical styles?'], o: [['Solo el típico ritmo básico.', 'Only the typical basic rhythm.'], ['Sé un par de ritmos, pero siempre acabo haciendo lo mismo.', 'I know a couple of rhythms, but I always end up playing the same thing.'], ['Entiendo varios patrones rítmicos, pero no sé cómo usarlos correctamente.', 'I understand several rhythmic patterns, but I don’t know how to use them properly.'], ['Conozco, por lo menos, 6 estilos de acompañamiento en la guitarra.', 'I know at least 6 accompaniment styles on the guitar.'], ['Ninguno', 'None']], ord: [4, 0, 1, 2, 3] },
@@ -13552,7 +13554,8 @@ const SV_Q = [
   { id: 'time', q: ['¿Cuánto vas a practicar a la semana?', 'How much will you practise each week?'], x: ['Sé realista: valen más 3 sesiones semanales de media hora que 2 horas el domingo por la tarde.', 'Be realistic: three half-hour sessions a week beat two hours on a Sunday afternoon.'], o: [['Menos de 1 hora a la semana.', 'Less than 1 hour a week.'], ['Entre 1 y 2 horas a la semana.', 'Between 1 and 2 hours a week.'], ['Más de 2 horas a la semana.', 'More than 2 hours a week.'], ['Más de 4 horas a la semana.', 'More than 4 hours a week.']] }
 ];
 // the answers (positions of the options) by question id
-function svMap(a) { const m = {}, qs = a && a.length === 16 ? SV_Q.filter((q) => q.id !== 'amer') : SV_Q; qs.forEach((q, i) => { m[q.id] = a[i]; }); return m; }
+// answers saved before the newer questions are shorter: 16 = without 'amer', 17 = also without the two on changing chords and barre positions
+function svMap(a) { const skip = a && a.length === 16 ? ['amer', 'chchg', 'barrepos'] : a && a.length === 17 ? ['chchg', 'barrepos'] : [], m = {}; SV_Q.filter((q) => skip.indexOf(q.id) < 0).forEach((q, i) => { m[q.id] = a[i]; }); return m; }
 // starting block (1–7): each block is passed only if the answers show the student already does what it teaches
 function rutaNivel(a) {
   if (!a) return 1;
@@ -13564,14 +13567,16 @@ function rutaNivel(a) {
     return 6;
   }
   const m = svMap(a), yes = (k) => m[k] === 0, cnt = (...c) => c.filter(Boolean).length;
+  // answers from before the two newer questions count as the best case, so nobody is held back
+  const chg = m.chchg === undefined ? 2 : m.chchg, bp = m.barrepos === undefined ? 2 : m.barrepos;
   // flexible: a block is passed when the answers show most of what it teaches, so one gap does not hold anybody back
   // (what they do not know yet stays open in their plan, and what they know is ticked by rutaPrevios)
   const pass = [
     cnt(m.first === 1, yes('tune'), yes('metro'), m.tab >= 1, m.riff === 0 || m.riff === 3) >= 4,   // 1 basics: four of the five
     yes('ch1'),                                                                   // 2 first riff: already plays the open chords
-    yes('ch2'),                                                                   // 3 first chords
+    yes('ch2') && chg === 2,                                                                   // 3 first chords: knows them and changes at the tempo of a song
     (m.rhythm === 2 || m.rhythm === 3) && (yes('song') || yes('song2')),          // 4 rhythms: several patterns and at least one whole song
-    yes('barre'),                                                                 // 5 barre chords
+    yes('barre') && bp === 2,                                                                 // 5 barre chords: knows them and plays a chord in three positions
     cnt(yes('lead'), m.scale >= 1, yes('bend')) >= 2                              // 6 left-hand techniques: two of the three
   ];
   let n = 1;
@@ -13594,7 +13599,8 @@ function rutaPrevios(a) {
   // right hand: the more rhythms they know, the further along the list they start
   put({ 0: ['r1'], 1: ['r1', 'r2', 'corch'], 2: ['r1', 'r2', 'corch', 'acen', 'sil'], 3: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'corch', 'acen', 'sil'] }[m.rhythm] || []);
   if (yes('song')) s.r1 = true;
-  if (yes('barre')) s.barre = true;
+  if (yes('barre') && (m.barrepos === undefined || m.barrepos >= 1)) s.barre = true;
+  if (yes('barre') && m.barrepos === 2) s.celeb = true; // a chord in three positions = the three barre positions of Celebration
   if (m.scale >= 1) s.penta = true;
   if (yes('bend')) put(['be-1', 'be-2']);
   return s;
@@ -13655,7 +13661,7 @@ function rutaActual(o) { let n = o.level || 1; while (n <= RUTA.length && rutaLi
 })();
 
 function yrEn() { try { return localStorage.getItem('guitar.lang') === 'en'; } catch (e) { return false; } }
-// the welcome questionnaire: 16 questions that place the student on the practice plan
+// the welcome questionnaire: 19 questions that place the student on the practice plan
 // ---- visual material for the questions ----
 const SV_OPEN = {
   C: { f: [null, 3, 2, 0, 1, 0], d: [0, 3, 2, 0, 1, 0] }, D: { f: [null, null, 0, 2, 3, 2], d: [0, 0, 0, 1, 3, 2] },
@@ -13669,7 +13675,7 @@ function svBox(name, c) {
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + name + '" class="svb"><text x="' + (x0 + dx * 2.5) + '" y="12" text-anchor="middle" class="svn">' + name + '</text>';
   for (let k = 0; k < 6; k++) s += '<line x1="' + (x0 + k * dx) + '" y1="' + y0 + '" x2="' + (x0 + k * dx) + '" y2="' + (y0 + dy * 5) + '" stroke="#BDB6AA" stroke-width="1.2"/>';
   for (let r = 0; r <= 5; r++) s += '<line x1="' + x0 + '" y1="' + (y0 + r * dy) + '" x2="' + (x0 + dx * 5) + '" y2="' + (y0 + r * dy) + '" stroke="' + (r === 0 && nut ? '#F4EEE6' : '#BDB6AA') + '" stroke-width="' + (r === 0 && nut ? 3.2 : 1.2) + '"/>';
-  if (!nut) s += '<text x="' + (x0 - 5) + '" y="' + (y0 + dy / 2 + 4) + '" text-anchor="end" class="svf">' + base + '</text>';
+  if (!nut) s += '<text x="' + (x0 - 8) + '" y="' + (y0 + dy / 2 + 4) + '" text-anchor="end" class="svf">' + base + '</text>';
   c.f.forEach((f, k) => {
     const x = x0 + k * dx;
     if (f === null) s += '<text x="' + x + '" y="' + (y0 - 7) + '" text-anchor="middle" class="svx">×</text>';
@@ -13734,6 +13740,10 @@ function svMedia(k, L) {
   if (k === 'figuras') return '<div class="svm">' + svFiguras() + '</div>';
   if (k === 'satisfaction') return '<div class="svm"><div class="rf-satw">' + satScore(L === 0).replace(/<p class="rf-satm">[\s\S]*?<\/p>/, '').replace(/<p class="pt-foot">[\s\S]*?<\/p>/, '') + '</div><button type="button" class="svplay" data-sat="1" data-l="' + (L ? '▶ Listen' : '▶ Escuchar') + '" data-s="' + (L ? '■ Stop' : '■ Parar') + '">' + (L ? '▶ Listen' : '▶ Escuchar') + '</button></div>';
   if (k === 'abiertos1' || k === 'abiertos2') return '<div class="svm svrow">' + (k === 'abiertos1' ? ['C', 'D', 'E', 'G', 'A'] : ['Dm', 'Em', 'Am']).map((n) => svBox(n, SV_OPEN[n])).join('') + '</div>';
+  if (k === 'cposiciones') { // the same chord in three places, easiest to hardest: open, barre on fret 3, barre on fret 8
+    const cs = [SV_OPEN.C, SV_BAR.find((x) => x.n === 'C').c, { base: 8, f: [8, 10, 10, 9, 8, 8], d: [1, 3, 4, 2, 1, 1], b: { fret: 8, from: 0, to: 5 } }];
+    return '<div class="svm svrow">' + cs.map((c) => svBox('C', c)).join('') + '</div>';
+  }
   if (k === 'cejillas') {
     if (!svBarPick) { const p = SV_BAR.slice(), o = []; while (o.length < 4) o.push(p.splice(Math.floor(Math.random() * p.length), 1)[0]); svBarPick = o; }
     return '<div class="svm svrow">' + svBarPick.map((x) => svBox(x.n, x.c)).join('') + '</div>';
@@ -34685,8 +34695,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 23:00';
-  var BUILD_ID = '2027-01-02T23:00';
+  var BUILD = '3 ene 2027 · 09:00';
+  var BUILD_ID = '2027-01-03T09:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
