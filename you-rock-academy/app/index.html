@@ -16026,7 +16026,8 @@ try { localStorage.setItem('guitar.lang', l); } catch (e) {}
 }
 nkStop(quiet) {
 try { if (NKD.run && NKD.inst === this) nkdStop(true); } catch (e) {}
-if (this._nkT) { clearInterval(this._nkT); this._nkT = 0; }
+this._nkRun = false;
+this.nkClockOff();
 if (!quiet && this.state.nkRun) this.setState({ nkRun: false });
 }
 nkSound() { if (this.state.nkMute && currentName === 'Barre') return; try { const ac = pAudio(); if (!ac || !this._nkChord) return; try { pUnlock(); } catch (e) {} lsStrum(ac, this._nkChord, ac.currentTime + 0.03, 1.4, 0.5, false, 0); } catch (e) {} }
@@ -16034,42 +16035,50 @@ nkToggle() {
 if (this.state.nkRun) { this.nkStop(); return; }
 this.nkPlayGo();
 }
-nkMs() { return Math.round(60000 * (this.state.nkNb || 2) / (this._nkBpm || 70)); }
-nkMetSched() {
-const ac = pAudio(); if (!ac || !this.state.nkMetro) return;
-const spb = 60 / (this._nkBpm || 70), nb = this.state.nkNb || 2;
-if (this._nkMn < ac.currentTime - 0.1) this._nkMn = ac.currentTime + 0.05;
-while (this._nkMn < ac.currentTime + 0.4) { try { bpTick(this._nkMn, this._nkMb % nb === 0); } catch (e) {} this._nkMn += spb; this._nkMb++; }
+// one clock on the audio timeline drives the click and the chord strums, so they always line up
+nkSched() {
+const ac = pAudio(); if (!ac || this._dead || !(this._nkRun || this._nkMet)) return;
+const spb = 60 / (this._nkBpm || 70), nb = this._nkNbv || 2;
+if (this._nkNx < ac.currentTime - 0.1) this._nkNx = ac.currentTime + 0.05;
+while (this._nkNx < ac.currentTime + 0.4) {
+const at = this._nkNx, bt = this._nkBt, down = bt % nb === 0;
+if (this._nkMet) { try { bpTick(at, down); } catch (e) {} }
+if (this._nkRun && down) {
+const N = this._nkN || 7, idx = (this._nkStart + bt / nb) % N, fr = this._nkAll && this._nkAll[idx];
+if (fr && !this.state.nkMute) { try { lsStrum(ac, fr, at, Math.max(0.6, spb * nb * 0.95), 0.5, false, 0); } catch (e) {} }
+setTimeout(() => { if (this._nkRun && !this._dead) this.setState({ nkStep: idx }); }, Math.max(0, (at - ac.currentTime) * 1000));
 }
-nkMetStart() {
-const ac = pAudio(); if (!ac) return;
+this._nkNx += spb; this._nkBt++;
+}
+}
+nkClockOn(reset) {
+const ac = pAudio(); if (!ac) return false;
 try { pUnlock(); } catch (e) {}
-this._nkMn = ac.currentTime + 0.08; this._nkMb = 0;
-if (!this._nkMt) this._nkMt = setInterval(() => this.nkMetSched(), 40);
-this.nkMetSched();
+if (reset || !this._nkTm) { this._nkNx = ac.currentTime + 0.08; this._nkBt = 0; }
+if (!this._nkTm) this._nkTm = setInterval(() => this.nkSched(), 40);
+this.nkSched();
+return true;
 }
-nkMetStop() { if (this._nkMt) { clearInterval(this._nkMt); this._nkMt = 0; } }
+nkClockOff() { if (!this._nkRun && !this._nkMet && this._nkTm) { clearInterval(this._nkTm); this._nkTm = 0; } }
 nkMetroGo() {
-const on = !this.state.nkMetro;
+const on = !this._nkMet;
+this._nkMet = on;
 this.setState({ nkMetro: on });
-if (on) setTimeout(() => this.nkMetStart(), 0); else this.nkMetStop();
+if (on) this.nkClockOn(!this._nkRun); else this.nkClockOff();
 }
 nkBeatsGo() {
-const nb = (this.state.nkNb || 2) === 2 ? 4 : 2;
+const nb = (this._nkNbv || 2) === 2 ? 4 : 2;
+this._nkNbv = nb;
 this.setState({ nkNb: nb });
-setTimeout(() => {
-if (this._nkT) { clearInterval(this._nkT); this._nkT = setInterval(() => { this.setState({ nkStep: (this.state.nkStep + 1) % (this._nkN || 7) }); setTimeout(() => this.nkSound(), 60); }, this.nkMs()); }
-if (this.state.nkMetro) this.nkMetStart();
-}, 0);
+if (this._nkRun || this._nkMet) { this._nkStart = this.state.nkStep | 0; this.nkClockOn(true); }
 }
 nkPlayGo() {
-if (this.state.nkRun) return;
+if (this._nkRun) return;
+this._nkRun = true; this._nkStart = this.state.nkStep | 0;
 this.setState({ nkRun: true });
-if (this.state.nkMetro) this.nkMetStart();
-setTimeout(() => this.nkSound(), 60);
-this._nkT = setInterval(() => { this.setState({ nkStep: (this.state.nkStep + 1) % (this._nkN || 7) }); setTimeout(() => this.nkSound(), 60); }, this.nkMs());
+if (!this.nkClockOn(true)) { this._nkRun = false; this.setState({ nkRun: false }); }
 }
-nkPauseGo() { if (this.state.nkRun) this.nkStop(); }
+nkPauseGo() { if (this._nkRun) this.nkStop(); }
 nkStopGo() { this.nkStop(true); try { yrCut(); } catch (e) {} this.setState({ nkRun: false, nkStep: 0 }); }
 nkPaintSpd() {
 if (this._dead) return;
@@ -16081,12 +16090,9 @@ const cur = this._nkBpm || 70, base = [40, 50, 60, 70, 80, 90, 100, 120];
 if (base.indexOf(cur) < 0) base.push(cur);
 base.sort((a, b) => a - b);
 host.__nkl = lang;
-ejMenu(host, base.map((v) => ({ v, label: v + ' BPM' })), cur, (v) => {
-this._nkBpm = v;
-if (this._nkT) { clearInterval(this._nkT); this._nkT = setInterval(() => { this.setState({ nkStep: (this.state.nkStep + 1) % (this._nkN || 7) }); setTimeout(() => this.nkSound(), 60); }, this.nkMs()); }
-}, lang === 'en' ? 'Tempo' : 'Velocidad');
+ejMenu(host, base.map((v) => ({ v, label: v + ' BPM' })), cur, (v) => { this._nkBpm = v; }, lang === 'en' ? 'Tempo' : 'Velocidad');
 }
-componentWillUnmount() { this._dead = true; this.nkMetStop(); try { clearInterval(this._nkT); } catch (e) {} try { bpStop('end'); } catch (e) {} }
+componentWillUnmount() { this._dead = true; this._nkRun = false; this._nkMet = false; if (this._nkTm) { clearInterval(this._nkTm); this._nkTm = 0; } try { clearInterval(this._nkT); } catch (e) {} try { bpStop('end'); } catch (e) {} }
 renderVals() {
 if (this._tmS) clearTimeout(this._tmS);
 this._tmS = setTimeout(() => this.nkPaintSpd(), 0);
@@ -33554,8 +33560,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 03:00';
-  var BUILD_ID = '2027-01-01T03:00';
+  var BUILD = '1 ene 2027 · 04:00';
+  var BUILD_ID = '2027-01-01T04:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
