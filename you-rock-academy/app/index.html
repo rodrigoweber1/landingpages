@@ -32919,6 +32919,11 @@ html body #app main>div:is([aria-label="Orientación del diagrama"],[aria-label=
 html body #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])[role="group"][role="group"][role="group"][role="group"][role="group"]>button{border-radius:999px!important;background:transparent!important;color:#A3978A!important;box-shadow:none!important}
 html body #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])[role="group"][role="group"][role="group"][role="group"][role="group"]>button[aria-pressed="true"]{background:#17120F!important;color:#FFC400!important;box-shadow:inset 0 0 0 1.5px #FFC400!important}
 }
+/* Buscador de acordes: interruptor arriba a la derecha de la tarjeta del resultado */
+@media (min-width:1360px){
+html body[data-wide="Buscador"] #app .cfn{position:relative}
+html body[data-wide="Buscador"] #app .cfn .cfn-view{position:absolute;top:12px;right:14px;margin:0!important;z-index:2}
+}
 body[data-wide="PowerChord"] #app main>div:nth-child(1){grid-column:1/-1;grid-row:1}
 body[data-wide="PowerChord"] #app main>div:nth-child(1) p{max-width:none!important}
 body[data-wide="PowerChord"] #app main>#pw-neck{grid-column:1/8;grid-row:2/7;align-self:stretch;min-width:0}
@@ -33435,8 +33440,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 18:00';
-  var BUILD_ID = '2026-12-31T18:00';
+  var BUILD = '31 dic 2026 · 19:00';
+  var BUILD_ID = '2026-12-31T19:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
