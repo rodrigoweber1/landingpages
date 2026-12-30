@@ -33141,6 +33141,8 @@ body[data-wide="Barre"] #app main>div:nth-child(4)>div:nth-of-type(4){grid-colum
 body[data-wide="Barre"] #app main>#bp-prac{grid-column:1/-1;grid-row:4;display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:28px;row-gap:12px;align-items:start}
 body[data-wide="Barre"] #bp-prac>*{grid-column:1/-1;max-width:none!important}
 html body[data-wide="Barre"] #app main>#bp-prac{box-sizing:border-box;padding:20px 24px!important;background:#17120F;border:1px solid #3A302A;border-radius:16px}
+/* 3.6: la barra de controles de la practica va sin contorno ni fondo, dentro del cuadro */
+html body.stage[data-wide="Barre"] #app #bp-prac .em2-dock{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 body[data-wide="Barre"] #bp-prac>.bp-lab:nth-of-type(2){grid-column:1;grid-row:3}
 body[data-wide="Barre"] #bp-prac>.ab-songs:nth-of-type(1){grid-column:1;grid-row:4}
 body[data-wide="Barre"] #bp-prac>.bp-lab:nth-of-type(3){grid-column:2;grid-row:3}
@@ -33563,8 +33565,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 04:00';
-  var BUILD_ID = '2027-01-01T04:00';
+  var BUILD = '1 ene 2027 · 05:00';
+  var BUILD_ID = '2027-01-01T05:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
