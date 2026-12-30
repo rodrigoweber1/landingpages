@@ -33053,6 +33053,14 @@ html body:has(#sl-root) #sl-root .sl-goals ol{display:grid!important;grid-templa
 html body:has(#sl-root) #sl-root .knd-leg{grid-row:3;padding:0 2px!important;background:transparent!important;position:static!important}
 html body:has(#sl-root) #sl-root .sl-list,html body:has(#sl-root) #sl-root .sl-foot,html body:has(#sl-root) #sl-root .sl-hint{display:none!important}
 }
+/* Repertorio (Cancionero) en escritorio: ancho completo, titulo a la izquierda y «Como funciona» a la derecha */
+@media (min-width:1360px){
+html body:has(.mu-head) #app{width:min(1480px,calc(100vw - 96px))!important}
+html body:has(.mu-head) #app main{display:grid!important;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:56px;row-gap:18px;align-items:start}
+html body:has(.mu-head) #app main>.mu-head{grid-column:1;grid-row:1}
+html body:has(.mu-head) #app main>.mu-head+div{grid-column:2;grid-row:1;margin:0!important;align-self:stretch}
+html body:has(.mu-head) #app main>.yl-list{display:none!important}
+}
 /* PROPUESTA portada en escritorio: portada a todo el ancho, texto y continuar a la izquierda, tarjetas de modulos a la derecha */
 @media (min-width:1360px){
 html body.home.stage #app{width:min(1480px,calc(100vw - 96px))!important}
@@ -34552,8 +34560,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 21:00';
-  var BUILD_ID = '2027-01-02T21:00';
+  var BUILD = '2 ene 2027 · 22:00';
+  var BUILD_ID = '2027-01-02T22:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
