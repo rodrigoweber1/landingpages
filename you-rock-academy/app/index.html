@@ -716,6 +716,13 @@ a:has(>.lk-ic:not(.lk-open)),.sl-step a:has(.lk-ic:not(.lk-open)){opacity:.6}
 html body #app .knd-leg .k-t,html body #side .knd-leg .k-t,html body #sl-root .knd-leg .k-t,html body.stage #side .sd-nav a.it.k-t,html body.stage #sl-root .sl-step.k-t .sl-t{color:#FFC400!important}
 html body #app .knd-leg .k-p,html body #side .knd-leg .k-p,html body #sl-root .knd-leg .k-p,html body.stage #side .sd-nav a.it.k-p,html body.stage #sl-root .sl-step.k-p .sl-t{color:#FF4D55!important}
 html body #app .knd-leg .k-r,html body #side .knd-leg .k-r,html body #sl-root .knd-leg .k-r,html body.stage #side .sd-nav a.it.k-r,html body.stage #sl-root .sl-step.k-r .sl-t{color:#6EE7A0!important}
+/* PRUEBA menu: titulos y numeros en blanco; solo el simbolo lleva el color de la leyenda */
+html body.stage #side .sd-nav a.it,html body.stage #side .sd-nav a.it.k-t,html body.stage #side .sd-nav a.it.k-p,html body.stage #side .sd-nav a.it.k-r,html body.stage #side .sd-nav a.it.on{color:#FFFFFF!important}
+html body.stage #side .sd-nav a.it .sn{color:#FFFFFF!important}
+html body.stage #side .sd-nav a.it.k-t .knd{color:#FFC400!important}
+html body.stage #side .sd-nav a.it.k-p .knd{color:#FF4D55!important}
+html body.stage #side .sd-nav a.it.k-r .knd{color:#6EE7A0!important}
+html body.stage #side .sd-nav a.it .knd.lk-ic{color:#FFC400!important}
 .knd-leg{position:sticky;top:0;z-index:5;background:inherit}
 #side .sd-nav{background:inherit}
 #side .sd-nav .knd-leg{top:-4px;margin:-4px -12px 0;padding:10px 14px 8px;border-bottom:1px solid rgba(128,128,128,.25)}
@@ -34515,8 +34522,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 17:00';
-  var BUILD_ID = '2027-01-02T17:00';
+  var BUILD = '2 ene 2027 · 18:00';
+  var BUILD_ID = '2027-01-02T18:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
