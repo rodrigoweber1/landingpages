@@ -33240,13 +33240,18 @@ body[data-wide="Tecnicas"] #app main .pt-card.rt-card>.bt-tempo{justify-self:cen
 body[data-wide="Tecnicas"] #app main .pt-card.rt-card>svg{justify-self:center;width:min(100%,560px);height:auto}
 body[data-wide="Tecnicas"] #app main .pt-card.rt-card>svg.n2-tab:has(+svg.n2-neck){grid-column:1;justify-self:end}
 body[data-wide="Tecnicas"] #app main .pt-card.rt-card>svg.n2-neck{grid-column:2;justify-self:start}
-/* 5.2: ejercicios con resumen (Slide, Bendings, Vibrato): texto a la izquierda y dibujos a la derecha */
-body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>:not(.rt-top):not(svg){grid-column:1!important;justify-self:stretch}
-body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.bt-tempo{justify-self:start}
-body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>svg.n2-tab{grid-column:2!important;grid-row:2/span 4;justify-self:center;align-self:start}
-body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>svg.n2-wave{grid-column:2!important;grid-row:6/span 4;justify-self:center;align-self:start}
-body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum):not(:has(>svg.n2-wave))>svg.n2-tab{grid-row:2/span 7;align-self:center}
+/* 5.2: Slide, Bendings y Vibrato: texto arriba, tablatura y mástil lado a lado, gráfico y extras debajo */
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.rt-top{grid-column:1/-1;grid-row:1}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.pt-p{grid-column:1/-1;grid-row:2}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.bt-tempo{grid-column:1/-1;grid-row:3;justify-self:start}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.n2-sum{grid-column:1/-1;grid-row:4}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>svg.n2-tab{grid-column:1;grid-row:5;justify-self:center;align-self:start;width:min(100%,560px)}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>svg.n2-tab+.n2-legend{grid-column:1;grid-row:6}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.n2-pick{grid-column:2;grid-row:5;justify-self:start;align-self:stretch;width:100%;max-width:440px;box-sizing:border-box}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.n2-pick+.n2-legend{grid-column:2;grid-row:6}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>svg.n2-wave{grid-column:1;grid-row:7;justify-self:center;align-self:start;width:min(100%,560px)}
+body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.n2-acts,body[data-wide="Tecnicas"] #app main .pt-card.rt-card:has(>.n2-sum)>.n2-steps{grid-column:2;grid-row:7;align-self:center}
 body[data-wide="Pentatonica"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
 body[data-wide="Pentatonica"] #app main>:nth-child(1){grid-column:1/8;grid-row:1;align-self:start}
 body[data-wide="Pentatonica"] #app main>:nth-child(2){grid-column:8/13;grid-row:1;align-self:start}
@@ -34064,8 +34069,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 23:00';
-  var BUILD_ID = '2027-01-01T23:00';
+  var BUILD = '2 ene 2027 · 00:00';
+  var BUILD_ID = '2027-01-02T00:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
