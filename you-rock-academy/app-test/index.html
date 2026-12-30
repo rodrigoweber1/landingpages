@@ -33466,6 +33466,7 @@ body[data-wide="Something"] #app main>a.cta{grid-column:7/13;grid-row:3;justify-
 /* 6.3 Hotel California y 6.4 Folsom: base a una columna (se afina despues) */
 body[data-wide="Hotel"] #app main>:nth-child(3) .yr-dh[style*="grid"]{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 body[data-wide="Hotel"] #app main>:nth-child(3) .yr-dh svg{max-width:100%!important;height:auto!important}
+body[data-wide="Hotel"] #app .hc-nk2{align-items:center}
 body[data-wide="Hotel"] #app .hc-nk-now{flex:0 1 360px;max-width:none}
 body[data-wide="Hotel"] #app .hc-nk-next{display:block;flex:0 1 220px;min-width:0;margin:0}
 body[data-wide="Hotel"] #app .hc-nk-now svg[data-dyn],body[data-wide="Hotel"] #app .hc-nk-next svg[data-dyn]{display:block;width:100%!important;max-width:none!important;height:auto;margin:0}
@@ -34303,8 +34304,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 06:00';
-  var BUILD_ID = '2027-01-02T06:00';
+  var BUILD = '2 ene 2027 · 07:00';
+  var BUILD_ID = '2027-01-02T07:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
