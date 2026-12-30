@@ -15332,7 +15332,7 @@ host.onclick = (e) => {
 const b = e.target && e.target.closest ? e.target.closest('button[data-n]') : null;
 if (!b || b.disabled) return;
 const a = b.getAttribute('data-n'), i = +b.getAttribute('data-i');
-if (a === 'view') { this._view = b.getAttribute('data-v') === 'h' ? 'h' : 'v'; try { localStorage.setItem('yr.cfview', this._view); } catch (er) {} this.paintNeck(p); }
+if (a === 'view') { this._view = b.getAttribute('data-v') === 'h' ? 'h' : 'v'; try { localStorage.setItem('yr.cfview', this._view); } catch (er) {} this.paintNeck(p); try { for (let k = 0; k < this.SQ.sl.length; k++) this.sqRefresh(k); } catch (er) {} }
 else if (a === 'pos') { this._pos = i; host.querySelectorAll('.cf3-c').forEach((c, k) => c.setAttribute('aria-pressed', k === i ? 'true' : 'false')); if (vs[i]) this.pluck(vs[i]); }
 else if (a === 'play' && v) this.pluck(vs[this._pos || 0] || v);
 else if (a === 'add' && v) this.addSeq(b, p, this._pos || 0);
@@ -34083,8 +34083,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 03:00';
-  var BUILD_ID = '2027-01-02T03:00';
+  var BUILD = '2 ene 2027 · 04:00';
+  var BUILD_ID = '2027-01-02T04:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
