@@ -32899,6 +32899,7 @@ html body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(1),html body[data
 html body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(2),html body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(4),html body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(5){grid-column:6/13}
 }
 html body[data-wide="Ejercicios1"] #ej-root .ej-diags{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+html body[data-wide="Ejercicios1"] #ej-root .ej-dcard>small{display:none!important}
 html body[data-wide="Ejercicios1"] #ej-root .ej-figs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 html body[data-wide="Ejercicios1"] #ej-root .ej-figs .ej-fig{min-width:0;padding:8px 10px;gap:6px}
 body[data-wide="PowerChord"] #app main>div:nth-child(1){grid-column:1/-1;grid-row:1}
@@ -33369,8 +33370,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 13:00';
-  var BUILD_ID = '2026-12-31T13:00';
+  var BUILD = '31 dic 2026 · 14:00';
+  var BUILD_ID = '2026-12-31T14:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
