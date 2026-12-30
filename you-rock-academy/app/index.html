@@ -28165,7 +28165,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -33301,6 +33301,87 @@ body[data-wide="Tecnicas"] #app main .bt-art>.n2-drill>.pt-card.rt-card:not(:has
 body[data-wide="Tecnicas"] #app main .bt-art>.n2-drill>.pt-card.rt-card:not(:has(>.n2-sum))>.n2-legend{grid-column:2/-1;grid-row:6}
 body[data-wide="Tecnicas"] #app main .bt-art>.n2-drill:has(svg.n2-neck)>.md-route{grid-row:4/span 3!important}
 html body #app main .n2-drill .n2-pick{overflow:visible}
+/* ===== Módulo 6: Repertorio y práctica (6.1 a 6.4) ===== */
+/* 6.1 Riffs famosos: chips en una fila, tarjeta a todo el ancho con las partituras en 3 columnas */
+body[data-wide="RiffsFamosos"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
+body[data-wide="RiffsFamosos"] #app main>:first-child{grid-column:1/-1;grid-row:1}
+body[data-wide="RiffsFamosos"] #app main>:first-child p{max-width:none}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2){display:contents!important}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.rf-chips{grid-column:1/-1;grid-row:2}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card{grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;row-gap:14px;align-items:start}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card[style*="none"]{display:none!important}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rt-top{grid-column:1/-1;grid-row:1}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rf-tag{grid-column:1/-1;grid-row:2;justify-self:start}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rf-satw{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rf-satw>.rf-satm,body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rf-satw>.pt-foot{grid-column:1/-1}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rf-satw .ms-scroll{overflow:visible}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rf-satw svg{width:100%;height:auto}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>.rf-satw~.pt-p{grid-column:1/-1;grid-row:4}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>svg{grid-column:1;grid-row:3;justify-self:start;max-width:100%}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-card>svg~.pt-p{grid-column:2;grid-row:3;align-self:center}
+body[data-wide="RiffsFamosos"] #app main>:nth-child(2)>.pt-note{grid-column:1/-1;grid-row:4}
+body[data-wide="RiffsFamosos"] #app main>a.cta{grid-column:7/13;grid-row:5;justify-self:end;min-width:280px}
+/* 6.2 Something: intro, los acordes y la hoja de acordes con las secciones de dos en dos */
+body[data-wide="Something"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
+body[data-wide="Something"] #app main>:first-child{grid-column:1/-1;grid-row:1}
+body[data-wide="Something"] #app main>:first-child p{max-width:none}
+body[data-wide="Something"] #app main>:nth-child(2){grid-column:1/-1;grid-row:2}
+body[data-wide="Something"] #app main .lc{width:100%}
+body[data-wide="Something"] #app main .lc>.lc-card:nth-child(2){display:block!important;column-count:2;column-gap:24px}
+body[data-wide="Something"] #app main .lc>.lc-card:nth-child(2)>*{margin:0 0 14px;break-inside:avoid}
+body[data-wide="Something"] #app main .lc>.lc-card:nth-child(2)>.lc-sh,body[data-wide="Something"] #app main .lc>.lc-card:nth-child(2)>.lc-key,body[data-wide="Something"] #app main .lc>.lc-card:nth-child(2)>.lc-nav,body[data-wide="Something"] #app main .lc>.lc-card:nth-child(2)>.lc-foot{column-span:all}
+body[data-wide="Something"] #app main>a.cta{grid-column:7/13;grid-row:3;justify-self:end;min-width:280px}
+/* 6.3 Hotel California y 6.4 Folsom: base a una columna (se afina despues) */
+body[data-wide="Hotel"] #app main,body[data-wide="Can10"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
+body[data-wide="Hotel"] #app main>*,body[data-wide="Can10"] #app main>*{grid-column:1/-1}
+body[data-wide="Hotel"] #app main>a.cta,body[data-wide="Can10"] #app main>a.cta{grid-column:7/13;justify-self:end;min-width:280px}
+body[data-wide="Hotel"] #app main>:first-child p,body[data-wide="Can10"] #app main>:first-child p{max-width:none}
+/* 6.3 Hotel California: una columna hasta 1600 px; desde ahi, mastil a la izquierda y reproductor + secciones a la derecha */
+body[data-wide="Hotel"] #app main{grid-template-rows:repeat(11,auto)!important}
+body[data-wide="Hotel"] #app main>:nth-child(1){grid-column:1/-1;grid-row:1}
+body[data-wide="Hotel"] #app main>:nth-child(2){grid-column:1/-1;grid-row:2}
+body[data-wide="Hotel"] #app main>:nth-child(3){grid-column:1/-1;grid-row:3}
+body[data-wide="Hotel"] #app main>:nth-child(4){grid-column:1/-1;grid-row:4}
+body[data-wide="Hotel"] #app main>:nth-child(5){grid-column:1/-1;grid-row:5}
+body[data-wide="Hotel"] #app main>:nth-child(6){grid-column:1/-1;grid-row:6}
+body[data-wide="Hotel"] #app main>:nth-child(7){grid-column:1/-1;grid-row:7}
+body[data-wide="Hotel"] #app main>:nth-child(8){grid-column:1/-1;grid-row:8}
+body[data-wide="Hotel"] #app main>:nth-child(9){grid-column:1/-1;grid-row:9}
+body[data-wide="Hotel"] #app main>:nth-child(10){grid-column:1/-1;grid-row:10}
+body[data-wide="Hotel"] #app main>:nth-child(4)>div>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;align-items:start}
+body[data-wide="Hotel"] #app main>:nth-child(4)>div>div>*{grid-column:1/-1}
+body[data-wide="Hotel"] #app main>:nth-child(4)>div>div>svg.rf-tab{grid-column:auto;width:100%;height:auto}
+body[data-wide="Hotel"] #app main>:nth-child(8).hc-secs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:none!important;overflow:visible!important;grid-template-rows:none!important;grid-auto-rows:auto!important}
+body[data-wide="Hotel"] #app main>:nth-child(8).hc-secs::after{display:none!important}
+body[data-wide="Hotel"] #app main>:nth-child(10) ol{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+body[data-wide="Hotel"] #app main>a.cta{grid-column:7/13;grid-row:11;justify-self:end;min-width:280px}
+@media (min-width:1600px){
+body[data-wide="Hotel"] #app main{grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto auto auto!important}
+body[data-wide="Hotel"] #app main>:nth-child(6){grid-column:1/8;grid-row:6/span 2;align-self:stretch}
+body[data-wide="Hotel"] #app main>:nth-child(7){grid-column:8/13;grid-row:6;align-self:stretch;margin:0!important}
+body[data-wide="Hotel"] #app main>:nth-child(8).hc-secs{grid-column:8/13;grid-row:7;align-self:stretch;margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+body[data-wide="Hotel"] #app main>:nth-child(8).hc-secs>:last-child{grid-column:1/-1}
+body[data-wide="Hotel"] #app main>:nth-child(9){grid-column:1/-1;grid-row:8}
+body[data-wide="Hotel"] #app main>:nth-child(10){grid-column:1/-1;grid-row:9}
+body[data-wide="Hotel"] #app main>a.cta{grid-row:10}
+}
+/* 6.4 Folsom Prison Blues: ficha en dos columnas, hoja de acordes en dos columnas, tu parte a todo el ancho */
+body[data-wide="Can10"] #app main>:nth-child(2){display:contents!important}
+body[data-wide="Can10"] #app main>:nth-child(2)>*{grid-column:1/-1;margin:0!important}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:8px;align-items:start}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card>.cf-style{grid-column:1;grid-row:1;justify-self:start}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card>.cr-h{grid-column:1;grid-row:2}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card>.cf-artist{grid-column:1;grid-row:3}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card>.cf-grid{grid-column:1;grid-row:4}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card>.rp-learn{grid-column:2;grid-row:1}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card>.pt-p{grid-column:2;grid-row:2/span 2;max-width:none}
+body[data-wide="Can10"] #app main>:nth-child(2)>.cf-card>.fp-link{grid-column:2;grid-row:4;align-self:stretch}
+body[data-wide="Can10"] #app main>:nth-child(2)>.rp-sheet .ls-sheet{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;align-items:stretch}
+body[data-wide="Can10"] #app main>:nth-child(2)>.rp-sheet .ls-sheet>:nth-child(-n+3){grid-column:1/-1}
+body[data-wide="Can10"] #app main>:nth-child(2)>.rp-sheet .ls-sheet>:last-child{grid-column:1/-1}
+body[data-wide="Can10"] #app main>a.cta{grid-row:8!important}
+body[data-wide="Can10"] #app main>:nth-child(2)>.rp-soon:empty{display:none!important}
+body[data-wide="Can10"] #app main>a.cta{grid-column:7/13;justify-self:end;min-width:280px}
 body[data-wide="Posicion"] #app main .bt-art>.pt-note{align-self:stretch}
 body[data-wide="HacerMusica"] #app main>a.cta{grid-column:7/13;grid-row:10;justify-self:end;min-width:280px}
 
@@ -34083,8 +34164,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 04:00';
-  var BUILD_ID = '2027-01-02T04:00';
+  var BUILD = '2 ene 2027 · 05:00';
+  var BUILD_ID = '2027-01-02T05:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
