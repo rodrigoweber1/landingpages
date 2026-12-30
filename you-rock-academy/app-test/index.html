@@ -1663,6 +1663,7 @@ body.dark .ej-open{stroke:#BDB6AA}
 .ej-spd-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;display:flex;flex-direction:column;gap:2px;min-width:132px;padding:6px;border-radius:12px;background:#FFFFFF;box-shadow:0 10px 28px rgba(18,18,18,0.18),0 0 0 1px rgba(18,18,18,0.06)}
 .ej-spd-menu[hidden]{display:none}
 .em2-dock .ej-spd-menu{top:auto;bottom:calc(100% + 6px);right:auto;left:0}
+.em2-chb,.em2-sgb,.em2-stw{display:contents}
 .cfs-dock .ej-spd-menu{top:auto;bottom:calc(100% + 6px)}
 @media (min-width:1360px){html body.stage[data-wide="Buscador"] #app .cfs-dock{background:transparent!important;border-color:transparent!important;box-shadow:none!important}}
 .cfs-dock .ej-spd-menu{right:auto;left:0}
@@ -6536,10 +6537,10 @@ const ac = pAudio(); if (!ac) return false;
 if (!this._tm) { this._next = ac.currentTime + 0.08; this._beat = 0; this._tm = setInterval(() => this.sched(), 40); }
 return true;
 }
-toggle() {
-if (this.S.run) { this.stop(); return; }
+play() {
+if (this.S.run) return;
 if (!this.clock()) return;
-this.S.run = true;
+this.S.run = true; this.S.paused = false;
 // the progression starts on the next beat of the pulse, from the chord that is picked
 this._beat = this.S.cur * (this.S.beats === 2 ? 2 : 4);
 this.sched(); this.paint();
@@ -6551,8 +6552,17 @@ if (S.metro) { if (this.clock()) this.sched(); }
 else if (!S.run && this._tm) { clearInterval(this._tm); this._tm = 0; }
 this.paint();
 }
+pause() {
+const S = this.S; if (!S.run) return;
+S.run = false; S.paused = true;
+if (this._tm && !S.metro) { clearInterval(this._tm); this._tm = 0; }
+this.paint();
+}
+reset() {
+this.stop(true); this.S.cur = 0; this.S.paused = false; this.paint();
+}
 stop(quiet) {
-this.S.run = false;
+this.S.run = false; this.S.paused = false;
 if (this._tm && !this.S.metro) { clearInterval(this._tm); this._tm = 0; }
 if (!quiet) this.paint();
 }
@@ -6572,7 +6582,9 @@ if (S.run && ac) { this._beat = S.cur * (S.beats === 2 ? 2 : 4); this._next = ac
 else this.strum(this.chords()[S.cur].sh, null, 0.55);
 }
 else if (d.sk !== undefined) { this.stop(true); S.key = +d.sk; S.cur = 0; this.paint(); this.strum(this.chords()[0].sh, null, 0.5); }
-else if (d.play !== undefined) this.toggle();
+else if (d.play !== undefined) this.play();
+else if (d.pause !== undefined) this.pause();
+else if (d.stop !== undefined) this.reset();
 else if (d.metro !== undefined) this.metro();
 else if (d.bpm !== undefined) { if (e.detail === 0 || !document.getElementById('em2').__held) this.setBpm((S.bpm || 80) + (+d.bpm)); document.getElementById('em2').__held = false; }
 else if (d.mute !== undefined) { S.mute = !S.mute; this.paint(); }
@@ -6627,31 +6639,38 @@ let h = '<span class="em2-eye">' + t.eyebrow + '</span><p class="em2-intro">' + 
 h += '<span class="em2-lab">' + t.key + '</span><div class="em2-row em2-keys stg-plain" role="group" aria-label="' + t.key + '">' + this.nms().map((n, i) => chip('data-k="' + i + '"', n, i === S.key)).join('') + '</div>';
 h += '<div style="margin-top:10px">' + seg(t.modeAria, [['maj', t.maj], ['min', t.min]], 'data-mode', S.mode) + '</div>';
 h += '<div style="margin-top:8px">' + seg(t.accAria, [['auto', t.accAuto], ['sharp', '♯ ' + t.accSharp], ['flat', '♭ ' + t.accFlat]], 'data-acc', S.acc || 'auto') + '</div>';
-h += '<span class="em2-lab">' + t.prog + '</span><p class="em2-note" style="margin-bottom:12px!important">' + t.progHelp + '</p>' + this.staffHtml() + '<div class="em2-row stg-plain" role="group" aria-label="' + t.prog + '">' + t.progs[S.mode].map((p, i) => chip('data-p="' + i + '"', p[0], i === S.prog)).join('') + '</div>';
+h += '<span class="em2-lab">' + t.prog + '</span><p class="em2-note" style="margin-bottom:12px!important">' + t.progHelp + '</p>' + '<div class="em2-stw">' + this.staffHtml() + '</div><div class="em2-row stg-plain" role="group" aria-label="' + t.prog + '">' + t.progs[S.mode].map((p, i) => chip('data-p="' + i + '"', p[0], i === S.prog)).join('') + '</div>';
 h += '<span class="em2-lab">' + t.how + '</span>' + seg(t.how, [['open', t.m_open], ['barre', t.m_barre], ['power', t.m_power]], 'data-h', S.how);
 h += '<p class="em2-note">' + t['h_' + S.how] + '</p>';
 if (S.how === 'open' && fbN > 0 && fbN * 2 >= uq.length) h += '<p class="em2-warn">' + t.warnOpen + '</p>';
-h += '<span class="em2-lab">' + t.chords + '</span><div class="em2-strip' + (uq.length === 4 ? ' wide' : '') + '" style="grid-template-columns:repeat(' + (uq.length === 4 ? 2 : Math.min(uq.length, 3)) + ',minmax(0,1fr))">' + uq.map((u) => '<button type="button" class="em2-cc" data-c="' + u.i + '" aria-pressed="' + (u.x.key === cur.key) + '">' + emSvg(u.x.sh, u.x.r.pc) + '<b>' + u.x.label + '</b>' + (isUS ? '<span class="em2-us">' + u.x.us + '</span>' : '') + '<small' + (u.x.sh.fb ? ' class="fbt"' : '') + '>' + this.fretTxt(u.x.sh) + '</small></button>').join('') + '</div>';
+h += '<div class="em2-chb"><span class="em2-lab">' + t.chords + '</span><div class="em2-strip' + (uq.length === 4 ? ' wide' : '') + '" style="grid-template-columns:repeat(' + (uq.length === 4 ? 2 : Math.min(uq.length, 3)) + ',minmax(0,1fr))">' + uq.map((u) => '<button type="button" class="em2-cc" data-c="' + u.i + '" aria-pressed="' + (u.x.key === cur.key) + '">' + emSvg(u.x.sh, u.x.r.pc) + '<b>' + u.x.label + '</b>' + (isUS ? '<span class="em2-us">' + u.x.us + '</span>' : '') + '<small' + (u.x.sh.fb ? ' class="fbt"' : '') + '>' + this.fretTxt(u.x.sh) + '</small></button>').join('') + '</div>';
 if (isBars) h += '<div class="em2-bars stg-plain" role="group" aria-label="' + t.bars + '">' + c.map((x, i) => '<button type="button" class="em2-bar" data-c="' + i + '" aria-pressed="' + (i === S.cur) + '" aria-label="' + t.bar + (i + 1) + ' ' + x.label + '"><small>' + (i + 1) + '</small>' + x.label + (isUS ? '<span class="em2-us">' + x.us + '</span>' : '') + '</button>').join('') + '</div>';
 if (isUS) h += '<p class="em2-note"><b>Cifrado americano:</b> ' + c.map((x) => x.us).join(' | ') + '. La letra es el nombre de la nota (C = Do, D = Re, E = Mi, F = Fa, G = Sol, A = La, B = Si), «b» es bemol y el 7 indica el acorde de séptima.</p>';
 h += '<div class="em2-leg"><span><i style="background:#e31b23"></i>' + t.root + '</span><span><i style="background:#f4ede6"></i>' + t.other + '</span></div>';
-h += '<div class="em2-card" aria-live="polite"><div class="em2-head"><div class="em2-name" id="em2-name">' + cur.long + '</div><span class="em2-notes" id="em2-notes" aria-label="' + t.notes + cur.notes + '">' + cur.notes + '</span></div><p class="em2-how" id="em2-how">' + this.how(cur.sh) + '</p></div>';
+h += '<div class="em2-card" aria-live="polite"><div class="em2-head"><div class="em2-name" id="em2-name">' + cur.long + '</div><span class="em2-notes" id="em2-notes" aria-label="' + t.notes + cur.notes + '">' + cur.notes + '</span></div><p class="em2-how" id="em2-how">' + this.how(cur.sh) + '</p></div></div>';
 if (sg.length) {
-h += '<span class="em2-lab">' + t.exTitle + '</span>' + sg.map((x) => {
+h += '<div class="em2-sgb"><span class="em2-lab">' + t.exTitle + '</span>' + sg.map((x) => {
 const k = x[1], has = k != null, on = has && k === S.key, kn = has ? this.nms()[k] + (S.mode === 'min' ? t.songM : '') : '';
 const extra = x[2] === 'tune' ? t.tuneDown : (this.state.lang === 'es' ? (x[2] || '') : (x[3] || ''));
 return '<div class="em2-song"><div><b>♪ ' + x[0] + '</b><span>' + (has ? t.keyPre + kn + extra : t.keyNone) + '</span></div>' + (has ? '<button type="button" data-sk="' + k + '" aria-pressed="' + on + '">' + (on ? kn : t.showIn + kn) + '</button>' : '') + '</div>';
-}).join('');
+}).join('') + '</div>';
 }
 h += '<p class="em2-foot">' + t.foot + '</p>';
 // play bar that stays at the foot of the screen while the lesson scrolls
 const ic = S.run ? '<path d="M7 6h10v12H7z" fill="currentColor" stroke="none"/>' : '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>';
 const bpm = S.bpm || 80, nb = S.beats === 2 ? 2 : 4;
+const es = this.state.lang === 'es', pz = S.paused && !S.run;
+const lPlay = pz ? (es ? 'Continuar' : 'Resume') : t.play, lPause = es ? 'Pausa' : 'Pause', lStop = t.stop;
+const SVM = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/></svg>';
 h += '<div class="em2-dock" style="flex-wrap: wrap">';
-h += '<div class="em2-ctl"><button type="button" class="em2-play" data-play aria-pressed="' + !!S.run + '" aria-label="' + (S.run ? t.stop : t.play) + '" title="' + (S.run ? t.stop : t.play) + '"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' + ic + '</svg></button>';
-h += '<button type="button" class="em2-mute" data-mute aria-pressed="' + !!S.mute + '" aria-label="' + (S.mute ? t.unmute : t.mute) + '" title="' + (S.mute ? t.unmute : t.mute) + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/>' + (S.mute ? '<path d="m16 9 5 6m0-6-5 6"/>' : '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>') + '</svg></button>';
-h += '<button type="button" class="em2-mute em2-met" data-metro aria-pressed="' + !!S.metro + '" aria-label="' + t.metro + '" title="' + t.metro + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/></svg></button>' + '<button type="button" class="em2-mute em2-met" data-beats aria-label="' + t.beats.replace('{n}', nb) + '" title="' + t.beats.replace('{n}', nb) + '" style="font-size: 18px; font-weight: 700; line-height: 1">' + nb + '</button></div>';
-h += '<div class="em2-tempo stg-plain" role="group" aria-label="' + t.tempo + '"><button type="button" data-bpm="-1" aria-label="' + t.slower + '" title="' + t.slower + '">−</button><span class="em2-bpm" aria-live="polite"><b id="em2-bpm">' + bpm + '</b><small>BPM</small></span><button type="button" data-bpm="1" aria-label="' + t.faster + '" title="' + t.faster + '">+</button></div>';
+h += '<div class="ej-ctl nk-ctl" role="group" aria-label="' + t.tempo + '" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">'
++ '<button type="button" class="rt-play hc-ico" data-play data-on="' + !!S.run + '" aria-label="' + lPlay + '" title="' + lPlay + '">\u25B6</button>'
++ '<button type="button" class="rt-play hc-ico" data-pause aria-label="' + lPause + '" title="' + lPause + '" style="opacity:' + (S.run ? '1' : '.45') + '">\u275A\u275A</button>'
++ '<button type="button" class="rt-play hc-ico" data-stop aria-label="' + lStop + '" title="' + lStop + '">\u25A0</button>'
++ '<button type="button" class="rt-play hc-ico" data-mute aria-pressed="' + !!S.mute + '" aria-label="' + (S.mute ? t.unmute : t.mute) + '" title="' + (S.mute ? t.unmute : t.mute) + '">' + (S.mute ? '\uD83D\uDD07' : '\uD83D\uDD0A') + '</button>'
++ '<div class="ej-spd" id="em2Spd"></div>'
++ '<button type="button" class="em2-mute em2-met" data-metro aria-pressed="' + !!S.metro + '" aria-label="' + t.metro + '" title="' + t.metro + '">' + SVM + '</button>'
++ '<button type="button" class="em2-mute em2-met" data-beats aria-label="' + t.beats.replace('{n}', nb) + '" title="' + t.beats.replace('{n}', nb) + '" style="font-size: 18px; font-weight: 700; line-height: 1">' + nb + '</button></div>';
 h += '</div>';
 return h;
 }
@@ -6675,7 +6694,9 @@ host.__rep = setTimeout(go, 420);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => host.addEventListener(ev, stopRep)); }
 host.__em2inst = this;
+{ const old = host.querySelector('#em2Spd'); if (old && old._out) document.removeEventListener('click', old._out); }
 host.innerHTML = this.html();
+{ const sp = host.querySelector('#em2Spd'), cur = this.S.bpm || 80, base = [40, 50, 60, 70, 80, 90, 100, 110, 120, 140, 160]; if (base.indexOf(cur) < 0) { base.push(cur); base.sort((a, b) => a - b); } if (sp) ejMenu(sp, base.map((v) => ({ v, label: v + ' BPM' })), cur, (v) => this.setBpm(v), this.state.lang === 'en' ? 'Tempo' : 'Velocidad'); }
 // play bar shows from the moment the chord diagrams appear
 if (host.__em2io) host.__em2io.disconnect();
 const dk = host.querySelector('.em2-dock'), sp = host.querySelector('.em2-strip');
@@ -33683,33 +33704,37 @@ body[data-wide="Grabacion"] #app main>a.cta{grid-column:7/13;grid-row:5;justify-
 body[data-wide="EntMastil"] #app main{grid-template-rows:none!important;grid-auto-rows:auto}
 body[data-wide="EntMastil"] #app main>#em2{grid-column:1/-1;grid-row:1;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px;row-gap:10px;align-items:start;margin:0;max-width:none;width:auto}
 body[data-wide="EntMastil"] #app main>#em2>*{min-width:0;margin:0!important}
+
+body[data-wide="EntMastil"] #app main>#em2>.em2-eye{grid-column:1/-1;grid-row:1}
+body[data-wide="EntMastil"] #app main>#em2>.em2-intro{grid-column:1/-1;grid-row:2}
+body[data-wide="EntMastil"] #app main>#em2>.em2-lab:nth-of-type(2){grid-column:1/6;grid-row:3;align-self:end}
+body[data-wide="EntMastil"] #app main>#em2>.em2-keys{grid-column:1/6;grid-row:4}
+body[data-wide="EntMastil"] #app main>#em2>div:nth-child(5){grid-column:1/6;grid-row:5}
+body[data-wide="EntMastil"] #app main>#em2>div:nth-child(6){grid-column:1/6;grid-row:6}
+body[data-wide="EntMastil"] #app main>#em2>.em2-lab:nth-of-type(3){grid-column:1/6;grid-row:7}
+body[data-wide="EntMastil"] #app main>#em2>.em2-lab:nth-of-type(3)+.em2-note{grid-column:6/13;grid-row:3;align-self:start}
+body[data-wide="EntMastil"] #app main>#em2>.em2-stw{grid-column:6/13;grid-row:4/12;align-self:stretch;display:flex!important;flex-direction:column;justify-content:center;gap:10px}
+body[data-wide="EntMastil"] #app main>#em2>.em2-stw>.em2-stfw{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+body[data-wide="EntMastil"] #app main>#em2>.em2-row:not(.em2-keys){grid-column:1/6;grid-row:8}
+body[data-wide="EntMastil"] #app main>#em2>.em2-lab:nth-of-type(4){grid-column:1/6;grid-row:9}
+body[data-wide="EntMastil"] #app main>#em2>.em2-seg{grid-column:1/6}
+body[data-wide="EntMastil"] #app main>#em2>.em2-lab:nth-of-type(4)+.em2-seg{grid-row:10}
+body[data-wide="EntMastil"] #app main>#em2>.em2-lab:nth-of-type(4)+.em2-seg+.em2-note{grid-column:1/6;grid-row:11}
+body[data-wide="EntMastil"] #app main>#em2>.em2-warn{grid-column:1/6;grid-row:12}
+body[data-wide="EntMastil"] #app main>#em2:has(>.em2-warn)>.em2-stw{grid-row:4/13}
+body[data-wide="EntMastil"] #app main>#em2>.em2-sgb{grid-column:1/-1;grid-row:13;margin-top:14px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;row-gap:10px;align-items:start}
+body[data-wide="EntMastil"] #app main>#em2>.em2-sgb>.em2-lab{grid-column:1/-1}
+body[data-wide="EntMastil"] #app main>#em2>.em2-sgb>*{margin:0!important;min-width:0}
+body[data-wide="EntMastil"] #app main>#em2>.em2-foot{grid-column:1/-1;grid-row:14}
+body[data-wide="EntMastil"] #app main>#em2>.em2-chb{grid-column:1/-1;grid-row:15;margin-top:14px!important;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px;row-gap:10px;align-items:start}
+body[data-wide="EntMastil"] #app main>#em2>.em2-chb>*{margin:0!important;min-width:0}
+body[data-wide="EntMastil"] #app main>#em2>.em2-chb>.em2-lab{grid-column:1/-1}
+body[data-wide="EntMastil"] #app main>#em2>.em2-chb>.em2-strip{grid-column:1/8;grid-row:2;width:auto;max-width:100%}
+body[data-wide="EntMastil"] #app main>#em2>.em2-chb>.em2-card{grid-column:8/13;grid-row:2;align-self:center}
+body[data-wide="EntMastil"] #app main>#em2>.em2-chb>.em2-leg{grid-column:1/8;grid-row:3}
+body[data-wide="EntMastil"] #app main>#em2>.em2-chb>.em2-bars,body[data-wide="EntMastil"] #app main>#em2>.em2-chb>p.em2-note{grid-column:1/-1}
+body[data-wide="EntMastil"] #app main>#em2>.em2-dock{grid-column:1/-1;grid-row:16}
 body[data-wide="EntMastil"] #app main>#em2 p{max-width:none!important}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(1){grid-column:1/-1;grid-row:1}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(2){grid-column:1/-1;grid-row:2}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(3){grid-column:1/6;grid-row:3}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(4){grid-column:1/6;grid-row:4}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(5){grid-column:1/6;grid-row:5}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(6){grid-column:1/6;grid-row:6}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(7){grid-column:1/6;grid-row:7}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(10){grid-column:1/6;grid-row:8}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(11){grid-column:1/6;grid-row:9}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(12){grid-column:1/6;grid-row:10}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(13){grid-column:1/6;grid-row:11}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(8){grid-column:6/13;grid-row:3;align-self:start}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(3){align-self:end}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(9){grid-column:6/13;grid-row:4/12;align-self:stretch;display:flex!important;flex-direction:column;justify-content:center}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(14){grid-column:1/-1;grid-row:12;margin-top:14px!important}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(15){grid-column:1/8;grid-row:13;width:auto;max-width:100%}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(17){grid-column:8/13;grid-row:13;align-self:center}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(16){grid-column:1/8;grid-row:14}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(18){grid-column:1/-1;grid-row:15;margin-top:14px!important}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(19){grid-column:1/5;grid-row:16}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(20){grid-column:5/9;grid-row:16}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(21){grid-column:9/13;grid-row:16}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(22){grid-column:1/5;grid-row:17}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(23){grid-column:5/9;grid-row:17}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(24){grid-column:1/-1;grid-row:18}
-body[data-wide="EntMastil"] #app main>#em2>:nth-child(25){grid-column:1/-1;grid-row:19}
 body[data-wide="EntMastil"] #app main>a.cta{grid-column:7/13;grid-row:2;justify-self:end;min-width:280px}
 }
 /* ===== 1.6 en escritorio ancho: texto + vídeo estándar arriba, metrónomo a todo el ancho, método en dos columnas ===== */
@@ -34480,8 +34505,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 11:00';
-  var BUILD_ID = '2027-01-02T11:00';
+  var BUILD = '2 ene 2027 · 12:00';
+  var BUILD_ID = '2027-01-02T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
