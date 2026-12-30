@@ -33043,6 +33043,26 @@ html body.stage #app .stg-home .tk-now .tk-b span{display:block;height:100%;back
 html body.stage #app .stg-home .tk-now .tk-n{font:500 12px/15px 'Inter',system-ui,sans-serif!important;white-space:nowrap;color:#B9B0A6!important;font-variant-numeric:tabular-nums}
 html body.stage #app .stg-home .stg-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin-top:0!important;border-top:0!important}
 @media (min-width:700px){html body.stage #app .stg-home .stg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* PROPUESTA portada en escritorio: portada a todo el ancho, texto y continuar a la izquierda, tarjetas de modulos a la derecha */
+@media (min-width:1360px){
+html body.home.stage #app{width:min(1480px,calc(100vw - 96px))!important}
+html body.home #yr-mini{left:calc(50% - min(740px,calc(50vw - 48px)))!important;width:min(1480px,calc(100vw - 96px))!important}
+html body.home.stage #app .stg-home{display:grid!important;grid-template-columns:minmax(0,11fr) minmax(0,13fr);column-gap:64px;row-gap:18px;padding:40px 72px 56px!important;align-content:start;min-height:0!important}
+html body.home.stage #app .stg-home>header{grid-column:1/-1;grid-row:1}
+html body.home.stage #app .stg-home>div:nth-child(2){grid-column:1;grid-row:2}
+html body.home.stage #app .stg-home>h1.stg-h1.stg-h1{grid-column:1;grid-row:3;margin:18px 0 0!important;font-size:66px!important;line-height:1!important;white-space:nowrap}
+html body.home.stage #app .stg-home>.stg-intro{grid-column:1;grid-row:4;margin:6px 0 0!important;font-size:18px!important;line-height:28px!important;max-width:40ch!important}
+html body.home.stage #app .stg-home>a.tk-now{grid-column:1;grid-row:5;align-self:end;min-height:96px}
+html body.home.stage #app .stg-home>.stg-grid{grid-column:2;grid-row:2/6;align-content:start;gap:16px!important}
+html body.home.stage #app .stg-home{grid-template-rows:auto auto auto auto 1fr auto!important}
+html body.home.stage #app .stg-home>.stg-grid .tk{min-height:96px}
+html body.home.stage #app .stg-home>.stg-grid>.stg-soon{min-height:0!important;padding:12px 16px!important}
+html body.home.stage #app .stg-home>.stg-grid .tk .tk-t{font-size:19px!important;line-height:1.2!important}
+html body.home.stage #app .stg-home>.stg-grid .tk .tk-s{font-size:14px!important;line-height:20px!important}
+html body.home.stage #app .stg-home>.stg-grid .tk-co{grid-column:1/-1}
+html body.home.stage #app .stg-home>p:last-child{grid-column:1/-1;grid-row:6;margin-top:24px!important}
+}
+
 @media (min-width:900px){html body.stage #app .stg-home>h1.stg-h1.stg-h1{font-size:56px!important}}
 @media (max-width:899px){
   html body.stage #app .stg-home{gap:14px!important;padding-left:16px!important;padding-right:16px!important}
@@ -34522,8 +34542,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 18:00';
-  var BUILD_ID = '2027-01-02T18:00';
+  var BUILD = '2 ene 2027 · 19:00';
+  var BUILD_ID = '2027-01-02T19:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
