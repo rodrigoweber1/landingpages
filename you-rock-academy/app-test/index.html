@@ -2234,6 +2234,11 @@ body.stage #app #bp-prac .em2-dock .em2-mute svg{width:20px;height:20px}
 body.stage #app #nk-dock .em2-dock .em2-mute svg{width:20px;height:20px}
 body.stage #app #bp-prac .em2-dock .em2-mute[aria-pressed="true"]{background:#2A1416!important;border-color:transparent!important;color:#FF6B70!important}
 body.stage #app #nk-dock .em2-dock .em2-mute[aria-pressed="true"]{background:#2A1416!important;border-color:transparent!important;color:#FF6B70!important}
+/* 3.6: metronomo y 2/4 de Moviendose por el mastil, con el mismo aspecto que los de la barra de practica */
+body.stage #app .nk-ctl .em2-mute{flex:0 0 auto;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;color:var(--st-mute)!important;border:1px solid transparent!important;border-radius:999px!important;cursor:pointer;transition:background .16s var(--st-ease),color .16s var(--st-ease)}
+body.stage #app .nk-ctl .em2-mute svg{width:20px;height:20px}
+body.stage #app .nk-ctl .em2-mute[aria-pressed="true"]{background:#2A1416!important;border-color:transparent!important;color:#FF6B70!important}
+body.stage #app .nk-ctl{gap:8px}
 body.stage #app #bp-prac .em2-tempo{padding:0!important;gap:0;background:transparent!important;border-color:transparent!important}
 body.stage #app #nk-dock .em2-tempo{padding:0!important;gap:0;background:transparent!important;border-color:transparent!important}
 body.stage #app #bp-prac .em2-tempo button{width:36px;font-size:20px;color:var(--st-mute)!important}
@@ -33552,8 +33557,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 02:00';
-  var BUILD_ID = '2027-01-01T02:00';
+  var BUILD = '1 ene 2027 · 03:00';
+  var BUILD_ID = '2027-01-01T03:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
