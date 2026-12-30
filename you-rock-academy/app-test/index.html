@@ -33055,6 +33055,7 @@ body[data-wide="Barre"] #app main>.bc-rem{grid-column:1/6;grid-row:1;align-self:
 body[data-wide="Barre"] #app main>#bc-first{grid-column:6/13;grid-row:1;align-self:stretch}
 /* 3.6: diagramas de las primeras cejillas mas pequenos (proporcion de la tarjeta Recuerda), titulo arriba y leyenda abajo alineados con la tarjeta */
 html body[data-wide="Barre"] #app main>#bc-first{justify-content:space-between}
+html body[data-wide="Barre"] #app main>#bc-first>h2{display:none!important}
 html body[data-wide="Barre"] #app main>#bc-first .bc-pair svg{width:204px!important;max-width:100%!important;height:auto!important;margin-left:auto;margin-right:auto}
 body[data-wide="Barre"] #app main>p:nth-child(3){grid-column:1/-1;grid-row:2;max-width:none!important;margin:0}
 body[data-wide="Barre"] #app main>div:nth-child(4){grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:40px;row-gap:12px;align-items:start}
@@ -33492,8 +33493,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '31 dic 2026 · 22:00';
-  var BUILD_ID = '2026-12-31T22:00';
+  var BUILD = '31 dic 2026 · 23:00';
+  var BUILD_ID = '2026-12-31T23:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
