@@ -12711,6 +12711,9 @@ function fcEnsure(inst, lang, view) {
       const x = fcPos(FC_CH[P.a], d), y = fcPos(FC_CH[P.b], d), same = x && y && x.s === y.s && x.f === y.f;
       return '<tr' + (same ? ' class="same"' : '') + '><th scope="row"><i>' + d + '</i>' + (same ? '<em>' + T.stays + '</em>' : '') + '</th><td>' + cell(P.a, d) + '</td><td>' + cell(P.b, d) + '</td></tr>';
     }).join('');
+    const tabHtml = '<div class="pt-card fc-tabc"><b class="ej-h">' + T.tabT + '</b><table class="fc-tab"><thead><tr><th scope="col">' + T.finger + '</th><th scope="col">' + nm(P.a) + ' (' + P.a + ')</th><th scope="col">' + nm(P.b) + ' (' + P.b + ')</th></tr></thead><tbody>' + rows
+      + '<tr class="x"><th scope="row">' + T.openS + '</th><td>' + list(P.a, 0) + '</td><td>' + list(P.b, 0) + '</td></tr><tr class="x"><th scope="row">' + T.muted + '</th><td>' + list(P.a, -1) + '</td><td>' + list(P.b, -1) + '</td></tr></tbody></table>'
+      + '<div class="pt-note"><p class="pt-p"><b>' + T.tip + '</b> ' + P.tip[es ? 0 : 1] + '</p></div></div>';
     host.innerHTML = '<span class="m3-eye">' + T.eye + '</span><h2 class="cr-h m3-h">' + T.title + '</h2><p class="pt-p">' + T.intro + '</p>'
       + '<div class="fc-pairs" role="group" aria-label="' + T.pick + '">' + FC_PAIRS.map((p, i) => '<button type="button" class="m3-chip" data-pair="' + i + '" aria-pressed="' + (i === FCS.pair) + '"><b>' + p.a + ' ↔ ' + p.b + '</b>' + (es ? '<small>' + nm(p.a) + ' – ' + nm(p.b) + '</small>' : '') + '</button>').join('') + '</div>'
       + '<div class="pt-card fc-card"><div class="ej-now"><div><small>' + T.now + '</small><b data-f="now"></b></div><div class="ej-next"><small>' + T.next + '</small><span data-f="next"></span></div></div>'
@@ -12725,10 +12728,9 @@ function fcEnsure(inst, lang, view) {
       + '<div class="ej-spd" id="fcSpd"></div>'
       + '<button type="button" class="em2-mute em2-met" data-fc="metro" aria-label="' + L.metro + '" title="' + L.metro + '">' + SVM + '</button>'
       + '<button type="button" class="em2-mute em2-met" data-fc="beats" style="font-size: 18px; font-weight: 700; line-height: 1"></button></div>'
-      + '<p class="fc-leg">' + T.leg + '</p></div>'
-      + '<div class="pt-card fc-tabc"><b class="ej-h">' + T.tabT + '</b><table class="fc-tab"><thead><tr><th scope="col">' + T.finger + '</th><th scope="col">' + nm(P.a) + ' (' + P.a + ')</th><th scope="col">' + nm(P.b) + ' (' + P.b + ')</th></tr></thead><tbody>' + rows
-      + '<tr class="x"><th scope="row">' + T.openS + '</th><td>' + list(P.a, 0) + '</td><td>' + list(P.b, 0) + '</td></tr><tr class="x"><th scope="row">' + T.muted + '</th><td>' + list(P.a, -1) + '</td><td>' + list(P.b, -1) + '</td></tr></tbody></table>'
-      + '<div class="pt-note"><p class="pt-p"><b>' + T.tip + '</b> ' + P.tip[es ? 0 : 1] + '</p></div></div>';
+      + '<p class="fc-leg">' + T.leg + '</p>'
+      + (FCS.v || FCS.w ? tabHtml : '') + '</div>'
+      + (FCS.v || FCS.w ? '' : tabHtml);;
     // lines drawn by hand get the app's wooden neck
     try { tagNecks(host); } catch (e) {}
     paintSpd(); buttons(); chord(0, false); q('msg').textContent = T.ready;
@@ -33074,19 +33076,25 @@ body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-next span{font-size:2
 body[data-wide="Abiertos"] #app .fc-ctl .fc-play{flex:0 0 220px!important}
 /* 3.2 (1600+): tres columnas: ahora/luego + diagrama, los dos textos, controles */
 @media (min-width:1600px){
-html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card{grid-template-columns:480px 300px minmax(0,1fr)!important;grid-template-rows:repeat(4,89px) auto auto!important}
+html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card{grid-template-columns:480px minmax(0,1fr)!important;grid-template-rows:repeat(4,89px) auto auto auto!important}
 html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:is(.fc-v,.fc-w){justify-self:end}
 html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.pt-p{grid-column:2;grid-row:1/3;align-self:end;text-align:left}
 html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.fc-leg{grid-column:2;grid-row:3/5;align-self:start;text-align:left}
-html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.fc-bar{grid-column:3;grid-row:1/5;align-self:center;justify-self:start}
+html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.fc-bar{grid-column:1;grid-row:5;align-self:center;justify-self:center}
+
 }
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg{grid-column:1;grid-row:1/5;justify-self:center;align-self:center;width:100%!important;max-width:520px;height:auto!important}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>svg:is(.fc-v,.fc-w){width:356px!important;height:356px!important;max-width:none;max-height:none}
-body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.m3-seg{grid-column:1;grid-row:5}
-body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-beats{grid-column:1;grid-row:6}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.m3-seg{grid-column:1;grid-row:6}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.ej-beats{grid-column:1;grid-row:7}
 body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.pt-p{grid-column:2;grid-row:1/3;align-self:start}
-body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.fc-bar{grid-column:2;grid-row:3;justify-content:flex-start}
-body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.fc-leg{grid-column:2;grid-row:4;align-self:start}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.fc-bar{grid-column:1;grid-row:5;justify-self:center}
+body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.fc-leg{grid-column:2;grid-row:3;align-self:start}
+/* 3.2: la tabla «Qué hace cada dedo» sube a la columna derecha, junto al diagrama */
+html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card{grid-template-rows:repeat(4,89px) auto auto auto 1fr!important;align-content:start}
+html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.pt-p{grid-column:2;grid-row:1;align-self:end;margin-bottom:6px}
+html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>p.fc-leg{grid-column:2;grid-row:2;align-self:start;margin-top:6px}
+html body[data-wide="Abiertos"] #fc-root .fc-pairs+.pt-card>.fc-tabc{grid-column:2;grid-row:3/9;align-self:start;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"]){grid-column:6/13;grid-row:1;justify-self:end;align-self:start;width:76px!important;height:30px!important;padding:2px!important;border-radius:999px!important;z-index:2;gap:2px!important}
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button{min-width:0!important;height:100%!important;padding:0!important;border-radius:999px!important;flex:1 1 0!important}
 body[data-wide="Abiertos"] #app main>div:is([aria-label="Orientación del diagrama"],[aria-label="Diagram direction"])>button svg{width:15px!important;height:15px!important}
@@ -33677,8 +33685,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 06:00';
-  var BUILD_ID = '2027-01-01T06:00';
+  var BUILD = '1 ene 2027 · 07:00';
+  var BUILD_ID = '2027-01-01T07:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
