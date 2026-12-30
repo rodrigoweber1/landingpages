@@ -13084,7 +13084,7 @@ const YR_HITO = {};
   H.push({ id: 'EjAranha', base: 'Aranha', q: {}, t: L('La Araña', 'The Spider') });
   const mod = (lang) => NAV[lang].mods.filter((m) => m.steps.some((s) => s.href === 'EntMastil'))[0];
   H.forEach((h) => {
-    YR_HITO[h.id] = 1;
+    YR_HITO[h.id] = h.base;
     C[h.id] = (DCLogic) => {
       const B = C[h.base](DCLogic);
       class Component extends B {
@@ -32635,8 +32635,10 @@ function mount(name, q) {
     if (l) document.documentElement.lang = l;
     document.title = 'You Rock Academy';
     document.body.classList.toggle('home', name === 'Inicio' || name === 'Conciertos');
-    document.body.classList.toggle('wide', WIDE_SCREENS.indexOf(name) >= 0);
-    if (WIDE_SCREENS.indexOf(name) >= 0) document.body.setAttribute('data-wide', name); else document.body.removeAttribute('data-wide');
+    // the 8.4 to 8.39 exercise screens reuse a lesson screen: they take that lesson's desktop layout
+    const wideName = typeof YR_HITO[name] === 'string' ? YR_HITO[name] : name;
+    document.body.classList.toggle('wide', WIDE_SCREENS.indexOf(wideName) >= 0);
+    if (WIDE_SCREENS.indexOf(wideName) >= 0) document.body.setAttribute('data-wide', wideName); else document.body.removeAttribute('data-wide');
     const onStage = (dark || !LIGHT_ON) && (STAGE_ALL || STAGE_SCREENS.indexOf(name) >= 0); // the stage skin is the night look; the light theme is the clean light one
     document.body.classList.toggle('stage', onStage);
     if (name !== 'CambioAcordes') { document.body.classList.remove('stg-live-on'); document.querySelectorAll('body > .stg-live, body > .stg-tk-wrap').forEach((n) => n.remove()); }
@@ -33936,6 +33938,10 @@ html body[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(2),html body[data
 }
 html body[data-wide="Ejercicios1"] #ej-root .ej-diags{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
 html body[data-wide="Ejercicios1"] #ej-root .ej-dcard>small{display:none!important}
+/* 8.4 a 8.18: la cancion ya esta elegida, asi que no hay tarjeta de canciones: los golpes por compas pasan a una fila */
+html body.yr-solo[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(1){display:none!important}
+html body.yr-solo[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(2){grid-column:1/-1}
+html body.yr-solo[data-wide="Ejercicios1"] #ej-root>.pt-card:nth-child(2) .ej-figs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 html body[data-wide="Ejercicios1"] #ej-root .ej-figs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 html body[data-wide="Ejercicios1"] #ej-root .ej-figs .ej-fig{min-width:0;padding:8px 10px;gap:6px}
 /* 3.3 fila superior: canciones mas ancha, golpes por compas estrecha con las 4 opciones en vertical */
@@ -34509,8 +34515,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '2 ene 2027 · 16:00';
-  var BUILD_ID = '2027-01-02T16:00';
+  var BUILD = '2 ene 2027 · 17:00';
+  var BUILD_ID = '2027-01-02T17:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
