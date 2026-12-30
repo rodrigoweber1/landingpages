@@ -13141,7 +13141,7 @@ C["PrimerEj"] = (DCLogic) => {
   const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b); return (i < 0 || j < 0 || j <= i) ? s : s.slice(0, i) + s.slice(j); };
   // the pickers (variation, strings, along the neck, start fret, notes per click) go away: the exercise is fixed
   const divBefore = (s, marker, k) => { let i = s.indexOf(marker); for (let n = 0; n < k; n++) i = s.lastIndexOf('<div', i - 1); return i; };
-  const i0 = divBefore(t, '{{t.patT}}', 1), i1 = divBefore(t, '{{t.bpmT}}', 2);
+  const i0 = divBefore(t, '{{t.patT}}', 1), i1 = divBefore(t, 'ar-bar', 2);
   if (i0 > 0 && i1 > i0) t = t.slice(0, i0) + t.slice(i1);
   const a0 = t.lastIndexOf('<a ', t.indexOf('ManoDerecha.dc.html')), a1 = t.indexOf('<\/a>', a0) + 4;
   if (a0 > 0 && a1 > a0) t = t.slice(0, a0) + t.slice(a1);
@@ -32974,6 +32974,17 @@ body[data-wide="PrimerEj"] #app main>ul:nth-child(7){grid-column:1/6;grid-row:8}
 body[data-wide="PrimerEj"] #app main>span:nth-child(8){grid-column:6/13;grid-row:8}
 body[data-wide="PrimerEj"] #app main>a.cta{grid-column:1/-1;grid-row:9;justify-self:end;min-width:280px}
 }
+/* 1.5: la barra nueva es más baja que los controles de antes; la columna derecha de abajo se reparte a lo alto del mástil */
+@media (min-width:1360px){
+body[data-wide="PrimerEj"] #app main>div:nth-child(4){align-self:start}
+body[data-wide="PrimerEj"] #app main>div:nth-child(5){align-self:center}
+body[data-wide="PrimerEj"] #app main>div:nth-child(6){align-self:end}
+}
+@media (min-width:1600px){
+body[data-wide="PrimerEj"] #app main>div:nth-child(9) p{line-height:22px!important}
+body[data-wide="PrimerEj"] #app main>div:nth-child(10) ol{gap:3px!important}
+body[data-wide="PrimerEj"] #app main>div:nth-child(9){padding-top:14px!important;padding-bottom:14px!important}
+}
 /* ===== 1.6 en escritorio ancho: texto + vídeo estándar arriba, metrónomo a todo el ancho, método en dos columnas ===== */
 @media (min-width:1360px){
 body[data-wide="ComoPracticar"] #app main>div:nth-child(1){grid-column:1/6;grid-row:1;align-self:end}
@@ -33724,8 +33735,8 @@ html body.stage #app .cnc .cnc-poster{display:block;width:100%;max-width:520px;h
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '1 ene 2027 · 08:00';
-  var BUILD_ID = '2027-01-01T08:00';
+  var BUILD = '1 ene 2027 · 09:00';
+  var BUILD_ID = '2027-01-01T09:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
