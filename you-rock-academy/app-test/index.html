@@ -1536,6 +1536,9 @@ body.stage #app .cg-st.cg-acc{background:var(--st-red,#E31B23)!important;color:#
 .ls-bar:last-of-type{border-right:2px solid rgba(138,138,138,.85)}
 .ls-bar .ls-ch{min-width:0;padding:4px 3px 4px 4px;font-size:15px}
 .ls-bar .lsl-c{display:inline-block;padding:0 0 0 6px;min-height:0;margin-right:4px}
+/* a bar with several chords (an intro, a turnaround): the chords go side by side and the 4-beat ruler stays below them */
+.ls-bar:has(>.lsl-c~.lsl-c){flex-direction:row;flex-wrap:wrap;align-items:flex-start;align-content:flex-start}
+.ls-bar:has(>.lsl-c~.lsl-c)>.ls-rl{flex:0 0 calc(100% - 4px)}
 .ls-rl{display:flex;justify-content:space-between;align-self:stretch;height:7px;margin:2px 0 0 4px;border-bottom:2px solid rgba(138,138,138,.85)}
 .ls-rl i{width:2px;height:7px;background:rgba(138,138,138,.85)}
 .lsl-x{font:600 14px 'Inter',system-ui,sans-serif;color:#5A5A5A}
@@ -11887,7 +11890,7 @@ function songSheet(n) {
       }
       renderVals() {
         const lang = this.state.lang, es = lang === 'es', S = SONG_SHEETS.find((x) => x.n === n);
-        const T = { langAria: es ? 'Idioma' : 'Language', backAria: es ? 'Volver al repertorio' : 'Back to the repertoire', title: n === 10 && menu === 'ruta' ? (es ? 'Ritmo Country-Rock: Folsom Prison Blues' : 'Country-Rock rhythm: Folsom Prison Blues') : S.title, eyebrow: n === 10 && menu === 'ruta' ? (es ? 'Módulo 4 · Ejercicio' : 'Module 4 · Exercise') : (es ? 'Canción ' : 'Song ') + n + ' · ' + S.style[es ? 0 : 1], intro: '', cta: es ? 'Volver al repertorio' : 'Back to the repertoire' };
+        const T = { langAria: es ? 'Idioma' : 'Language', backAria: es ? 'Volver al repertorio' : 'Back to the repertoire', title: S.title, eyebrow: (es ? 'Canción ' : 'Song ') + n + ' · ' + S.style[es ? 0 : 1], intro: '', cta: es ? 'Volver al repertorio' : 'Back to the repertoire' };
         setTimeout(() => this.paint(), 0);
         const langs = ['es', 'en'].map((l) => { const on = lang === l; return { label: l.toUpperCase(), aria: l === 'es' ? 'Español' : 'English', pressed: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#B3121A' : '#3A3A3A', sh: on ? '0 1px 2px 0 rgba(21,21,21,0.08)' : 'none', pick: () => this.setLang(l) }; });
         return { t: T, langs };
@@ -13093,6 +13096,7 @@ const YR_HITO = {}, YR_PARENT = {}, YR_TITLE = {}; // YR_PARENT: exercise screen
   [['Ascendente', 'Ascending'], ['Ida y vuelta', 'Up and back'], ['Bajo y acorde', 'Bass and chord']]
     .forEach((r, i) => H.push({ id: 'EjArp' + (i + 1), base: 'ArpAcomp', q: { e: i }, t: L('Arpegio: ' + r[0], 'Arpeggio: ' + r[1]) }));
   H.push({ id: 'EjAranha', base: 'Aranha', q: {}, t: L('La Araña', 'The Spider') });
+  H.push({ id: 'Can10Ej', base: 'Can10', q: {}, t: L('Ritmo Country-Rock: Folsom Prison Blues', 'Country-Rock rhythm: Folsom Prison Blues') }); // the exercise of 4.8; the song of the Repertoire (Can10) stays in the Repertoire
   H.forEach((h) => {
     h.p = /^EjCamb/.test(h.id) ? 'CuadCamb' : /^EjDoble/.test(h.id) ? 'CuadIzq' : 'CuadRitmos';
     h.m = h.p === 'CuadCamb' ? 3 : h.p === 'CuadIzq' ? 5 : 4;
@@ -13115,7 +13119,6 @@ const YR_HITO = {}, YR_PARENT = {}, YR_TITLE = {}; // YR_PARENT: exercise screen
     YR_PARENT[h.id] = h.p; YR_TITLE[h.id] = h.t;
   });
   YR_PARENT.EntMastil = 'CuadIzq'; YR_TITLE.EntMastil = L('Progresiones: Entendiendo el mástil', 'Progressions: Understanding the neck');
-  YR_PARENT.Can10 = 'CuadRitmos'; YR_TITLE.Can10 = L('Ritmo Country-Rock: Folsom Prison Blues', 'Country-Rock rhythm: Folsom Prison Blues');
 })();
 
 // ===== 1.5 Tu primer ejercicio: Coordinación = La Araña 1-2-3-4, de la 6.ª a la 1.ª cuerda y vuelta =====
@@ -13364,7 +13367,7 @@ const NB_DEF = (() => {
   const hits = (re) => Object.keys(YR_HITO).filter((k) => re.test(k)).map((k) => ({ id: k, h: k, t: short(YR_TITLE[k]) }));
   const lk = (id, h, es, en) => ({ id, h, t: { es, en } });
   const rit = hits(/^EjBat\d+$/);
-  rit.splice(4, 0, lk('Can10', 'Can10', 'Folsom Prison Blues (ritmo Country-Rock)', 'Folsom Prison Blues (Country-Rock rhythm)'));
+  rit.splice(4, 0, lk('Can10', 'Can10Ej', 'Folsom Prison Blues (ritmo Country-Rock)', 'Folsom Prison Blues (Country-Rock rhythm)'));
   return {
     CuadCamb: {
       mod: 3, eyebrow: ['Módulo 3 · Acordes', 'Module 3 · Chords'], next: 'QueRitmo',
@@ -31699,7 +31702,7 @@ function styleNeck(svg, nk) {
 // fingers…), the block holding the neck moves up, right above the first of those options
 // Buscador: the diagrams appear after choosing a chord and must always stay below the options (moving them up only for the first chord made the page jump)
 // Tecnicas (5.2): the technique chips stay at the top, right under the intro, and each drill keeps its own order (tab, then neck)
-const NECK_FIRST_SKIP = ['Hotel', 'Buscador', 'Tecnicas', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Can10']; // song screens already have their own fixed order (repLayout): moving a neck above its options here could push blocks around depending on timing
+const NECK_FIRST_SKIP = ['Hotel', 'Buscador', 'Tecnicas', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Can10', 'Can10Ej']; // song screens already have their own fixed order (repLayout): moving a neck above its options here could push blocks around depending on timing
 function isNeckEl(e) {
   if (e.id === 'pe-neck') return true; // el mástil del 1.5 se pinta un instante después de la pantalla
   if (e.tagName.toLowerCase() === 'svg') { if (e.classList.contains('rf-tab')) return false; try { return !!neckInfo(e); } catch (er) { return false; } }
@@ -32728,7 +32731,7 @@ let rpSheet = null; // the lead sheet keeps its state across re-renders of the s
 function rpGet() { try { const v = localStorage.getItem('guitar.inst'); if (RP_KEYS.indexOf(v) >= 0) return v; } catch (e) {} return rpGet.v || 'gtr'; }
 function rpSet(v) { rpGet.v = v; try { localStorage.setItem('guitar.inst', v); } catch (e) {} }
 function repLayout(name, lang) {
-  const m = /^Can(10|[1-9])$/.exec(name); if (!m) return;
+  const m = /^Can(10|[1-9])(Ej)?$/.exec(name); if (!m) return;
   const n = +m[1], es = lang === 'es', L = es ? 'es' : 'en';
   const card = app.querySelector('.cf-card'); if (!card || card.parentNode.querySelector(':scope > .rp-inst')) return;
   const box = card.parentNode, S = SONG_SHEETS.find((x) => x.n === n);
@@ -34817,8 +34820,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '3 ene 2027 · 23:30';
-  var BUILD_ID = '2027-01-03T23:30';
+  var BUILD = '4 ene 2027 · 00:30';
+  var BUILD_ID = '2027-01-04T00:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
