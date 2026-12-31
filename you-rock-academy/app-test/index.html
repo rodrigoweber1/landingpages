@@ -5500,18 +5500,18 @@ click(b, at) { if (this._mute || this._metroOff) return; this.beep(b === 0 ? 120
 // ---------- fretboard drawing (imperative, so the chords can glide between shapes)
 // marks keep the finger as `lab` (it pairs the dots when one chord glides into the next) and the note name as `nt`
 shapeOf(c, names) {
-const marks = [], opens = [], mutes = [], openNt = {};
+const marks = [], opens = [], mutes = [], openNt = {}, openRt = {};
 const OPN = [4, 9, 2, 7, 11, 4];
 c.f.forEach((fret, i) => {
 const s = 6 - i;
 if (fret === null) mutes.push(s);
-else if (fret === 0) { opens.push(s); openNt[s] = names[OPN[i]]; }
-else marks.push({ s, f: fret, lab: String(c.fg[i]), nt: names[(OPN[i] + fret) % 12] });
+else if (fret === 0) { opens.push(s); openNt[s] = names[OPN[i]]; if (OPN[i] === c.r) openRt[s] = true; }
+else marks.push({ s, f: fret, lab: String(c.fg[i]), nt: names[(OPN[i] + fret) % 12], rt: (OPN[i] + fret) % 12 === c.r });
 });
 // the root: lowest string that plays the chord's root note
 let root = null;
 for (let i = 0; i < 6 && !root; i++) if (c.f[i] !== null && (OPN[i] + c.f[i]) % 12 === c.r) root = { s: 6 - i, f: c.f[i] };
-return { marks, opens, mutes, openNt, barre: c.barre || null, root };
+return { marks, opens, mutes, openNt, openRt, barre: c.barre || null, root };
 }
 items(cfg, A, B, e) {
 const FW = 280 / cfg.n, start = cfg.start;
@@ -5521,8 +5521,8 @@ const L = (a, b) => a + (b - a) * e;
 const out = [];
 let barre = null;
 if (!B) {
-A.marks.forEach((m) => out.push({ k: 'm', x: X(m.f), y: Y(m.s), op: 1, lab: m.lab, nt: m.nt }));
-A.opens.forEach((s) => out.push({ k: 'o', x: X(0), y: Y(s), op: 1, nt: A.openNt[s] }));
+A.marks.forEach((m) => out.push({ k: 'm', x: X(m.f), y: Y(m.s), op: 1, lab: m.lab, nt: m.nt, rt: m.rt }));
+A.opens.forEach((s) => out.push({ k: 'o', x: X(0), y: Y(s), op: 1, nt: A.openNt[s], rt: A.openRt[s] }));
 A.mutes.forEach((s) => out.push({ k: 'x', x: X(0), y: Y(s), op: 1 }));
 if (A.barre) barre = { f: A.barre.f, s1: A.barre.s1, s2: A.barre.s2, op: 1 };
 } else {
@@ -5534,15 +5534,15 @@ labs.forEach((lab) => {
 const a = (gA[lab] || []).slice().sort((p, q) => p.s - q.s);
 const b = (gB[lab] || []).slice().sort((p, q) => p.s - q.s);
 for (let i = 0; i < Math.max(a.length, b.length); i++) {
-if (a[i] && b[i]) out.push({ k: 'm', x: L(X(a[i].f), X(b[i].f)), y: L(Y(a[i].s), Y(b[i].s)), op: 1, lab, nt: e < 0.5 ? a[i].nt : b[i].nt });
-else if (a[i]) out.push({ k: 'm', x: X(a[i].f), y: Y(a[i].s), op: 1 - e, lab, nt: a[i].nt });
-else out.push({ k: 'm', x: X(b[i].f), y: Y(b[i].s), op: e, lab, nt: b[i].nt });
+if (a[i] && b[i]) out.push({ k: 'm', x: L(X(a[i].f), X(b[i].f)), y: L(Y(a[i].s), Y(b[i].s)), op: 1, lab, nt: e < 0.5 ? a[i].nt : b[i].nt, rt: e < 0.5 ? a[i].rt : b[i].rt });
+else if (a[i]) out.push({ k: 'm', x: X(a[i].f), y: Y(a[i].s), op: 1 - e, lab, nt: a[i].nt, rt: a[i].rt });
+else out.push({ k: 'm', x: X(b[i].f), y: Y(b[i].s), op: e, lab, nt: b[i].nt, rt: b[i].rt });
 }
 });
 for (let s = 1; s <= 6; s++) {
 const ao = A.opens.indexOf(s) >= 0, bo = B.opens.indexOf(s) >= 0;
 const ax = A.mutes.indexOf(s) >= 0, bx = B.mutes.indexOf(s) >= 0;
-if (ao || bo) out.push({ k: 'o', x: X(0), y: Y(s), op: ao && bo ? 1 : (ao ? 1 - e : e), nt: ao ? A.openNt[s] : B.openNt[s] });
+if (ao || bo) out.push({ k: 'o', x: X(0), y: Y(s), op: ao && bo ? 1 : (ao ? 1 - e : e), nt: ao ? A.openNt[s] : B.openNt[s], rt: ao && (!bo || e < 0.5) ? A.openRt[s] : B.openRt[s] });
 if (ax || bx) out.push({ k: 'x', x: X(0), y: Y(s), op: ax && bx ? 1 : (ax ? 1 - e : e) });
 }
 if (A.barre && B.barre) barre = { f: L(A.barre.f, B.barre.f), s1: L(A.barre.s1, B.barre.s1), s2: L(A.barre.s2, B.barre.s2), op: 1 };
@@ -5571,7 +5571,7 @@ s += '<text x="-6" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5
 for (let k = 0; k < cfg.n; k++) s += '<text x="' + (34 + k * FW + FW / 2) + '" y="164" text-anchor="middle" font-size="12" fill="#5A5A5A">' + (start + k) + '</text>';
 if (barre) {
 const x = X(barre.f) - 11, y = Y(barre.s1) - 11, h = Y(barre.s2) - Y(barre.s1) + 22;
-s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="22" height="' + h.toFixed(1) + '" rx="11" fill="#B8B8B8" opacity="' + barre.op.toFixed(2) + '"/>';
+s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="22" height="' + h.toFixed(1) + '" rx="11" fill="none" stroke="currentColor" stroke-width="1.6" opacity="' + barre.op.toFixed(2) + '"/>';
 }
 // the root note blinks (and pings below), like the barre lesson 4.4
 const rootAt = !B && A.root ? { x: X(A.root.f), y: Y(A.root.s) } : null;
@@ -5581,8 +5581,8 @@ const op = m.op.toFixed(2), x = m.x.toFixed(1), y = m.y.toFixed(1);
 const isRoot = rootAt && Math.abs(m.x - rootAt.x) < 0.5 && Math.abs(m.y - rootAt.y) < 0.5;
 // with "notes" on, each dot shows its note name instead of the finger; long names get a smaller size
 const txt = (cfg.notes ? m.nt : m.lab) || '', fsz = !cfg.notes ? 12 : (txt.length >= 4 ? 8 : txt.length === 3 ? 9 : 10.5);
-if (m.k === 'm') s += '<g opacity="' + op + '"><circle cx="' + x + '" cy="' + y + '" r="11" fill="#E31B23" stroke="#E31B23" stroke-width="2">' + (isRoot ? BLINK : '') + '</circle><text x="' + x + '" y="' + (m.y + fsz * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="500" fill="#FFFFFF">' + txt + '</text></g>';
-else if (m.k === 'o') s += '<g opacity="' + op + '"><circle cx="' + x + '" cy="' + y + '" r="11" fill="#FFFFFF" stroke="#E31B23" stroke-width="2">' + (isRoot ? BLINK : '') + '</circle>' + (cfg.notes ? '<text x="' + x + '" y="' + (m.y + fsz * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="500" fill="#B3121A">' + txt + '</text>' : '') + '</g>';
+if (m.k === 'm') s += '<g opacity="' + op + '"><circle cx="' + x + '" cy="' + y + '" r="' + (m.rt ? 11 : 10) + '" fill="' + (m.rt ? '#E31B23' : '#17120F') + '" stroke="' + (m.rt ? '#E31B23' : 'currentColor') + '" stroke-width="1.7">' + (isRoot ? BLINK : '') + '</circle><text x="' + x + '" y="' + (m.y + fsz * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="500" fill="#FFFFFF">' + txt + '</text></g>';
+else if (m.k === 'o') s += '<g opacity="' + op + '"><circle cx="' + x + '" cy="' + y + '" r="' + (m.rt ? 11 : 10) + '" fill="' + (m.rt ? '#E31B23' : '#17120F') + '" stroke="' + (m.rt ? '#E31B23' : 'currentColor') + '" stroke-width="1.7">' + (isRoot ? BLINK : '') + '</circle>' + (cfg.notes ? '<text x="' + x + '" y="' + (m.y + fsz * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="500" fill="#FFFFFF">' + txt + '</text>' : '') + '</g>';
 else s += '<text x="' + x + '" y="' + (m.y + 6).toFixed(1) + '" text-anchor="middle" font-size="18" fill="#5A5A5A" opacity="' + op + '">×</text>';
 });
 if (rootAt) {
@@ -34840,8 +34840,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 10:30';
-  var BUILD_ID = '2027-01-04T10:30';
+  var BUILD = '4 ene 2027 · 11:00';
+  var BUILD_ID = '2027-01-04T11:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
