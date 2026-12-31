@@ -28391,7 +28391,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['Cejillas', 'OtrasAfinaciones', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['Cejillas', 'OtrasAfinaciones', 'Arpegios', 'Biblioteca', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -34755,8 +34755,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 05:00';
-  var BUILD_ID = '2027-01-04T05:00';
+  var BUILD = '4 ene 2027 · 05:30';
+  var BUILD_ID = '2027-01-04T05:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -34865,6 +34865,32 @@ body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>#hs-root+div+div+d
 body[data-wide="OtrasAfinaciones"] #app main>button{grid-column:1/-1;grid-row:3}
 body[data-wide="OtrasAfinaciones"] #app main>a.cta{grid-column:1/-1;grid-row:5}
 body[data-wide="OtrasAfinaciones"] #app main>:nth-child(n+4):not(a){grid-column:1/-1}
+/* 03 Arpegios: neck on the left, choosers on the right, the four cards two by two */
+body[data-wide="Arpegios"] #app main>*{margin-top:0;margin-bottom:0}
+body[data-wide="Arpegios"] #app main>:nth-child(1){grid-column:1/-1;grid-row:1}
+body[data-wide="Arpegios"] #app main>:nth-child(2){grid-column:1/-1;grid-row:2;min-width:0} /* the app scales the board to this width */
+body[data-wide="Arpegios"] #app main>:nth-child(3){grid-column:3/8;grid-row:3;display:flex!important;flex-direction:row!important;justify-content:flex-end;gap:24px;align-self:center}
+body[data-wide="Arpegios"] #app main>:nth-child(4){grid-column:8/11;grid-row:3;align-self:center}
+body[data-wide="Arpegios"] #app main>:nth-child(5){grid-column:1/6;grid-row:4}
+html body.stage[data-wide="Arpegios"] #app main>:nth-child(5)>div{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;height:auto!important}
+body[data-wide="Arpegios"] #app main>:nth-child(5) button{width:auto!important;min-width:0!important}
+body[data-wide="Arpegios"] #app main>:nth-child(6){grid-column:6/10;grid-row:4}
+body[data-wide="Arpegios"] #app main>:nth-child(7){grid-column:10/13;grid-row:4}
+body[data-wide="Arpegios"] #app main>:nth-child(8){grid-column:1/6;grid-row:5}
+body[data-wide="Arpegios"] #app main>:nth-child(9){grid-column:6/13;grid-row:5;align-self:center}
+body[data-wide="Arpegios"] #app main>:nth-child(10){grid-column:1/7;grid-row:6;align-self:stretch}
+body[data-wide="Arpegios"] #app main>:nth-child(11){grid-column:7/13;grid-row:6;align-self:stretch}
+body[data-wide="Arpegios"] #app main>:nth-child(12){grid-column:1/7;grid-row:7;align-self:stretch}
+body[data-wide="Arpegios"] #app main>:nth-child(13){grid-column:7/13;grid-row:7;align-self:stretch}
+body[data-wide="Arpegios"] #app main>a.cta{grid-column:1/-1;grid-row:8}
+
+/* 04 Biblioteca: search and filters on the left, the list on the right */
+body[data-wide="Biblioteca"] #app main>:nth-child(1){grid-column:1/-1;grid-row:1}
+body[data-wide="Biblioteca"] #app main>#bib-root{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:28px;row-gap:12px;align-items:start}
+body[data-wide="Biblioteca"] #bib-root>*{grid-column:1;min-width:0;margin-top:0}
+html body.stage[data-wide="Biblioteca"] #app #bib-root>.bib-chips+.bib-chips{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;height:auto!important;border-radius:18px!important}
+body[data-wide="Biblioteca"] #bib-root>.bib-tab{grid-column:2;grid-row:1/6}
+body[data-wide="Biblioteca"] #app main>a.cta{grid-column:1/-1;grid-row:3}
 }
 </style>
 </body>
