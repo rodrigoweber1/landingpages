@@ -294,6 +294,7 @@ body.dark .mk-sig{color:#F2EDE4}
 #app svg[data-nk][data-lite] .nk-nut{stroke:currentColor!important;stroke-width:3.5!important;stroke-linecap:round}
 #app svg[data-nk][data-lite] .nk-inlay{fill:currentColor!important;opacity:.18}
 #app svg[data-nk][data-lite="keep"] .nk-inlay{opacity:.4}
+html body #app svg[data-nk][data-lite] line.nk-fret.nk-fret{stroke:currentColor!important} /* beats per-screen fret colours made for wood */
 #app svg[data-nk][data-lite=""] .nk-solid{stroke:none!important}
 #app svg[data-nk][data-lite=""] .nk-open{fill:#E31B23!important;stroke:none!important}
 #app svg[data-nk][data-lite=""] .nk-open-t{fill:#FFFFFF!important}
@@ -31738,7 +31739,7 @@ function tagLabels(groups) {
 }
 // screens whose necks already use the thin-line look (no wood); add the screen name here to move it over
 const LITE_NECKS = ['Tablatura'];
-const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos', 'PowerChord', 'Septimas', 'Barre'];
+const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos', 'PowerChord', 'Septimas', 'Barre', 'HacerMusica'];
 function tagNecks(root) {
   const r = root || app;
   const list = r.tagName && r.tagName.toLowerCase() === 'svg' ? [r] : r.querySelectorAll('svg');
@@ -34751,8 +34752,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 03:00';
-  var BUILD_ID = '2027-01-04T03:00';
+  var BUILD = '4 ene 2027 · 03:30';
+  var BUILD_ID = '2027-01-04T03:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
