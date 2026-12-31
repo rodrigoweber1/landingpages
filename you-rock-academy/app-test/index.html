@@ -15332,62 +15332,16 @@ o.stop(n + 1.7);
 } catch (e) {}
 }
 neckH(v, root) {
-// the same chord lying down, like the fretboard in your hands: nut on the left, 1st string on top
-const start = v.hi <= 5 ? 1 : v.lo, X0 = 30, FW = 34, SP = 17, Y0 = 26, COLS = 5;
-const cx = (f) => X0 + (f - start) * FW + FW / 2, yS = (s) => Y0 + (5 - s) * SP;
-const num = (x, y, n, col) => '<text x="' + x + '" y="' + (y + 4.5) + '" text-anchor="middle" font-size="12.5" font-weight="800" font-family="Inter,system-ui,sans-serif" fill="' + col + '">' + n + '</text>';
-const bar = v.barre || null, fg = cfFingers(v), W = X0 + COLS * FW + 10;
-let h = '<svg viewBox="0 0 ' + W + ' 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + CF_ESC(this._aria(v)) + '" style="display:block;width:100%;max-width:200px;height:auto;margin:0 auto">';
-h += '<rect x="' + X0 + '" y="' + (Y0 - 9) + '" width="' + (COLS * FW) + '" height="' + (5 * SP + 18) + '" rx="3" fill="#26190f"/>';
-for (let r = 0; r <= COLS; r++) {
-const nut = r === 0 && start === 1;
-h += '<path d="M' + (X0 + r * FW) + ' ' + (Y0 - 9) + 'v' + (5 * SP + 18) + '" stroke="' + (nut ? '#f4ede6' : '#8c8379') + '" stroke-width="' + (nut ? 4 : 1.3) + '" fill="none"/>';
-}
-for (let k = 0; k < 6; k++) h += '<path d="M' + X0 + ' ' + yS(k) + 'h' + (COLS * FW) + '" stroke="#d8cfc3" stroke-width="' + (2 - k * 0.24).toFixed(2) + '" fill="none"/>';
-const open0 = !v.barre && v.hi <= 4 && v.f.some((f) => f === 0), lab = open0 ? 0 : (v.barre ? v.barre.fret : v.lo);
-if (lab > 0) h += '<text x="' + cx(lab) + '" y="136" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="#F4EEE6">' + lab + '</text>';
-if (bar) h += '<rect x="' + (cx(bar.fret) - 7.5) + '" y="' + (yS(bar.to) - 7.5) + '" width="15" height="' + ((bar.to - bar.from) * SP + 15) + '" rx="7.5" fill="#e31b23" stroke="#fff" stroke-opacity=".5"/>';
-let onBar = 0;
-for (let s = 0; s < 6; s++) {
-const f = v.f[s], y = yS(s);
-if (f < 0) { h += '<path d="M' + (X0 - 19) + ' ' + (y - 4) + 'l8 8m0 -8l-8 8" stroke="#e31b23" stroke-width="2.2" stroke-linecap="round" fill="none"/>'; continue; }
-const isR = (CF_OPEN[s] + f) % 12 === root;
-if (f === 0) { h += '<circle cx="' + (X0 - 15) + '" cy="' + y + '" r="4.6" fill="none" stroke="' + (isR ? '#e31b23' : '#f4ede6') + '" stroke-width="2"/>'; continue; }
-if (bar && f === bar.fret && s >= bar.from && s <= bar.to) { if (!isR) continue; onBar++; }
-h += '<circle cx="' + cx(f) + '" cy="' + y + '" r="7.5" fill="' + (isR ? '#e31b23' : '#f4ede6') + '" stroke="' + (isR ? '#fff' : '#26190f') + '" stroke-width="1.2"/>';
-if (fg[s]) h += num(cx(f), y, fg[s], isR ? '#fff' : '#17120f');
-}
-if (bar && !onBar) h += num(cx(bar.fret), (yS(bar.from) + yS(bar.to)) / 2, 1, '#fff');
-return h + '</svg>';
+return this.cdPic(v, root, 'h', '100%;max-width:220px');
 }
 neck(v, root, wide) {
-// same chord picture as "Entendiendo el mástil" (drawn at 96px wide so the finger numbers come out at 12px); fret lines are paths so the neck-tap logic of the app ignores it
-const start = v.hi <= 5 ? 1 : v.lo, X0 = 15, SP = 15, Y0 = 24, FH = 21, ROWS = 5;
-const X = (k) => X0 + k * SP, Y = (f) => Y0 + (f - start) * FH + FH / 2;
-const num = (x, y, n, col) => '<text x="' + x + '" y="' + (y + 4.7) + '" text-anchor="middle" font-size="13.4" font-weight="800" font-family="Inter,system-ui,sans-serif" fill="' + col + '">' + n + '</text>';
-const bar = v.barre || null, fg = cfFingers(v);
-let h = '<svg viewBox="' + (wide ? '-12 0 117 132' : '0 0 105 132') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + CF_ESC(this._aria(v)) + '" style="display:block;width:' + (wide || 96) + 'px;max-width:100%;height:auto;margin:0 auto">';
-const open0 = !v.barre && v.hi <= 4 && v.f.some((f) => f === 0), lab = open0 ? 0 : (v.barre ? v.barre.fret : v.lo);
-if (wide && lab > 0) h += '<text x="-3" y="' + (Y(lab) + 4.5) + '" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="#F4EEE6">' + lab + '</text>';
-h += '<rect x="' + (X0 - 8) + '" y="' + Y0 + '" width="' + (5 * SP + 16) + '" height="' + (ROWS * FH) + '" rx="3" fill="#26190f"/>';
-for (let r = 0; r <= ROWS; r++) {
-const nut = r === 0 && start === 1;
-h += '<path d="M' + (X0 - 8) + ' ' + (Y0 + r * FH) + 'h' + (5 * SP + 16) + '" stroke="' + (nut ? '#f4ede6' : '#8c8379') + '" stroke-width="' + (nut ? 4 : 1.3) + '" fill="none"/>';
+return this.cdPic(v, root, 'v', '100%;max-width:' + (wide ? 150 : 96) + 'px');
 }
-for (let k = 0; k < 6; k++) h += '<path d="M' + X(k) + ' ' + Y0 + 'v' + (ROWS * FH) + '" stroke="#d8cfc3" stroke-width="' + (2 - k * 0.24).toFixed(2) + '" fill="none"/>';
-if (bar) h += '<rect x="' + (X(bar.from) - 7.5) + '" y="' + (Y(bar.fret) - 7.5) + '" width="' + ((bar.to - bar.from) * SP + 15) + '" height="15" rx="7.5" fill="#e31b23" stroke="#fff" stroke-opacity=".5"/>';
-let onBar = 0;
-for (let s = 0; s < 6; s++) {
-const f = v.f[s];
-if (f < 0) { h += '<path d="M' + (X(s) - 4) + ' 7l8 8m0 -8l-8 8" stroke="#e31b23" stroke-width="2.2" stroke-linecap="round" fill="none"/>'; continue; }
-const isR = (CF_OPEN[s] + f) % 12 === root;
-if (f === 0) { h += '<circle cx="' + X(s) + '" cy="11" r="4.6" fill="none" stroke="' + (isR ? '#e31b23' : '#f4ede6') + '" stroke-width="2"/>'; continue; }
-if (bar && f === bar.fret && s >= bar.from && s <= bar.to) { if (!isR) continue; onBar++; }
-h += '<circle cx="' + X(s) + '" cy="' + Y(f) + '" r="7.5" fill="' + (isR ? '#e31b23' : '#f4ede6') + '" stroke="' + (isR ? '#fff' : '#26190f') + '" stroke-width="1.2"/>';
-if (fg[s]) h += num(X(s), Y(f), fg[s], isR ? '#fff' : '#17120f');
-}
-if (bar && !onBar) h += num((X(bar.from) + X(bar.to)) / 2, Y(bar.fret), 1, '#fff');
-return h + '</svg>';
+cdPic(v, root, dir, width) {
+// same chord picture as the rest of the app (cdSvg)
+const o = cdFromFrets(v.f, root, cfFingers(v), { sm: true }); // compact: bigger in the narrow cards
+if (v.barre) o.barre = { f: v.barre.fret, s1: 6 - v.barre.to, s2: 6 - v.barre.from };
+return cdSvg(o, CF_ESC(this._aria(v)), dir).replace(/width:[0-9.]+px;max-width:100%/, 'width:' + width);
 }
 _aria(v) {
 const t = CF_D[this.state.lang];
@@ -31784,7 +31738,7 @@ function tagLabels(groups) {
 }
 // screens whose necks already use the thin-line look (no wood); add the screen name here to move it over
 const LITE_NECKS = ['Tablatura'];
-const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos'];
+const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos', 'PowerChord', 'Septimas', 'Barre'];
 function tagNecks(root) {
   const r = root || app;
   const list = r.tagName && r.tagName.toLowerCase() === 'svg' ? [r] : r.querySelectorAll('svg');
@@ -34266,6 +34220,7 @@ body[data-wide="PowerChord"] #app main>#pw-neck>.bc-mute{flex:0 0 auto}
 html body[data-wide="PowerChord"] #app main>#pw-neck{grid-column:1/9}
 html body[data-wide="PowerChord"] #app main>.yr-dtog{grid-column:9/13}
 html body[data-wide="PowerChord"] #app main>#cbH{grid-column:9/13}
+html body[data-wide="PowerChord"] #app main>#cbH>svg{width:260px!important}
 html body[data-wide="PowerChord"] #app main>ul{grid-column:9/13}
 html body[data-wide="PowerChord"] #app main>div:nth-child(6){grid-column:9/13}
 html body[data-wide="PowerChord"] #app main>div:nth-child(7){grid-column:9/13}
@@ -34796,8 +34751,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 02:30';
-  var BUILD_ID = '2027-01-04T02:30';
+  var BUILD = '4 ene 2027 · 03:00';
+  var BUILD_ID = '2027-01-04T03:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
