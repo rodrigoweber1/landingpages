@@ -28391,7 +28391,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['Cejillas', 'OtrasAfinaciones', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -34755,8 +34755,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 04:30';
-  var BUILD_ID = '2027-01-04T04:30';
+  var BUILD = '4 ene 2027 · 05:00';
+  var BUILD_ID = '2027-01-04T05:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -34829,5 +34829,43 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   window.addEventListener('online', checkNew);
 })();
 </script>
+<style>
+/* 3.6 and 3.7 on desktop: the practice controls stay at their place, they don't float over the diagrams */
+@media (min-width:900px){
+html body #app #bp-prac .em2-dock.em2-dock,html body #app #cfSeq .cfs-dock.cfs-dock{position:static!important}
+}
+</style>
+<style id="wide-tools">
+/* ===== Herramientas on desktop (>=1360px). Mobile is untouched. ===== */
+@media (min-width:1360px){
+/* 01 Cejillas: one card, neck on the left (7fr), controls on the right (5fr), player underneath */
+body[data-wide="Cejillas"] #app main>p:nth-child(1){grid-column:1/-1;grid-row:1;max-width:none!important;margin:0}
+body[data-wide="Cejillas"] #app main>div:nth-child(2){grid-column:1/-1;grid-row:2;box-sizing:border-box;padding:24px!important;background:#17120F;border:1px solid #3A302A;border-radius:16px}
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div{display:grid!important;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:repeat(5,auto);column-gap:28px;row-gap:12px!important;align-items:center}
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div>*{grid-column:2}
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div>svg{grid-column:1;grid-row:1/4;width:100%!important;max-width:none!important}
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div>p.nk-hint{grid-column:1;grid-row:4;justify-self:center;margin:0}
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div>p.nk-hint+div{grid-column:1;grid-row:5;justify-content:center;align-self:end}
+body[data-wide="Cejillas"] #app main>#nk-dock{grid-column:1/-1;grid-row:3}
+body[data-wide="Cejillas"] #app main>a.cta{grid-column:1/-1;grid-row:4}
+
+/* 02 Afinador: tunings on top; in the card, headstock on the left and the meter on the right */
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(1){grid-column:1/-1;grid-row:1}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2){grid-column:1/-1;grid-row:2}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2){display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr auto auto;column-gap:32px;row-gap:12px!important;padding:24px!important;align-items:center}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>*{grid-column:2;min-width:0}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>#hs-pick{grid-column:1;grid-row:1;justify-self:center}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>#hs-root{grid-column:1;grid-row:2/5;justify-self:stretch;align-self:center}
+body[data-wide="OtrasAfinaciones"] #app #hs-root>svg{display:block;width:100%!important;max-width:460px!important;height:auto!important;margin:0 auto}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>button:first-child{grid-column:2;grid-row:1}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>#hs-root+div{grid-column:2;grid-row:2}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>#hs-root+div+div{grid-column:2;grid-row:3}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>#hs-root+div+div button{width:auto!important;min-width:0!important}
+body[data-wide="OtrasAfinaciones"] #app main>div:nth-child(2)>#hs-root+div+div+div{grid-column:2;grid-row:4}
+body[data-wide="OtrasAfinaciones"] #app main>button{grid-column:1/-1;grid-row:3}
+body[data-wide="OtrasAfinaciones"] #app main>a.cta{grid-column:1/-1;grid-row:5}
+body[data-wide="OtrasAfinaciones"] #app main>:nth-child(n+4):not(a){grid-column:1/-1}
+}
+</style>
 </body>
 </html>
