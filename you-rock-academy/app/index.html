@@ -28391,7 +28391,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['Cejillas', 'OtrasAfinaciones', 'Arpegios', 'Biblioteca', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['Cejillas', 'OtrasAfinaciones', 'CambioAcordes', 'BuscaEscalas', 'Arpegios', 'Biblioteca', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -32155,6 +32155,19 @@ function nkdHtml(lang) {
   const t = BP_TX[lang], on = NKD.run, plain = t.play.replace(/^[^\wÀ-ÿ]+/, ''), stopT = t.stop.replace(/^[^\wÀ-ÿ]+/, '');
   const ic = on ? '<path d="M7 6h10v12H7z" fill="currentColor" stroke="none"/>' : '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>';
   const sv = (p, w) => '<svg viewBox="0 0 24 24" width="' + (w || 22) + '" height="' + (w || 22) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p + '</svg>';
+  if (window.matchMedia && matchMedia('(min-width: 900px)').matches) {
+    const es = lang !== 'en', lPause = es ? 'Pausa' : 'Pause', lStop = 'Stop';
+    const btn = (attr, lab, txt, extra) => '<button type="button" class="rt-play hc-ico" ' + attr + ' aria-label="' + lab + '" title="' + lab + '"' + (extra || '') + '>' + txt + '</button>';
+    let d = '<div class="em2-dock nk-std" style="flex-wrap: wrap"><div class="ej-ctl nk-ctl stg-plain" role="group" aria-label="' + t.tempo + '" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">';
+    d += btn('data-play data-on="' + on + '"', plain, '\u25B6');
+    d += btn('data-pause', lPause, '\u275A\u275A', on ? '' : ' style="opacity:.45"');
+    d += btn('data-stopb', lStop, '\u25A0');
+    d += btn('data-mute aria-pressed="' + NKD.mute + '"', NKD.mute ? t.unmute : t.mute, NKD.mute ? '\uD83D\uDD07' : '\uD83D\uDD0A');
+    d += '<div class="ej-spd" id="nkd-spd"></div>';
+    d += '<button type="button" class="em2-mute em2-met" data-metro aria-pressed="' + NKD.metro + '" aria-label="' + t.metro + '" title="' + t.metro + '">' + sv('<path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/>') + '</button>';
+    d += '<button type="button" class="em2-mute em2-met" data-beats aria-label="' + t.bpb.replace('{n}', NKD.nb) + '" title="' + t.bpb.replace('{n}', NKD.nb) + '" style="font-size:18px;font-weight:700;line-height:1">' + NKD.nb + '</button></div></div>';
+    return d;
+  }
   let h = '<div class="em2-dock" style="flex-wrap: wrap"><div class="em2-ctl">';
   h += '<button type="button" class="em2-play" data-play aria-pressed="' + on + '" aria-label="' + (on ? stopT : plain) + '" title="' + (on ? stopT : plain) + '"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' + ic + '</svg></button>';
   h += '<button type="button" class="em2-mute" data-mute aria-pressed="' + NKD.mute + '" aria-label="' + (NKD.mute ? t.unmute : t.mute) + '" title="' + (NKD.mute ? t.unmute : t.mute) + '">' + sv('<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/>' + (NKD.mute ? '<path d="m16 9 5 6m0-6-5 6"/>' : '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>')) + '</button>';
@@ -32171,7 +32184,9 @@ function nkdPaint() {
     host.addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('button'); if (!b) return;
       const d = b.dataset;
-      if (d.play !== undefined) {
+      if (d.pause !== undefined) { if (NKD.run) nkdStop(); }
+      else if (d.stopb !== undefined) { nkdStop(); if (NKD.inst) NKD.inst.setState({ nkStep: 0 }); }
+      else if (d.play !== undefined) {
         if (NKD.run) { nkdStop(); return; }
         if (!NKD.inst || !nkdClock()) return;
         NKD.run = true; NKD.start = NKD.inst.state.nkStep | 0; NKD.beat = 0; NKD.next = pAudio().currentTime + 0.08;
@@ -32196,7 +32211,14 @@ function nkdPaint() {
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => host.addEventListener(ev, stopRep));
   }
   host.__lang = NKD.lang || 'es';
+  { const old = host.querySelector('#nkd-spd'); if (old && old._out) document.removeEventListener('click', old._out); }
   host.innerHTML = nkdHtml(host.__lang);
+  const spd = host.querySelector('#nkd-spd');
+  if (spd) {
+    const base = [40, 50, 60, 70, 80, 90, 100, 120, 140]; if (base.indexOf(NKD.bpm) < 0) base.push(NKD.bpm);
+    base.sort((a, b) => a - b);
+    ejMenu(spd, base.map((v) => ({ v, label: v + ' BPM' })), NKD.bpm, (v) => { NKD.bpm = v; nkdPaint(); }, (BP_TX[host.__lang] || {}).tempo || 'Tempo');
+  }
 }
 // the screen re-renders on every step: only paint when the host is empty or the language changed
 function nkdEnsure(inst, lang) {
@@ -34755,8 +34777,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 05:30';
-  var BUILD_ID = '2027-01-04T05:30';
+  var BUILD = '4 ene 2027 · 06:00';
+  var BUILD_ID = '2027-01-04T06:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -34891,6 +34913,39 @@ body[data-wide="Biblioteca"] #bib-root>*{grid-column:1;min-width:0;margin-top:0}
 html body.stage[data-wide="Biblioteca"] #app #bib-root>.bib-chips+.bib-chips{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;height:auto!important;border-radius:18px!important}
 body[data-wide="Biblioteca"] #bib-root>.bib-tab{grid-column:2;grid-row:1/6}
 body[data-wide="Biblioteca"] #app main>a.cta{grid-column:1/-1;grid-row:3}
+/* 06 Buscador de escalas: choosers left, scale in the middle card, facts below the choosers */
+html body[data-wide="BuscaEscalas"] #app main>:nth-child(1){grid-column:1/-1;grid-row:1}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:28px;row-gap:16px}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>*{margin:0!important;min-width:0}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-p{grid-column:1/-1;grid-row:1}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:nth-child(2){grid-column:1/6;grid-row:2}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:nth-child(3){grid-column:6/13;grid-row:2/4}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:nth-child(4){grid-column:1/6;grid-row:3;display:flex!important;flex-direction:column;justify-content:center}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root .pt-card:nth-child(2) .sf-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root .sf-bd svg{width:100%!important;max-width:100%!important;height:auto!important}
+body[data-wide="BuscaEscalas"] #app main>a.cta{grid-column:1/-1;grid-row:3}
+/* 07 Cambio de acordes: practice card on the left, choosers and tips on the right */
+body[data-wide="CambioAcordes"] #app main>*{margin-top:0;margin-bottom:0}
+body[data-wide="CambioAcordes"] #app main>:nth-child(1){grid-column:1/9;grid-row:1;align-self:center}
+body[data-wide="CambioAcordes"] #app main>:nth-child(2){grid-column:9/13;grid-row:1;justify-self:end;align-self:center}
+body[data-wide="CambioAcordes"] #app main{grid-template-rows:auto auto auto auto auto 1fr auto}
+body[data-wide="CambioAcordes"] #app main>.stg-drill{grid-column:1/8;grid-row:2/7;align-self:stretch}
+body[data-wide="CambioAcordes"] #app main>:nth-child(4){grid-column:8/13;grid-row:2}
+body[data-wide="CambioAcordes"] #app main>:nth-child(5){grid-column:8/13;grid-row:3}
+body[data-wide="CambioAcordes"] #app main>:nth-child(6){grid-column:8/13;grid-row:4}
+body[data-wide="CambioAcordes"] #app main>:nth-child(7){grid-column:8/13;grid-row:5}
+html body.stage[data-wide="CambioAcordes"] #app#app main>div.stg-tips.stg-tips{grid-column:8/13;grid-row:6;align-self:stretch;box-sizing:border-box;padding:20px!important;border:1px solid #3A302A!important;border-radius:16px!important;background:#17120F!important}
+html body[data-wide="CambioAcordes"] #app main>.stg-drill>#cgNeck{width:100%!important;max-width:100%!important;margin-left:auto;margin-right:auto}
+html body[data-wide="CambioAcordes"] #app main>.stg-drill>#cgNeck>svg{width:100%!important;max-width:100%!important;height:auto!important}
+body[data-wide="CambioAcordes"] #app main>a.cta{grid-column:1/-1;grid-row:7}
+/* 01 Cejillas: the standard controls sit inside the card, under the neck */
+html body[data-wide="Cejillas"] #app main>#nk-dock#nk-dock{grid-column:1/8;grid-row:2;align-self:end;justify-self:center;position:relative;z-index:2;margin:0 0 20px 24px!important;min-width:0}
+html body[data-wide="Cejillas"] #app #nk-dock .em2-dock.em2-dock{position:static!important;opacity:1!important;transform:none!important;pointer-events:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div>p.nk-hint+div{align-self:start!important}
+/* after playing, a second copy of the legend (.nk-leg) is added: keep only the original one, on the left */
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div>.nk-leg{display:none!important}
+body[data-wide="Cejillas"] #app main>div:nth-child(2)>div>.nk-leg+div{grid-column:1!important;grid-row:5!important;justify-content:center;align-self:start}
+body[data-wide="Cejillas"] #app main>a.cta{grid-row:3!important}
 }
 </style>
 </body>
