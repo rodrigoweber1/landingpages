@@ -31736,7 +31736,7 @@ function tagLabels(groups) {
 }
 // screens whose necks already use the thin-line look (no wood); add the screen name here to move it over
 const LITE_NECKS = ['Tablatura'];
-const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos', 'PowerChord', 'Septimas', 'Barre', 'HacerMusica', 'Escalas'];
+const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos', 'PowerChord', 'Septimas', 'Barre', 'HacerMusica', 'Escalas', 'Cejillas', 'BuscaEscalas', 'CambioAcordes', 'TeoriaAcordes'];
 function tagNecks(root) {
   const r = root || app;
   const list = r.tagName && r.tagName.toLowerCase() === 'svg' ? [r] : r.querySelectorAll('svg');
@@ -34755,8 +34755,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 04:00';
-  var BUILD_ID = '2027-01-04T04:00';
+  var BUILD = '4 ene 2027 · 04:30';
+  var BUILD_ID = '2027-01-04T04:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
