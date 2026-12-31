@@ -34777,8 +34777,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 07:30';
-  var BUILD_ID = '2027-01-04T07:30';
+  var BUILD = '4 ene 2027 · 08:00';
+  var BUILD_ID = '2027-01-04T08:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35002,5 +35002,33 @@ html body.stage[data-wide="MenoresAv"] #app#app main>:nth-child(4)>div{display:g
 html body.stage[data-wide="MenoresAv"] #app#app main>:nth-child(4) button{width:auto!important;min-width:0!important}
 }
 </style>
+<script>
+/* desktop Cejillas: the hint sits right under the neck; legend and controls are centred in the space left below it */
+(function () {
+  var busy = 0;
+  function place() {
+    busy = 0;
+    var main = document.querySelector('#app main'), dock = document.getElementById('nk-dock');
+    if (!main || !dock || !document.body.matches('[data-wide="Cejillas"]')) return;
+    var card = main.children[1], col = card && card.firstElementChild;
+    if (!col) return;
+    var svg = col.querySelector(':scope > svg'), hint = col.querySelector(':scope > p.nk-hint');
+    var leg = Array.prototype.filter.call(col.querySelectorAll(':scope > .nk-hint ~ div'), function (e) { return e.offsetParent && /Tónica|Root/.test(e.textContent) && !e.getAttribute('role') && !e.hasAttribute('data-card'); })[0];
+    var bar = dock.querySelector('.ej-ctl');
+    if (!svg || !hint || !leg || !bar) return;
+    hint.style.transform = leg.style.transform = dock.style.transform = '';
+    var n = svg.getBoundingClientRect(), c = card.getBoundingClientRect(), h = hint.getBoundingClientRect(), l = leg.getBoundingClientRect(), b = bar.getBoundingClientRect(), d = dock.getBoundingClientRect();
+    var cx = n.left + n.width / 2, hintTop = n.bottom + 12, free = hintTop + h.height, gap = 16;
+    var top = free + Math.max(12, (c.bottom - free - (l.height + gap + b.height)) / 2);
+    hint.style.transform = 'translate(' + Math.round(cx - (h.left + h.width / 2)) + 'px,' + Math.round(hintTop - h.top) + 'px)';
+    leg.style.transform = 'translate(' + Math.round(cx - (l.left + l.width / 2)) + 'px,' + Math.round(top - l.top) + 'px)';
+    dock.style.transform = 'translate(' + Math.round(cx - (b.left + b.width / 2)) + 'px,' + Math.round(top + l.height + gap - b.top) + 'px)';
+  }
+  function later() { if (!busy) busy = requestAnimationFrame(place); }
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-wide'] });
+  window.addEventListener('resize', later);
+  setTimeout(later, 300);
+})();
+</script>
 </body>
 </html>
