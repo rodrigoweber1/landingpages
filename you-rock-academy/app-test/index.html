@@ -35021,6 +35021,13 @@ body[data-wide="ImproEj"] #app main>[data-im="tq"]{margin-left:0!important;margi
 html body.stage[data-wide="ImproEj"] #app#app main>[data-im^="pos"] button{width:34px!important;height:36px!important;min-height:36px!important;flex:0 0 34px}
 html body.stage[data-wide="ImproEj"] #app#app main>[data-im^="pos"] div{gap:4px!important}
 }
+@media (min-width:1440px){
+/* the four columns under the neck: same space between them, centred as a group */
+html body.stage[data-wide="ImproEj"] #app#app main>[data-im="root"],html body.stage[data-wide="ImproEj"] #app#app main>[data-im="scale"]{grid-column:1/-1!important;justify-self:start!important;width:301px!important;margin-left:calc(50% - 452.5px - 1.5 * clamp(12px, (100% - 905px) / 3, 56px) + 0px + 0 * clamp(12px, (100% - 905px) / 3, 56px))!important;margin-right:0!important}
+html body.stage[data-wide="ImproEj"] #app#app main>[data-im="ex"]{grid-column:1/-1!important;justify-self:start!important;width:250px!important;margin-left:calc(50% - 452.5px - 1.5 * clamp(12px, (100% - 905px) / 3, 56px) + 301px + 1 * clamp(12px, (100% - 905px) / 3, 56px))!important;margin-right:0!important}
+html body.stage[data-wide="ImproEj"] #app#app main>[data-im="tq"]{grid-column:1/-1!important;justify-self:start!important;width:130px!important;margin-left:calc(50% - 452.5px - 1.5 * clamp(12px, (100% - 905px) / 3, 56px) + 551px + 2 * clamp(12px, (100% - 905px) / 3, 56px))!important;margin-right:0!important}
+html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos2"]{grid-column:1/-1!important;justify-self:start!important;width:224px!important;margin-left:calc(50% - 452.5px - 1.5 * clamp(12px, (100% - 905px) / 3, 56px) + 681px + 3 * clamp(12px, (100% - 905px) / 3, 56px))!important;margin-right:0!important}
+}
 </style>
 <script>
 (function () {
@@ -35073,8 +35080,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im^="pos"] div{gap:4px!
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 17:30';
-  var BUILD_ID = '2027-01-04T17:30';
+  var BUILD = '4 ene 2027 · 18:00';
+  var BUILD_ID = '2027-01-04T18:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
