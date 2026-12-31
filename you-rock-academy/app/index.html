@@ -32187,17 +32187,61 @@ function cgStd(I) {
 // ===== guided improvisation: a note by note animation of each exercise on the neck, with the app's standard controls =====
 const IMP = { inst: null, run: false, metro: true, mute: false, bpm: 80, k: 0, count: 0, beat: 0, next: 0, tm: 0, up0: null };
 const IMP_OPEN = [40, 45, 50, 55, 59, 64];
+// techniques the student can switch on; each one is applied wherever the phrase has room for it
+const IMP_TQ = [['h', 'Hammer-on', 'h'], ['p', 'Pull-off', 'p'], ['sl', 'Slide', 'sl'], ['b', 'Bend', 'b'], ['v', 'Vibrato', '~']];
+const IMP_ON = {};
+function imTech(seq) {
+  const notes = [];
+  const out = seq.map((x) => { if (!x || x.i === undefined) return x; const c = Object.assign({ t: '', v: false }, x); notes.push(c); return c; });
+  const used = { h: 0, p: 0, sl: 0, b: 0 };
+  notes.forEach((n, k) => {
+    const q = notes[k - 1];
+    if (!q || q.s !== n.s || q.m === n.m) return;
+    const d = n.m - q.m;
+    // several techniques can fit the same step: take the one used least, so every chosen one shows up
+    const fit = (d > 0 ? (d === 2 ? ['b', 'h', 'sl'] : ['h', 'sl']) : ['p', 'sl']).filter((t) => IMP_ON[t] && (t !== 'sl' || Math.abs(d) >= 2));
+    if (!fit.length) return;
+    n.t = fit.reduce((a, b) => (used[b] < used[a] ? b : a));
+    used[n.t]++;
+  });
+  if (IMP_ON.v && notes.length) {                          // vibrato on the top note and on the last one
+    notes.reduce((a, b) => (b.m > a.m ? b : a)).v = true;
+    notes[notes.length - 1].v = true;
+  }
+  return out;
+}
+const imTag = (x) => [x.t, x.v ? '~' : ''].filter(Boolean).join(' ');
+// h, p, slide and bend carry on the note that is already ringing: its pitch changes without a new pick
+function imPlay(x, at) {
+  let src = IMP.src;
+  if (x.t && src) {
+    const to = src.rate * Math.pow(2, (x.m - src.midi) / 12), ramp = x.t === 'b' ? 0.28 : x.t === 'sl' ? 0.14 : 0.012;
+    const r = src.node.playbackRate;
+    r.setValueAtTime(src.now, at); r.linearRampToValueAtTime(to, at + ramp);
+    src.now = to;
+  } else {
+    const node = pluck(x.m, at, 0.6);
+    if (!node) return;
+    src = IMP.src = { node, midi: x.m, rate: node.playbackRate.value, now: node.playbackRate.value };
+  }
+  if (x.v && src.node.detune) {
+    const ac = pAudio(), lfo = ac.createOscillator(), g = ac.createGain();
+    lfo.frequency.value = 5.5; g.gain.value = 45;
+    lfo.connect(g); g.connect(src.node.detune);
+    lfo.start(at + 0.15); lfo.stop(at + 60 / IMP.bpm + 0.4);
+  }
+}
 function imSeq(I) {
   const M = I._im; if (!M) return [];
   const at = {}; M.all.forEach((n, i) => { at[n.s + ':' + n.f] = i; });
-  const up = (list) => list.map((n) => ({ i: at[n.s + ':' + n.f], m: IMP_OPEN[n.s] + n.f, d: n.d })).sort((a, b) => a.m - b.m);
+  const up = (list) => list.map((n) => ({ i: at[n.s + ':' + n.f], s: n.s, m: IMP_OPEN[n.s] + n.f, d: n.d })).sort((a, b) => a.m - b.m);
   const A = up(M.A);
-  if (M.ex === 1) return A.concat(up(M.Bn).reverse());          // up one position, down the other
+  if (M.ex === 1) return imTech(A.concat(up(M.Bn).reverse()));          // up one position, down the other
   let r = M.ex === 0 ? A.findIndex((n) => n.d === 0) : 0;       // 1: same degrees from the root; 3: a new phrase in each position
   if (r < 0 || r > A.length - 4) r = 0;
   const p = A.slice(r, r + 4);
   const ph = M.ex === 0 ? [p[0], p[1], p[2], p[3], p[2], p[0]] : [p[0], p[1], p[2], p[3], p[2], p[1]];
-  return ph.concat([{ next: true }, null]);                     // the neck moves to the next position, then a silent beat to read it
+  return imTech(ph).concat([{ next: true }, null]);                     // the neck moves to the next position, then a silent beat to read it
 }
 function imDots() {
   const neck = document.querySelector('#app main > [role="img"]'); if (!neck) return [];
@@ -32232,6 +32276,8 @@ function imView(cur) {
     e.classList.toggle('im-on', i === now);
     e.classList.toggle('im-next', i === next && i !== now);
     e.classList.toggle('im-dim', M.ex !== 1 && !used[i]);
+    const tags = []; seq.forEach((x) => { if (isNote(x) && x.i === i) imTag(x).split(' ').forEach((g) => { if (g && tags.indexOf(g) < 0) tags.push(g); }); });
+    if (tags.length) e.setAttribute('data-tq', tags.join(' ')); else e.removeAttribute('data-tq');
   });
   const notes = []; seq.forEach((x, k) => { if (isNote(x)) notes.push({ x, k }); });
   const at = Math.max(0, notes.findIndex((n) => n.k === (now >= 0 ? cur : nx)));
@@ -32241,9 +32287,17 @@ function imView(cur) {
   let h = '<p class="im-head">' + head + '</p><ol>';
   notes.slice(from, from + size).forEach((n) => {
     const m = M.all[n.x.i], cls = n.k === cur && now >= 0 ? 'on' : n.k === nx ? 'next' : '';
-    h += '<li class="' + cls + '"><b>' + ['R', '2', '\u266D2', '\u266D3', '3', '4', '\u266D5', '5', '\u266D6', '6', '\u266D7', '7'][0] + '</b><small>' + (6 - m.s) + (es ? '\u00AA \u00B7 ' : ' \u00B7 ') + m.f + '</small></li>';
+    h += '<li class="' + cls + '"><i>' + (imTag(n.x) || '\u00A0') + '</i><b>' + ['R', '2', '\u266D2', '\u266D3', '3', '4', '\u266D5', '5', '\u266D6', '6', '\u266D7', '7'][0] + '</b><small>' + (6 - m.s) + (es ? '\u00AA \u00B7 ' : ' \u00B7 ') + m.f + '</small></li>';
   });
-  box.innerHTML = h + '</ol>';
+  h += '</ol>';
+  const help = es ? { h: 'h: martilla el dedo, sin p\u00FAa', p: 'p: tira del dedo, sin p\u00FAa', sl: 'sl: desliza el dedo hasta la nota', b: 'b: estira la cuerda un tono desde la nota anterior', v: '~: vibrato' }
+    : { h: 'h: hammer on, no pick', p: 'p: pull off, no pick', sl: 'sl: slide into the note', b: 'b: bend up a tone from the note before', v: '~: vibrato' };
+  const on = IMP_TQ.filter((t) => IMP_ON[t[0]]);
+  if (on.length) h += '<p class="im-head">' + on.map((t) => {
+    const k = t[0], fits = notes.some((n) => (k === 'v' ? n.x.v : n.x.t === k));
+    return fits ? help[k] : t[1] + (es ? ': esta frase no tiene sitio' : ': no room in this phrase');
+  }).join(' \u00B7 ') + '</p>';
+  box.innerHTML = h;
   const dots = imDots();
   Array.prototype.forEach.call(box.querySelectorAll('li b'), (b, j) => { const d = dots[notes[from + j].x.i]; if (d) b.textContent = d.textContent; });
 }
@@ -32262,7 +32316,7 @@ function imSched() {
     }
     const cur = IMP.k % seq.length, at = IMP.next, x = seq[cur], wait = Math.max(0, (at - ac.currentTime) * 1000);
     if (IMP.metro) bpTick(at, IMP.beat % 4 === 0);
-    if (x && x.m && !IMP.mute) pluck(x.m, at, 0.6);
+    if (x && x.m && !IMP.mute) imPlay(x, at);
     setTimeout(() => {
       if (!IMP.run || IMP.inst !== I) return;
       if (x && x.next) I.setState({ up: (I.state.up + 1) % 5 });
@@ -32271,7 +32325,7 @@ function imSched() {
     IMP.k = (IMP.k + 1) % seq.length; IMP.beat++; IMP.next += 60 / IMP.bpm;
   }
 }
-function imStop() { IMP.run = false; if (IMP.tm) { clearInterval(IMP.tm); IMP.tm = 0; } }
+function imStop() { IMP.run = false; IMP.src = null; if (IMP.tm) { clearInterval(IMP.tm); IMP.tm = 0; } }
 function imDock(I) {
   if (!I || !I.__render) return;
   const main = document.querySelector('#app main'), neck = main && main.querySelector(':scope > [role="img"]');
@@ -32296,6 +32350,7 @@ function imDock(I) {
         if (IMP.up0 !== null) { const u = IMP.up0; IMP.up0 = null; if (u !== X.state.up) X.setState({ up: u }); }
       } else if (d.mute !== undefined) IMP.mute = !IMP.mute;
       else if (d.metro !== undefined) IMP.metro = !IMP.metro;
+      else if (d.tq !== undefined) { IMP_ON[d.tq] = !IMP_ON[d.tq]; IMP.src = null; }
       else return;
       imDock(X);
     });
@@ -32310,7 +32365,9 @@ function imDock(I) {
   h += '<div class="ej-spd" id="im-spd"></div>';
   h += '<button type="button" class="em2-mute em2-met" data-metro aria-pressed="' + IMP.metro + '" aria-label="' + t.metro + '" title="' + t.metro + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/></svg></button></div>';
   { const old = host.querySelector('#im-spd'); if (old && old._out) document.removeEventListener('click', old._out); }
-  host.innerHTML = '<div id="im-seq"></div>' + h;
+  const tq = '<div id="im-tq" role="group" aria-label="' + (es ? 'T\u00E9cnicas' : 'Techniques') + '"><span>' + (es ? 'T\u00E9cnicas' : 'Techniques') + '</span>'
+    + IMP_TQ.map((t) => '<button type="button" data-tq="' + t[0] + '" aria-pressed="' + !!IMP_ON[t[0]] + '">' + t[1] + '</button>').join('') + '</div>';
+  host.innerHTML = '<div id="im-seq"></div>' + h + tq;
   imStrings(); imView(-1);
   setTimeout(() => { imStrings(); }, 350);
   const base = [40, 50, 60, 70, 80, 90, 100, 120, 140];
@@ -34978,8 +35035,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 13:30';
-  var BUILD_ID = '2027-01-04T13:30';
+  var BUILD = '4 ene 2027 · 14:00';
+  var BUILD_ID = '2027-01-04T14:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35338,6 +35395,13 @@ html body #app .stg-drill:has(#cg-std) div:has(>.stg-chal){grid-template-columns
 #im-seq li.next{border:2px dashed #FFD54F}
 #app main [role="img"] span.im-next{outline:3px dashed #FFD54F;outline-offset:3px;opacity:1!important}
 #app main [role="img"] span.im-dim{opacity:.25}
+#im-seq li i{display:block;font-style:normal;font-size:12px;line-height:14px;font-weight:700;color:#FFD54F}
+#im-seq li.on i{color:#1a1a1a}
+#app main [role="img"] span[data-tq]::after{content:attr(data-tq);position:absolute;left:70%;top:-9px;padding:0 4px;border-radius:8px;background:#FFD54F;color:#1a1a1a;font-size:11px;line-height:14px;font-weight:700;white-space:nowrap}
+#im-tq{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+#im-tq>span{width:100%;text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+html body #app #im-tq button{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid transparent;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+html body #app #im-tq button[aria-pressed="true"]{border-color:#FFD54F;color:#FFD54F}
 #im-dock .ej-ctl{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
 @media (max-width:420px){html body #app #im-dock .ej-ctl{flex-wrap:nowrap;gap:4px}}
 #app main [role="img"] span.im-on{box-shadow:0 0 0 4px #FFD54F,0 0 18px 4px rgba(255,213,79,.75)!important;transform:scale(1.2);z-index:2}
