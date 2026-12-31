@@ -15333,7 +15333,7 @@ o.stop(n + 1.7);
 } catch (e) {}
 }
 neckH(v, root) {
-return this.cdPic(v, root, 'h', '100%;max-width:220px');
+return this.cdPic(v, root, 'h', '100%;max-width:' + (window.matchMedia && matchMedia('(min-width: 900px)').matches ? 140 : 220) + 'px');
 }
 neck(v, root, wide) {
 return this.cdPic(v, root, 'v', '100%;max-width:' + (wide ? 150 : 96) + 'px');
@@ -34780,8 +34780,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 09:00';
-  var BUILD_ID = '2027-01-04T09:00';
+  var BUILD = '4 ene 2027 · 09:30';
+  var BUILD_ID = '2027-01-04T09:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
