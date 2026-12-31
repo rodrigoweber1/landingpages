@@ -34816,8 +34816,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '3 ene 2027 · 20:00';
-  var BUILD_ID = '2027-01-03T20:00';
+  var BUILD = '3 ene 2027 · 21:00';
+  var BUILD_ID = '2027-01-03T21:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -34893,7 +34893,9 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
 <script>
 /* Diagnóstico: solo se activa con ?diag=1 en la dirección. Muestra el orden real de los cuadros de la pantalla abierta. */
 (function () {
-  if (!/[?&]diag=1/.test(location.search)) return;
+  try { if (/[?&]diag=1/.test(location.search)) localStorage.setItem('yr.diag', '1'); if (/[?&]diag=0/.test(location.search)) localStorage.removeItem('yr.diag'); } catch (e) {}
+  var on = false; try { on = localStorage.getItem('yr.diag') === '1'; } catch (e) {}
+  if (!on) return;
   var box = document.createElement('div');
   box.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:2147483000;width:min(560px,92vw);max-height:70vh;overflow:auto;background:#000;color:#9f9;font:11px/1.35 ui-monospace,Consolas,monospace;border:2px solid #9f9;border-radius:10px;padding:8px;white-space:pre-wrap;word-break:break-all';
   var bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;position:sticky;top:0;background:#000';
@@ -34901,24 +34903,29 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   var pre = document.createElement('pre'); pre.style.cssText = 'margin:0;white-space:pre-wrap;color:#9f9;font:inherit';
   function r(e) { var q = e.getBoundingClientRect(); return Math.round(q.x) + ',' + Math.round(q.y + scrollY) + ',' + Math.round(q.width) + 'x' + Math.round(q.height); }
   function desc(e) { var cs = getComputedStyle(e); return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && e.className.toString ? '.' + e.className.toString().trim().split(/\s+/).join('.') : '') + ' | ' + ((e.querySelector('h1,h2,h3,b,strong') || e).textContent || '').trim().slice(0, 28) + ' | ' + r(e) + ' | disp=' + cs.display + ' order=' + cs.order + ' col=' + cs.gridColumnStart + '/' + cs.gridColumnEnd + ' row=' + cs.gridRowStart + (e.hidden ? ' HIDDEN' : '') + (e.hasAttribute('data-rp') ? ' rp=' + e.getAttribute('data-rp') : ''); }
-  function dump() {
+  var log = [];
+  function dump(why) {
     var m = document.querySelector('#app main'), o = [];
     o.push('build ' + (typeof BUILD_ID !== 'undefined' ? BUILD_ID : '?') + ' | ' + location.hash + ' | vw=' + innerWidth + ' dpr=' + devicePixelRatio);
     o.push('UA ' + navigator.userAgent);
     o.push('body=' + document.body.className + ' data-wide=' + document.body.dataset.wide + ' | html=' + document.documentElement.className);
     try { o.push('guitar.inst=' + localStorage.getItem('guitar.inst') + ' | user=' + (window.YR_USER ? 'si' : 'no') + ' | role=' + (window.YR_USER && (window.YR_USER.role || (window.YR_USER.profile && window.YR_USER.profile.role)))); } catch (e) {}
     o.push('has(:has)=' + (window.CSS && CSS.supports && CSS.supports('selector(:has(a))')));
-    if (!m) { o.push('sin #app main'); pre.textContent = o.join('\n'); return; }
+    if (!m) { o.push('sin #app main'); log.unshift(o.join('\n')); pre.textContent = log.join('\n\n'); return; }
     o.push('main: ' + r(m) + ' cols=' + getComputedStyle(m).gridTemplateColumns.split(' ').length + ' children=' + m.children.length);
     Array.prototype.forEach.call(m.children, function (c, i) { o.push(i + ' ' + desc(c)); });
-    pre.textContent = o.join('\n');
+    o.unshift('--- ' + new Date().toLocaleTimeString() + ' (' + (why || 'manual') + ') ---');
+    log.unshift(o.join('\n')); if (log.length > 4) log.pop();
+    pre.textContent = log.join('\n\n');
   }
-  mk('Actualizar', dump);
+  mk('Actualizar', function () { dump('manual'); });
+  mk('Apagar', function () { try { localStorage.removeItem('yr.diag'); } catch (e) {} box.remove(); });
   mk('Copiar', function () { try { navigator.clipboard.writeText(pre.textContent); } catch (e) {} });
   mk('Cerrar', function () { box.remove(); });
   box.appendChild(bar); box.appendChild(pre);
-  setTimeout(function () { document.body.appendChild(box); dump(); }, 4500);
-  window.addEventListener('hashchange', function () { setTimeout(dump, 2500); });
+  setTimeout(function () { document.body.appendChild(box); dump('carga'); }, 4500);
+  window.addEventListener('hashchange', function () { setTimeout(function () { dump('cambio de pantalla'); }, 2500); });
+  window.addEventListener('yr-access', function () { setTimeout(function () { dump('despues del login'); }, 2500); });
 })();
 </script>
 </body>
