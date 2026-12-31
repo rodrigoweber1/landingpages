@@ -293,9 +293,10 @@ body.dark .mk-sig{color:#F2EDE4}
 #app svg[data-nk][data-lite] .nk-fret,#app svg[data-nk][data-lite] .nk-str{stroke:currentColor!important;stroke-opacity:.38;stroke-width:1!important}
 #app svg[data-nk][data-lite] .nk-nut{stroke:currentColor!important;stroke-width:3.5!important;stroke-linecap:round}
 #app svg[data-nk][data-lite] .nk-inlay{fill:currentColor!important;opacity:.18}
-#app svg[data-nk][data-lite] .nk-solid{stroke:none!important}
-#app svg[data-nk][data-lite] .nk-open{fill:#E31B23!important;stroke:none!important}
-#app svg[data-nk][data-lite] .nk-open-t{fill:#FFFFFF!important}
+#app svg[data-nk][data-lite="keep"] .nk-inlay{opacity:.4}
+#app svg[data-nk][data-lite=""] .nk-solid{stroke:none!important}
+#app svg[data-nk][data-lite=""] .nk-open{fill:#E31B23!important;stroke:none!important}
+#app svg[data-nk][data-lite=""] .nk-open-t{fill:#FFFFFF!important}
 #app svg[data-nk] circle.lk-on,#app svg circle.lk-on{fill:#FFC400!important;stroke:#0F172A!important}
 #app svg[data-nk] text.lk-on,#app svg text.lk-on{fill:#0F172A!important}
 /* beat dots: metronome and chord changes; lit state comes from data-on, so a beat never redraws the screen */
@@ -31783,6 +31784,7 @@ function tagLabels(groups) {
 }
 // screens whose necks already use the thin-line look (no wood); add the screen name here to move it over
 const LITE_NECKS = ['Tablatura'];
+const LITE_NECKS_KEEP = ['Braco'];
 function tagNecks(root) {
   const r = root || app;
   const list = r.tagName && r.tagName.toLowerCase() === 'svg' ? [r] : r.querySelectorAll('svg');
@@ -31818,6 +31820,7 @@ function tagNecks(root) {
     if (!nk) return;
     svg.setAttribute('data-nk', '');
     if (LITE_NECKS.indexOf(currentName) >= 0) svg.setAttribute('data-lite', '');
+    else if (LITE_NECKS_KEEP.indexOf(currentName) >= 0) svg.setAttribute('data-lite', 'keep'); // thin lines, note colours untouched
     styleNeck(svg, nk);
   });
 }
@@ -34791,8 +34794,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 01:30';
-  var BUILD_ID = '2027-01-04T01:30';
+  var BUILD = '4 ene 2027 · 02:00';
+  var BUILD_ID = '2027-01-04T02:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
