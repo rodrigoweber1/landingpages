@@ -28394,7 +28394,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['Cejillas', 'Pulso', 'ModosCurso', 'Posiciones', 'MenoresAv', 'Canciones', 'Oido', 'OtrasAfinaciones', 'CambioAcordes', 'BuscaEscalas', 'Arpegios', 'Biblioteca', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['Modos', 'Pizarra', 'Cejillas', 'Pulso', 'ModosCurso', 'Posiciones', 'MenoresAv', 'Canciones', 'Oido', 'OtrasAfinaciones', 'CambioAcordes', 'BuscaEscalas', 'Arpegios', 'Biblioteca', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -34842,8 +34842,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 11:30';
-  var BUILD_ID = '2027-01-04T11:30';
+  var BUILD = '4 ene 2027 · 12:00';
+  var BUILD_ID = '2027-01-04T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35093,6 +35093,20 @@ body[data-wide="ModosCurso"] #app main>:nth-child(10){grid-column:7/13;grid-row:
 body[data-wide="ModosCurso"] #app main>:nth-child(12){grid-column:1/7;grid-row:8;align-self:stretch}
 body[data-wide="ModosCurso"] #app main>:nth-child(13){grid-column:7/13;grid-row:8;align-self:stretch}
 body[data-wide="ModosCurso"] #app main>a.cta{grid-column:1/-1;grid-row:9}
+/* 17 Modos: type and key in one row, the scale across, the three notes side by side */
+body[data-wide="Modos"] #app main>*{margin-top:0;margin-bottom:0;min-width:0}
+body[data-wide="Modos"] #app main>:nth-child(1){grid-column:1/-1;grid-row:1}
+body[data-wide="Modos"] #app main>:nth-child(2){grid-column:1/5;grid-row:2;align-self:center}
+body[data-wide="Modos"] #app main>:nth-child(3){grid-column:5/13;grid-row:2;align-self:center}
+body[data-wide="Modos"] #app main>:nth-child(4){grid-column:1/-1;grid-row:3}
+body[data-wide="Modos"] #app main>:nth-child(5){grid-column:1/-1;grid-row:4}
+body[data-wide="Modos"] #app main>:nth-child(6){grid-column:1/5;grid-row:5;align-self:stretch}
+body[data-wide="Modos"] #app main>:nth-child(7){grid-column:5/9;grid-row:5;align-self:stretch}
+body[data-wide="Modos"] #app main>:nth-child(8){grid-column:9/13;grid-row:5;align-self:stretch}
+body[data-wide="Modos"] #app main>a.cta{grid-column:1/-1;grid-row:6}
+/* 18 Pizarra: the staff uses the whole desktop width */
+body[data-wide="Pizarra"] #app main>*{grid-column:1/-1;min-width:0}
+body[data-wide="Pizarra"] #app main>a.cta{justify-self:end;min-width:280px}
 }
 </style>
 <script>
