@@ -23182,7 +23182,7 @@ C["BuscaEscalas"] = (DCLogic) => {
       let st = {};
       try { st = JSON.parse(localStorage.getItem('yr.bs') || '{}') || {}; } catch (e) {}
       const q = (props && props.q) || {}, r = parseInt(q.root, 10);
-      this._bs = { root: st.root >= 0 && st.root <= 11 ? st.root : 9, k: 'min', sys: st.sys === 'nps' ? 'nps' : 'caged', pos: st.pos == null ? 'all' : st.pos, lab: st.lab === 'n' ? 'n' : 'd' };
+      this._bs = { root: st.root >= 0 && st.root <= 11 ? st.root : 9, k: 'min', sys: st.sys === 'nps' ? 'nps' : 'caged', pos: 'all', lab: st.lab === 'n' ? 'n' : 'd' };
       if (SF_SC.some((s) => s.k === st.k)) this._bs.k = st.k;
       if (SF_SC.some((s) => s.k === q.scale)) this._bs.k = q.scale;
       if (r >= 0 && r <= 11) this._bs.root = r;
@@ -34780,8 +34780,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 07:00';
-  var BUILD_ID = '2027-01-04T07:00';
+  var BUILD = '4 ene 2027 · 07:30';
+  var BUILD_ID = '2027-01-04T07:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -34921,10 +34921,10 @@ html body[data-wide="BuscaEscalas"] #app main>:nth-child(1){grid-column:1/-1;gri
 html body[data-wide="BuscaEscalas"] #app main>#sf-root{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:28px;row-gap:16px}
 html body[data-wide="BuscaEscalas"] #app main>#sf-root>*{margin:0!important;min-width:0}
 html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-p{grid-column:1/-1;grid-row:1}
-html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:nth-child(2){grid-column:1/6;grid-row:2}
-html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:nth-child(3){grid-column:6/13;grid-row:2/4}
-html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:nth-child(4){grid-column:1/6;grid-row:3;display:flex!important;flex-direction:column;justify-content:center}
-html body[data-wide="BuscaEscalas"] #app main>#sf-root .pt-card:nth-child(2) .sf-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:has(.sf-roots){grid-column:1/6;grid-row:2}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:has(.sf-bd){grid-column:6/13;grid-row:2/4}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root>.pt-card:has(.sf-facts){grid-column:1/6;grid-row:3;display:flex!important;flex-direction:column;justify-content:center}
+html body[data-wide="BuscaEscalas"] #app main>#sf-root .pt-card:has(.sf-roots) .sf-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 html body[data-wide="BuscaEscalas"] #app main>#sf-root .sf-bd svg{width:100%!important;max-width:100%!important;height:auto!important}
 body[data-wide="BuscaEscalas"] #app main>a.cta{grid-column:1/-1;grid-row:3}
 /* 07 Cambio de acordes: practice card on the left, choosers and tips on the right */
