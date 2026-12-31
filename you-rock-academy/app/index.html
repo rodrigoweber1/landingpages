@@ -32193,21 +32193,18 @@ const IMP_ON = {};
 function imTech(seq) {
   const notes = [];
   const out = seq.map((x) => { if (!x || x.i === undefined) return x; const c = Object.assign({ t: '', v: false }, x); notes.push(c); return c; });
-  const used = { h: 0, p: 0, sl: 0, b: 0 };
+  // used sparingly, as a player would: each technique once per phrase (once every eight notes on long runs), never on two notes in a row
+  const used = {};
   notes.forEach((n, k) => {
     const q = notes[k - 1];
-    if (!q || q.s !== n.s || q.m === n.m) return;
-    const d = n.m - q.m;
-    // several techniques can fit the same step: take the one used least, so every chosen one shows up
-    const fit = (d > 0 ? (d === 2 ? ['b', 'h', 'sl'] : ['h', 'sl']) : ['p', 'sl']).filter((t) => IMP_ON[t] && (t !== 'sl' || Math.abs(d) >= 2));
+    if (!q || q.t || q.s !== n.s || q.m === n.m) return;
+    const d = n.m - q.m, block = Math.floor(k / 8);
+    const fit = (d > 0 ? (d === 2 ? ['b', 'h', 'sl'] : ['h', 'sl']) : ['p', 'sl']).filter((t) => IMP_ON[t] && (t !== 'sl' || Math.abs(d) >= 2) && !used[t + block]);
     if (!fit.length) return;
-    n.t = fit.reduce((a, b) => (used[b] < used[a] ? b : a));
-    used[n.t]++;
+    n.t = fit[0];
+    used[n.t + block] = true;
   });
-  if (IMP_ON.v && notes.length) {                          // vibrato on the top note and on the last one
-    notes.reduce((a, b) => (b.m > a.m ? b : a)).v = true;
-    notes[notes.length - 1].v = true;
-  }
+  if (IMP_ON.v && notes.length) notes[notes.length - 1].v = true;      // vibrato only to finish the phrase
   return out;
 }
 const imTag = (x) => [x.t, x.v ? '~' : ''].filter(Boolean).join(' ');
@@ -35052,8 +35049,8 @@ html body[data-wide="ImproEj"] #app #im-tq button{padding:0 9px;font-size:13px}
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 15:30';
-  var BUILD_ID = '2027-01-04T15:30';
+  var BUILD = '4 ene 2027 · 16:00';
+  var BUILD_ID = '2027-01-04T16:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
