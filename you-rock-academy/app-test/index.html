@@ -31739,7 +31739,7 @@ function tagLabels(groups) {
 }
 // screens whose necks already use the thin-line look (no wood); add the screen name here to move it over
 const LITE_NECKS = ['Tablatura'];
-const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos', 'PowerChord', 'Septimas', 'Barre', 'HacerMusica'];
+const LITE_NECKS_KEEP = ['Braco', 'TeoImp', 'Abiertos', 'PowerChord', 'Septimas', 'Barre', 'HacerMusica', 'Escalas'];
 function tagNecks(root) {
   const r = root || app;
   const list = r.tagName && r.tagName.toLowerCase() === 'svg' ? [r] : r.querySelectorAll('svg');
@@ -33815,6 +33815,12 @@ body[data-wide="Escalas"] #app main>#ea-root>:nth-child(9){grid-column:1/-1;grid
 body[data-wide="Escalas"] #app main>#ea-root>:nth-child(10){grid-column:1/6;grid-row:8}
 body[data-wide="Escalas"] #app main>#ea-root>:nth-child(12){grid-column:1/6;grid-row:9}
 body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11){grid-column:6/13;grid-row:8/10}
+/* third scale card: staff and neck stacked, so the neck is as big as in the other two */
+html body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11){grid-template-columns:minmax(0,1fr)!important}
+html body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11)>svg.pt-svg{grid-column:1;grid-row:2;max-width:460px!important;justify-self:center}
+html body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11)>p.pt-foot{grid-column:1;grid-row:3}
+html body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11)>svg:not(.pt-svg){grid-column:1;grid-row:4;max-width:440px!important;justify-self:center}
+html body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11)>p.nk-hint{grid-row:5}
 body[data-wide="Escalas"] #app main>a.cta{grid-column:7/13;grid-row:10;justify-self:end;min-width:280px}
 body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:8px;align-content:start}
 body[data-wide="Escalas"] #app main>#ea-root>:nth-child(11)>.rt-top{grid-column:1/-1;grid-row:1}
@@ -34752,8 +34758,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 03:30';
-  var BUILD_ID = '2027-01-04T03:30';
+  var BUILD = '4 ene 2027 · 04:00';
+  var BUILD_ID = '2027-01-04T04:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
