@@ -35049,8 +35049,8 @@ html body[data-wide="ImproEj"] #app #im-tq button{padding:0 9px;font-size:13px}
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 16:00';
-  var BUILD_ID = '2027-01-04T16:00';
+  var BUILD = '4 ene 2027 · 16:30';
+  var BUILD_ID = '2027-01-04T16:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35417,6 +35417,7 @@ html body #app .stg-drill:has(#cg-std) div:has(>.stg-chal){grid-template-columns
 #im-tq>span{width:100%;text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
 html body #app #im-tq button{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid transparent;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 html body #app #im-tq button[aria-pressed="true"]{border-color:#FFD54F;color:#FFD54F}
+#app main>#im-seq{display:none!important}
 #im-dock .ej-ctl{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
 @media (max-width:420px){html body #app #im-dock .ej-ctl{flex-wrap:nowrap;gap:4px}}
 #app main [role="img"] span.im-on{box-shadow:0 0 0 4px #FFD54F,0 0 18px 4px rgba(255,213,79,.75)!important;transform:scale(1.2);z-index:2}
