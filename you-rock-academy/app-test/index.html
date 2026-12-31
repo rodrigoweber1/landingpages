@@ -34159,13 +34159,13 @@ body[data-wide="ImproEj"] #app main>*{min-width:0}
 body[data-wide="ImproEj"] #app main p{max-width:none!important}
 /* 7.5: the neck sits right under the intro so it never moves; choosers below it (tagged by the script before </body>) */
 body[data-wide="ImproEj"] #app main>[data-im="intro"]{grid-column:1/-1;grid-row:1}
-body[data-wide="ImproEj"] #app main>[data-im="caption"]{grid-column:1/10;grid-row:2;text-align:center}
-body[data-wide="ImproEj"] #app main>[data-im="neck"]{grid-column:1/10;grid-row:3;justify-self:center}
-body[data-wide="ImproEj"] #app main>[data-im="seq"]{grid-column:1/10;grid-row:4;justify-self:center}
-body[data-wide="ImproEj"] #app main>[data-im="dock"]{grid-column:10/13;grid-row:2/6;align-self:center;justify-self:center}
-body[data-wide="ImproEj"] #app main>[data-im="leg1"]{grid-column:1/10;grid-row:5;justify-self:center;display:flex;gap:24px}
-body[data-wide="ImproEj"] #app main>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/6;justify-self:end;align-self:start}
-body[data-wide="ImproEj"] #app main>[data-im="leg2"]{grid-column:6/10;grid-row:5;justify-self:start;align-self:start;display:flex;gap:24px}
+body[data-wide="ImproEj"] #app main>[data-im="caption"]{grid-column:1/9;grid-row:2;text-align:center}
+body[data-wide="ImproEj"] #app main>[data-im="neck"]{grid-column:1/9;grid-row:3;justify-self:start}
+body[data-wide="ImproEj"] #app main>[data-im="seq"]{grid-column:1/9;grid-row:4;justify-self:center}
+body[data-wide="ImproEj"] #app main>[data-im="dock"]{grid-column:9/13;justify-self:end!important;grid-row:2/6;align-self:center;justify-self:center}
+body[data-wide="ImproEj"] #app main>[data-im="leg1"]{grid-column:1/9;grid-row:5;justify-self:center;display:flex;gap:24px}
+body[data-wide="ImproEj"] #app main>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/5;justify-self:end;align-self:start}
+body[data-wide="ImproEj"] #app main>[data-im="leg2"]{grid-column:5/9;grid-row:5;justify-self:start;align-self:start;display:flex;gap:24px}
 body[data-wide="ImproEj"] #app main>[data-im="root"]{grid-column:1/5;grid-row:6;align-self:start}
 body[data-wide="ImproEj"] #app main>[data-im="scale"]{grid-column:1/5;grid-row:7;align-self:start}
 body[data-wide="ImproEj"] #app main>[data-im="ex"]{grid-column:5/9;grid-row:6/8;align-self:start}
@@ -34988,6 +34988,19 @@ html body #app :is(.pt-card,.lc-card):has(>.yr-dtog),html body #app .cfn{positio
 html body #app :is(.pt-card,.lc-card)>.yr-dtog,html body #app .cfn .cfn-view{position:absolute!important;top:12px;right:14px;margin:0!important;z-index:2}
 html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-top:50px!important}
 }
+@media (min-width:1360px){
+/* controls on one line, techniques on another */
+body[data-wide="ImproEj"] #app main>#im-dock{width:356px;margin-right:-20px!important}
+body[data-wide="ImproEj"] #app main>[data-im="neck"]{margin-left:-32px!important}
+body[data-wide="ImproEj"] #app main>[data-im="seq"]{transform:translateX(-24px)}
+html body.stage[data-wide="ImproEj"] #app#app #im-dock .ej-ctl{flex-wrap:nowrap!important;gap:5px!important;padding:0!important}
+html body.stage[data-wide="ImproEj"] #app#app #im-dock .ej-ctl>button{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;flex:0 0 40px}
+html body.stage[data-wide="ImproEj"] #app#app #im-dock #im-spd{flex:0 0 auto}
+html body.stage[data-wide="ImproEj"] #app#app #im-dock #im-spd button{min-width:0!important;height:40px!important;min-height:40px!important;padding:0 12px!important;white-space:nowrap}
+html body[data-wide="ImproEj"] #app #im-tq{flex-wrap:nowrap;gap:4px}
+html body[data-wide="ImproEj"] #app #im-tq{flex-wrap:wrap}
+html body[data-wide="ImproEj"] #app #im-tq button{padding:0 9px;font-size:13px}
+}
 </style>
 <script>
 (function () {
@@ -35040,8 +35053,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 14:30';
-  var BUILD_ID = '2027-01-04T14:30';
+  var BUILD = '4 ene 2027 · 15:00';
+  var BUILD_ID = '2027-01-04T15:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
