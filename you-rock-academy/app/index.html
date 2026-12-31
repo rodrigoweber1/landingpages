@@ -34159,7 +34159,7 @@ body[data-wide="ImproEj"] #app main>[data-im="intro"]{grid-column:1/-1;grid-row:
 body[data-wide="ImproEj"] #app main>[data-im="caption"]{grid-column:1/9;grid-row:2;text-align:center}
 body[data-wide="ImproEj"] #app main>[data-im="neck"]{grid-column:1/9;grid-row:3;justify-self:start}
 body[data-wide="ImproEj"] #app main>[data-im="seq"]{grid-column:1/9;grid-row:4;justify-self:center}
-body[data-wide="ImproEj"] #app main>[data-im="dock"]{grid-column:9/13;justify-self:end!important;grid-row:2/6;align-self:center;justify-self:center}
+body[data-wide="ImproEj"] #app main>[data-im="dock"]{grid-column:9/13;grid-row:3;align-self:center;justify-self:center}
 body[data-wide="ImproEj"] #app main>[data-im="leg1"]{grid-column:1/9;grid-row:5;justify-self:center;display:flex;gap:24px}
 body[data-wide="ImproEj"] #app main>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/5;justify-self:end;align-self:start}
 body[data-wide="ImproEj"] #app main>[data-im="leg2"]{grid-column:5/9;grid-row:5;justify-self:start;align-self:start;display:flex;gap:24px}
@@ -34990,6 +34990,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
 body[data-wide="ImproEj"] #app main>#im-dock{width:356px;margin-right:-20px!important}
 body[data-wide="ImproEj"] #app main>[data-im="neck"]{margin-left:-32px!important}
 body[data-wide="ImproEj"] #app main>[data-im="seq"]{transform:translateX(-24px)}
+body[data-wide="ImproEj"] #app main>[data-im="leg2"],body[data-wide="ImproEj"] #app main>[data-im="leg1"]:has(~[data-im="leg2"]){transform:translateX(-46px)}
+body[data-wide="ImproEj"] #app main>[data-im="leg1"]:not(:has(~[data-im="leg2"])){transform:translateX(-20px)}
 html body.stage[data-wide="ImproEj"] #app#app #im-dock .ej-ctl{flex-wrap:nowrap!important;gap:5px!important;padding:0!important}
 html body.stage[data-wide="ImproEj"] #app#app #im-dock .ej-ctl>button{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;flex:0 0 40px}
 html body.stage[data-wide="ImproEj"] #app#app #im-dock #im-spd{flex:0 0 auto}
@@ -35050,8 +35052,8 @@ html body[data-wide="ImproEj"] #app #im-tq button{padding:0 9px;font-size:13px}
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 15:00';
-  var BUILD_ID = '2027-01-04T15:00';
+  var BUILD = '4 ene 2027 · 15:30';
+  var BUILD_ID = '2027-01-04T15:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
