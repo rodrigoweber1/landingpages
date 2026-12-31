@@ -34777,8 +34777,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 08:30';
-  var BUILD_ID = '2027-01-04T08:30';
+  var BUILD = '4 ene 2027 · 09:00';
+  var BUILD_ID = '2027-01-04T09:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -34935,7 +34935,7 @@ body[data-wide="CambioAcordes"] #app main>:nth-child(5){grid-column:8/13;grid-ro
 body[data-wide="CambioAcordes"] #app main>:nth-child(6){grid-column:8/13;grid-row:4}
 body[data-wide="CambioAcordes"] #app main>:nth-child(7){grid-column:8/13;grid-row:5}
 html body.stage[data-wide="CambioAcordes"] #app#app main>div.stg-tips.stg-tips{grid-column:8/13;grid-row:6;align-self:stretch;box-sizing:border-box;padding:20px!important;border:1px solid #3A302A!important;border-radius:16px!important;background:#17120F!important}
-html body[data-wide="CambioAcordes"] #app main>.stg-drill>#cgNeck{width:100%!important;max-width:100%!important;margin-left:auto;margin-right:auto}
+html body[data-wide="CambioAcordes"] #app main>.stg-drill>#cgNeck{width:100%!important;max-width:420px!important;margin-left:auto;margin-right:auto}
 html body[data-wide="CambioAcordes"] #app main>.stg-drill>#cgNeck>svg{width:100%!important;max-width:100%!important;height:auto!important}
 body[data-wide="CambioAcordes"] #app main>a.cta{grid-column:1/-1;grid-row:7}
 /* 01 Cejillas: the standard controls sit inside the card, under the neck */
