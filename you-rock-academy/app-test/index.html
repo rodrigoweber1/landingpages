@@ -1347,6 +1347,7 @@ html body #app .lc p.lc-foot{font-size:12px!important;color:#A3978A!important}
 .yr-dtog{display:flex;align-self:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:4px auto 8px;padding:4px;border:1px solid rgba(138,128,118,.45);border-radius:999px}
 html body #app .yr-dtog button{width:48px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
 html body #app .yr-dtog button[aria-pressed="true"]{background:#E31B23;color:#FFFFFF}
+html body #app svg.yr-mini{display:none}
 html body #app .yr-dh[style*="grid"],html body #app .yr-dh.ej-diags{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #app .yr-dh.lc-map{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 html body #app .lc .yr-dh .lc-ch svg{max-width:84px!important}
@@ -31443,15 +31444,38 @@ function yrDiagApply(root) {
   });
   app2.querySelectorAll('.yr-dtog button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-yv') === want)));
 }
+// mini chord diagrams inside the 12 bar boxes of "Toca la canción" (desktop only, drawn by CSS): copies of the chord diagrams already on the screen
+function yrMiniBars() {
+  const app = document.getElementById('app'); if (!app) return;
+  app.querySelectorAll('.sk-grid').forEach((grid) => {
+    const cells = Array.prototype.slice.call(grid.querySelectorAll('.sk-cell')); if (!cells.length) return;
+    const src = {};
+    app.querySelectorAll('svg[aria-label]').forEach((sv) => { const nm = sv.getAttribute('aria-label'); if (!src[nm] && !grid.contains(sv) && sv.querySelectorAll('line').length >= 10 && sv.getBoundingClientRect().width < 200) src[nm] = sv; });
+    const sig = Object.keys(src).sort().map((k) => k + src[k].getAttribute('viewBox')).join('|');
+    if (grid.getAttribute('data-mini') === sig && cells.every((c) => c.querySelector('svg.yr-mini'))) return;
+    cells.forEach((c) => {
+      Array.prototype.slice.call(c.querySelectorAll('svg.yr-mini')).forEach((x) => x.remove());
+      const b = c.querySelector('b'); const sv = b && src[b.textContent.trim()]; if (!sv) return;
+      const k = sv.cloneNode(true);
+      ['data-cbo', 'data-cba', 'data-cbd', 'width', 'height', 'aria-label', 'id', 'style'].forEach((a2) => k.removeAttribute(a2));
+      k.setAttribute('aria-hidden', 'true'); k.setAttribute('class', 'yr-mini'); k.setAttribute('data-fit', '1');
+      const vb = (k.getAttribute('viewBox') || '0 0 134 112').split(' ').map(Number);
+      k.setAttribute('viewBox', [vb[0], vb[1] + 16, vb[2], vb[3] - 16].join(' '));
+      Array.prototype.slice.call(k.querySelectorAll('text')).forEach((t2) => { if (+t2.getAttribute('y') <= 14) t2.remove(); });
+      c.insertBefore(k, c.firstChild);
+    });
+    grid.setAttribute('data-mini', sig);
+  });
+}
 (function () {
   let t = 0;
-  const go = () => { t = 0; try { yrDiagApply(document.getElementById('app')); } catch (e) {} };
+  const go = () => { t = 0; try { yrDiagApply(document.getElementById('app')); } catch (e) {} try { yrMiniBars(); } catch (e) {} };
   const q = () => { if (!t) t = requestAnimationFrame(go); };
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.yr-dtog button');
     if (!b) return;
     try { localStorage.setItem('yr.cfview', b.getAttribute('data-yv') === 'h' ? 'h' : 'v'); } catch (er) {}
-    yrDiagApply(document.getElementById('app'));
+    yrDiagApply(document.getElementById('app')); try { yrMiniBars(); } catch (e2) {}
   });
   const start = () => {
     const host = document.getElementById('app'); if (!host) { setTimeout(start, 300); return; }
@@ -33792,6 +33816,13 @@ body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[dat
 body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>.rp-sheet,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>div:has(>.cf-card)>.rp-sheet,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>.rp-yours,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>div:has(>.cf-card)>.rp-yours,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>.rp-soon,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>div:has(>.cf-card)>.rp-soon,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>.pt-foot,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>div:has(>.cf-card)>.pt-foot,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>a,body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>:has(>.sk-card),body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>div:has(>.cf-card)>:has(>.sk-card),body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>div:has(>.cf-card)>:has(>.cp-card),body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>div:has(>.cf-card)>.pt-card:not(.cf-card):not(.rp-inst):not(.rp-soon){grid-column:1/-1}
 body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main>a.cta{grid-column:7/13;grid-row:auto!important;justify-self:end;min-width:280px}
 body:is([data-wide=Can1],[data-wide=Can3]) #app main>div:has(+a){grid-column:1/-1}
+/* Repertorio: mini diagrama de acorde dentro de cada compás de «Toca la canción» */
+body.wide #app .sk-grid .sk-cell:has(>svg.yr-mini){display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto auto;column-gap:8px;align-content:center;justify-content:center}
+body.wide #app .sk-grid svg.yr-mini{display:block;grid-column:1;grid-row:1/span 3;height:44px;width:auto;margin:0;pointer-events:none}
+body.wide #app .sk-grid .sk-cell>small:nth-of-type(1){grid-column:2;grid-row:1;justify-self:center}
+body.wide #app .sk-grid .sk-cell>b{grid-column:2;grid-row:2;justify-self:center}
+body.wide #app .sk-grid .sk-cell>small:nth-of-type(2){grid-column:2;grid-row:3;justify-self:center}
+body.wide #app .sk-grid .nk-hint,body.wide #app .sk-card .sk-cell .nk-hint{display:none!important}
 /* Repertorio: el interruptor vertical/horizontal va discreto en la esquina superior derecha de su tarjeta */
 body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main :has(>.yr-dtog){position:relative}
 body:is([data-wide=Can1],[data-wide=Can2],[data-wide=Can3],[data-wide=Can4],[data-wide=Can5],[data-wide=Can6],[data-wide=Can7],[data-wide=Can8],[data-wide=Can9]) #app main :has(>.yr-dtog)>.yr-dtog{position:absolute!important;top:14px;right:16px;margin:0!important;z-index:2}
@@ -34785,8 +34816,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '3 ene 2027 · 16:00';
-  var BUILD_ID = '2027-01-03T16:00';
+  var BUILD = '3 ene 2027 · 17:00';
+  var BUILD_ID = '2027-01-03T17:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
