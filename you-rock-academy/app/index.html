@@ -32247,6 +32247,8 @@ function imDots() {
 function imStrings() {
   const neck = document.querySelector('#app main > [role="img"]'); if (!neck) return;
   neck.querySelectorAll('.im-str').forEach((e) => e.remove());
+  // fret numbers sit lower, clear of the ring around a note on the bottom string
+  neck.querySelectorAll('span').forEach((e) => { if (!e.style.borderRadius && /^\d+$/.test(e.textContent.trim())) e.style.transform = 'translateY(11px)'; });
   const box = neck.getBoundingClientRect(), k = box.width / (neck.offsetWidth || box.width);
   const rows = Array.prototype.map.call(neck.querySelectorAll('span'), (e) => e.getBoundingClientRect())
     .filter((r) => r.width > box.width * 0.6 && r.height <= 4).sort((a, b) => a.top - b.top);
@@ -35077,8 +35079,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 18:00';
-  var BUILD_ID = '2027-01-04T18:00';
+  var BUILD = '4 ene 2027 · 18:30';
+  var BUILD_ID = '2027-01-04T18:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
