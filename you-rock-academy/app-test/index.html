@@ -288,6 +288,14 @@ body.dark .mk-sig{color:#F2EDE4}
 #app svg[data-nk] .nk-solid{stroke:#FFFFFF!important;stroke-width:1.5!important}
 #app svg[data-nk] .nk-open{fill:#FFFFFF!important;stroke:#E31B23!important;stroke-width:2!important}
 #app svg[data-nk] .nk-open-t{fill:#B3121A!important}
+#app svg[data-nk][data-lite] .nk-board{fill:transparent!important}
+#app svg[data-nk][data-lite] .nk-grain,#app svg[data-nk][data-lite] .nk-fret-hi{display:none}
+#app svg[data-nk][data-lite] .nk-fret,#app svg[data-nk][data-lite] .nk-str{stroke:currentColor!important;stroke-opacity:.38;stroke-width:1!important}
+#app svg[data-nk][data-lite] .nk-nut{stroke:currentColor!important;stroke-width:3.5!important;stroke-linecap:round}
+#app svg[data-nk][data-lite] .nk-inlay{fill:currentColor!important;opacity:.18}
+#app svg[data-nk][data-lite] .nk-solid{stroke:none!important}
+#app svg[data-nk][data-lite] .nk-open{fill:#E31B23!important;stroke:none!important}
+#app svg[data-nk][data-lite] .nk-open-t{fill:#FFFFFF!important}
 #app svg[data-nk] circle.lk-on,#app svg circle.lk-on{fill:#FFC400!important;stroke:#0F172A!important}
 #app svg[data-nk] text.lk-on,#app svg text.lk-on{fill:#0F172A!important}
 /* beat dots: metronome and chord changes; lit state comes from data-on, so a beat never redraws the screen */
@@ -13085,12 +13093,11 @@ function peNeck(steps, L, n, es) {
   const idle = n < 0, idx = idle ? 0 : n % steps.length, g0 = idx - (idx % L), grp = steps.slice(g0, g0 + L);
   const X = 62, FW = 72.5, Y = 24, SP = 30, W = X + 4 * FW;
   const names = es ? ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi'] : ['E', 'B', 'G', 'D', 'A', 'E'];
-  let g = '<rect class="pe-wood" x="' + X + '" y="8" width="' + (4 * FW) + '" height="182" rx="3"/>';
-  [21, 47, 83, 112, 139, 171].forEach((y, i) => { g += '<path class="pe-grain" d="M' + X + ' ' + y + 'q70 ' + (i % 2 ? 7 : -7) + ' 145 0t145 0"/>'; });
+  let g = '';
   [0.5, 2.5].forEach((k) => { g += '<circle class="pe-inlay" cx="' + (X + k * FW) + '" cy="' + (Y + 2.5 * SP) + '" r="7"/>'; });
-  for (let i = 0; i <= 4; i++) g += '<rect class="pe-fret" x="' + (X + i * FW - 2) + '" y="8" width="4" height="182"/>';
+  for (let i = 0; i <= 4; i++) g += '<rect class="pe-fret" x="' + (X + i * FW - 0.5) + '" y="' + Y + '" width="1" height="' + (5 * SP) + '"/>';
   for (let k = 0; k < 6; k++) {
-    g += '<rect class="pe-str" x="' + X + '" y="' + (Y + k * SP - (1 + k * 0.45) / 2) + '" width="' + (4 * FW) + '" height="' + (1 + k * 0.45) + '"/>';
+    g += '<rect class="pe-str" x="' + X + '" y="' + (Y + k * SP - 0.5) + '" width="' + (4 * FW) + '" height="1"/>';
     g += '<text class="pe-t" x="' + (X - 12) + '" y="' + (Y + k * SP + 5) + '" text-anchor="end">' + (k + 1) + ' · ' + names[k] + '</text>';
   }
   for (let f = 0; f < 4; f++) g += '<text class="pe-t" x="' + (X + (f + 0.5) * FW) + '" y="214" text-anchor="middle">' + (5 + f) + '</text>';
@@ -31774,6 +31781,8 @@ function tagLabels(groups) {
   });
   todo.forEach((p) => p.setAttribute('data-lbl', ''));
 }
+// screens whose necks already use the thin-line look (no wood); add the screen name here to move it over
+const LITE_NECKS = ['Tablatura'];
 function tagNecks(root) {
   const r = root || app;
   const list = r.tagName && r.tagName.toLowerCase() === 'svg' ? [r] : r.querySelectorAll('svg');
@@ -31808,6 +31817,7 @@ function tagNecks(root) {
     const nk = neckInfo(svg);
     if (!nk) return;
     svg.setAttribute('data-nk', '');
+    if (LITE_NECKS.indexOf(currentName) >= 0) svg.setAttribute('data-lite', '');
     styleNeck(svg, nk);
   });
 }
@@ -34440,11 +34450,10 @@ body.dark #hs-pick button,body.dark.stage #app #hs-pick button{color:#CFC6BA!imp
 #hs-pick button[aria-pressed="true"],body.stage #app #hs-pick button[aria-pressed="true"],body.dark.stage #app #hs-pick button[aria-pressed="true"]{background:#E31B23!important;color:#FFFFFF!important;box-shadow:none!important}
 #pe-neck{width:100%;max-width:520px;margin:0 auto;min-height:180px}
 #pe-neck svg{display:block;width:100%;height:auto}
-#pe-neck .pe-wood{fill:#3A2A22}#pe-neck .pe-grain{fill:none;stroke:#271B15;stroke-width:3;opacity:.55}
-#pe-neck .pe-inlay{fill:#EADFCB;opacity:.7}#pe-neck .pe-fret{fill:#B9C0C8}#pe-neck .pe-str{fill:#E4E6E9}
+#pe-neck .pe-inlay{fill:currentColor;opacity:.18}#pe-neck .pe-fret,#pe-neck .pe-str{fill:currentColor;opacity:.38}
 #pe-neck .pe-t{fill:#4A4A4A;font-size:14px;font-weight:500;font-family:Inter,system-ui,sans-serif}
 body.dark #pe-neck .pe-t{fill:#BDB5AC}
-#pe-neck .pe-dot{fill:#E31B23;stroke:#FFFFFF;stroke-width:2}#pe-neck .pe-dot.on{fill:#FFC400}
+#pe-neck .pe-dot{fill:#E31B23}#pe-neck .pe-dot.on{fill:#FFC400}
 #pe-neck .pe-num{fill:#FFFFFF;font-size:15px;font-weight:800;font-family:Inter,system-ui,sans-serif}#pe-neck .pe-num.on{fill:#121212}
 #hs-root .hs-num{font-size:.72em;font-weight:600;opacity:.75}
 #hs-root .hs-tree{fill:none;stroke:var(--ink);stroke-width:6px}
@@ -34782,8 +34791,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 01:00';
-  var BUILD_ID = '2027-01-04T01:00';
+  var BUILD = '4 ene 2027 · 01:30';
+  var BUILD_ID = '2027-01-04T01:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
