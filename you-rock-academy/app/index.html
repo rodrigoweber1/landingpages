@@ -1,6 +1,26 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>
+/* diag: registra quién mueve el cuadro «Toca la canción» y los de instrumento/lead sheet (solo con el panel de diagnóstico encendido) */
+(function () {
+  try { if (localStorage.getItem('yr.diag') !== '1' && !/[?&]diag=1/.test(location.search)) return; } catch (e) { return; }
+  var L = window.__mv = [];
+  function tag(n) { return n && n.nodeType === 1 ? (n.id ? '#' + n.id : (n.className && n.className.toString ? '.' + n.className.toString().trim().split(/\s+/)[0] : n.tagName)) : String(n && n.nodeName); }
+  function rec(kind, self, args) {
+    try {
+      var hit = false, a = [].slice.call(args);
+      a.forEach(function (x) { if (x && x.nodeType === 1 && (x.id === 'sk-root' || x.id === 'rp-sheet' || (x.classList && x.classList.contains('rp-inst')))) hit = true; });
+      if (self && self.nodeType === 1 && self.id === 'sk-root' && /after|before|replaceWith/.test(kind)) hit = true;
+      if (hit && L.length < 40) L.push((performance.now() | 0) + 'ms ' + kind + ' ' + tag(self) + ' <- ' + a.map(tag).join(',') + ' @ ' + (new Error().stack || '').split('\n').slice(2, 6).map(function (s) { return s.trim().replace(/https?:\/\/[^ )]*\//, '').slice(0, 64); }).join(' > '));
+    } catch (e) {}
+  }
+  ['insertBefore', 'appendChild', 'replaceChild'].forEach(function (k) { var o = Node.prototype[k]; Node.prototype[k] = function () { rec(k, this, arguments); return o.apply(this, arguments); }; });
+  ['append', 'prepend', 'before', 'after', 'replaceWith'].forEach(function (k) { var o = Element.prototype[k]; if (!o) return; Element.prototype[k] = function () { rec(k, this, arguments); return o.apply(this, arguments); }; });
+  var oi = Element.prototype.insertAdjacentElement; Element.prototype.insertAdjacentElement = function (p, e) { rec('insertAdjacentElement:' + p, this, [e]); return oi.apply(this, arguments); };
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -31696,7 +31716,7 @@ function styleNeck(svg, nk) {
 // fingers…), the block holding the neck moves up, right above the first of those options
 // Buscador: the diagrams appear after choosing a chord and must always stay below the options (moving them up only for the first chord made the page jump)
 // Tecnicas (5.2): the technique chips stay at the top, right under the intro, and each drill keeps its own order (tab, then neck)
-const NECK_FIRST_SKIP = ['Hotel', 'Buscador', 'Tecnicas'];
+const NECK_FIRST_SKIP = ['Hotel', 'Buscador', 'Tecnicas', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Can10']; // song screens already have their own fixed order (repLayout): moving a neck above its options here could push blocks around depending on timing
 function isNeckEl(e) {
   if (e.id === 'pe-neck') return true; // el mástil del 1.5 se pinta un instante después de la pantalla
   if (e.tagName.toLowerCase() === 'svg') { if (e.classList.contains('rf-tab')) return false; try { return !!neckInfo(e); } catch (er) { return false; } }
@@ -34813,8 +34833,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '3 ene 2027 · 21:00';
-  var BUILD_ID = '2027-01-03T21:00';
+  var BUILD = '3 ene 2027 · 22:00';
+  var BUILD_ID = '2027-01-03T22:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -34911,6 +34931,7 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
     if (!m) { o.push('sin #app main'); log.unshift(o.join('\n')); pre.textContent = log.join('\n\n'); return; }
     o.push('main: ' + r(m) + ' cols=' + getComputedStyle(m).gridTemplateColumns.split(' ').length + ' children=' + m.children.length);
     Array.prototype.forEach.call(m.children, function (c, i) { o.push(i + ' ' + desc(c)); });
+    o.push('MOVIMIENTOS (' + (window.__mv ? window.__mv.length : 'sin registro') + '):'); (window.__mv || []).forEach(function (x) { o.push(x); });
     o.unshift('--- ' + new Date().toLocaleTimeString() + ' (' + (why || 'manual') + ') ---');
     log.unshift(o.join('\n')); if (log.length > 4) log.pop();
     pre.textContent = log.join('\n\n');
