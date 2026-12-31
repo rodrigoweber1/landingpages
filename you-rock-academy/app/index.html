@@ -32258,7 +32258,7 @@ function imStrings() {
   rows.forEach((r, i) => {
     const e = document.createElement('span'), L = ['e', 'B', 'G', 'D', 'A', 'E'][i];
     e.className = 'im-str'; e.textContent = wide ? (i + 1) + ' \u00B7 ' + L.toUpperCase() : L;
-    e.style.cssText = 'position:absolute;right:' + ((box.right - r.left) / k + (wide ? 12 : 8)) + 'px;top:' + ((r.top - box.top) / k - 8) + 'px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;opacity:.6';
+    e.style.cssText = 'position:absolute;right:' + ((box.right - r.left) / k + (wide ? 12 : 8)) + 'px;top:' + ((r.top - box.top) / k - 8) + 'px;font-size:' + (12 / Math.min(1, k)) + 'px;line-height:16px;font-weight:600;white-space:nowrap;opacity:.6';
     neck.appendChild(e);
   });
 }
@@ -32335,6 +32335,7 @@ function imDock(I) {
   let host = document.getElementById('im-dock');
   if (!host) { host = document.createElement('div'); host.id = 'im-dock'; neck.insertAdjacentElement('afterend', host); }
   host.__I = I;
+  if (!document.getElementById('im-seq')) host.insertAdjacentHTML('beforebegin', '<div id="im-seq"></div>');
   if (!host.__on) {
     host.__on = true;
     host.addEventListener('click', (e) => {
@@ -32367,9 +32368,9 @@ function imDock(I) {
   { const old = host.querySelector('#im-spd'); if (old && old._out) document.removeEventListener('click', old._out); }
   const tq = '<div id="im-tq" role="group" aria-label="' + (es ? 'T\u00E9cnicas' : 'Techniques') + '"><span>' + (es ? 'T\u00E9cnicas' : 'Techniques') + '</span>'
     + IMP_TQ.map((t) => '<button type="button" data-tq="' + t[0] + '" aria-pressed="' + !!IMP_ON[t[0]] + '">' + t[1] + '</button>').join('') + '</div>';
-  host.innerHTML = '<div id="im-seq"></div>' + h + tq;
+  host.innerHTML = h + tq;
   imStrings(); imView(-1);
-  setTimeout(() => { imStrings(); }, 350);
+  setTimeout(() => { try { deskFit(); } catch (er) {} imStrings(); }, 350);
   const base = [40, 50, 60, 70, 80, 90, 100, 120, 140];
   ejMenu(host.querySelector('#im-spd'), base.map((v) => ({ v, label: v + ' BPM' })), IMP.bpm, (v) => { IMP.bpm = v; imDock(IMP.inst); }, t.tempo || 'Tempo');
 }
@@ -34155,12 +34156,13 @@ body[data-wide="ImproEj"] #app main>*{min-width:0}
 body[data-wide="ImproEj"] #app main p{max-width:none!important}
 /* 7.5: the neck sits right under the intro so it never moves; choosers below it (tagged by the script before </body>) */
 body[data-wide="ImproEj"] #app main>[data-im="intro"]{grid-column:1/-1;grid-row:1}
-body[data-wide="ImproEj"] #app main>[data-im="caption"]{grid-column:1/-1;grid-row:2;text-align:center}
-body[data-wide="ImproEj"] #app main>[data-im="neck"]{grid-column:1/-1;grid-row:3;justify-self:center}
-body[data-wide="ImproEj"] #app main>[data-im="dock"]{grid-column:1/-1;grid-row:4;justify-self:center}
-body[data-wide="ImproEj"] #app main>[data-im="leg1"]{grid-column:1/-1;grid-row:5;justify-self:center;display:flex;gap:24px}
-body[data-wide="ImproEj"] #app main>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/7;justify-self:end;align-self:start}
-body[data-wide="ImproEj"] #app main>[data-im="leg2"]{grid-column:7/13;grid-row:5;justify-self:start;align-self:start;display:flex;gap:24px}
+body[data-wide="ImproEj"] #app main>[data-im="caption"]{grid-column:1/10;grid-row:2;text-align:center}
+body[data-wide="ImproEj"] #app main>[data-im="neck"]{grid-column:1/10;grid-row:3;justify-self:center}
+body[data-wide="ImproEj"] #app main>[data-im="seq"]{grid-column:1/10;grid-row:4;justify-self:center}
+body[data-wide="ImproEj"] #app main>[data-im="dock"]{grid-column:10/13;grid-row:2/6;align-self:center;justify-self:center}
+body[data-wide="ImproEj"] #app main>[data-im="leg1"]{grid-column:1/10;grid-row:5;justify-self:center;display:flex;gap:24px}
+body[data-wide="ImproEj"] #app main>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/6;justify-self:end;align-self:start}
+body[data-wide="ImproEj"] #app main>[data-im="leg2"]{grid-column:6/10;grid-row:5;justify-self:start;align-self:start;display:flex;gap:24px}
 body[data-wide="ImproEj"] #app main>[data-im="root"]{grid-column:1/5;grid-row:6;align-self:start}
 body[data-wide="ImproEj"] #app main>[data-im="scale"]{grid-column:1/5;grid-row:7;align-self:start}
 body[data-wide="ImproEj"] #app main>[data-im="ex"]{grid-column:5/9;grid-row:6/8;align-self:start}
@@ -35035,8 +35037,8 @@ html body #app .cfn:has(>.cfn-view),html body #app .cfn:has(.cfn-view){padding-t
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 14:00';
-  var BUILD_ID = '2027-01-04T14:00';
+  var BUILD = '4 ene 2027 · 14:30';
+  var BUILD_ID = '2027-01-04T14:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35364,6 +35366,7 @@ html body #app .stg-drill:has(#cg-std) div:has(>.stg-chal){grid-template-columns
     Array.prototype.forEach.call(main.children, function (c, i) {
       var k = '', n = c.querySelectorAll('button').length, h = c.querySelector('h2'), t = h ? h.textContent.trim() : '';
       if (c.id === 'im-dock') k = 'dock';
+      else if (c.id === 'im-seq') k = 'seq';
       else if (i === 0) k = 'intro';
       else if (c.getAttribute('role') === 'img') k = 'neck';
       else if (c.tagName === 'UL') k = 'leg' + (++leg);
