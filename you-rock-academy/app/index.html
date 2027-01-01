@@ -30403,7 +30403,7 @@ const HUBLIST = {
 const SD_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // tools menu: Tuner is 01, then the practice hub sections that also work as tools on their own (02 warm-up, 03 chord changes)
 const YR_SOLO_Q = '?c=1&t=1';
-const YR_SOLO = { Aranha: ['Calentamiento', 'Warm-up'], CambioAcordes: ['Cambio de Acordes', 'Chord changes'], Cejillas: ['Acordes con cejilla', 'Barre chords'], ImproEj: ['Pentatónicas', 'Pentatonics'] };
+const YR_SOLO = { Aranha: ['Calentamiento', 'Warm-up'], CambioAcordes: ['Cambio de Acordes', 'Chord changes'], Cejillas: ['Acordes con cejilla', 'Barre chords'], ImproEj: ['Pentatónicas', 'Pentatonics'], Arpegios: ['Arpegios en el mástil', 'Arpeggios on the neck'] };
 function yrToolOrder(list, lang, key) {
   const en = lang === 'en';
   const tuner = list.find((r) => key(r) === 'OtrasAfinaciones'), cg = list.find((r) => key(r) === 'CambioAcordes'), cj = list.find((r) => key(r) === 'Cejillas'), im = list.find((r) => key(r) === 'ImproEj'); if (!tuner || !cg || !cj || !im) return list;
@@ -30414,7 +30414,7 @@ function yrToolOrder(list, lang, key) {
   const barre = Object.assign({}, cj, { href: hash + 'Cejillas' + YR_SOLO_Q });
   const penta = Object.assign({}, im, { href: hash + 'ImproEj' + YR_SOLO_Q, t: YR_SOLO.ImproEj[en ? 1 : 0] });
   const metro = list.find((r) => key(r) === 'Pulso');
-  return [tuner, metro, warm, changes, barre, penta].filter(Boolean).concat(list.filter((r) => r !== tuner && r !== metro && r !== cg && r !== cj && r !== im && key(r) !== 'Aranha'));   // the spider is tool 02 now
+  return [tuner, metro, warm, changes, barre, penta].filter(Boolean).concat(list.filter((r) => r !== tuner && r !== metro && r !== cg && r !== cj && r !== im && key(r) !== 'Aranha').map((r) => (key(r) === 'Arpegios' ? Object.assign({}, r, { href: hash + 'Arpegios' + YR_SOLO_Q }) : r)));   // the spider is tool 02 now
 }
 function sdRows(items, name) {
   return items.map((it, i) => '<a class="sd-mod' + (it.href === name ? ' on' : '') + '" href="#/' + it.href + '"' + (it.href === name ? ' aria-current="page"' : '') + '><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(it.t) + '<small class="sm">' + esc(it.s) + '</small></span>' + SD_CHEV + '</a>').join('');
@@ -33482,6 +33482,136 @@ function yrcNeck(main, en) {
   svg.style.cssText = 'display:block;height:auto;margin:0;width:' + (vb[2] / 506 * 100) + '%';   // 506 = frets 1-15, so the scale never changes
   if (old) old.replaceWith(svg); else neck.appendChild(svg);
 }
+// tool "arpeggios": practice screen on desktop (neck, player, beats, choosers in the places of tools 03 to 06)
+const YRA = { inst: null, root: null, run: false, paused: false, snd: true, metro: true, bpm: 70, i: 0, beat: 0, next: 0, tm: 0, seq: [], els: [], lit: -1 };
+const yraG = () => { const v = +localStorage.getItem('yr.arpbeats'); return [1, 2, 4, 8].indexOf(v) >= 0 ? v : 4; };
+function yraLight(k, beat) {
+  YRA.lit = k;
+  YRA.els.forEach((e, i) => e.classList.toggle('on', YRA.seq.length > 0 && YRA.seq[k] === i));
+  if (!YRA.root) return;
+  YRA.root.querySelectorAll('.yr-dots i').forEach((d, i) => d.classList.toggle('on', i === beat));
+}
+function yraBtns() {
+  if (!YRA.root) return;
+  const p = YRA.root.querySelector('[data-a="play"]'), z = YRA.root.querySelector('[data-a="pause"]');
+  p.classList.toggle('act', YRA.run); z.disabled = !YRA.run;
+}
+function yraHalt(pause) {
+  clearInterval(YRA.tm); YRA.tm = 0; YRA.run = false; YRA.paused = !!pause;
+  if (!pause) { YRA.i = 0; YRA.beat = 0; }
+  yraLight(-1, -1); yraBtns();
+}
+function yraSched() {
+  if (!YRA.root || !YRA.root.isConnected || !/^#\/Arpegios\?c=1/.test(location.hash)) { yraHalt(); return; }
+  const ac = pAudio(); if (!ac || !YRA.seq.length) return;
+  if (YRA.next < ac.currentTime - 0.2) YRA.next = ac.currentTime + 0.05;
+  const spb = 60 / YRA.bpm, g = yraG();
+  while (YRA.next < ac.currentTime + 0.15) {
+    const at = YRA.next, k = YRA.i % YRA.seq.length, b = YRA.beat % g, gen = YRA.gen;
+    if (YRA.metro) bpTick(at, b === 0);
+    if (YRA.snd && b === 0) { const n = YRA.notes[YRA.seq[k]], src = pluck(LS_GOPEN[n.s] + n.f, at, 0.55); if (src) { try { src.stop(at + Math.max(0.5, spb * g * 0.95)); } catch (e) {} } }
+    setTimeout(() => { if (YRA.run && YRA.gen === gen) yraLight(k, b); }, Math.max(0, (at - ac.currentTime) * 1000));
+    YRA.next += spb; YRA.beat++;
+    if (YRA.beat % g === 0) YRA.i++;
+  }
+}
+function yraPlay() {
+  if (YRA.run) return;
+  const ac = pAudio(); if (!ac) return;
+  try { pUnlock(); } catch (e) {}
+  if (!YRA.paused) { YRA.i = 0; YRA.beat = 0; } else { YRA.beat -= YRA.beat % yraG(); }
+  YRA.run = true; YRA.paused = false; YRA.gen = (YRA.gen || 0) + 1; YRA.next = ac.currentTime + 0.08;
+  YRA.tm = setInterval(yraSched, 40); yraSched(); yraBtns();
+}
+function yraDraw() {
+  const main = YRA.main, inst = YRA.inst, root = YRA.root; if (!main || !root || !root.isConnected) return;
+  const en = inst.state.lang === 'en', v = inst.renderVals();
+  // fret and string of every note, read back from the screen's own values
+  const start = +v.nums[0].n, sp = v.nums.length, w = 316 / sp;
+  let notes = v.marks.map((m) => ({ s: Math.round(5 - (m.top + 11 - 28) / 28), f: Math.round((m.left + 11 - 24) / w - 0.5 + start), label: m.label, bg: m.bg }));
+  const fs = notes.map((n) => n.f);
+  if (Math.max.apply(null, fs) > 15 && Math.min.apply(null, fs) >= 12) notes = notes.map((n) => Object.assign(n, { f: n.f - 12 }));
+  notes.sort((a, b) => (LS_GOPEN[a.s] + a.f) - (LS_GOPEN[b.s] + b.f) || a.s - b.s);
+  YRA.notes = notes;
+  // up and back down, one note per pitch
+  const up = notes.map((n, i) => i).filter((i) => i === 0 || LS_GOPEN[notes[i].s] + notes[i].f !== LS_GOPEN[notes[i - 1].s] + notes[i - 1].f);
+  YRA.seq = up.concat(up.slice(1, -1).reverse());
+  const cw = main.clientWidth - 80, third = (cw - 48) / 3, W = Math.round(Math.min(630, cw * 2 / 3 - 148)), k = W / 506, H = Math.round(160 * k);
+  const CW = Math.floor(Math.min(300, third)), col = (c) => Math.round(40 + c * (third + 24) + (third - CW) / 2);
+  const NF = Math.max(15, Math.max.apply(null, notes.map((n) => n.f))), FW = 450 / NF, r = 11 / k;
+  const ln = 'stroke="currentColor" stroke-opacity=".38" stroke-width="1"';
+  let h = '<svg data-fit="1" data-nk="" viewBox="0 8 506 160" width="' + W + '" height="' + H + '" role="group" aria-label="' + v.ariaBoard + '">';
+  for (let f = 1; f <= NF; f++) h += '<line x1="' + (34 + f * FW) + '" y1="24" x2="' + (34 + f * FW) + '" y2="134" ' + ln + '/>';
+  h += '<line x1="34" y1="24" x2="34" y2="134" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>';
+  (en ? ['E', 'B', 'G', 'D', 'A', 'E'] : ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi']).forEach((l, i) => {
+    h += '<line x1="34" y1="' + (24 + i * 22) + '" x2="484" y2="' + (24 + i * 22) + '" ' + ln + '/><text x="495" y="' + (28 + i * 22) + '" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity=".7">' + l + '</text>';
+  });
+  for (let f = 1; f <= NF; f++) h += '<text x="' + (34 + (f - 0.5) * FW) + '" y="160" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">' + f + '</text>';
+  notes.forEach((n, i) => {
+    const x = n.f === 0 ? 20 : 34 + (n.f - 0.5) * FW, y = 24 + (5 - n.s) * 22, bg = n.bg === '#121212' ? '#2E2723' : n.bg;
+    h += '<g class="yra-n" data-i="' + i + '"><circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="' + r.toFixed(1) + '" fill="' + bg + '" stroke="#F2EDE4" stroke-width="1.2"/><text x="' + x.toFixed(1) + '" y="' + (y + 3.4) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">' + n.label + '</text></g>';
+  });
+  const put = (sel, html, css) => { const e = root.querySelector(sel); if (html !== null && e.innerHTML !== html) e.innerHTML = html; if (css) Object.assign(e.style, css); };
+  put('.yra-neck', h + '</svg>', { left: '40px', top: '72px', width: W + 'px' });
+  YRA.els = [...root.querySelectorAll('.yra-n')];
+  put('.yra-player', null, { left: Math.round(40 + 2 * (third + 24) + (third - 300) / 2 - 2) + 'px', top: '98px' });
+  const g = yraG();
+  put('.yr-dots', Array.from({ length: g }, () => '<i></i>').join(''));
+  root.querySelectorAll('.yr-gs button').forEach((b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-g') === g)));
+  root.querySelector('.yr-gs span').textContent = en ? 'Beats per note' : 'Golpes por nota';
+  root.querySelector('[data-a="snd"]').textContent = YRA.snd ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+  root.querySelector('[data-a="metro"]').setAttribute('aria-pressed', String(YRA.metro));
+  [['play', en ? 'Play' : 'Reproducir'], ['pause', en ? 'Pause' : 'Pausa'], ['stop', 'Stop'], ['snd', en ? 'Note sound' : 'Sonido de las notas'], ['metro', en ? 'Metronome' : 'Metrónomo'], ['bpm', en ? 'Speed' : 'Velocidad']].forEach((a) => root.querySelector('[data-a="' + a[0] + '"]').setAttribute('aria-label', a[1]));
+  const y = 72 + H;
+  put('.yra-info', '<b>' + v.caption + '</b><span>' + v.notesLine + '</span><span class="yra-leg"><i style="background:#E31B23"></i>' + v.t.legRoot + '<i style="background:#2E2723"></i>' + v.t.legTone + (v.has7 ? '<i style="background:#B07A00"></i>' + v.t.legSev : '') + '</span>', { left: '40px', top: (y + 12) + 'px', width: W + 'px' });
+  const group = (title, list, key, cur, cls) => '<h3>' + title + '</h3><div class="yra-chips ' + cls + '">' + list.map((c, i) => '<button type="button" data-k="' + key + '" data-v="' + i + '" aria-pressed="' + (i === cur) + '">' + c.label + '</button>').join('') + '</div>';
+  const st = inst.state, keys = ['maj', 'min', 'maj7', 'm7'], low = y + 100;
+  put('.yra-g0', group(v.t.rootTitle, v.roots, 'root', st.root, 'six'), { left: col(0) + 'px', top: low + 'px', width: CW + 'px' });
+  put('.yra-g1', group(v.t.qTitle, v.qs, 'q', keys.indexOf(st.q), 'four'), { left: col(1) + 'px', top: low + 'px', width: CW + 'px' });
+  put('.yra-g2', group(v.t.posTitle, v.poss, 'pos', st.pos, 'five'), { left: col(2) + 'px', top: low + 'px', width: CW + 'px' });
+  root.style.height = (low + 130) + 'px';
+  if (YRA.run && YRA.lit >= 0) yraLight(YRA.lit % YRA.seq.length, -1);
+  yraBtns();
+}
+function yrArp(main, inst) {
+  if (YRA.inst !== inst) { yraHalt(); YRA.inst = inst; }
+  YRA.main = main; main.classList.add('yra-main');
+  let root = main.querySelector(':scope>#yr-arp');
+  if (!root) {
+    root = document.createElement('div'); root.id = 'yr-arp';
+    const metroSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="M7 16h10"/><path d="M12 16l5-10"/></svg>';
+    root.innerHTML = '<div class="yra-neck"></div><div class="yra-player"><div class="yra-tr"><button type="button" data-a="play">▶</button><button type="button" data-a="pause">❚❚</button><button type="button" data-a="stop">■</button><button type="button" data-a="snd"></button>'
+      + '<select data-a="bpm">' + [40, 50, 60, 70, 80, 90, 100, 120, 140].map((b) => '<option value="' + b + '">' + b + ' BPM</option>').join('') + '</select><button type="button" data-a="metro">' + metroSvg + '</button></div>'
+      + '<div class="yr-dots" aria-hidden="true"></div><div class="yr-gs" role="group"><span></span>' + [1, 2, 4, 8].map((g) => '<button type="button" data-g="' + g + '">' + g + '</button>').join('') + '</div></div>'
+      + '<div class="yra-info"></div><div class="yra-g0"></div><div class="yra-g1"></div><div class="yra-g2"></div>';
+    root.querySelector('select').value = String(YRA.bpm);
+    root.addEventListener('change', (ev) => { if (ev.target.getAttribute('data-a') === 'bpm') YRA.bpm = +ev.target.value; });
+    root.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const n = ev.target.closest('.yra-n'), b = ev.target.closest('button');
+      if (n) { const x = YRA.notes[+n.getAttribute('data-i')]; try { pUnlock(); } catch (e) {} const ac = pAudio(); if (ac) pluck(LS_GOPEN[x.s] + x.f, ac.currentTime + 0.02, 0.55); return; }
+      if (!b) return;
+      const a = b.getAttribute('data-a'), g = b.getAttribute('data-g'), key = b.getAttribute('data-k');
+      if (a === 'play') yraPlay();
+      else if (a === 'pause') yraHalt(true);
+      else if (a === 'stop') yraHalt();
+      else if (a === 'snd') { YRA.snd = !YRA.snd; yraDraw(); }
+      else if (a === 'metro') { YRA.metro = !YRA.metro; yraDraw(); }
+      else if (g || key) {
+        const was = YRA.run; yraHalt();
+        if (g) localStorage.setItem('yr.arpbeats', g);
+        else YRA.inst.state[key] = key === 'q' ? ['maj', 'min', 'maj7', 'm7'][+b.getAttribute('data-v')] : +b.getAttribute('data-v');
+        yraDraw(); if (was) yraPlay();
+      }
+    });
+    main.appendChild(root);
+    YRA.root = root;
+  }
+  YRA.root = root;
+  yraDraw();
+  [300, 1200].forEach((ms) => setTimeout(yraDraw, ms));
+}
+addEventListener('resize', () => setTimeout(yraDraw, 200));
 function yrCentral(name, inst, q) {
   const lang = inst && inst.state && inst.state.lang === 'en' ? 'en' : 'es', en = lang === 'en';
   // tools 02 to 05: this layout exists on desktop only; smaller screens get the normal tool under the same name
@@ -33500,6 +33630,7 @@ function yrCentral(name, inst, q) {
   const main = app.querySelector('main');
   if (!main || !mine) return;
   main.classList.add('yrc-on');
+  if (name === 'Arpegios') { if (yrcWatch) { yrcWatch.disconnect(); yrcWatch = null; } yrArp(main, inst); return; }
   if (name !== 'CambioAcordes') yrcSkin(main, en); else { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
 }
 function mount(name, q) {
@@ -33733,6 +33864,7 @@ function route() {
     else {
       toolsMode = isTool && (currentName === 'Herramientas' || (toolsMode && TOOLS.indexOf(currentName) >= 0));
       if (!currentName && isTool && !Object.keys(SEQS).some((m) => inMenu(m, name))) toolsMode = true;
+      if (isTool && name === 'Arpegios' && q.t === '1') toolsMode = true;
     }
     try { hm[navI] = toolsMode ? 1 : 0; sessionStorage.setItem('guitar.hubMode', JSON.stringify(hm)); } catch (e) {}
     currentKey = k; mount(name, q);
@@ -35576,8 +35708,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 05:00';
-  var BUILD_ID = '2027-01-06T05:00';
+  var BUILD = '6 ene 2027 · 06:00';
+  var BUILD_ID = '2027-01-06T06:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36433,6 +36565,47 @@ html body[data-wide="Cejillas"] #app#app#app main.yrc-on [data-cj="leg"] span[st
 html body #app rect[fill="#B8B8B8"]{fill:transparent!important;fill-opacity:1!important;stroke:currentColor!important;stroke-width:1.6px!important;width:22px;rx:11px;transform:translateX(-4px)}
 html body #app rect[fill="#B8B8B8"][width="12"]{transform:translateX(-5px)}
 html body #app span[style*="background: #B8B8B8"],html body #app span[style*="background: rgb(184, 184, 184)"]{background:transparent!important;border:1.5px solid currentColor!important;box-sizing:border-box}
+</style>
+<style>
+/* arpeggios tool */
+@media(min-width:1360px){
+html body[data-wide] #app#app#app#app#app#app main.yra-main{display:block!important;position:relative!important;padding:0!important}
+html body[data-wide] #app#app#app#app#app#app main.yra-main>:not(#yr-arp){display:none!important}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp{position:relative;width:100%;color:#F2EDE4;font-family:"Stage Text",Inter,system-ui,sans-serif}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp>div{position:absolute;box-sizing:border-box}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-neck svg{display:block;color:#F2EDE4;overflow:visible}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .nk-hint,html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .nk-leg{display:none!important}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-n{cursor:pointer}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-n.on circle{fill:#FFFFFF;stroke:#FFC400;stroke-width:3}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-n.on text{fill:#121212}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-player{width:314px;display:flex;flex-direction:column;align-items:center;gap:8px}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-tr{display:flex;gap:2px;align-items:center}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-tr button{width:44px!important;min-width:44px!important;height:40px!important;border:1px solid #E31B23!important;border-radius:999px!important;background:#1F1F1F!important;color:#FF6B70!important;margin:0!important;padding:0!important;cursor:pointer;font:600 15px/15px "Stage Text",Inter,system-ui,sans-serif!important}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-tr button.act{background:#E31B23!important;color:#FFFFFF!important}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-tr button:disabled{opacity:.45}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-tr select{width:84px!important;height:40px!important;border:1px solid #E31B23!important;border-radius:999px!important;background:#1F1F1F!important;color:#FF6B70!important;margin:0!important;padding:0!important;cursor:pointer;font:600 15px/15px "Stage Text",Inter,system-ui,sans-serif!important;font:600 13px "Stage Text",Inter,system-ui,sans-serif!important;text-align:center;-webkit-appearance:none;appearance:none;text-align-last:center}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-tr button[data-a="metro"]{height:44px!important;border-color:#3A302A!important;color:#A3978A!important;background:#17120F!important}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-tr button[data-a="metro"][aria-pressed="true"]{border-color:#FFC400!important;color:#FFC400!important}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yr-dots{display:flex;gap:8px;justify-content:center;margin-top:2px;min-height:16px}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yr-dots i{width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px solid #8A8A8A;background:transparent}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yr-dots i:first-child{border-color:#E31B23}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yr-dots i.on{background:#FFFFFF;border-color:#FFFFFF}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yr-gs{display:flex;align-items:center;gap:4px;white-space:nowrap}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yr-gs span,html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp h3{font:700 11px/14px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#FFC400;margin:0 6px 0 0}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yr-gs button{width:32px!important;min-width:32px!important;height:28px!important;min-height:28px!important;padding:0!important;font:700 13px/1 "Stage Text",Inter,system-ui,sans-serif!important;border:1px solid #3A302A!important;border-radius:999px!important;background:#17120F!important;color:#F2EDE4!important;margin:0!important;cursor:pointer}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-info{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-info b{font:700 20px/24px "Stage Text",Inter,system-ui,sans-serif}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-info span{font:400 12px/16px "Stage Text",Inter,system-ui,sans-serif;color:#D9D3C8}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-leg{display:flex;align-items:center;gap:6px;justify-content:center}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-leg i{width:10px;height:10px;border-radius:50%;margin-left:10px}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp h3{margin:0 0 8px}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-chips{display:grid;gap:4px}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-chips.six{grid-template-columns:repeat(6,1fr)}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-chips.four{grid-template-columns:repeat(4,1fr)}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-chips.five{grid-template-columns:repeat(5,1fr)}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp .yra-chips button{height:32px!important;min-height:32px!important;min-width:0!important;padding:0!important;font:700 13px/1 "Stage Text",Inter,system-ui,sans-serif!important;border:1px solid #3A302A!important;border-radius:999px!important;background:#17120F!important;color:#F2EDE4!important;margin:0!important;cursor:pointer}
+html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp button[data-k][aria-pressed="true"],html body[data-wide] #app#app#app#app#app#app main.yra-main #yr-arp button[data-g][aria-pressed="true"]{border-color:#FFC400!important;color:#FFC400!important}
+}
 </style>
 </body>
 </html>
