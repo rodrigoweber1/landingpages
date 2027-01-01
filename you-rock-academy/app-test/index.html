@@ -26702,7 +26702,7 @@ movs: t.movNames.map((nm, i) => chip(nm, st.mov === i, () => setCfg({ mov: i }))
 subs: [1, 2, 4].map((v, i) => chip(t.subNames[i], st.sub === v, () => this.setState({ sub: v }))),
 startLabel: String(st.start),
 stDown: () => setCfg({ start: Math.max(1, st.start - 1) }), stDownAria: t.stDownAria,
-stUp: () => setCfg({ start: Math.min(7, st.start + 1) }), stUpAria: t.stUpAria,
+stUp: () => setCfg({ start: Math.min(this._wholeNeck ? 15 : 7, st.start + 1) }), stUpAria: t.stUpAria,
 arRunStr: String(!!st.run), arPlayAria: st.paused ? (lang === 'es' ? 'Continuar' : 'Resume') : (lang === 'es' ? 'Reproducir' : 'Play'), arPauseAria: lang === 'es' ? 'Pausa' : 'Pause', arStopAria: 'Stop', arPauseOp: st.run ? '1' : '0.45',
 arMuted: String(!st.tone), arMuteEmoji: st.tone ? '\uD83D\uDD0A' : '\uD83D\uDD07', arMuteLabel: lang === 'es' ? (st.tone ? 'Silenciar las notas' : 'Activar el sonido de las notas') : (st.tone ? 'Mute the notes' : 'Unmute the notes'),
 arMetroStr: String(!!st.click), arMetroAria: lang === 'es' ? 'Metrónomo' : 'Metronome',
@@ -33076,6 +33076,7 @@ function yrcNeck(main, en) {
   });
   // the neck never changes: always frets 1 to 15, only the notes move
   const lo = 1, count = 15, sig = JSON.stringify(marks);
+  for (let i = marks.length - 1; i >= 0; i--) if (marks[i].f > count) marks.splice(i, 1);
   const old = neck.querySelector(':scope>svg');
   if (old && old.getAttribute('data-sig') === sig) return;
   const t = document.createElement('template');
@@ -35202,8 +35203,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 03:30';
-  var BUILD_ID = '2027-01-05T03:30';
+  var BUILD = '5 ene 2027 · 04:00';
+  var BUILD_ID = '2027-01-05T04:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
