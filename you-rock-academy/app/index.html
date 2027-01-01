@@ -33037,6 +33037,7 @@ function yrCentral(name, inst) {
     nav.setAttribute('aria-label', en ? 'Practice hub' : 'Central de práctica');
     nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
     main.parentNode.insertBefore(nav, main);
+    main.classList.add('yrc-on');
   } else if (name === 'Herramientas') {
     const a = document.createElement('a');
     a.className = 'yrc-banner'; a.href = '#/CentralPractica';
@@ -35118,8 +35119,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 19:30';
-  var BUILD_ID = '2027-01-04T19:30';
+  var BUILD = '4 ene 2027 · 20:00';
+  var BUILD_ID = '2027-01-04T20:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35541,6 +35542,9 @@ body.stage .yrc-hub{color:#F2EDE4}
 body.stage .yrc-card{background:#17120F;border-color:#3A302A}
 body.stage .yrc-card:hover,body.stage .yrc-card:focus-visible{border-color:#E31B23}
 @media (min-width:1360px){
+/* warm-up inside the hub: only the exercise, without the lesson texts and video */
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(1),:nth-child(2),:nth-child(14),:nth-child(15)){display:none!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(16){margin-top:-64px!important}
 html body.wide[data-wide="CentralPractica"] #app#app#app main.yrc-hub{display:block!important;width:100%;max-width:1040px!important;margin:0 auto!important;padding:80px 24px 32px!important}
 body.stage #app .yrc-bar a{color:#CFC6BB!important}
 body.stage #app .yrc-bar>div a[aria-current="page"]{color:#fff!important}
