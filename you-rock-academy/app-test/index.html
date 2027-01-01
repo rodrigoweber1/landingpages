@@ -35336,8 +35336,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 15:00';
-  var BUILD_ID = '2027-01-05T15:00';
+  var BUILD = '5 ene 2027 · 15:30';
+  var BUILD_ID = '2027-01-05T15:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35852,7 +35852,7 @@ html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>div:not(.stg-drill):not(.stg-tip):has(+:is(.stg-tip,.stg-tips))>span::before{content:none}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7){max-width:calc(100% + 20px)!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7)>button{padding:0 6px!important;font-size:12.5px!important;white-space:nowrap}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>a.cta{grid-row:11!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>a.cta{display:none!important}
 
 /* practice hub, simple changes: the neck sits where the warm-up neck sits */
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(1),html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(2){display:none!important}
