@@ -14489,7 +14489,7 @@ const ordEs = (n) => n + 'ª';
 const ordEn = (n) => ['', '1st', '2nd', '3rd', '4th', '5th', '6th'][n];
 const D = {
 es: {
-nkT: 'El acorde con cejilla recorriendo el mástil', nkX: 'La forma no cambia: solo se desliza. Elige un shape y pulsa Reproducir para ver cómo el acorde, con su cejilla gris, va pasando por todas las notas tónicas. La ventana punteada marca el espacio que ocupa.',
+nkT: 'El acorde con cejilla recorriendo el mástil', nkX: 'La forma no cambia: solo se desliza. Elige un shape y pulsa Reproducir para ver cómo el acorde, con su cejilla, va pasando por todas las notas tónicas. La ventana punteada marca el espacio que ocupa.',
 nkBarreLeg: 'Cejilla', nkPlay: 'Reproducir', nkPause: 'Parar', nkPrevAria: 'Acorde anterior', nkNextAria: 'Acorde siguiente', nkNeckAria: 'Mástil con el acorde con cejilla en cada nota tónica',
 nkOn: 'Tónica en la', nkStr: 'cuerda', nkFretW: 'traste', nkOpenW: 'al aire', nkFirst: 'Es la posición más grave de este shape.', nkUp: (n) => 'Sube ' + n + (n === 1 ? ' traste' : ' trastes') + ' respecto al anterior.', nkNextW: 'Siguiente', nkNote: 'Cada paso es un acorde con una tónica natural. Solo te enseño las posiciones que caben en los 12 primeros trastes. En el traste 0 no hay cejilla: es el acorde abierto.',
 langAria: 'Idioma', backAria: 'Volver a los shapes', title: 'Acordes con cejilla (D y C)',
@@ -14511,7 +14511,7 @@ diagram: (name, parts) => 'Diagrama del acorde ' + name + ': ' + parts.join('; '
 part: (note, str, fret) => note + ' en la ' + str + 'ª cuerda, ' + (fret === 0 ? 'al aire' : 'traste ' + fret)
 },
 en: {
-nkT: 'The barre chord sliding along the fretboard', nkX: 'The shape doesn’t change: it just slides. Pick a shape and press Play to watch the chord, with its grey barre, move through every root note. The dotted window shows the space it takes up.',
+nkT: 'The barre chord sliding along the fretboard', nkX: 'The shape doesn’t change: it just slides. Pick a shape and press Play to watch the chord, with its barre, move through every root note. The dotted window shows the space it takes up.',
 nkBarreLeg: 'Barre', nkPlay: 'Play', nkPause: 'Stop', nkPrevAria: 'Previous chord', nkNextAria: 'Next chord', nkNeckAria: 'Fretboard with the barre chord on each root note',
 nkOn: 'Root on the', nkStr: 'string', nkFretW: 'fret', nkOpenW: 'open', nkFirst: 'This is the lowest position of this shape.', nkUp: (n) => 'Up ' + n + (n === 1 ? ' fret' : ' frets') + ' from the previous one.', nkNextW: 'Next', nkNote: 'Each step is a chord with a natural root. I only show you the positions that fit in the first 12 frets. At fret 0 there’s no barre: it’s the open chord.',
 langAria: 'Language', backAria: 'Back to the shapes', title: 'Barre chords (D and C)',
@@ -15121,7 +15121,7 @@ const CF_D = {
   "barreAt": "Cejilla en el traste",
   "listen": "Escuchar",
   "listenAria": "Escuchar esta posición",
-  "legend": "×: esa cuerda no se toca. Barra gris: cejilla. Toca un punto para oír la nota.",
+  "legend": "×: esa cuerda no se toca. Contorno alargado: cejilla. Toca un punto para oír la nota.",
   "neckEmptyT": "Aquí aparecerá tu acorde",
   "neckEmptyX": "Elige una nota y un tipo aquí debajo.",
   "neckEmptyWhere": "Mástil vacío",
@@ -15207,7 +15207,7 @@ const CF_D = {
   "barreAt": "Barre at fret",
   "listen": "Listen",
   "listenAria": "Listen to this position",
-  "legend": "×: don’t play that string. Grey bar: barre. Tap a dot to hear the note.",
+  "legend": "×: don’t play that string. Outlined bar: barre. Tap a dot to hear the note.",
   "neckEmptyT": "Your chord will show up here",
   "neckEmptyX": "Pick a note and a type just below.",
   "neckEmptyWhere": "Empty fretboard",
@@ -16333,7 +16333,7 @@ const ordEs = (n) => n + 'ª';
 const ordEn = (n) => ['', '1st', '2nd', '3rd', '4th', '5th', '6th'][n];
 const D = {
 es: {
-rem: 'Recuerda', moveT: 'Moviéndose por el mástil', sndOn: 'Sonido del acorde: sí', sndOff: 'Sonido del acorde: no', nkT: 'El acorde con cejilla recorriendo el mástil', nkX: 'La forma no cambia: solo se desliza. Elige un shape y pulsa Reproducir para ver cómo el acorde, con su cejilla gris, recorre todas las notas tónicas. La ventana punteada marca el espacio que ocupa.',
+rem: 'Recuerda', moveT: 'Moviéndose por el mástil', sndOn: 'Sonido del acorde: sí', sndOff: 'Sonido del acorde: no', nkT: 'El acorde con cejilla recorriendo el mástil', nkX: 'La forma no cambia: solo se desliza. Elige un shape y pulsa Reproducir para ver cómo el acorde, con su cejilla, recorre todas las notas tónicas. La ventana punteada marca el espacio que ocupa.',
 nkBarreLeg: 'Cejilla', nkPlay: 'Reproducir', nkPause: 'Parar', nkPrevAria: 'Acorde anterior', nkNextAria: 'Acorde siguiente', nkNeckAria: 'Mástil con el acorde con cejilla en cada nota tónica',
 nkOn: 'Tónica en la', nkStr: 'cuerda', nkFretW: 'traste', nkOpenW: 'al aire', nkFirst: 'Es la posición más grave de este shape.', nkUp: (n) => 'Sube ' + n + (n === 1 ? ' traste' : ' trastes') + ' respecto al anterior.', nkNextW: 'Siguiente', nkNote: 'Cada paso es un acorde con una tónica natural. Solo te enseño las posiciones que caben en los 12 primeros trastes. En el traste 0 no hay cejilla: es el acorde abierto.',
 langAria: 'Idioma', backAria: 'Volver a los shapes', title: 'Las primeras cejillas (A y E)',
@@ -16354,7 +16354,7 @@ diagram: (name, parts) => 'Diagrama del acorde ' + name + ': ' + parts.join('; '
 part: (note, str, fret) => note + ' en la ' + str + 'ª cuerda, ' + (fret === 0 ? 'al aire' : 'traste ' + fret)
 },
 en: {
-rem: 'Remember', moveT: 'Moving up and down the neck', sndOn: 'Chord sound: on', sndOff: 'Chord sound: off', nkT: 'The barre chord sliding along the fretboard', nkX: 'The shape doesn’t change: it just slides. Pick a shape and press Play to watch the chord, with its grey barre, go through every root note. The dotted window shows the space it takes up.',
+rem: 'Remember', moveT: 'Moving up and down the neck', sndOn: 'Chord sound: on', sndOff: 'Chord sound: off', nkT: 'The barre chord sliding along the fretboard', nkX: 'The shape doesn’t change: it just slides. Pick a shape and press Play to watch the chord, with its barre, go through every root note. The dotted window shows the space it takes up.',
 nkBarreLeg: 'Barre', nkPlay: 'Play', nkPause: 'Stop', nkPrevAria: 'Previous chord', nkNextAria: 'Next chord', nkNeckAria: 'Fretboard with the barre chord on each root note',
 nkOn: 'Root on the', nkStr: 'string', nkFretW: 'fret', nkOpenW: 'open', nkFirst: 'This is the lowest position of this shape.', nkUp: (n) => 'Up ' + n + (n === 1 ? ' fret' : ' frets') + ' from the previous one.', nkNextW: 'Next', nkNote: 'Each step is a chord with a natural root. I only show the positions that fit in the first 12 frets. At fret 0 there’s no barre: it’s just the open chord.',
 langAria: 'Language', backAria: 'Back to the shapes', title: 'Your first barre chords (A and E)',
@@ -35579,8 +35579,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 04:30';
-  var BUILD_ID = '2027-01-06T04:30';
+  var BUILD = '6 ene 2027 · 05:00';
+  var BUILD_ID = '2027-01-06T05:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36430,6 +36430,12 @@ html body[data-wide="Pulso"] #app#app#app#app main .pu-dot[data-on="true"]{backg
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on rect[fill="#B8B8B8"],html body[data-wide="Cejillas"] #app#app#app main.yrc-on #cj-next svg rect{fill:transparent!important;fill-opacity:1!important;stroke:currentColor!important;stroke-width:1.6px!important;width:22px;rx:11px;transform:translateX(-4px)}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on [data-cj="leg"] span[style*="184, 184, 184"],html body[data-wide="Cejillas"] #app#app#app main.yrc-on [data-cj="leg"] span[style*="#B8B8B8"]{background:transparent!important;border:1.5px solid currentColor;box-sizing:border-box}
 }
+</style>
+<style>
+/* every neck in the app: the barre is the see-through outline of the chord diagrams, not a grey bar */
+html body #app rect[fill="#B8B8B8"]{fill:transparent!important;fill-opacity:1!important;stroke:currentColor!important;stroke-width:1.6px!important;width:22px;rx:11px;transform:translateX(-4px)}
+html body #app rect[fill="#B8B8B8"][width="12"]{transform:translateX(-5px)}
+html body #app span[style*="background: #B8B8B8"],html body #app span[style*="background: rgb(184, 184, 184)"]{background:transparent!important;border:1.5px solid currentColor!important;box-sizing:border-box}
 </style>
 </body>
 </html>
