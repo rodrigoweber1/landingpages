@@ -11473,7 +11473,7 @@ function cropNeck(svg, nk) {
 }
 function minSvgText(scope) {
   (scope || document).querySelectorAll('svg').forEach((svg) => {
-    if (svg.hasAttribute('data-fit')) return; // drawings that always scale to their box, with large labels
+    if (svg.hasAttribute('data-fit') || /^#\/Cejillas\?c=1/.test(location.hash)) return; // drawings that always scale to their box, with large labels
     const ts = svg.querySelectorAll('text'); if (!ts.length || !svg.getClientRects().length) return;
     const ctm = svg.getScreenCTM && svg.getScreenCTM(); if (!ctm) return;
     if (svg._msW != null) { svg.style.minWidth = ''; }
@@ -11526,6 +11526,7 @@ function minSvgText(scope) {
 // no auto-scroll. It runs the moment the board is drawn (before the first paint), so nothing flashes.
 // windowNeckTo(): keeps the frets xL..xR (viewBox units) and moves the string names next to them.
 function windowNeckTo(svg, xL, xR) {
+  if (/^#\/Cejillas\?c=1/.test(location.hash)) return false;   // practice hub: the whole 15-fret neck
   const vb = svg.viewBox.baseVal;
   const board = Array.prototype.find.call(svg.querySelectorAll('rect'), (r) => +r.getAttribute('width') > 300 && +r.getAttribute('x') > 0);
   if (!board) return false;
@@ -14614,7 +14615,8 @@ pick: () => this.setLang(l)
 });
 
 // ---- animated neck
-const NKX0 = 34, NKW = 26, NKY0 = 24, NKSH = 22;
+const hubNeck = /[?&]c=1/.test(location.hash);   // practice hub: same 15-fret neck as the warm-up
+const NKX0 = 34, NKW = hubNeck ? 30 : 26, NKY0 = 24, NKSH = 22;
 const nfx = (f) => f === 0 ? 24 : NKX0 + (f - 0.5) * NKW;
 const nsy = (sn) => NKY0 + (sn - 1) * NKSH;
 const nkMax = Math.max.apply(null, sh.off.filter((o) => o !== null));
@@ -14645,11 +14647,11 @@ const nfretTxt = (x) => x.r === 0 ? T.nkOpenW : (T.nkFretW + ' ' + x.r);
 const nnx = nkList[(ni + 1) % nkList.length];
 const nkOut = {
   nkAria: T.nkNeckAria,
-  nkInlays: [3, 5, 7, 9].map((f) => ({ x: nfx(f), y: (nsy(3) + nsy(4)) / 2 })).concat([{ x: nfx(12), y: (nsy(2) + nsy(3)) / 2 }, { x: nfx(12), y: (nsy(4) + nsy(5)) / 2 }]),
-  nkFretLines: Array.from({ length: 13 }, (_, k) => ({ x: NKX0 + k * NKW, w: k === 0 ? 4 : 1.2 })),
+  nkInlays: hubNeck ? [] : [3, 5, 7, 9].map((f) => ({ x: nfx(f), y: (nsy(3) + nsy(4)) / 2 })).concat([{ x: nfx(12), y: (nsy(2) + nsy(3)) / 2 }, { x: nfx(12), y: (nsy(4) + nsy(5)) / 2 }]),
+  nkFretLines: Array.from({ length: hubNeck ? 16 : 13 }, (_, k) => ({ x: NKX0 + k * NKW, w: k === 0 ? 4 : 1.2 })),
   nkStrs: Array.from({ length: 6 }, (_, i) => ({ y: nsy(i + 1), w: 0.8 + i * 0.35 })),
-  nkFretNums: [3, 5, 7, 9, 12].map((f) => ({ x: nfx(f), t: String(f) })),
-  nkStrNums: Array.from({ length: 6 }, (_, i) => ({ y: nsy(i + 1) + 3.8, t: (i + 1) + ' · ' + ['E', 'B', 'G', 'D', 'A', 'E'][i] })),
+  nkFretNums: (hubNeck ? Array.from({ length: 15 }, (_, k) => k + 1) : [3, 5, 7, 9, 12]).map((f) => ({ x: nfx(f), t: String(f) })),
+  nkStrNums: Array.from({ length: 6 }, (_, i) => ({ y: nsy(i + 1) + 3.8, t: hubNeck ? ['e', 'B', 'G', 'D', 'A', 'E'][i] : (i + 1) + ' · ' + ['E', 'B', 'G', 'D', 'A', 'E'][i] })),
   nkWin, nkTrail, nkGhosts, nkBarres, nkMutes, nkDots,
   nkPing: { x: nfx(nc.r), y: nsy(sh.rootStr) },
   nkSteps: nkList.map((x, i) => Object.assign(chipStyle(i === ni), { n: N[x.n] + nSfx, sub: nfretTxt(x), pick: () => { this.nkStop(true); this.setState({ nkStep: i, nkRun: false }); setTimeout(() => this.nkSound(), 60); } })),
@@ -16451,7 +16453,8 @@ pick: () => this.setLang(l)
 });
 
 // ---- animated neck
-const NKX0 = 34, NKW = 26, NKY0 = 24, NKSH = 22;
+const hubNeck = /[?&]c=1/.test(location.hash);   // practice hub: same 15-fret neck as the warm-up
+const NKX0 = 34, NKW = hubNeck ? 30 : 26, NKY0 = 24, NKSH = 22;
 const nfx = (f) => f === 0 ? 24 : NKX0 + (f - 0.5) * NKW;
 const nsy = (sn) => NKY0 + (sn - 1) * NKSH;
 const nkMax = Math.max.apply(null, sh.off.filter((o) => o !== null));
@@ -16482,11 +16485,11 @@ const nfretTxt = (x) => x.r === 0 ? T.nkOpenW : (T.nkFretW + ' ' + x.r);
 const nnx = nkList[(ni + 1) % nkList.length];
 const nkOut = {
   nkAria: T.nkNeckAria,
-  nkInlays: [3, 5, 7, 9].map((f) => ({ x: nfx(f), y: (nsy(3) + nsy(4)) / 2 })).concat([{ x: nfx(12), y: (nsy(2) + nsy(3)) / 2 }, { x: nfx(12), y: (nsy(4) + nsy(5)) / 2 }]),
-  nkFretLines: Array.from({ length: 13 }, (_, k) => ({ x: NKX0 + k * NKW, w: k === 0 ? 4 : 1.2 })),
+  nkInlays: hubNeck ? [] : [3, 5, 7, 9].map((f) => ({ x: nfx(f), y: (nsy(3) + nsy(4)) / 2 })).concat([{ x: nfx(12), y: (nsy(2) + nsy(3)) / 2 }, { x: nfx(12), y: (nsy(4) + nsy(5)) / 2 }]),
+  nkFretLines: Array.from({ length: hubNeck ? 16 : 13 }, (_, k) => ({ x: NKX0 + k * NKW, w: k === 0 ? 4 : 1.2 })),
   nkStrs: Array.from({ length: 6 }, (_, i) => ({ y: nsy(i + 1), w: 0.8 + i * 0.35 })),
-  nkFretNums: [3, 5, 7, 9, 12].map((f) => ({ x: nfx(f), t: String(f) })),
-  nkStrNums: Array.from({ length: 6 }, (_, i) => ({ y: nsy(i + 1) + 3.8, t: (i + 1) + ' · ' + ['E', 'B', 'G', 'D', 'A', 'E'][i] })),
+  nkFretNums: (hubNeck ? Array.from({ length: 15 }, (_, k) => k + 1) : [3, 5, 7, 9, 12]).map((f) => ({ x: nfx(f), t: String(f) })),
+  nkStrNums: Array.from({ length: 6 }, (_, i) => ({ y: nsy(i + 1) + 3.8, t: hubNeck ? ['e', 'B', 'G', 'D', 'A', 'E'][i] : (i + 1) + ' · ' + ['E', 'B', 'G', 'D', 'A', 'E'][i] })),
   nkWin, nkTrail, nkGhosts, nkBarres, nkMutes, nkDots,
   nkPing: { x: nfx(nc.r), y: nsy(sh.rootStr) },
   nkSteps: nkList.map((x, i) => Object.assign(chipStyle(i === ni), { n: N[x.n] + nSfx, sub: nfretTxt(x), pick: () => { this.nkStop(true); this.setState({ nkStep: i, nkRun: false }); setTimeout(() => this.nkSound(), 60); } })),
@@ -32262,6 +32265,7 @@ function imDots() {
 function imStrings() {
   const neck = document.querySelector('#app main > [role="img"]'); if (!neck) return;
   neck.querySelectorAll('.im-str').forEach((e) => e.remove());
+  if (yrcImHub()) return;   // practice hub: the letters belong to the warm-up drawing
   // fret numbers sit lower, clear of the ring around a note on the bottom string
   neck.querySelectorAll('span').forEach((e) => { if (!e.style.borderRadius && /^\d+$/.test(e.textContent.trim())) e.style.transform = 'translateY(11px)'; });
   const box = neck.getBoundingClientRect(), k = box.width / (neck.offsetWidth || box.width);
@@ -33041,11 +33045,76 @@ function yrcSkin(main, en) {
     if (!en) main.querySelectorAll('svg text, .im-str').forEach((t) => { const m = /^(\d) · ([A-G])$/.exec(t.textContent); if (m && ES[m[2]]) t.textContent = m[1] + ' · ' + ES[m[2]]; });
     yrcNames(main, en);
     yrcNeck(main, en);
+    yrcBarreNeck(main);
+    yrcImNeck(main);
+    if (/^#\/Cejillas\b/.test(location.hash)) yrcBarreTags(main);
   };
   paint();
   if (yrcWatch) yrcWatch.disconnect();
   yrcWatch = new MutationObserver(() => { yrcWatch.disconnect(); paint(); yrcWatch.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); });
   yrcWatch.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+}
+// pentatonics in the hub: the warm-up neck with 15 frets; the notes keep their look and only move onto it
+const yrcImHub = () => /^#\/ImproEj\?c=1/.test(location.hash) && window.matchMedia && matchMedia('(min-width: 1360px)').matches;
+function yrcImNeck(main) {
+  if (!yrcImHub()) return;
+  const neck = main.querySelector(':scope>[role=img]'), M = IMP.inst && IMP.inst._im;
+  if (!neck || !M) return;
+  const dots = imDots();
+  if (dots.length !== M.all.length) return;
+  const W = 630, k = W / 506, H = Math.round(160 * k);
+  const css = (e, p, v) => { if (e.style[p] !== v) e.style[p] = v; };
+  if (neck.hasAttribute('data-deskboard')) neck.removeAttribute('data-deskboard');
+  css(neck, 'zoom', ''); css(neck, 'width', W + 'px'); css(neck, 'height', H + 'px'); css(neck, 'maxWidth', '100%'); css(neck, 'margin', '0px');
+  Array.prototype.forEach.call(neck.children, (e) => { if (e.tagName === 'SPAN' && !e.style.borderRadius) css(e, 'display', 'none'); });
+  if (!neck.querySelector(':scope>svg.yrc-imsvg')) {
+    const ln = 'stroke="currentColor" stroke-opacity=".38" stroke-width="1"';
+    let h = '<svg class="yrc-imsvg" data-fit="1" data-nk="" viewBox="0 8 506 160" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none">';
+    for (let f = 1; f <= 15; f++) h += '<line x1="' + (34 + f * 30) + '" y1="24" x2="' + (34 + f * 30) + '" y2="134" ' + ln + '/>';
+    h += '<line x1="34" y1="24" x2="34" y2="134" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>';
+    ['e', 'B', 'G', 'D', 'A', 'E'].forEach((l, i) => {
+      h += '<line x1="34" y1="' + (24 + i * 22) + '" x2="484" y2="' + (24 + i * 22) + '" ' + ln + '/>';
+      h += '<text x="497" y="' + (28 + i * 22) + '" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity=".7">' + l + '</text>';
+    });
+    for (let f = 1; f <= 15; f++) h += '<text x="' + (34 + (f - 0.5) * 30) + '" y="160" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">' + f + '</text>';
+    neck.insertAdjacentHTML('afterbegin', h + '</svg>');
+  }
+  const d = 22;
+  dots.forEach((e, i) => {
+    const n = M.all[i], x = n.f === 0 ? 20 : 34 + (n.f - 0.5) * 30, y = 24 + (5 - n.s) * 22;
+    const bw = parseFloat(e.style.borderTopWidth) || 0;
+    css(e, 'display', n.f > 15 ? 'none' : '');
+    css(e, 'width', d + 'px'); css(e, 'height', d + 'px'); css(e, 'lineHeight', (d - 2 * bw) + 'px'); css(e, 'fontSize', '12px');
+    css(e, 'left', (x * k - d / 2).toFixed(1) + 'px'); css(e, 'top', ((y - 8) * k - d / 2).toFixed(1) + 'px');
+  });
+}
+// barre chords in the hub: name each block by what it holds (one of them is added late, so positions move)
+function yrcBarreTags(main) {
+  const card = main.children[1], col = card && card.firstElementChild;
+  if (!col) return;
+  Array.prototype.forEach.call(col.children, (e) => {
+    if (e.tagName !== 'DIV' || e.classList.contains('nk-leg')) return;
+    const n = e.querySelectorAll('button').length, t = e.textContent;
+    const k = e.querySelector('button[aria-label$="anterior"],button[aria-label^="Previous"]') ? 'arrows'
+      : n >= 5 ? 'chords' : n >= 2 ? (/Forma|shapes/.test(t) ? 'grp' : 'shape')
+      : /Siguiente|Next/.test(t) ? 'now' : /Tónica|Root/.test(t) ? 'leg' : '';
+    if (k && e.getAttribute('data-cj') !== k) e.setAttribute('data-cj', k);
+  });
+}
+// barre chords in the hub: frets and nut end on the outer strings, letters on the right
+function yrcBarreNeck(main) {
+  if (!/^#\/Cejillas\b/.test(location.hash)) return;
+  const put = (el, k, v) => { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
+  main.querySelectorAll('svg[viewBox$="168"],svg[viewBox="0 8 506 160"]').forEach((svg) => {
+    put(svg, 'viewBox', '0 8 506 160');
+    svg.querySelectorAll(':scope>rect.nk-board,:scope>image,:scope>.nk-fret-hi').forEach((e) => { e.style.display = 'none'; });
+    svg.querySelectorAll(':scope>line.nk-fret,:scope>line.nk-nut').forEach((e) => { put(e, 'y1', '24'); put(e, 'y2', '134'); });
+    svg.querySelectorAll(':scope>line.nk-str').forEach((e) => put(e, 'x2', '484'));
+    svg.querySelectorAll(':scope>text').forEach((t) => {
+      if (/^[eBGDAE]$/.test(t.textContent.trim())) { put(t, 'x', '497'); put(t, 'text-anchor', 'middle'); }
+      else if (/^\d+$/.test(t.textContent.trim())) put(t, 'y', '160');
+    });
+  });
 }
 // warm-up in the hub: string order and hand movement get names that cannot be mixed up
 function yrcNames(main, en) {
@@ -35210,8 +35279,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 09:00';
-  var BUILD_ID = '2027-01-05T09:00';
+  var BUILD = '5 ene 2027 · 09:30';
+  var BUILD_ID = '2027-01-05T09:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35538,6 +35607,7 @@ html body[data-wide="Repertorio"] #app#app main>div:nth-child(n+2):nth-child(-n+
     var bar = dock.querySelector('.ej-ctl');
     if (!svg || !hint || !leg || !bar) return;
     hint.style.transform = leg.style.transform = dock.style.transform = '';
+    if (/[?&]c=1/.test(location.hash)) return;   // practice hub: the grid places them
     var n = svg.getBoundingClientRect(), c = card.getBoundingClientRect(), h = hint.getBoundingClientRect(), l = leg.getBoundingClientRect(), b = bar.getBoundingClientRect(), d = dock.getBoundingClientRect();
     var cx = n.left + n.width / 2, hintTop = n.bottom + 12, free = hintTop + h.height, gap = 16;
     var top = free + Math.max(12, (c.bottom - free - (l.height + gap + b.height)) / 2);
@@ -35726,6 +35796,75 @@ html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7){max-width:calc(100% + 20px)!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7)>button{padding:0 6px!important;font-size:12.5px!important;white-space:nowrap}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>a.cta{grid-row:11!important}
+
+/* practice hub, barre chords: same format as the simple changes */
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>p:nth-child(1){display:none!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2){display:contents!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div{display:contents!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>*{margin:0!important;min-width:0}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>svg{min-width:0!important;grid-column:1/9!important;grid-row:1/3!important;width:100%!important;max-width:630px!important;justify-self:center;align-self:center;margin:0 auto!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>p.nk-hint{grid-column:1/9!important;grid-row:3!important;justify-self:center}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>.nk-leg{display:none!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="leg"]{grid-column:1/9!important;grid-row:4!important;justify-content:center}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock{grid-column:9/13!important;grid-row:1!important;align-self:end;justify-self:center;margin:0!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="now"]{grid-column:9/13!important;grid-row:2!important;align-self:start;padding:8px 12px!important;border:1px solid #3A302A;border-radius:10px}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]{grid-column:1/7!important;grid-row:5!important;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:max-content!important;max-width:100%;justify-self:start;height:44px!important;align-items:stretch;align-self:start}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]>button{height:36px!important;min-height:36px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 14px!important;border-radius:20px!important;font:600 13px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;white-space:nowrap;box-shadow:none!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]{grid-column:7/13!important;grid-row:5!important;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:max-content!important;max-width:100%;justify-self:start;height:44px!important;align-items:stretch;align-self:start}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]>button{height:36px!important;min-height:36px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 14px!important;border-radius:20px!important;font:600 13px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;white-space:nowrap;box-shadow:none!important;min-width:56px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]{grid-column:1/11!important;grid-row:6!important;display:flex!important;flex-wrap:nowrap!important;gap:6px!important;align-self:start}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]>button{flex:1 1 0;min-width:0!important;width:auto!important;height:44px!important;min-height:44px!important;padding:0 4px!important;border-radius:20px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="arrows"]{grid-column:11/13!important;grid-row:6!important;align-self:end;justify-content:flex-end;gap:8px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]{position:relative;margin-top:24px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]::before{content:"1 · Grupo de formas";position:absolute;left:0;bottom:calc(100% + 9px);font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400;white-space:nowrap}
+html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]::before{content:"1 · Shape group"}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]{position:relative;margin-top:24px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]::before{content:"2 · Forma";position:absolute;left:0;bottom:calc(100% + 9px);font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400;white-space:nowrap}
+html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]::before{content:"2 · Shape"}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]{position:relative;margin-top:24px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]::before{content:"3 · Acorde";position:absolute;left:0;bottom:calc(100% + 9px);font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400;white-space:nowrap}
+html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]::before{content:"3 · Chord"}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock .ej-ctl{flex-wrap:nowrap!important;gap:2px!important;justify-content:center}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock .ej-ctl>button{width:36px!important;min-width:36px!important;padding:0!important;flex:none}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock .ej-ctl>button:last-child{width:24px!important;min-width:24px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock .ej-spd{width:84px!important;min-width:0!important;flex:none}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock .ej-spd>*{width:100%!important;min-width:0!important;padding-left:4px!important;padding-right:4px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>a.cta{grid-column:7/13!important;grid-row:7!important;justify-self:end}
+
+/* practice hub, pentatonics: same format as the simple changes */
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="intro"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="seq"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="steps"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="how"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="route"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="note"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="link"]{display:none!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on{grid-template-columns:repeat(12,minmax(0,1fr))!important;row-gap:10px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>a.cta{margin:0!important;width:auto!important;max-width:none!important;transform:none!important;justify-self:start!important;align-self:start!important;}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="caption"]{grid-column:1/9!important;grid-row:1!important;justify-self:center!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="neck"]{grid-column:1/9!important;grid-row:2!important;justify-self:center!important;width:630px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="dock"]{grid-column:9/13!important;grid-row:2!important;align-self:center!important;justify-self:center!important;width:356px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im^="leg"]{grid-column:1/9!important;grid-row:3!important;justify-self:center!important;display:flex!important;gap:18px!important;padding:0!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/5!important;justify-self:end!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg2"]{grid-column:5/9!important;justify-self:start!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"]{grid-column:1/9!important;grid-row:4!important;}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"]{grid-column:9/13!important;grid-row:4!important;}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"]{grid-column:1/13!important;grid-row:5!important;}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos1"]{grid-column:1/4!important;grid-row:6!important;}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos2"]{grid-column:4/7!important;grid-row:6!important;}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="tq"]{grid-column:7/13!important;grid-row:6!important;}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>a.cta{grid-column:9/13!important;grid-row:7!important;justify-self:end!important;min-width:280px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im]>[data-lbl],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="tq"] #im-tq>span{display:block!important;width:auto!important;text-align:left!important;margin:0 0 6px!important;opacity:1!important;color:#FFC107!important;font-size:12px!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"]>[data-lbl]::before{content:"1 \00B7  "}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"]>[data-lbl]::before{content:"2 \00B7  "}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"]>[data-lbl]::before{content:"3 \00B7  "}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos1"]>[data-lbl]::before{content:"4 \00B7  "}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos2"]>[data-lbl]::before{content:"5 \00B7  "}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="tq"] #im-tq>span::before{content:"6 \00B7  "}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"]>div,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"]>div,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"]>div,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im^="pos"]>div{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;width:max-content!important;height:auto!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"] button,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im^="pos"] button{width:36px!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:0!important;flex:0 0 36px!important;font-size:13px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"] button,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"] button,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="tq"] #im-tq button{width:auto!important;height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:13px!important;white-space:nowrap!important;flex:0 0 auto!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="tq"] #im-tq{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:4px!important;margin:0!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="tq"] #im-tq>span{flex:0 0 100%!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im^="leg"]{flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/4!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg2"]{grid-column:4/9!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on:not(:has(>[data-im="pos2"]))>[data-im="tq"] #im-tq>span::before{content:"5 \00B7  "}
 </style>
 </body>
 </html>
