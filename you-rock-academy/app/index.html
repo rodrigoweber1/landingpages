@@ -33106,6 +33106,30 @@ function cgNextBox(I) {
   const p = main.getBoundingClientRect(), q = mine.getBoundingClientRect(), d = (p.top + p.height * 71 / 160) - (q.top + q.height * 71 / 160);
   if (q.height && Math.abs(d) > 1) el.style.top = Math.round((parseFloat(el.style.top) || 0) + d) + 'px';
 }
+// practice hub, barre shapes: neck, transport and choosers in the same places as the simple changes
+function cjAlign(main) {
+  if (!/^#\/Cejillas\?(.*&)?c=1/.test(location.hash) || innerWidth < 1360 || !main.isConnected) return;
+  const neck = [...main.querySelectorAll('svg')].find((e) => /^0 8 506/.test(e.getAttribute('viewBox') || '') && e.getBoundingClientRect().width > 200);
+  const grp = main.querySelector('[data-cj="grp"] button'), dock = main.querySelector('#nk-dock');
+  if (!neck || !grp || !dock) return;
+  const play = dock.querySelector('button'); if (!play) return;
+  const top = main.getBoundingClientRect().top;
+  const move = (name, el, target) => {
+    const now = parseFloat(main.style.getPropertyValue(name)) || 0, d = Math.round(target - (el.getBoundingClientRect().top - now));
+    if (d !== now) main.style.setProperty(name, d + 'px');
+  };
+  move('--cj-neck', neck, top + 72);
+  move('--cj-play', play, top + 98);
+  // the transport starts at the same point of the right column as in the simple changes
+  const col = main.querySelector('[data-cj="now"]');
+  if (col) { const c = col.getBoundingClientRect(), nx = parseFloat(main.style.getPropertyValue('--cj-playx')) || 0, dx = Math.round(c.left + c.width / 2 - 152 - (play.getBoundingClientRect().left - nx)); if (dx !== nx) main.style.setProperty('--cj-playx', dx + 'px'); }
+  const bottom = neck.getBoundingClientRect().bottom;
+  const hint = main.querySelector('p.nk-hint'), leg = main.querySelector('[data-cj="leg"]'), w = Math.round(neck.getBoundingClientRect().width) + 'px';
+  if (hint) { if (hint.style.width !== w) hint.style.width = w; move('--cj-hint', hint, bottom + 14); }
+  if (leg) { if (leg.style.width !== w) leg.style.width = w; move('--cj-leg', leg, bottom + 48); }
+  move('--cj-drop', grp, bottom + 116);
+}
+if (!window.yrCjRz) { window.yrCjRz = true; addEventListener('resize', () => setTimeout(() => { const m = document.querySelector('#app main'); if (m) cjAlign(m); }, 150)); }
 function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
@@ -33116,6 +33140,9 @@ function yrcSkin(main, en) {
     yrcImNeck(main);
     yrcChal(main, en);
     if (/^#\/Cejillas\b/.test(location.hash)) yrcBarreTags(main);
+    cjAlign(main);
+    // on first load the player is not in its place yet: align again until it is
+    (main._cjT || []).forEach(clearTimeout); main._cjT = [300, 1000, 2000, 3500, 6000].map((ms) => setTimeout(() => cjAlign(main), ms));
   };
   paint();
   if (yrcWatch) yrcWatch.disconnect();
@@ -35357,8 +35384,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 18:00';
-  var BUILD_ID = '2027-01-05T18:00';
+  var BUILD = '5 ene 2027 · 18:30';
+  var BUILD_ID = '2027-01-05T18:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36047,6 +36074,28 @@ html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im^="leg"]{f
 html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:1/4!important}
 html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg2"]{grid-column:4/9!important}
 html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on:not(:has(>[data-im="pos2"]))>[data-im="tq"] #im-tq>span::before{content:"5 \00B7  "}
+/* practice hub, barre shapes: same positions as the simple changes (three columns under the neck) */
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>svg{position:relative;top:var(--cj-neck,0px);width:min(630px,calc(100% - 150px))!important;justify-self:start!important;align-self:start!important;margin:0!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>p.nk-hint{position:relative;top:var(--cj-hint,0px);justify-self:start!important;justify-content:center;text-align:center}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="leg"]{position:relative;top:var(--cj-leg,0px);justify-self:start!important;justify-content:center}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock{position:relative;top:var(--cj-play,0px);left:var(--cj-playx,0px)}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#nk-dock#nk-dock .ej-ctl>button:not(:last-child){width:44px!important;min-width:44px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="now"]{position:relative;top:var(--cj-play,0px)}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"],html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"],html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]{position:relative!important;top:var(--cj-drop,0px);width:300px!important;max-width:100%!important;justify-self:center!important;align-self:start!important;grid-row:5!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]{grid-column:1/5!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]{grid-column:5/9!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]>button{flex:1 1 0;padding:0!important;min-width:0!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]>button{white-space:normal!important;padding:0 14px!important;font-size:12px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]{grid-column:9/13!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:19px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]>button{height:36px!important;min-height:36px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]::before{bottom:calc(100% + 14px)}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="arrows"]{position:relative;top:var(--cj-drop,0px);grid-column:9/13!important;grid-row:5!important;justify-self:center;align-self:start;justify-content:center;margin-top:107px!important;padding-left:102px!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]::before{content:"Grupo de formas"}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]::before{content:"Forma"}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]::before{content:"Elige un acorde"}
+html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]::before{content:"Shape group"}
+html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]::before{content:"Shape"}
+html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]::before{content:"Pick a chord"}
 </style>
 </body>
 </html>
