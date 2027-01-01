@@ -26308,6 +26308,9 @@ super(props);
 let lang = 'es';
 try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es') lang = v; } catch (e) {}
 this.state = Object.assign({ lang }, { pat: Math.max(0, parseInt(((props && props.q) || {}).p, 10) || 0), hardOpen: false, dir: 0, mov: 0, start: 5, bpm: 60, sub: 2, click: true, tone: true, run: false, paused: false, n: -1 });
+// warm-up inside the practice hub: by default it walks the whole neck, fret 1 to 12 and back
+this._wholeNeck = !!(props && props.q && props.q.c === '1');
+if (this._wholeNeck) { this.state.mov = 3; this.state.start = 1; }
 this._aBpm = 60; this._aMet = true; this._aTone = true;
 
 }
@@ -26357,9 +26360,9 @@ const pat = PATS[st.pat];
 const DIRS = [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0], [0, 1, 2, 3, 4, 5, 4, 3, 2, 1]];
 const strs = DIRS[st.dir];
 const p = st.start;
-const up = [0, 1, 2, 3, 4, 5].map((k) => p + k);
+const up = (this._wholeNeck ? Array.from({ length: Math.max(1, 10 - p) }, (_, k) => k) : [0, 1, 2, 3, 4, 5]).map((k) => p + k);
 const dn = up.slice().reverse();
-const MOVS = [[p], up, dn, up.concat(dn.slice(1, 5))];
+const MOVS = [[p], up, dn, up.concat(dn.slice(1, -1))];
 const poss = MOVS[st.mov];
 const steps = [];
 poss.forEach((pp) => {
@@ -35168,8 +35171,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 22:30';
-  var BUILD_ID = '2027-01-04T22:30';
+  var BUILD = '4 ene 2027 · 23:00';
+  var BUILD_ID = '2027-01-04T23:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
