@@ -35576,8 +35576,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 04:00';
-  var BUILD_ID = '2027-01-06T04:00';
+  var BUILD = '6 ene 2027 · 04:30';
+  var BUILD_ID = '2027-01-06T04:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36419,6 +36419,13 @@ html body[data-wide="Pulso"] #app#app#app#app main button[aria-pressed="true"]:n
 html body[data-wide="Pulso"] #app#app#app#app main .pu-dot{background:transparent!important;border:2px solid #8A8A8A!important}
 html body[data-wide="Pulso"] #app#app#app#app main .pu-dot[data-acc="true"]{border-color:#E31B23!important}
 html body[data-wide="Pulso"] #app#app#app#app main .pu-dot[data-on="true"]{background:#FFFFFF!important;border-color:#FFFFFF!important}
+}
+</style>
+<style>
+/* tool "barre chords": the barre is the standard see-through outline, as in the chord diagrams */
+@media(min-width:1360px){
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on rect[fill="#B8B8B8"],html body[data-wide="Cejillas"] #app#app#app main.yrc-on #cj-next svg rect{fill:transparent!important;fill-opacity:1!important;stroke:currentColor!important;stroke-width:1.6px!important;width:22px;rx:11px;transform:translateX(-4px)}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on [data-cj="leg"] span[style*="184, 184, 184"],html body[data-wide="Cejillas"] #app#app#app main.yrc-on [data-cj="leg"] span[style*="#B8B8B8"]{background:transparent!important;border:1.5px solid currentColor;box-sizing:border-box}
 }
 </style>
 </body>
