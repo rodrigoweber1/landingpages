@@ -5551,15 +5551,15 @@ else if (B.barre) barre = { f: B.barre.f, s1: B.barre.s1, s2: B.barre.s2, op: e 
 }
 return { out, barre, X, Y };
 }
-svgStr(cfg, A, B, e) {
+svgStr(cfg, A, B, e, mini) {
 // practice hub only (never stage mode): same neck as the warm-up, always frets 1 to 15
 const hub = !this.state.stage && /[?&]c=1/.test(location.hash);
-if (hub) cfg = Object.assign({}, cfg, { n: 15, start: 1, W: 450 });
+if (hub) cfg = Object.assign({}, cfg, mini || { n: 15, start: 1, W: 450 });
 const W = cfg.W || 280, FW = W / cfg.n, start = cfg.start;
 const { out, barre, X, Y } = this.items(cfg, A, B, e);
 // practice hub only (never stage mode): same neck model as the warm-up
 const LN = 'stroke="currentColor" stroke-opacity=".38" stroke-width="1"';
-let s = '<svg viewBox="' + (hub ? '0 8 506 160' : '-44 0 364 170') + '" width="100%" aria-hidden="true" style="display:block">';
+let s = '<svg viewBox="' + (hub ? '0 8 ' + (W + 56) + ' 160' : '-44 0 364 170') + '" width="100%" aria-hidden="true" style="display:block">';
 if (!hub) s += '<rect x="34" y="13" width="280" height="132" rx="4" fill="#F2F2F2"/>';
 for (let k = 0; k < cfg.n && !hub; k++) {
 const f = start + k, x = 34 + k * FW + FW / 2;
@@ -33070,16 +33070,20 @@ function cgNextBox(I) {
   const lang = I.state.lang === 'en' ? 'en' : 'es';
   let el = neck.parentElement.querySelector(':scope>#cg-next');
   if (!el) { el = document.createElement('div'); el.id = 'cg-next'; neck.parentElement.appendChild(el); }
-  const sig = JSON.stringify([x, lang]); if (el.getAttribute('data-sig') === sig) return;
-  const OPEN = [4, 9, 2, 7, 11, 4], fr = c.f.filter((f) => f > 0), start = Math.max.apply(null, fr) > 4 ? Math.min.apply(null, fr) : 1;
-  const marks = [], mutes = [];
-  c.f.forEach((f, k) => {
-    const str = 6 - k; if (f === null) { mutes.push(str); return; }
-    const pc = (OPEN[k] + f) % 12;
-    marks.push({ s: str, f, label: x.notes ? x.n[pc] : (f > 0 ? c.fg[k] : ''), bg: pc === c.r ? '#e31b23' : '', fg: '#fff' });
-  });
-  el.setAttribute('data-sig', sig);
-  el.innerHTML = '<span>' + (lang === 'en' ? 'Next' : 'Siguiente') + '</span>' + cdSvg({ start, marks, mutes, barre: c.barre, w: 130 }, x.name, 'v').replace(/ data-(nk|fit|cd)="[^"]*"/g, '') + '<b>' + x.name + '</b>';
+  const sig = JSON.stringify([x, lang]);
+  if (el.getAttribute('data-sig') !== sig) {
+    const fr = c.f.filter((f) => f > 0), hi = Math.max.apply(null, fr), start = hi > 5 ? Math.min.apply(null, fr) : 1, n = Math.max(5, hi - start + 1);
+    const svg = I.svgStr(I._cfg, I._cfg.shapes[i], null, 1, { start, n, W: n * 30 }).replace('<svg ', '<svg data-fit="" ')
+      .replace(/<animate [^>]*\/>/g, '').replace(/<circle [^>]*r="11" fill="none" stroke="#E31B23" stroke-width="2"><\/circle>/g, '');
+    el.setAttribute('data-sig', sig);
+    el.innerHTML = '<span>' + (lang === 'en' ? 'Next' : 'Siguiente') + '</span>' + svg + '<b>' + x.name + '</b>';
+  }
+  // as wide as the gap allows, with its strings level with the ones of the main neck
+  const main = neck.querySelector('svg'), mine = el.querySelector('svg'), std = document.getElementById('cg-std');
+  if (!main || !mine) return;
+  if (std) { const w = Math.round(Math.max(150, Math.min(240, std.getBoundingClientRect().left - neck.getBoundingClientRect().right - 24))) + 'px'; if (el.style.width !== w) el.style.width = w; }
+  const p = main.getBoundingClientRect(), q = mine.getBoundingClientRect(), d = (p.top + p.height * 71 / 160) - (q.top + q.height * 71 / 160);
+  if (q.height && Math.abs(d) > 1) el.style.top = Math.round((parseFloat(el.style.top) || 0) + d) + 'px';
 }
 function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
@@ -35332,8 +35336,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 14:30';
-  var BUILD_ID = '2027-01-05T14:30';
+  var BUILD = '5 ene 2027 · 15:00';
+  var BUILD_ID = '2027-01-05T15:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35929,9 +35933,9 @@ html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>
 /* practice hub: both necks sit to the left (same place, same size); section 2 shows the next chord beside it */
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgNeck{width:min(630px,calc(100% - 150px))!important;max-width:630px!important;justify-self:start!important;margin-left:0!important;margin-right:0!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="img"],html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="group"]{width:min(630px,calc(100% - 150px))!important;max-width:630px!important;justify-self:start!important;margin-left:0!important;margin-right:0!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next{grid-column:1/9;grid-row:3/7;justify-self:end;align-self:start;margin-top:12px;width:132px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next{position:relative;grid-column:1/9;grid-row:3/7;justify-self:end;align-self:start;width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next>span{font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next>svg{width:130px!important;height:auto!important;color:#F2EDE4}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next>svg{width:100%!important;height:auto!important;color:#F2EDE4}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next>b{font:700 15px/20px "Stage Text",Inter,system-ui,sans-serif;color:#F2EDE4}
 
 /* practice hub, simple changes: more air between the two rows of choosers; the minutes pill rounded like the others */
