@@ -33159,6 +33159,16 @@ function yrcNeck(main, en) {
   t.innerHTML = cdSvg({ start: lo, minN: count, marks: marks }, neck.getAttribute('aria-label') || '', 'h').replace(/ data-(nk|fit|cd)="[^"]*"/g, '');
   const svg = t.content.firstChild;
   svg.setAttribute('data-sig', sig);
+  // notes as big as the ones of the simple changes (ring r10, red r11, number 12px)
+  Array.prototype.forEach.call(svg.querySelectorAll('circle'), (c) => {
+    const fill = c.getAttribute('fill'), ring = fill === 'none';
+    c.setAttribute('r', ring ? '10' : '11');
+    if (!ring) { c.setAttribute('stroke', fill); c.setAttribute('stroke-width', '1.7'); }
+    Array.prototype.forEach.call(svg.querySelectorAll('text'), (t) => {
+      if (t.getAttribute('x') !== c.getAttribute('cx') || Math.abs(+t.getAttribute('y') - +c.getAttribute('cy')) > 8) return;
+      t.setAttribute('font-size', '12'); t.setAttribute('font-weight', '600'); t.setAttribute('y', +c.getAttribute('cy') + 4.2);
+    });
+  });
   // the drawing box is square: trim the empty bands above and below
   const vb = svg.getAttribute('viewBox').split(' ').map(Number);
   const mid = (vb[2] - 110) / 2;
@@ -35279,8 +35289,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 11:00';
-  var BUILD_ID = '2027-01-05T11:00';
+  var BUILD = '5 ene 2027 · 11:30';
+  var BUILD_ID = '2027-01-05T11:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
