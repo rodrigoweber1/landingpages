@@ -26312,6 +26312,7 @@ this.state = Object.assign({ lang }, { pat: Math.max(0, parseInt(((props && prop
 this._wholeNeck = !!(props && props.q && props.q.c === '1');
 if (this._wholeNeck) { this.state.mov = 3; this.state.start = 1; }
 this._aBpm = 60; this._aMet = true; this._aTone = true;
+if (this._wholeNeck) { this._aTone = false; this.state.tone = false; }   // practice hub warm-up: metronome only
 
 }
 componentDidMount() {
@@ -35198,8 +35199,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 02:30';
-  var BUILD_ID = '2027-01-05T02:30';
+  var BUILD = '5 ene 2027 · 03:00';
+  var BUILD_ID = '2027-01-05T03:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35628,6 +35629,8 @@ html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3)>span{displa
 /* beside the neck: how to run it, the transport and the caption */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6){grid-column:9/13!important;grid-row:6!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(9){grid-column:9/13!important;grid-row:3!important;align-self:end!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(9) button[aria-label="Activar el sonido de las notas"],html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(9) button[aria-label="Unmute the notes"]{display:none!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(9) .ar-bar{flex-wrap:nowrap!important;gap:6px!important;justify-content:center!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(10){grid-column:9/13!important;grid-row:4!important;align-self:start!important;text-align:center}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4){grid-column:1/5!important;grid-row:6/8!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(5){grid-column:5/9!important;grid-row:6!important}
