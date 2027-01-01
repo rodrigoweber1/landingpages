@@ -33031,13 +33031,28 @@ function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
     if (!en) main.querySelectorAll('svg text, .im-str').forEach((t) => { const m = /^(\d) · ([A-G])$/.exec(t.textContent); if (m && ES[m[2]]) t.textContent = m[1] + ' · ' + ES[m[2]]; });
-    if (!en) main.querySelectorAll(':scope>:nth-child(6)>*').forEach((t) => { if (t.childElementCount === 0 && t.textContent.trim().toLowerCase() === 'por el mástil' && /^#\/Aranha\b/.test(location.hash)) t.textContent = 'Recorrer el mástil'; });
+    yrcNames(main, en);
     yrcNeck(main, en);
   };
   paint();
   if (yrcWatch) yrcWatch.disconnect();
   yrcWatch = new MutationObserver(() => { yrcWatch.disconnect(); paint(); yrcWatch.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); });
   yrcWatch.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+}
+// warm-up in the hub: string order and hand movement get names that cannot be mixed up
+function yrcNames(main, en) {
+  if (!/^#\/Aranha\b/.test(location.hash)) return;
+  const set = (el, txt) => { const n = el && Array.prototype.find.call(el.childNodes, (c) => c.nodeType === 3 && c.nodeValue.trim()); if (n && n.nodeValue !== txt) n.nodeValue = txt; };
+  [[5, en ? 'String order' : 'Orden de las cuerdas', en ? ['6th → 1st', '1st → 6th', 'There and back'] : ['6ª → 1ª', '1ª → 6ª', 'Ida y vuelta']],
+   [6, en ? 'Move your hand' : 'Mover la mano', en ? ['Stay put', 'Forward to fret 15', 'Back to fret 1', 'Forward and back'] : ['No mover', 'Avanzar al traste 15', 'Volver al traste 1', 'Avanzar y volver']]
+  ].forEach((g) => {
+    const box = main.querySelector(':scope>:nth-child(' + g[0] + ')');
+    if (!box) return;
+    const chips = box.querySelectorAll('button');
+    if (chips.length !== g[2].length) return;   // not that group (yet): leave its title alone
+    set(box.firstElementChild, g[1]);
+    chips.forEach((b, i) => set(b.querySelector('span') || b, g[2][i]));
+  });
 }
 // warm-up neck in the hub: the app's standard chord diagram (cdSvg), drawn from the notes of the exercise, with finger numbers
 function yrcNeck(main, en) {
@@ -35184,8 +35199,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 00:00';
-  var BUILD_ID = '2027-01-05T00:00';
+  var BUILD = '5 ene 2027 · 00:30';
+  var BUILD_ID = '2027-01-05T00:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
