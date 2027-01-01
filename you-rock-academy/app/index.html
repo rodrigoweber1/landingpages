@@ -30400,14 +30400,17 @@ const HUBLIST = {
     song: { Can1: "Blues", Can2: "Rock n' Roll / Shuffle", Can3: "Jazz / Swing", Can4: "Ballad", Can5: "Disco / Funk", Can6: "Classic rock", Can7: "Reggae", Can8: "Hard rock", Can9: "Country", Can10: "Country" } }
 };
 const SD_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-// tools menu: Tuner is 01 and the warm-up (the practice hub's first section, on its own) is 02
-const YR_WARM = 'Aranha?c=1&t=1';
+// tools menu: Tuner is 01, then the practice hub sections that also work as tools on their own (02 warm-up, 03 chord changes)
+const YR_SOLO_Q = '?c=1&t=1';
+const YR_SOLO = { Aranha: ['Calentamiento', 'Warm-up'], CambioAcordes: ['Cambio de Acordes', 'Chord changes'] };
 function yrToolOrder(list, lang, key) {
-  const en = lang === 'en', t = en ? 'Warm-up' : 'Calentamiento', x = en ? 'Finger exercise along the whole neck, with metronome.' : 'Ejercicio de dedos por todo el mástil, con metrónomo.';
-  const tuner = list.find((r) => key(r) === 'OtrasAfinaciones'); if (!tuner) return list;
-  const s = list[0] && String(list[0].href).charAt(0) === '#';
-  const warm = { href: (s ? '#/' : '') + YR_WARM, t, x, s: x };
-  return [tuner, warm].concat(list.filter((r) => r !== tuner));
+  const en = lang === 'en';
+  const tuner = list.find((r) => key(r) === 'OtrasAfinaciones'), cg = list.find((r) => key(r) === 'CambioAcordes'); if (!tuner || !cg) return list;
+  const hash = String(list[0].href).charAt(0) === '#' ? '#/' : '';
+  const x = en ? 'Finger exercise along the whole neck, with metronome.' : 'Ejercicio de dedos por todo el mástil, con metrónomo.';
+  const warm = { href: hash + 'Aranha' + YR_SOLO_Q, t: YR_SOLO.Aranha[en ? 1 : 0], x, s: x };
+  const changes = Object.assign({}, cg, { href: hash + 'CambioAcordes' + YR_SOLO_Q, t: YR_SOLO.CambioAcordes[en ? 1 : 0] });
+  return [tuner, warm, changes].concat(list.filter((r) => r !== tuner && r !== cg));
 }
 function sdRows(items, name) {
   return items.map((it, i) => '<a class="sd-mod' + (it.href === name ? ' on' : '') + '" href="#/' + it.href + '"' + (it.href === name ? ' aria-current="page"' : '') + '><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(it.t) + '<small class="sm">' + esc(it.s) + '</small></span>' + SD_CHEV + '</a>').join('');
@@ -30415,8 +30418,8 @@ function sdRows(items, name) {
 function renderSide(name, lang) {
   const hubMode = name === 'Herramientas' || (toolsMode && TOOLS.indexOf(name) >= 0);
   const hubKey = hubMode ? 'tl' : null;
-  const warm = name === 'Aranha' && /[?&]t=1/.test(location.hash);
-  const key = name + '|' + lang + '|' + menu + '|' + hubKey + '|' + warm;
+  const solo = YR_SOLO[name] && /[?&]t=1/.test(location.hash) ? name + YR_SOLO_Q : '';
+  const key = name + '|' + lang + '|' + menu + '|' + hubKey + '|' + solo;
   if (key === sideKey) return;
   sideKey = key;
   const nav = menuNav(lang);
@@ -30441,7 +30444,7 @@ function renderSide(name, lang) {
   let nowMod = curMod;
   if (dn && nowMod < 0) nowMod = nav.mods.findIndex((m) => m.steps.some((s) => !dn.has(s.href)));
   let customRows = null;
-  if (hubKey) customRows = sdRows(yrToolOrder(HUBLIST[lang === 'en' ? 'en' : 'es'][hubKey].map((r) => ({ href: r[0], t: r[1], s: r[2] })).sort((a, b) => a.t.localeCompare(b.t, lang, { sensitivity: 'base' })), lang, (r) => r.href), warm ? YR_WARM : name);
+  if (hubKey) customRows = sdRows(yrToolOrder(HUBLIST[lang === 'en' ? 'en' : 'es'][hubKey].map((r) => ({ href: r[0], t: r[1], s: r[2] })).sort((a, b) => a.t.localeCompare(b.t, lang, { sensitivity: 'base' })), lang, (r) => r.href), solo || name);
   else if (menu === 'musica' && nav.mods[0]) { const sty = HUBLIST[lang === 'en' ? 'en' : 'es'].song; customRows = sdRows(nav.mods[0].steps.map((st, i) => ({ href: base(st.href), t: st.label, s: sty[base(st.href)] || '' })), name); }
   if (customRows === null && (menu === 'ruta' || menu === 'bajo')) h += kindLegend(en);
   if (hubKey) customRows = '<a class="sd-mod yrc-side' + (name === 'CentralPractica' ? ' on' : '') + '" href="#/CentralPractica"><span class="n">★</span><span class="t">' + (lang === 'en' ? 'Practice hub' : 'Central de práctica') + '<small class="sm">' + (lang === 'en' ? 'Warm-up, chord changes and pentatonics.' : 'Calentamiento, cambios y pentatónicas.') + '</small></span>' + SD_CHEV + '</a>' + customRows;
@@ -33489,17 +33492,19 @@ function yrcNeck(main, en) {
 }
 function yrCentral(name, inst, q) {
   const lang = inst && inst.state && inst.state.lang === 'en' ? 'en' : 'es', en = lang === 'en';
-  // tool 02 (warm-up): the hub layout exists on desktop only; smaller screens get the normal exercise under the same name
-  if (name === 'Aranha' && q && q.t === '1') {
-    if (q.c === '1' && innerWidth < 1360) { location.replace('#/Aranha?t=1'); return; }
-    if (q.c !== '1') [0, 300, 1200].forEach((ms) => setTimeout(() => { const h = app.querySelector('h1'), w = inst && inst.state && inst.state.lang === 'en' ? 'Warm-up' : 'Calentamiento'; if (h && /[?&]t=1/.test(location.hash) && h.textContent !== w) h.textContent = w; }, ms));
+  // tools 02 and 03: the hub layout exists on desktop only; smaller screens get the normal tool under the same name
+  const solo = !!YR_SOLO[name] && !!q && q.t === '1';
+  const soloTitle = () => [0, 300, 1200].forEach((ms) => setTimeout(() => { const h = app.querySelector('h1'), w = YR_SOLO[name][inst && inst.state && inst.state.lang === 'en' ? 1 : 0]; if (h && /[?&]t=1/.test(location.hash) && h.textContent !== w) h.textContent = w; }, ms));
+  if (solo) {
+    if (q.c === '1' && innerWidth < 1360) { location.replace('#/' + name + '?t=1'); return; }
+    soloTitle();
   }
   // the hub is its own module: its four sections have their own address (?c=1), so the tools themselves never change
   const mine = YRC.some((x) => x.k === name) && !!q && q.c === '1';
   if (yrcWatch && !mine) { yrcWatch.disconnect(); yrcWatch = null; }
   // in a hub section the side menu marks the hub, not the tool it is built from
-  const warm = mine && name === 'Aranha' && q.t === '1';
-  if (warm) queueMicrotask(() => { sideEl.querySelectorAll('.sd-mod').forEach((e) => { const on = e.getAttribute('href') === '#/' + YR_WARM; e.classList.toggle('on', on); if (on) e.setAttribute('aria-current', 'page'); else e.removeAttribute('aria-current'); }); });
+  const warm = mine && solo;
+  if (warm) queueMicrotask(() => { sideEl.querySelectorAll('.sd-mod').forEach((e) => { const on = e.getAttribute('href') === '#/' + name + YR_SOLO_Q; e.classList.toggle('on', on); if (on) e.setAttribute('aria-current', 'page'); else e.removeAttribute('aria-current'); }); });
   else if (mine) queueMicrotask(() => { const h = sideEl.querySelector('.yrc-side'); if (!h) return; sideEl.querySelectorAll('.sd-mod.on').forEach((e) => { e.classList.remove('on'); e.removeAttribute('aria-current'); }); h.classList.add('on'); });
   else queueMicrotask(() => { const h = sideEl.querySelector('.yrc-side'); if (h && name !== 'CentralPractica') { h.classList.remove('on'); const t = sideEl.querySelector('.sd-mod[href="#/' + name + '"]'); if (t) t.classList.add('on'); } });
   const main = app.querySelector('main');
@@ -33509,10 +33514,9 @@ function yrCentral(name, inst, q) {
       + '<div class="yrc-lang">' + ['es', 'en'].map((l) => '<button type="button" data-l="' + l + '" aria-pressed="' + (l === lang) + '">' + l.toUpperCase() + '</button>').join('') + '</div></header>'
       + '<div class="yrc-cards">' + YRC.map((x, i) => '<a class="yrc-card" href="#/' + x.k + '?c=1"><span class="n">' + (i + 1) + '</span><b>' + x[lang][0] + '</b><span class="x">' + x[lang][1] + '</span><span class="go">' + (en ? 'Start' : 'Empezar') + ' →</span></a>').join('') + '</div>';
     main.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => { try { localStorage.setItem('guitar.lang', b.dataset.l); } catch (e) {} inst.state.lang = b.dataset.l; sideKey = ''; renderSide(name, b.dataset.l); if (inst.__render) inst.__render(); }));
-  } else if (mine && name === 'Aranha' && q.t === '1') {
+  } else if (mine && solo) {
     main.classList.add('yrc-on');
-    yrcSkin(main, en);
-    [0, 300, 1200].forEach((ms) => setTimeout(() => { const h = app.querySelector('h1'), w = en ? 'Warm-up' : 'Calentamiento'; if (h && /[?&]t=1/.test(location.hash) && h.textContent !== w) h.textContent = w; }, ms));
+    if (name === 'Aranha') yrcSkin(main, en); else { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
   } else if (mine) {
     const nav = document.createElement('nav');
     nav.className = 'yrc-bar';
@@ -35603,8 +35607,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 23:30';
-  var BUILD_ID = '2027-01-05T23:30';
+  var BUILD = '6 ene 2027 · 00:00';
+  var BUILD_ID = '2027-01-06T00:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
