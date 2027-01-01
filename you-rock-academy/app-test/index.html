@@ -5559,21 +5559,21 @@ const W = cfg.W || 280, FW = W / cfg.n, start = cfg.start;
 const { out, barre, X, Y } = this.items(cfg, A, B, e);
 // practice hub only (never stage mode): same neck model as the warm-up
 const LN = 'stroke="currentColor" stroke-opacity=".38" stroke-width="1"';
-let s = '<svg viewBox="' + (hub ? '-4 0 510 170' : '-44 0 364 170') + '" width="100%" aria-hidden="true" style="display:block">';
+let s = '<svg viewBox="' + (hub ? '0 8 506 160' : '-44 0 364 170') + '" width="100%" aria-hidden="true" style="display:block">';
 if (!hub) s += '<rect x="34" y="13" width="280" height="132" rx="4" fill="#F2F2F2"/>';
 for (let k = 0; k < cfg.n && !hub; k++) {
 const f = start + k, x = 34 + k * FW + FW / 2;
 if ([3, 5, 7, 9, 15, 17, 19, 21].indexOf(f) >= 0) s += '<circle cx="' + x + '" cy="79" r="6" fill="#D9D9D9"/>';
 else if (f === 12 || f === 24) s += '<circle cx="' + x + '" cy="57" r="6" fill="#D9D9D9"/><circle cx="' + x + '" cy="101" r="6" fill="#D9D9D9"/>';
 }
-for (let k = 1; k <= cfg.n; k++) s += '<line x1="' + (34 + k * FW) + '" y1="13" x2="' + (34 + k * FW) + '" y2="145" ' + (hub ? LN : 'stroke="#BDBDBD" stroke-width="1.5"') + '/>';
-s += '<line x1="34" y1="13" x2="34" y2="145" ' + (hub ? (start === 1 ? 'stroke="currentColor" stroke-width="3.5" stroke-linecap="round"' : LN) : 'stroke="' + (start === 1 ? '#121212' : '#BDBDBD') + '" stroke-width="' + (start === 1 ? 5 : 1.5) + '"') + '/>';
+for (let k = 1; k <= cfg.n; k++) s += '<line x1="' + (34 + k * FW) + '" y1="' + (hub ? 24 : 13) + '" x2="' + (34 + k * FW) + '" y2="' + (hub ? 134 : 145) + '" ' + (hub ? LN : 'stroke="#BDBDBD" stroke-width="1.5"') + '/>';
+s += '<line x1="34" y1="' + (hub ? 24 : 13) + '" x2="34" y2="' + (hub ? 134 : 145) + '" ' + (hub ? (start === 1 ? 'stroke="currentColor" stroke-width="3.5" stroke-linecap="round"' : LN) : 'stroke="' + (start === 1 ? '#121212' : '#BDBDBD') + '" stroke-width="' + (start === 1 ? 5 : 1.5) + '"') + '/>';
 for (let st = 1; st <= 6; st++) {
 const y = Y(st);
 s += '<line x1="34" y1="' + y + '" x2="' + (34 + W) + '" y2="' + y + '" ' + (hub ? LN : 'stroke="#8A8A8A" stroke-width="' + (1 + (st - 1) * 0.25) + '"') + '/>';
 s += hub ? '<text x="' + (47 + W) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" fill-opacity=".55">' + ['e', 'B', 'G', 'D', 'A', 'E'][st - 1] + '</text>' : '<text x="-6" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5A5A5A">' + st + ' · ' + cfg.names[st - 1] + '</text>';
 }
-for (let k = 0; k < cfg.n; k++) s += '<text x="' + (34 + k * FW + FW / 2) + '" y="164" text-anchor="middle" ' + (hub ? 'font-size="10" fill="currentColor" fill-opacity=".65"' : 'font-size="12" fill="#5A5A5A"') + '>' + (start + k) + '</text>';
+for (let k = 0; k < cfg.n; k++) s += '<text x="' + (34 + k * FW + FW / 2) + '" y="' + (hub ? 160 : 164) + '" text-anchor="middle" ' + (hub ? 'font-size="10" fill="currentColor" fill-opacity=".65"' : 'font-size="12" fill="#5A5A5A"') + '>' + (start + k) + '</text>';
 if (barre) {
 const x = X(barre.f) - 11, y = Y(barre.s1) - 11, h = Y(barre.s2) - Y(barre.s1) + 22;
 s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="22" height="' + h.toFixed(1) + '" rx="11" fill="none" stroke="currentColor" stroke-width="1.6" opacity="' + barre.op.toFixed(2) + '"/>';
@@ -35208,8 +35208,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 07:00';
-  var BUILD_ID = '2027-01-05T07:00';
+  var BUILD = '5 ene 2027 · 07:30';
+  var BUILD_ID = '2027-01-05T07:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
