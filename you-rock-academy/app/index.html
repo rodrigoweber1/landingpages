@@ -5695,9 +5695,11 @@ if (this._left <= 0) { this.finish(); return; }
 }
 }
 this.paintText();
+yrLit(this._beat);
 if (this.state.stage) this.livePulse(this._beat === 0);
 }
 stopRun(keep) {
+yrLit(-1);
 this.accRun();
 this._gen = (this._gen || 0) + 1;
 if (this._tm) { clearInterval(this._tm); this._tm = null; }
@@ -5705,6 +5707,7 @@ this._run = false; this._anim = null; this._side = 0; this._beat = 0;
 if (!keep) this.setState({ run: false, chal: false });
 }
 finish() {
+yrLit(-1);
 this.accRun();
 if (this._tm) { clearInterval(this._tm); this._tm = null; }
 this._run = false; this._anim = null; this._side = 0; this._beat = 0;
@@ -26392,19 +26395,20 @@ return { steps, L: pat.length, lo, hi };
 }
 // one clock on the audio timeline books the click and the note together, so they always land at the same instant
 stopRun(quiet) {
-this._aRun = false;
+this._aRun = false; yrLit(-1);
 if (this._t) { clearInterval(this._t); this._t = 0; }
 try { yrCut(); } catch (e) {}
 }
 aSched() {
 const ac = pAudio(); if (!ac || !this._aRun || this._dead) return;
-const sub = this.state.sub;
+const sub = this.state.sub, hub = yrSec() === 'Aranha', g = hub ? yrG('Aranha') : 1;
+if (hub) window.yrAr = this;
 if (this._aNx < ac.currentTime - 0.1) this._aNx = ac.currentTime + 0.05;
 while (this._aNx < ac.currentTime + 0.4) {
-const at = this._aNx, n = this._aN, slot = 60 / this._aBpm / sub;
-const plan = this.plan(), q = plan.steps[n % plan.steps.length];
-if (this._aMet && n % sub === 0) { try { bpTick(at, Math.floor(n / sub) % 4 === 0); } catch (e) {} }
-if (this._aTone) {
+const at = this._aNx, n = this._aN, slot = hub ? 60 / this._aBpm : 60 / this._aBpm / sub, k = hub ? Math.floor(n / g) : n;
+const plan = this.plan(), q = plan.steps[k % plan.steps.length];
+if (this._aMet && (hub || n % sub === 0)) { try { bpTick(at, hub ? (g > 1 ? n % g === 0 : n % 4 === 0) : Math.floor(n / sub) % 4 === 0); } catch (e) {} }
+if (this._aTone && (!hub || n % g === 0)) {
 const ABS = [0, 5, 10, 15, 19, 24];
 const fq = 82.41 * Math.pow(2, (ABS[q.s] + q.fret) / 12), x = 69 + 12 * Math.log2(fq / 440), m = Math.round(x);
 try {
@@ -26417,7 +26421,7 @@ o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + 0.2);
 }
 } catch (e) {}
 }
-setTimeout(() => { if (this._aRun && !this._dead) this.setState({ n }); }, Math.max(0, (at - ac.currentTime) * 1000));
+setTimeout(() => { if (!this._aRun || this._dead) return; if (hub) yrLit(n % g); if (!hub || n % g === 0) this.setState({ n: k }); }, Math.max(0, (at - ac.currentTime) * 1000));
 this._aNx += slot; this._aN++;
 }
 }
@@ -26426,7 +26430,7 @@ const ac = pAudio(); if (!ac) return;
 try { pUnlock(); } catch (e) {}
 if (this._t) { clearInterval(this._t); this._t = 0; }
 const st = this.state;
-this._aN = (st.paused && st.n >= 0) ? st.n + 1 : 0;
+this._aN = ((st.paused && st.n >= 0) ? st.n + 1 : 0) * (yrSec() === 'Aranha' ? yrG('Aranha') : 1);
 this._aRun = true; this._aNx = ac.currentTime + 0.08;
 this._t = setInterval(() => this.aSched(), 40);
 this.setState({ run: true, paused: false });
@@ -32333,16 +32337,20 @@ function imSched() {
     }
     const cur = IMP.k % seq.length, at = IMP.next, x = seq[cur], wait = Math.max(0, (at - ac.currentTime) * 1000);
     if (IMP.metro) bpTick(at, IMP.beat % 4 === 0);
-    if (x && x.m && !IMP.mute) imPlay(x, at);
+    const g = yrSec() === 'ImproEj' ? yrG('ImproEj') : 1, bt = IMP.s || 0;
+    if (bt === 0 && x && x.m && !IMP.mute) imPlay(x, at);
     setTimeout(() => {
       if (!IMP.run || IMP.inst !== I) return;
+      yrLit(bt);
+      if (bt) return;
       if (x && x.next) I.setState({ up: (I.state.up + 1) % 5 });
       imView(x && x.i !== undefined ? cur : -1);
     }, wait);
-    IMP.k = (IMP.k + 1) % seq.length; IMP.beat++; IMP.next += 60 / IMP.bpm;
+    IMP.beat++; IMP.next += 60 / IMP.bpm;
+    IMP.s = bt + 1; if (IMP.s >= g) { IMP.s = 0; IMP.k = (IMP.k + 1) % seq.length; }
   }
 }
-function imStop() { IMP.run = false; IMP.src = null; if (IMP.tm) { clearInterval(IMP.tm); IMP.tm = 0; } }
+function imStop() { IMP.run = false; IMP.src = null; IMP.s = 0; yrLit(-1); if (IMP.tm) { clearInterval(IMP.tm); IMP.tm = 0; } }
 function imDock(I) {
   if (!I || !I.__render) return;
   const main = document.querySelector('#app main'), neck = main && main.querySelector(':scope > [role="img"]');
@@ -32403,8 +32411,9 @@ function nkdSched() {
   const spb = 60 / NKD.bpm;
   if (NKD.next < ac.currentTime - 0.1) NKD.next = ac.currentTime + 0.05;
   while (NKD.next < ac.currentTime + 0.4) {
-    const at = NKD.next, nb = NKD.nb;
+    const at = NKD.next, nb = yrSec() === 'Cejillas' ? yrG('Cejillas') : NKD.nb;
     if (NKD.metro) bpTick(at, NKD.beat % nb === 0);
+    { const k = NKD.beat % nb; setTimeout(() => { if (NKD.run || NKD.metro) yrLit(k); }, Math.max(0, (at - ac.currentTime) * 1000)); }
     if (NKD.run && NKD.beat % nb === 0) {
       const N = I._nkN || 7, idx = (NKD.start + NKD.beat / nb) % N, fr = I._nkAll && I._nkAll[idx];
       if (fr && !NKD.mute) lsStrum(ac, fr, at, Math.max(0.6, spb * nb * 0.95), 0.5, false, 0);
@@ -32420,7 +32429,7 @@ function nkdClock() {
   return true;
 }
 function nkdStop(keepMetro) {
-  NKD.run = false;
+  NKD.run = false; yrLit(-1);
   if (NKD.tm && !(NKD.metro && keepMetro !== false)) { clearInterval(NKD.tm); NKD.tm = 0; }
   nkdPaint();
 }
@@ -33105,6 +33114,9 @@ function cgNextBox(I) {
   if (std) { const w = Math.round(Math.max(150, Math.min(190, std.getBoundingClientRect().left - neck.getBoundingClientRect().right - 24))) + 'px'; if (el.style.width !== w) el.style.width = w; }
   const p = main.getBoundingClientRect(), q = mine.getBoundingClientRect(), d = (p.top + p.height * 71 / 160) - (q.top + q.height * 71 / 160);
   if (q.height && Math.abs(d) > 1) el.style.top = Math.round((parseFloat(el.style.top) || 0) + d) + 'px';
+  // just right of the main neck, as with the barre shapes
+  const dx = p.right + 12 - el.getBoundingClientRect().left;
+  if (Math.abs(dx) > 1) el.style.left = Math.round((parseFloat(el.style.left) || 0) + dx) + 'px';
 }
 // practice hub, barre shapes: neck, transport and choosers in the same places as the simple changes
 // practice hub: the two shape groups and their shapes in one row of seven
@@ -33204,6 +33216,53 @@ function cjAlign(main) {
   cjNext(main, neck, play);
 }
 if (!window.yrCjRz) { window.yrCjRz = true; addEventListener('resize', () => setTimeout(() => { const m = document.querySelector('#app main'); if (m) cjAlign(m); }, 150)); }
+// practice hub: one standard for the beat dots - as many as the beats each note or chord lasts, each lit white on its click
+const YR_G = { def: { Aranha: 1, CambioAcordes: 4, Cejillas: 4, ImproEj: 1 }, on: -1 };
+function yrSec() { const m = /^#\/(Aranha|CambioAcordes|Cejillas|ImproEj)\?(?:.*&)?c=1/.exec(location.hash); return m && innerWidth >= 1360 ? m[1] : ''; }
+function yrG(sec) { let v = 0; try { v = +(JSON.parse(localStorage.getItem('yr.beats') || '{}')[sec]); } catch (e) {} return [1, 2, 4, 8].indexOf(v) >= 0 ? v : YR_G.def[sec]; }
+function yrLit(i) {
+  clearTimeout(YR_G.tm); YR_G.on = i;
+  const ds = document.querySelectorAll('#yr-beats i'); ds.forEach((d, k) => d.classList.toggle('on', k === i));
+  if (ds.length === 1 && i >= 0) YR_G.tm = setTimeout(() => yrLit(-1), 220);
+}
+function yrSetG(sec, v) {
+  const old = yrG(sec);
+  try { const o = JSON.parse(localStorage.getItem('yr.beats') || '{}'); o[sec] = v; localStorage.setItem('yr.beats', JSON.stringify(o)); } catch (e) {}
+  yrLit(-1);
+  if (sec === 'Aranha' && window.yrAr) window.yrAr._aN = Math.floor((window.yrAr._aN || 0) / old) * v;
+  if (sec === 'ImproEj') IMP.s = 0;
+  if (sec === 'Cejillas' && NKD.run && NKD.inst) { NKD.start = NKD.inst.state.nkStep | 0; NKD.beat = 0; }
+}
+function yrBeats(main) {
+  const sec = yrSec(); if (!sec) return;
+  let host = null;
+  if (sec === 'Aranha') { const d = [...main.querySelectorAll('div[role="img"]')].find((e) => e.children.length === 4 && e.firstElementChild.tagName === 'SPAN' && /250px/.test(e.firstElementChild.getAttribute('style') || '')); if (d) { host = d.parentElement; if (d.style.display !== 'none') d.style.display = 'none'; } }
+  else host = main.querySelector(sec === 'CambioAcordes' ? '#cg-std' : sec === 'Cejillas' ? '#nk-dock' : '#im-dock');
+  if (!host) return;
+  if (sec === 'Aranha') { const b = [...main.querySelectorAll('button')].find((x) => /\((corcheas|eighths?|8ths?)\)/i.test(x.textContent)); let w = b && b.parentElement; if (w && w.parentElement !== main && w.parentElement.querySelectorAll('button').length === w.querySelectorAll('button').length) w = w.parentElement; if (w && w.style.display !== 'none') w.style.display = 'none'; }
+  const g = yrG(sec), en = !!document.querySelector('[aria-pressed="true"][aria-label="English"]');
+  if (sec === 'CambioAcordes') { const I = (document.getElementById('cg-std') || {}).__I || window.yrCg; if (I && I.state && !I.state.run && !I.state.chal && I.state.per !== g) I.setPer(g); }
+  let el = host.querySelector(':scope>#yr-beats');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'yr-beats';
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const b = ev.target.closest('button'), now = yrSec(); if (!b || !now) return;
+      const I = (document.getElementById('cg-std') || {}).__I || window.yrCg; if (now === 'CambioAcordes' && I && I.state.chal) return;
+      yrSetG(now, +b.getAttribute('data-g'));
+      if (now === 'CambioAcordes' && I) I.setPer(yrG(now));
+      const m = document.querySelector('#app main'); if (m) yrBeats(m);
+    });
+    host.appendChild(el);
+  }
+  const sig = sec + '|' + g + '|' + en;
+  if (el.getAttribute('data-sig') === sig) return;
+  el.setAttribute('data-sig', sig);
+  const chord = sec === 'CambioAcordes' || sec === 'Cejillas';
+  el.innerHTML = '<div class="yr-dots" aria-hidden="true">' + Array.from({ length: g }, (_, k) => '<i' + (k === YR_G.on ? ' class="on"' : '') + '></i>').join('') + '</div>'
+    + '<div class="yr-gs" role="group" aria-label="' + (en ? 'Beats' : 'Golpes') + '"><span>' + (chord ? (en ? 'Beats per chord' : 'Golpes por acorde') : (en ? 'Beats per note' : 'Golpes por nota')) + '</span>'
+    + [1, 2, 4, 8].map((v) => '<button type="button" data-g="' + v + '" aria-pressed="' + (v === g) + '">' + v + '</button>').join('') + '</div>';
+}
 function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
@@ -33214,6 +33273,7 @@ function yrcSkin(main, en) {
     yrcImNeck(main);
     yrcChal(main, en);
     if (/^#\/Cejillas\b/.test(location.hash)) yrcBarreTags(main);
+    yrBeats(main);
     cjAlign(main);
     // on first load the player is not in its place yet: align again until it is
     (main._cjT || []).forEach(clearTimeout); main._cjT = [300, 1000, 2000, 3500, 6000].map((ms) => setTimeout(() => cjAlign(main), ms));
@@ -33375,7 +33435,7 @@ function yrCentral(name, inst, q) {
     nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '?c=1"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
     main.parentNode.insertBefore(nav, main);
     main.classList.add('yrc-on');
-    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en); else if (name === 'CambioAcordes') { yrcChal(main, en); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
+    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en); else if (name === 'CambioAcordes') { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
     
   } else if (name === 'Herramientas') {
     const a = document.createElement('a');
@@ -35458,8 +35518,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 20:00';
-  var BUILD_ID = '2027-01-05T20:00';
+  var BUILD = '5 ene 2027 · 20:30';
+  var BUILD_ID = '2027-01-05T20:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36196,6 +36256,26 @@ html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-next>svg{width:100%
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-next>b{font:700 15px/20px "Stage Text",Inter,system-ui,sans-serif;color:#F2EDE4}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-now{position:absolute;font:700 20px/25px "Stage Text",Inter,system-ui,sans-serif;color:#F2EDE4;pointer-events:none}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on p.nk-hint{justify-content:flex-end!important;text-align:right!important}
+</style>
+<style>/* practice hub: beat dots and beats per note or chord */
+html body[data-wide] #app#app#app main.yrc-on #yr-beats{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;flex:none;margin:10px 0 0;box-sizing:border-box}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-dots{display:flex;gap:8px;justify-content:center}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-dots i{width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2px solid #8A8A8A;background:transparent}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-dots i:first-child{border-color:#E31B23}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-dots i.on{background:#FFFFFF;border-color:#FFFFFF}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-gs{display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:nowrap}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-gs span{font:700 11px/14px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#FFC400;margin-right:6px;white-space:nowrap}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-gs button{width:32px!important;min-width:32px!important;height:28px!important;min-height:28px!important;padding:0!important;margin:0!important;border:1px solid #3A302A!important;border-radius:999px!important;background:#17120F!important;color:#F2EDE4!important;font:700 13px/1 "Stage Text",Inter,system-ui,sans-serif!important;cursor:pointer}
+html body[data-wide] #app#app#app main.yrc-on #yr-beats .yr-gs button[aria-pressed="true"]{border-color:#FFC400!important;color:#FFC400!important}
+body[data-wide] #app#app#app main.yrc-on [data-beats]{display:none!important}
+</style>
+<style>/* practice hub: mute beside the metronome, no old dots, no status box under the barre player */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-mute]{left:calc(50% + 160px)!important;top:2px!important}
+body[data-wide="CambioAcordes"] #app#app#app main.yrc-on #cgDots{display:none!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="now"]{visibility:hidden!important}
+</style>
+<style>/* practice hub, chord changes on narrower desktops: mute on the dots line, tip a little lower */
+@media (max-width:1599px){html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-mute]{left:calc(50% - 152px)!important;top:41px!important;width:34px!important;min-width:34px!important;height:34px!important}html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip{top:-16px!important}}
 </style>
 </body>
 </html>
