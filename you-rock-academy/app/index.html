@@ -33543,8 +33543,8 @@ function yraDraw() {
   let h = '<svg data-fit="1" data-nk="" viewBox="0 8 506 160" width="' + W + '" height="' + H + '" role="group" aria-label="' + v.ariaBoard + '">';
   for (let f = 1; f <= NF; f++) h += '<line x1="' + (34 + f * FW) + '" y1="24" x2="' + (34 + f * FW) + '" y2="134" ' + ln + '/>';
   h += '<line x1="34" y1="24" x2="34" y2="134" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>';
-  (en ? ['E', 'B', 'G', 'D', 'A', 'E'] : ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi']).forEach((l, i) => {
-    h += '<line x1="34" y1="' + (24 + i * 22) + '" x2="484" y2="' + (24 + i * 22) + '" ' + ln + '/><text x="495" y="' + (28 + i * 22) + '" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity=".7">' + l + '</text>';
+  ['e', 'B', 'G', 'D', 'A', 'E'].forEach((l, i) => {
+    h += '<line x1="34" y1="' + (24 + i * 22) + '" x2="484" y2="' + (24 + i * 22) + '" ' + ln + '/><text x="497" y="' + (28 + i * 22) + '" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity=".7">' + l + '</text>';
   });
   for (let f = 1; f <= NF; f++) h += '<text x="' + (34 + (f - 0.5) * FW) + '" y="160" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">' + f + '</text>';
   notes.forEach((n, i) => {
@@ -35708,8 +35708,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 06:00';
-  var BUILD_ID = '2027-01-06T06:00';
+  var BUILD = '6 ene 2027 · 06:30';
+  var BUILD_ID = '2027-01-06T06:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
