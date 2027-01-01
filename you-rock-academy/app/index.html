@@ -5594,6 +5594,8 @@ s += '<circle cx="' + rx + '" cy="' + ry + '" r="11" fill="none" stroke="#E31B23
 return s + '</svg>';
 }
 paintNeck() {
+// practice hub: the chord chooser stays on screen while playing and marks the chord that is sounding
+if (/[?&]c=1/.test(location.hash)) document.querySelectorAll('#app main.yrc-on>.stg-drill>.stg-plain>button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (this._run ? this._side : this.state.view))));
 const cfg = this._cfg;
 const host = document.getElementById('cgNeck');
 if (!cfg || !host) return;
@@ -6039,7 +6041,7 @@ return {
 t: { stageSet: T.stageSet, stageBtn: T.stageBtn, stageExit: T.stageExit, stageAria: T.stageAria, stageKeys: T.stageKeys, stMinus: T.stMinus, stPlus: T.stPlus, tkTitle: T.tkTitle, tkTime: T.tkTime, tkTop: T.tkTop, tkSet: T.tkSet, tkMore: T.tkMore, tkAgain: T.tkAgain, langAria: T.langAria, backAria: T.backAria, title: T.title, intro: T.intro, kindAria: T.kindAria, sizeAria: T.sizeAria, showAria: T.showAria, keyTitle: T.keyTitle, pairTitle: size === 2 ? T.pairTitle : T.seqTitle, pairTipLead: size === 2 ? T.pairTipLead : T.seqTipLead, drillTitle: T.drillTitle, viewTitle: T.viewTitle, minusAria: T.minusAria, plusAria: T.plusAria, perTitle: T.perTitle, tapLabel: T.tapLabel, tapHelp: T.tapHelp, drillNote: T.drillNote, tipsTitle: T.tipsTitle },
 langs, kinds, sizes, shows, pairs, pers, views, bpm: String(st.bpm), pairCols: size === 2 ? 3 : (size === 3 ? 2 : 1),
 neckAria: T.neckAriaPre + describe(ids[0]),
-idleOn: !run,
+idleOn: !run || (!st.stage && /[?&]c=1/.test(location.hash)),
 pairTip: kind === 'barre'
 ? ids.map((id) => short(id) + ': ' + (CH[id].sh === 'E' ? T.shapeE : T.shapeA) + ', ' + T.fretW + ' ' + CH[id].fr).join(' · ') + '. ' + T.barreHint
 : (size === 2 ? T.tips[pair] : T.seqTips.open[size][pair]),
@@ -35205,8 +35207,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 07:30';
-  var BUILD_ID = '2027-01-05T07:30';
+  var BUILD = '5 ene 2027 · 08:00';
+  var BUILD_ID = '2027-01-05T08:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
