@@ -33082,10 +33082,12 @@ function yrcNeck(main, en) {
   const vb = svg.getAttribute('viewBox').split(' ').map(Number);
   const mid = (vb[2] - 110) / 2;
   svg.setAttribute('viewBox', '0 ' + (mid - 16) + ' ' + vb[2] + ' 160');
-  for (let i = lo > 1 ? 1 : 0; i < count; i++) {
+  // all fret numbers alike: drop the bold one the diagram puts under the first fret
+  if (lo > 1) Array.prototype.filter.call(svg.querySelectorAll('text'), (t) => t.textContent === String(lo) && +t.getAttribute('y') > mid + 124).forEach((t) => t.remove());
+  for (let i = 0; i < count; i++) {
     const n = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    n.setAttribute('x', 34 + (i + 0.5) * 30); n.setAttribute('y', mid + 136); n.setAttribute('text-anchor', 'middle');
-    n.setAttribute('font-size', '14'); n.setAttribute('font-weight', '800'); n.setAttribute('font-family', 'Inter,system-ui,sans-serif');
+    n.setAttribute('x', 34 + (i + 0.5) * 30); n.setAttribute('y', mid + 132); n.setAttribute('text-anchor', 'middle');
+    n.setAttribute('font-size', '10'); n.setAttribute('font-weight', '400'); n.setAttribute('fill-opacity', '.65'); n.setAttribute('font-family', 'Inter,system-ui,sans-serif');
     n.setAttribute('fill', 'currentColor'); n.textContent = lo + i; svg.appendChild(n);
   }
   svg.style.cssText = 'display:block;width:100%;height:auto';
@@ -35196,8 +35198,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 00:30';
-  var BUILD_ID = '2027-01-05T00:30';
+  var BUILD = '5 ene 2027 · 01:00';
+  var BUILD_ID = '2027-01-05T01:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
