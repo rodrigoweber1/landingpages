@@ -30413,7 +30413,8 @@ function yrToolOrder(list, lang, key) {
   const changes = Object.assign({}, cg, { href: hash + 'CambioAcordes' + YR_SOLO_Q, t: YR_SOLO.CambioAcordes[en ? 1 : 0] });
   const barre = Object.assign({}, cj, { href: hash + 'Cejillas' + YR_SOLO_Q });
   const penta = Object.assign({}, im, { href: hash + 'ImproEj' + YR_SOLO_Q, t: YR_SOLO.ImproEj[en ? 1 : 0] });
-  return [tuner, warm, changes, barre, penta].concat(list.filter((r) => r !== tuner && r !== cg && r !== cj && r !== im && key(r) !== 'Aranha'));   // the spider is tool 02 now
+  const metro = list.find((r) => key(r) === 'Pulso');
+  return [tuner, metro, warm, changes, barre, penta].filter(Boolean).concat(list.filter((r) => r !== tuner && r !== metro && r !== cg && r !== cj && r !== im && key(r) !== 'Aranha'));   // the spider is tool 02 now
 }
 function sdRows(items, name) {
   return items.map((it, i) => '<a class="sd-mod' + (it.href === name ? ' on' : '') + '" href="#/' + it.href + '"' + (it.href === name ? ' aria-current="page"' : '') + '><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(it.t) + '<small class="sm">' + esc(it.s) + '</small></span>' + SD_CHEV + '</a>').join('');
@@ -35575,8 +35576,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 03:00';
-  var BUILD_ID = '2027-01-06T03:00';
+  var BUILD = '6 ene 2027 · 03:30';
+  var BUILD_ID = '2027-01-06T03:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36404,6 +36405,13 @@ html body[data-wide="OtrasAfinaciones"] #app#app#app#app main button[aria-presse
 <style>
 /* chord finder on desktop: the typed search is not shown (the note buttons and type list choose the chord) */
 @media(min-width:1360px){html body[data-wide="Buscador"] #app#app main>label:nth-of-type(1),html body[data-wide="Buscador"] #app#app main>#cfIn{display:none!important}}
+</style>
+<style>
+/* metronome on desktop: the chosen option uses the yellow outline */
+@media(min-width:1360px){
+html body[data-wide="Pulso"] #app#app#app#app main button[aria-pressed="true"]:not([aria-label="Reproducir"]):not(.rt-play){background:#17120F!important;background-image:none!important;border:1px solid #FFC400!important;color:#FFC400!important;box-shadow:none!important}
+html body[data-wide="Pulso"] #app#app#app#app main button[aria-pressed="true"]:not(.rt-play) *{color:#FFC400!important}
+}
 </style>
 </body>
 </html>
