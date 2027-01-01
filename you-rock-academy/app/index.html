@@ -33217,7 +33217,7 @@ function cjAlign(main) {
 }
 if (!window.yrCjRz) { window.yrCjRz = true; addEventListener('resize', () => setTimeout(() => { const m = document.querySelector('#app main'); if (m) cjAlign(m); }, 150)); }
 // practice hub: one standard for the beat dots - as many as the beats each note or chord lasts, each lit white on its click
-const YR_G = { def: { Aranha: 1, CambioAcordes: 4, Cejillas: 4, ImproEj: 1 }, on: -1 };
+const YR_G = { def: { Aranha: 4, CambioAcordes: 4, Cejillas: 4, ImproEj: 4 }, on: -1 };
 function yrSec() { const m = /^#\/(Aranha|CambioAcordes|Cejillas|ImproEj)\?(?:.*&)?c=1/.exec(location.hash); return m && innerWidth >= 1360 ? m[1] : ''; }
 function yrG(sec) { let v = 0; try { v = +(JSON.parse(localStorage.getItem('yr.beats') || '{}')[sec]); } catch (e) {} return [1, 2, 4, 8].indexOf(v) >= 0 ? v : YR_G.def[sec]; }
 function yrLit(i) {
@@ -33233,7 +33233,21 @@ function yrSetG(sec, v) {
   if (sec === 'ImproEj') IMP.s = 0;
   if (sec === 'Cejillas' && NKD.run && NKD.inst) { NKD.start = NKD.inst.state.nkStep | 0; NKD.beat = 0; }
 }
+// practice hub: player at the same height and the beat block right under it in the four sections
+function yrBeatAlign() {
+  const el = document.getElementById('yr-beats'), main = document.querySelector('#app main');
+  if (!el || !main || !yrSec()) return;
+  const host = el.parentElement, play = host.querySelector('button'), dots = el.querySelector('.yr-dots');
+  if (!play || !dots || !play.getBoundingClientRect().height) return;
+  if (yrSec() === 'Aranha') {
+    const d = main.getBoundingClientRect().top + 98 - play.getBoundingClientRect().top;
+    if (Math.abs(d) >= 1) { host.style.position = 'relative'; host.style.top = Math.round((parseFloat(host.style.top) || 0) + d) + 'px'; }
+  }
+  const gap = play.getBoundingClientRect().bottom + 12 - dots.getBoundingClientRect().top;
+  if (Math.abs(gap) >= 1) el.style.setProperty('margin-top', Math.round((parseFloat(el.style.marginTop) || 10) + gap) + 'px', 'important');
+}
 function yrBeats(main) {
+  [80, 500, 1400, 3000].forEach((ms) => setTimeout(yrBeatAlign, ms));
   const sec = yrSec(); if (!sec) return;
   let host = null;
   if (sec === 'Aranha') { const d = [...main.querySelectorAll('div[role="img"]')].find((e) => e.children.length === 4 && e.firstElementChild.tagName === 'SPAN' && /250px/.test(e.firstElementChild.getAttribute('style') || '')); if (d) { host = d.parentElement; if (d.style.display !== 'none') d.style.display = 'none'; } }
@@ -35545,8 +35559,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 21:00';
-  var BUILD_ID = '2027-01-05T21:00';
+  var BUILD = '5 ene 2027 · 21:30';
+  var BUILD_ID = '2027-01-05T21:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36326,6 +36340,13 @@ html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>#im-tqwrap #im-tq 
 </style>
 <style>/* practice hub, pentatonics: absolute blocks are placed from main itself, not from a grid cell */
 html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="caption"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="leg1"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="leg2"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="root"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="scale"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="ex"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="pos1"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="pos2"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>#im-tqwrap[data-im],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:auto!important;grid-row:auto!important}
+</style>
+<style>/* practice hub: one type scale in the four sections (titles 12, choosers 13, legend 12, name under the neck 20) */
+html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="root"] button,html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="scale"] button,html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="ex"] button,html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="pos1"] button,html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="pos2"] button,html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>#im-tqwrap #im-tq button{font-size:13px!important;font-weight:600!important}
+html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="scale"] button{padding:0 4px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li{font-size:12px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="caption"]{font-size:20px!important;line-height:24px!important}
+html body[data-wide] #app#app#app#app#app main.yrc-on #cg-side button,html body[data-wide] #app#app#app#app#app main.yrc-on [data-cg-opts] button{font-weight:600!important}
 </style>
 </body>
 </html>
