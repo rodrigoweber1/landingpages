@@ -33263,6 +33263,31 @@ function yrBeats(main) {
     + '<div class="yr-gs" role="group" aria-label="' + (en ? 'Beats' : 'Golpes') + '"><span>' + (chord ? (en ? 'Beats per chord' : 'Golpes por acorde') : (en ? 'Beats per note' : 'Golpes por nota')) + '</span>'
     + [1, 2, 4, 8].map((v) => '<button type="button" data-g="' + v + '" aria-pressed="' + (v === g) + '">' + v + '</button>').join('') + '</div>';
 }
+// practice hub, pentatonics: neck, player and choosers in the same places as the other sections
+if (!window.yrImRz) { window.yrImRz = true; addEventListener('resize', () => setTimeout(() => { const m = document.querySelector('#app main'); if (m) { yrcImNeck(m); imAlign(m); } }, 200)); }
+function imAlign(main) {
+  if (!yrcImHub() || !main.isConnected) return;
+  const q = (k) => main.querySelector(':scope>[data-im="' + k + '"]'), neck = q('neck'), dock = q('dock');
+  if (!neck || !dock) return;
+  const m = main.getBoundingClientRect(), cw = main.clientWidth - 80, third = (cw - 48) / 3;
+  const col = (k) => 40 + k * (third + 24) + (third - 300) / 2;
+  const set = (e, p, v) => { v = Math.round(v) + 'px'; if (e.style.getPropertyValue(p) !== v) e.style.setProperty(p, v); };
+  // relative blocks: move them from where the grid leaves them to the shared spot
+  const move = (e, probe, x, y) => {
+    const r = probe.getBoundingClientRect(), ox = parseFloat(e.style.getPropertyValue('--im-x')) || 0, oy = parseFloat(e.style.getPropertyValue('--im-y')) || 0;
+    set(e, '--im-x', m.left + x - (r.left - ox)); set(e, '--im-y', m.top + y - (r.top - oy));
+  };
+  move(neck, neck, 40, 72);
+  const play = dock.querySelector('button'); if (play) move(dock, play, col(2) - 2, 98);
+  const n = neck.getBoundingClientRect(), bottom = n.bottom - m.top, left = n.left - m.left;
+  const at = (e, x, y) => { if (!e) return; set(e, '--im-x', x); set(e, '--im-y', y); };
+  at(q('caption'), left + 40, bottom + 12);
+  const l1 = q('leg1'), l2 = q('leg2');
+  if (l1) { const w1 = l1.offsetWidth, w2 = l2 ? l2.offsetWidth + 16 : 0, x = left + Math.max(0, (n.width - w1 - w2) / 2); at(l1, x, bottom + 44); at(l2, x + w1 + 16, bottom + 44); }
+  const tq = main.querySelector(':scope>#im-tqwrap');
+  at(q('root'), col(0), bottom + 87); at(q('scale'), col(1), bottom + 87); at(q('pos1'), col(2), bottom + 87);
+  at(q('ex'), col(0), bottom + 211); at(tq, col(1), bottom + 211); at(q('pos2'), col(2), bottom + 211);
+}
 function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
@@ -33275,8 +33300,9 @@ function yrcSkin(main, en) {
     if (/^#\/Cejillas\b/.test(location.hash)) yrcBarreTags(main);
     yrBeats(main);
     cjAlign(main);
+    imAlign(main);
     // on first load the player is not in its place yet: align again until it is
-    (main._cjT || []).forEach(clearTimeout); main._cjT = [300, 1000, 2000, 3500, 6000].map((ms) => setTimeout(() => cjAlign(main), ms));
+    (main._cjT || []).forEach(clearTimeout); main._cjT = [300, 1000, 2000, 3500, 6000].map((ms) => setTimeout(() => { cjAlign(main); imAlign(main); }, ms));
   };
   paint();
   if (yrcWatch) yrcWatch.disconnect();
@@ -33291,10 +33317,11 @@ function yrcImNeck(main) {
   if (!neck || !M) return;
   const dots = imDots();
   if (dots.length !== M.all.length) return;
-  const W = 630, k = W / 506, H = Math.round(160 * k);
+  // as wide as the necks of the other sections of the hub
+  const cw = main.clientWidth - 80, W = Math.round(Math.min(630, cw * 2 / 3 - 148)), k = W / 506, H = Math.round(160 * k);
   const css = (e, p, v) => { if (e.style[p] !== v) e.style[p] = v; };
   if (neck.hasAttribute('data-deskboard')) neck.removeAttribute('data-deskboard');
-  css(neck, 'zoom', ''); css(neck, 'width', W + 'px'); css(neck, 'height', H + 'px'); css(neck, 'maxWidth', '100%'); css(neck, 'margin', '0px');
+  css(neck, 'zoom', ''); if (neck.style.width !== W + 'px' || neck.style.getPropertyPriority('width') !== 'important') neck.style.setProperty('width', W + 'px', 'important'); css(neck, 'height', H + 'px'); css(neck, 'maxWidth', '100%'); css(neck, 'margin', '0px');
   Array.prototype.forEach.call(neck.children, (e) => { if (e.tagName === 'SPAN' && !e.style.borderRadius) css(e, 'display', 'none'); });
   if (!neck.querySelector(':scope>svg.yrc-imsvg')) {
     const ln = 'stroke="currentColor" stroke-opacity=".38" stroke-width="1"';
@@ -35518,8 +35545,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 20:30';
-  var BUILD_ID = '2027-01-05T20:30';
+  var BUILD = '5 ene 2027 · 21:00';
+  var BUILD_ID = '2027-01-05T21:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36276,6 +36303,29 @@ html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[d
 </style>
 <style>/* practice hub, chord changes on narrower desktops: mute on the dots line, tip a little lower */
 @media (max-width:1599px){html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-mute]{left:calc(50% - 152px)!important;top:41px!important;width:34px!important;min-width:34px!important;height:34px!important}html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip{top:-16px!important}}
+</style>
+<style>/* practice hub, pentatonics: same places and chooser look as the other sections */
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on{position:relative}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="neck"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="dock"]{position:relative!important;left:var(--im-x,0px);top:var(--im-y,0px);justify-self:start!important;align-self:start!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="caption"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg1"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg2"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos1"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos2"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>#im-tqwrap[data-im]{position:absolute!important;left:var(--im-x,0px)!important;top:var(--im-y,0px)!important;margin:0!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos1"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos2"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>#im-tqwrap{width:300px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="caption"]{font:700 16px/22px "Stage Text",Inter,system-ui,sans-serif!important;color:#F2EDE4!important;white-space:nowrap}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg1"],html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="leg2"]{gap:14px!important;width:max-content!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im^="leg"] li{font-size:12px!important;line-height:16px!important;gap:6px!important;display:flex;align-items:center}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im^="leg"] li>:first-child{width:12px!important;height:12px!important;min-width:12px!important;font-size:0!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im]>[data-lbl]::before,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>#im-tqwrap #im-tq>span::before{content:none!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"]>div{flex-wrap:wrap!important;width:300px!important;gap:4px 6px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="root"] button{width:45px!important;flex:0 0 45px!important;height:32px!important;min-height:32px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"]>div{width:300px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="scale"] button{flex:1 1 auto!important;padding:0 6px!important;font-size:12px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"]>div{flex-direction:column!important;align-items:stretch!important;width:300px!important;gap:4px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="ex"] button{width:100%!important;height:32px!important;min-height:32px!important;font-size:12px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos1"]>div,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>[data-im="pos2"]>div{width:max-content!important;padding:3px!important;background:#17120F;border:1px solid #3A302A;border-radius:999px}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>#im-tqwrap #im-tq{width:300px!important}
+html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>#im-tqwrap #im-tq button{font-size:12px!important;padding:0 12px!important;height:32px!important;min-height:32px!important}
+</style>
+<style>/* practice hub, pentatonics: absolute blocks are placed from main itself, not from a grid cell */
+html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="caption"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="leg1"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="leg2"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="root"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="scale"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="ex"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="pos1"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="pos2"],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>#im-tqwrap[data-im],html body.stage[data-wide="ImproEj"] #app#app#app#app main.yrc-on>[data-im="leg1"]:has(~[data-im="leg2"]){grid-column:auto!important;grid-row:auto!important}
 </style>
 </body>
 </html>
