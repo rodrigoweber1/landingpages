@@ -35567,8 +35567,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 22:00';
-  var BUILD_ID = '2027-01-05T22:00';
+  var BUILD = '5 ene 2027 · 22:30';
+  var BUILD_ID = '2027-01-05T22:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36368,6 +36368,13 @@ html body[data-wide="CambioAcordes"] #app#app#app#app#app main.yrc-on .stg-tip{d
 </style>
 <style>/* practice hub: the old beat dots stay hidden even when the player is redrawn */
 html body[data-wide] #app#app#app#app#app main.yrc-on div:has(>#yr-beats)>div[role="img"]{display:none!important}
+</style>
+<style>
+/* hub, pentatonics: legend text the same size as in barre shapes (the inner span kept 14px) */
+@media(min-width:1360px){
+html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li,html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li *{font-size:12px!important;line-height:16px!important;color:#d9d3c8!important}
+html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li>:first-child{font-size:0!important}
+}
 </style>
 </body>
 </html>
