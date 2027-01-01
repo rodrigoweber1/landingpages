@@ -33040,6 +33040,7 @@ function yrcSkin(main, en) {
 }
 // warm-up neck in the hub: the app's standard chord diagram (cdSvg), drawn from the notes of the exercise, with finger numbers
 function yrcNeck(main, en) {
+  if (!/^#\/Aranha\b/.test(location.hash)) return;   // only the warm-up: other sections have their own neck
   const neck = main.querySelector(':scope>[role=img][data-deskboard]');
   if (!neck) return;
   const spans = Array.prototype.slice.call(neck.children).filter((e) => e.tagName === 'SPAN');
@@ -35174,8 +35175,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 23:00';
-  var BUILD_ID = '2027-01-04T23:00';
+  var BUILD = '4 ene 2027 · 23:30';
+  var BUILD_ID = '2027-01-04T23:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
