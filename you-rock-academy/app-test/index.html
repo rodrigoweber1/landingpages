@@ -35279,8 +35279,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 10:30';
-  var BUILD_ID = '2027-01-05T10:30';
+  var BUILD = '5 ene 2027 · 11:00';
+  var BUILD_ID = '2027-01-05T11:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35807,6 +35807,35 @@ html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="img"]{width:630px!
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="group"]{width:630px!important;max-width:100%!important;justify-self:center!important}
 
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7){display:none!important}
+
+/* practice hub, simple changes: play, pause, stop, tempo and metronome exactly where the warm-up has them;
+   sound and beats (only here) go on the line of the beat dots */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std{align-self:start;margin-top:44px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl{position:relative;gap:6px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-play],html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-pause],html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-stopb]{width:44px!important;min-width:44px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl .ej-spd{width:104px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-metro]{width:44px!important;min-width:44px!important;height:44px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-mute]{position:absolute;left:calc(50% + 66px);top:48px;width:40px!important;min-width:40px!important;height:40px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button[data-beats]{position:absolute;left:calc(50% + 112px);top:46px;width:32px!important;min-width:32px!important;height:44px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgDots{gap:8px!important;margin-top:10px!important;align-self:start}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgDots>.pu-dot{width:22px!important;height:22px!important}
+
+/* practice hub, warm-up: the choosers take the size and look of the simple changes */
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)){align-self:start!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8))>span:first-child{font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:1.68px!important;text-transform:uppercase!important;color:#FFC400!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)) button{height:36px!important;min-height:36px!important;border-radius:20px!important;font:600 13px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important;padding:0 14px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4)>div:not(:nth-child(4)){display:grid!important;grid-template-columns:repeat(3,104px)!important;gap:6px!important;width:max-content!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4)>button{width:324px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6)>div{display:grid!important;grid-template-columns:repeat(2,max-content)!important;gap:6px!important;width:max-content!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-child(8))>div{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:max-content!important;max-width:100%;height:44px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-child(8))>div>button:not([aria-pressed="true"]){background:transparent!important;border:0!important;color:#A3978A!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(7)>div{height:44px!important;width:150px!important;padding:3px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(7)>div>button{width:36px!important;flex:0 0 36px!important;padding:0!important;font-size:18px!important}
+
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-child(8))>div{grid-auto-columns:max-content!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(8)) button{white-space:nowrap!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-child(8))>div>button{padding:0 9px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4) button:not([aria-pressed="true"]),html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6) button:not([aria-pressed="true"]){background:#221B17!important;border:1px solid transparent!important;color:#F2EDE4!important}
 
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
