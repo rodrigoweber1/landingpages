@@ -26360,7 +26360,7 @@ const pat = PATS[st.pat];
 const DIRS = [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0], [0, 1, 2, 3, 4, 5, 4, 3, 2, 1]];
 const strs = DIRS[st.dir];
 const p = st.start;
-const up = (this._wholeNeck ? Array.from({ length: Math.max(1, 10 - p) }, (_, k) => k) : [0, 1, 2, 3, 4, 5]).map((k) => p + k);
+const up = (this._wholeNeck ? Array.from({ length: Math.max(1, 13 - p) }, (_, k) => k) : [0, 1, 2, 3, 4, 5]).map((k) => p + k);
 const dn = up.slice().reverse();
 const MOVS = [[p], up, dn, up.concat(dn.slice(1, -1))];
 const poss = MOVS[st.mov];
@@ -31230,7 +31230,7 @@ function pluckBuf(ac, midi, long) {
 // standing up ('v') or lying down ('h'), so both directions come out at exactly the same size.
 function cdSvg(o, aria, dir) {
   const H = dir === 'h', sm = !!o.sm, start = o.start || 1;
-  const hi = Math.max.apply(null, (o.marks || []).map((m) => (m.f > 0 ? m.f - start + 1 : 0)).concat([4]));
+  const hi = Math.max.apply(null, (o.marks || []).map((m) => (m.f > 0 ? m.f - start + 1 : 0)).concat([o.minN || 4]));
   const n = hi, SP = sm ? 18 : 22, FL = sm ? 25 : 30, R = sm ? 9 : 10, FS = 14;
   const A = sm ? 22 : 34, E = sm ? 16 : 22, long = n * FL, wide = 5 * SP;       // A: room for open strings and X
   const side = A + long + (sm && start > 1 ? 30 : E), mid = (side - wide) / 2;
@@ -33028,6 +33028,7 @@ function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
     if (!en) main.querySelectorAll('svg text, .im-str').forEach((t) => { const m = /^(\d) · ([A-G])$/.exec(t.textContent); if (m && ES[m[2]]) t.textContent = m[1] + ' · ' + ES[m[2]]; });
+    if (!en) main.querySelectorAll(':scope>:nth-child(6)>*').forEach((t) => { if (t.childElementCount === 0 && t.textContent.trim().toLowerCase() === 'por el mástil' && /^#\/Aranha\b/.test(location.hash)) t.textContent = 'Recorrer el mástil'; });
     yrcNeck(main, en);
   };
   paint();
@@ -33039,7 +33040,7 @@ function yrcSkin(main, en) {
 function yrcNeck(main, en) {
   if (!/^#\/Aranha\b/.test(location.hash)) return;   // only the warm-up: other sections have their own neck
   const neck = main.querySelector(':scope>[role=img][data-deskboard]');
-  if (!neck) return;
+  if (!neck || document.body.getAttribute('data-wide') !== 'Aranha') return;
   const spans = Array.prototype.slice.call(neck.children).filter((e) => e.tagName === 'SPAN');
   const strings = spans.filter((e) => parseFloat(e.style.height) < 4 && parseFloat(e.style.width) > 400);
   const frets = spans.filter((e) => /^\d+$/.test(e.textContent.trim()) && !e.style.borderRadius);
@@ -33054,16 +33055,24 @@ function yrcNeck(main, en) {
       label: d.textContent.trim(), bg: on ? '#e31b23' : '', fg: '#fff'
     };
   });
-  const lo = Math.min.apply(null, marks.map((m) => m.f)), sig = JSON.stringify(marks);
+  // the neck runs from the starting fret to the 15th
+  const lo = +frets[0].textContent.trim(), count = Math.max(4, 15 - lo + 1), sig = lo + JSON.stringify(marks);
   const old = neck.querySelector(':scope>svg');
   if (old && old.getAttribute('data-sig') === sig) return;
   const t = document.createElement('template');
-  t.innerHTML = cdSvg({ start: lo, marks: marks }, neck.getAttribute('aria-label') || '', 'h').replace(/ data-(nk|fit|cd)="[^"]*"/g, '');
+  t.innerHTML = cdSvg({ start: lo, minN: count, marks: marks }, neck.getAttribute('aria-label') || '', 'h').replace(/ data-(nk|fit|cd)="[^"]*"/g, '');
   const svg = t.content.firstChild;
   svg.setAttribute('data-sig', sig);
   // the drawing box is square: trim the empty bands above and below
   const vb = svg.getAttribute('viewBox').split(' ').map(Number);
-  svg.setAttribute('viewBox', '0 18 ' + vb[2] + ' 156');
+  const mid = (vb[2] - 110) / 2;
+  svg.setAttribute('viewBox', '0 ' + (mid - 16) + ' ' + vb[2] + ' 160');
+  for (let i = lo > 1 ? 1 : 0; i < count; i++) {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    n.setAttribute('x', 34 + (i + 0.5) * 30); n.setAttribute('y', mid + 136); n.setAttribute('text-anchor', 'middle');
+    n.setAttribute('font-size', '14'); n.setAttribute('font-weight', '800'); n.setAttribute('font-family', 'Inter,system-ui,sans-serif');
+    n.setAttribute('fill', 'currentColor'); n.textContent = lo + i; svg.appendChild(n);
+  }
   svg.style.cssText = 'display:block;width:100%;height:auto';
   if (old) old.replaceWith(svg); else neck.appendChild(svg);
 }
@@ -35172,8 +35181,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 23:30';
-  var BUILD_ID = '2027-01-04T23:30';
+  var BUILD = '5 ene 2027 · 00:00';
+  var BUILD_ID = '2027-01-05T00:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35597,9 +35606,19 @@ body.stage .yrc-card:hover,body.stage .yrc-card:focus-visible{border-color:#E31B
 @media (min-width:1360px){
 /* warm-up inside the hub: only the exercise, without the lesson texts and video */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(1),:nth-child(2),:nth-child(14),:nth-child(15)){display:none!important}
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3){grid-column:1/-1!important;grid-row:3!important;justify-self:center;zoom:1!important;width:400px!important;height:auto!important;color:#F4EEE6}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3){grid-column:1/9!important;grid-row:3/6!important;align-self:center!important;justify-self:stretch;zoom:1!important;width:100%!important;height:auto!important;transform:none!important;color:#F4EEE6}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3)>span{display:none!important}
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(11){grid-column:1/8!important;grid-row:7!important}
+/* beside the neck: how to run it, the transport and the caption */
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6){grid-column:9/13!important;grid-row:3!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(9){grid-column:9/13!important;grid-row:4!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(10){grid-column:9/13!important;grid-row:5!important;text-align:center}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4){grid-column:1/5!important;grid-row:6/8!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(5){grid-column:5/9!important;grid-row:6!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(7){grid-column:5/9!important;grid-row:7!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(8){grid-column:9/13!important;grid-row:6!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(11){grid-column:1/9!important;grid-row:8!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(12){grid-column:9/13!important;grid-row:8!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(13){grid-column:9/13!important;grid-row:9!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(16){grid-row:12!important}
 html body.wide[data-wide="CentralPractica"] #app#app#app main.yrc-hub{display:block!important;width:100%;max-width:1040px!important;margin:0 auto!important;padding:80px 24px 32px!important}
 body.stage #app .yrc-bar a{color:#CFC6BB!important}
