@@ -33082,6 +33082,15 @@ function cgNextBox(I) {
   const lang = I.state.lang === 'en' ? 'en' : 'es';
   let el = neck.parentElement.querySelector(':scope>#cg-next');
   if (!el) { el = document.createElement('div'); el.id = 'cg-next'; neck.parentElement.appendChild(el); }
+  // the chord in turn, named under the main neck; the hint moves to the right end
+  const hint = neck.parentElement.querySelector(':scope>.nk-hint');
+  if (hint) {
+    let now = neck.parentElement.querySelector(':scope>#cg-now');
+    if (!now) { now = document.createElement('div'); now.id = 'cg-now'; neck.parentElement.appendChild(now); }
+    const name = B[(i + B.length - 1) % B.length].name; if (now.textContent !== name) now.textContent = name;
+    const row = getComputedStyle(hint).gridRowStart; if (now.style.gridRow !== row) now.style.gridRow = row;
+    const wd = Math.round(neck.getBoundingClientRect().width) + 'px'; if (hint.style.width !== wd) hint.style.width = wd;
+  }
   const sig = JSON.stringify([x, lang]);
   if (el.getAttribute('data-sig') !== sig) {
     const fr = c.f.filter((f) => f > 0), hi = Math.max.apply(null, fr), start = hi > 5 ? Math.min.apply(null, fr) : 1, n = Math.max(5, hi - start + 1);
@@ -35348,8 +35357,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 17:00';
-  var BUILD_ID = '2027-01-05T17:00';
+  var BUILD = '5 ene 2027 · 17:30';
+  var BUILD_ID = '2027-01-05T17:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35968,6 +35977,8 @@ html body[data-wide="Cejillas"] #app#app#app main.yrc-on>a.cta,html body[data-wi
 /* practice hub: the minutes chooser looks like the other segmented choosers */
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins{background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;padding:3px!important;gap:4px!important;height:44px;box-sizing:border-box;align-items:center}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins>button{height:36px!important;min-height:36px!important;width:34px!important;border-radius:20px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.nk-hint{justify-self:start!important;text-align:right!important;justify-content:flex-end!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-now{grid-column:1/9;justify-self:start;align-self:center;position:relative;top:var(--cg-hint,0px);padding-left:40px;font:700 20px/25px "Stage Text",Inter,system-ui,sans-serif;color:#F2EDE4;pointer-events:none}
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>p:nth-child(1){display:none!important}
