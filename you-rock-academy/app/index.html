@@ -35286,8 +35286,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 11:30';
-  var BUILD_ID = '2027-01-05T11:30';
+  var BUILD = '5 ene 2027 · 12:00';
+  var BUILD_ID = '2027-01-05T12:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35843,6 +35843,15 @@ html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-ch
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(8)) button{white-space:nowrap!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-child(8))>div>button{padding:0 9px!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4) button:not([aria-pressed="true"]),html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6) button:not([aria-pressed="true"]){background:#221B17!important;border:1px solid transparent!important;color:#F2EDE4!important}
+
+/* practice hub, warm-up: three columns of one width, centred */
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)){width:300px!important;justify-self:center!important;margin-left:0!important;margin-right:0!important;align-items:stretch!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4)>div:not(:nth-child(4)){grid-template-columns:repeat(3,minmax(0,1fr))!important;width:300px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4)>button{width:300px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6)>div{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:300px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-child(8))>div{width:300px!important;grid-auto-columns:auto!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(5),:nth-child(8))>div>button{padding:0 4px!important;min-width:0!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(7)>div{width:300px!important;justify-content:space-between!important}
 
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
