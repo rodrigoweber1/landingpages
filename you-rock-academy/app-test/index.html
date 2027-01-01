@@ -26411,7 +26411,7 @@ while (this._aNx < ac.currentTime + 0.4) {
 const at = this._aNx, n = this._aN, slot = hub ? 60 / this._aBpm : 60 / this._aBpm / sub, k = hub ? Math.floor(n / g) : n;
 const plan = this.plan(), q = plan.steps[k % plan.steps.length];
 if (this._aMet && (hub || n % sub === 0)) { try { bpTick(at, hub ? (g > 1 ? n % g === 0 : n % 4 === 0) : Math.floor(n / sub) % 4 === 0); } catch (e) {} }
-if (this._aTone && (!hub || n % g === 0)) {
+if ((hub ? window.__yrArSnd === true : this._aTone) && (!hub || n % g === 0)) {
 const ABS = [0, 5, 10, 15, 19, 24];
 const fq = 82.41 * Math.pow(2, (ABS[q.s] + q.fret) / 12), x = 69 + 12 * Math.log2(fq / 440), m = Math.round(x);
 try {
@@ -33252,10 +33252,28 @@ function yrBeatAlign() {
   if (Math.abs(gap) >= 1) { const v = Math.round((parseFloat(el.style.marginTop) || 10) + gap) + 'px'; (YR_G.mt = YR_G.mt || {})[yrSec()] = v; el.style.setProperty('margin-top', v, 'important'); }
 }
 addEventListener('hashchange', () => { if (NKD.hub && yrSec() !== 'Cejillas') { NKD.hub = false; NKD.metro = false; if (NKD.tm && !NKD.run) { clearInterval(NKD.tm); NKD.tm = 0; } } });
+/* practice hub warm-up: speaker button, as in the other three sections (note sound off by default) */
+function yrArSpk(main) {
+  const bar = main.querySelector('.ej-ctl.ar-bar'); if (!bar) return;
+  const en = !!document.querySelector('[aria-pressed="true"][aria-label="English"]'), on = window.__yrArSnd === true;
+  let b = bar.querySelector(':scope>[data-yrsnd]');
+  if (!b) {
+    const ref = [...bar.children].find((x) => x.tagName === 'BUTTON' && /stop|parar/i.test(x.getAttribute('aria-label') || '')); if (!ref) return;
+    b = document.createElement('button'); b.type = 'button'; b.className = ref.className; b.setAttribute('data-yrsnd', '');
+    if (ref.getAttribute('style')) b.setAttribute('style', ref.getAttribute('style'));
+    b.addEventListener('click', (ev) => { ev.stopPropagation(); window.__yrArSnd = window.__yrArSnd !== true; yrArSpk(main); });
+    ref.after(b);
+  }
+  const label = on ? (en ? 'Mute the notes' : 'Silenciar las notas') : (en ? 'Play the notes' : 'Activar las notas');
+  if (b.getAttribute('aria-label') === label) return;
+  b.textContent = on ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+  b.setAttribute('aria-label', label); b.setAttribute('title', label); b.setAttribute('aria-pressed', String(on));
+}
 function yrBeats(main) {
   if (yrSec() === 'Cejillas' && !NKD.hub && document.getElementById('nk-dock')) { NKD.hub = true; NKD.metro = true; nkdPaint(); }
   [80, 500, 1400, 3000].forEach((ms) => setTimeout(yrBeatAlign, ms));
   const sec = yrSec(); if (!sec) return;
+  if (sec === 'Aranha') yrArSpk(main);
   let host = null;
   if (sec === 'Aranha') { const d = [...main.querySelectorAll('div[role="img"]')].find((e) => e.children.length === 4 && e.firstElementChild.tagName === 'SPAN' && /250px/.test(e.firstElementChild.getAttribute('style') || '')); if (d) { host = d.parentElement; if (d.style.display !== 'none') d.style.display = 'none'; } }
   else host = main.querySelector(sec === 'CambioAcordes' ? '#cg-std' : sec === 'Cejillas' ? '#nk-dock' : '#im-dock');
@@ -35567,8 +35585,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 22:30';
-  var BUILD_ID = '2027-01-05T22:30';
+  var BUILD = '5 ene 2027 · 23:00';
+  var BUILD_ID = '2027-01-05T23:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36374,6 +36392,15 @@ html body[data-wide] #app#app#app#app#app main.yrc-on div:has(>#yr-beats)>div[ro
 @media(min-width:1360px){
 html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li,html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li *{font-size:12px!important;line-height:16px!important;color:#d9d3c8!important}
 html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li>:first-child{font-size:0!important}
+}
+</style>
+<style>
+/* hub: one transport block for the four sections (same order, sizes and spacing as barre shapes) */
+@media(min-width:1360px){
+html body.stage[data-wide] #app#app#app#app#app#app main.yrc-on .ej-ctl.nk-ctl{gap:2px!important;column-gap:2px!important}
+html body.stage[data-wide] #app#app#app#app#app#app main.yrc-on .ej-ctl.nk-ctl>button[aria-label]:not([data-metro]):not(.em2-met){width:44px!important;min-width:44px!important;height:40px!important;margin:0!important;padding:0!important}
+html body.stage[data-wide] #app#app#app#app#app#app main.yrc-on .ej-ctl.nk-ctl>button[data-mute],html body.stage[data-wide] #app#app#app#app#app#app main.yrc-on .ej-ctl.nk-ctl>button[data-yrsnd]{position:static!important;left:auto!important;top:auto!important;transform:none!important;font-size:16px!important}
+html body.stage[data-wide] #app#app#app#app#app#app main.yrc-on .ej-ctl.nk-ctl>.ej-spd,html body.stage[data-wide] #app#app#app#app#app#app main.yrc-on .ej-ctl.nk-ctl>.ej-spd>button{width:84px!important;min-width:84px!important;margin:0!important;padding-left:0!important;padding-right:0!important}
 }
 </style>
 </body>
