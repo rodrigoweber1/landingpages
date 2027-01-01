@@ -28419,7 +28419,7 @@ return Object.assign({ t, langs }, out);
 
 // ---------- scaling: design width is 390px; fit it to the phone width ----------
 const DESK = 900;
-const WIDE_SCREENS = ['CentralPractica', 'RitmoAvanzado', 'Sistema32', 'PowerQuiz', 'Repertorio', 'Modos', 'Pizarra', 'Cejillas', 'Pulso', 'ModosCurso', 'Posiciones', 'MenoresAv', 'Canciones', 'Oido', 'OtrasAfinaciones', 'CambioAcordes', 'BuscaEscalas', 'Arpegios', 'Biblioteca', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
+const WIDE_SCREENS = ['RitmoAvanzado', 'Sistema32', 'PowerQuiz', 'Repertorio', 'Modos', 'Pizarra', 'Cejillas', 'Pulso', 'ModosCurso', 'Posiciones', 'MenoresAv', 'Canciones', 'Oido', 'OtrasAfinaciones', 'CambioAcordes', 'BuscaEscalas', 'Arpegios', 'Biblioteca', 'QueRitmo', 'Subdivision', 'ManoDerecha', 'DoubleStops', 'Batidas', 'ArpAcomp', 'Aranha', 'Buscador', 'Barre', 'Septimas', 'PowerChord', 'Ejercicios1', 'Abiertos', 'TeoImp', 'QueGuitarra', 'ControlesTono', 'Afinacion', 'Postura', 'PrimerEj', 'ComoPracticar', 'Sonido', 'RecAfinador', 'Partitura', 'Tablatura', 'Cifras', 'Braco', 'Posicion', 'Tecnicas', 'Pentatonica', 'HacerMusica', 'RiffsFamosos', 'Something', 'Hotel', 'Can10', 'Can1', 'Can2', 'Can3', 'Can4', 'Can5', 'Can6', 'Can7', 'Can8', 'Can9', 'Escalas', 'QueEscala', 'QueImprovisar', 'BluesImpro', 'ImproEj', 'Plan', 'Grabacion', 'EntMastil', 'CuadCamb', 'CuadRitmos', 'CuadIzq']; // desktop prototype: these screens use a wider column (up to 1480px instead of 920px) and a grid layout
 function fit() {
   const vw = document.documentElement.clientWidth || window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -30452,7 +30452,6 @@ function renderSide(name, lang) {
   if (hubKey) customRows = sdRows(yrToolOrder(HUBLIST[lang === 'en' ? 'en' : 'es'][hubKey].map((r) => ({ href: r[0], t: r[1], s: r[2] })).sort((a, b) => a.t.localeCompare(b.t, lang, { sensitivity: 'base' })), lang, (r) => r.href), solo || name);
   else if (menu === 'musica' && nav.mods[0]) { const sty = HUBLIST[lang === 'en' ? 'en' : 'es'].song; customRows = sdRows(nav.mods[0].steps.map((st, i) => ({ href: base(st.href), t: st.label, s: sty[base(st.href)] || '' })), name); }
   if (customRows === null && (menu === 'ruta' || menu === 'bajo')) h += kindLegend(en);
-  if (hubKey) customRows = '<a class="sd-mod yrc-side' + (name === 'CentralPractica' ? ' on' : '') + '" href="#/CentralPractica"><span class="n">★</span><span class="t">' + (lang === 'en' ? 'Practice hub' : 'Central de práctica') + '<small class="sm">' + (lang === 'en' ? 'Warm-up, chord changes and pentatonics.' : 'Calentamiento, cambios y pentatónicas.') + '</small></span>' + SD_CHEV + '</a>' + customRows;
   if (customRows !== null) h += customRows; else nav.mods.forEach((m, i) => {
     const mCls = dn ? ((m.steps.every((s) => dn.has(s.href)) ? 'sd-mdone' : '') + (i === nowMod ? ' sd-mnow' : '')).trim() : '';
     h += '<details data-i="' + i + '"' + (mCls ? ' class="' + mCls + '"' : '') + (opens.has(i) ? ' open' : '') + '><summary><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(m.title) + '<small class="sm">' + esc(isRuta ? slSideMeta(m, i, dn || new Set(), en) : (m.steps.length + (menu === 'musica' ? (en ? (m.steps.length === 1 ? ' song' : ' songs') : (m.steps.length === 1 ? ' canción' : ' canciones')) : (en ? (m.steps.length === 1 ? ' screen' : ' screens') : (m.steps.length === 1 ? ' pantalla' : ' pantallas'))))) + '</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>';
@@ -30487,7 +30486,7 @@ function renderSide(name, lang) {
   });
 }
 // in-page links follow the active menu (next button, back arrow)
-const TOOLS = ['CentralPractica', 'Pizarra', 'OtrasAfinaciones', 'Pulso', 'Braco', 'Biblioteca', 'Oido', 'TeoriaAcordes', 'Buscador', 'CambioAcordes', 'PowerQuiz', 'Cejillas', 'Batidas', 'ManoDerecha', 'RitmoAvanzado', 'Aranha', 'ImproEj', 'Teoria', 'Posiciones', 'BuscaEscalas', 'Arpegios', 'Modos', 'ModosCurso', 'MenoresAv', 'Sistema32', 'Trucos', 'Canciones', 'Repertorio'];
+const TOOLS = ['Pizarra', 'OtrasAfinaciones', 'Pulso', 'Braco', 'Biblioteca', 'Oido', 'TeoriaAcordes', 'Buscador', 'CambioAcordes', 'PowerQuiz', 'Cejillas', 'Batidas', 'ManoDerecha', 'RitmoAvanzado', 'Aranha', 'ImproEj', 'Teoria', 'Posiciones', 'BuscaEscalas', 'Arpegios', 'Modos', 'ModosCurso', 'MenoresAv', 'Sistema32', 'Trucos', 'Canciones', 'Repertorio'];
 let toolsMode = false;
 // ----- access by course: the account version (auth.js) sets window.YR_ACCESS and says which courses this user sees; without it everything shows -----
 const YR_MKEY = { ruta: 'n1', n2: 'n2', bajo: 'bajo' };
@@ -33052,18 +33051,7 @@ function repLayout(name, lang) {
   };
   apply(false);
 }
-// ===== Central de práctica (desktop): one menu over four tools that already exist =====
-const YRC = [
-  { k: 'Aranha', es: ['Calentamiento', 'Suelta los dedos con la araña antes de empezar.'], en: ['Warm-up', 'Loosen your fingers with the spider before you start.'] },
-  { k: 'CambioAcordes', es: ['Cambio de Acordes', 'Pasa de un acorde abierto a otro sin parar el ritmo.'], en: ['Chord changes', 'Move between open chords without stopping the beat.'] },
-  { k: 'Cejillas', es: ['Formas con cejilla', 'Mueve las formas de cejilla por el mástil.'], en: ['Barre shapes', 'Move the barre shapes along the neck.'] },
-  { k: 'ImproEj', es: ['Pentatónicas', 'Recorre las posiciones y empieza a improvisar.'], en: ['Pentatonics', 'Travel through the positions and start improvising.'] }
-];
-TPL.CentralPractica = '<div><main class="yrc-hub"></main></div>';
-C.CentralPractica = (DCLogic) => class extends DCLogic {
-  constructor(props) { super(props); let lang = 'es'; try { if (localStorage.getItem('guitar.lang') === 'en') lang = 'en'; } catch (e) {} this.state = { lang }; }
-  renderVals() { return {}; }
-};
+// ===== tool screens 02-05: own layout on desktop (address ?c=1&t=1) =====
 // same neck as the chord-change diagram: strings named "1 · Mi" (note colours stay as in each tool)
 let yrcWatch = null;
 // practice hub, simple changes: the challenge lasts 1 to 5 minutes there (1 everywhere else)
@@ -33497,46 +33485,23 @@ function yrcNeck(main, en) {
 }
 function yrCentral(name, inst, q) {
   const lang = inst && inst.state && inst.state.lang === 'en' ? 'en' : 'es', en = lang === 'en';
-  // tools 02 and 03: the hub layout exists on desktop only; smaller screens get the normal tool under the same name
+  // tools 02 to 05: this layout exists on desktop only; smaller screens get the normal tool under the same name
   const solo = !!YR_SOLO[name] && !!q && q.t === '1';
   const soloTitle = () => [0, 300, 1200].forEach((ms) => setTimeout(() => { const h = app.querySelector('h1'), w = YR_SOLO[name][inst && inst.state && inst.state.lang === 'en' ? 1 : 0]; if (h && /[?&]t=1/.test(location.hash) && h.textContent !== w) h.textContent = w; }, ms));
   if (solo) {
     if (q.c === '1' && innerWidth < 1360) { location.replace('#/' + name + '?t=1'); return; }
     soloTitle();
   }
-  // the hub is its own module: its four sections have their own address (?c=1), so the tools themselves never change
-  const mine = YRC.some((x) => x.k === name) && !!q && q.c === '1';
+  // old addresses of the former practice hub lead to the tools
+  if (name === 'CentralPractica') { location.replace('#/Herramientas'); return; }
+  if (YR_SOLO[name] && q && q.c === '1' && !solo) { location.replace('#/' + name + YR_SOLO_Q); return; }
+  const mine = solo && q.c === '1';
   if (yrcWatch && !mine) { yrcWatch.disconnect(); yrcWatch = null; }
-  // in a hub section the side menu marks the hub, not the tool it is built from
-  const warm = mine && solo;
-  if (warm) queueMicrotask(() => { sideEl.querySelectorAll('.sd-mod').forEach((e) => { const on = e.getAttribute('href') === '#/' + name + YR_SOLO_Q; e.classList.toggle('on', on); if (on) e.setAttribute('aria-current', 'page'); else e.removeAttribute('aria-current'); }); });
-  else if (mine) queueMicrotask(() => { const h = sideEl.querySelector('.yrc-side'); if (!h) return; sideEl.querySelectorAll('.sd-mod.on').forEach((e) => { e.classList.remove('on'); e.removeAttribute('aria-current'); }); h.classList.add('on'); });
-  else queueMicrotask(() => { const h = sideEl.querySelector('.yrc-side'); if (h && name !== 'CentralPractica') { h.classList.remove('on'); const t = sideEl.querySelector('.sd-mod[href="#/' + name + '"]'); if (t) t.classList.add('on'); } });
+  if (mine) queueMicrotask(() => { sideEl.querySelectorAll('.sd-mod').forEach((e) => { const on = e.getAttribute('href') === '#/' + name + YR_SOLO_Q; e.classList.toggle('on', on); if (on) e.setAttribute('aria-current', 'page'); else e.removeAttribute('aria-current'); }); });
   const main = app.querySelector('main');
-  if (!main) return;
-  if (name === 'CentralPractica') {
-    main.innerHTML = '<header class="yrc-head"><div><h1>' + (en ? 'Practice hub' : 'Central de práctica') + '</h1><p>' + (en ? 'Pick what you want to work on today. If you have time, go from 1 to 4.' : 'Elige qué quieres trabajar hoy. Si tienes tiempo, ve del 1 al 4.') + '</p></div>'
-      + '<div class="yrc-lang">' + ['es', 'en'].map((l) => '<button type="button" data-l="' + l + '" aria-pressed="' + (l === lang) + '">' + l.toUpperCase() + '</button>').join('') + '</div></header>'
-      + '<div class="yrc-cards">' + YRC.map((x, i) => '<a class="yrc-card" href="#/' + x.k + '?c=1"><span class="n">' + (i + 1) + '</span><b>' + x[lang][0] + '</b><span class="x">' + x[lang][1] + '</span><span class="go">' + (en ? 'Start' : 'Empezar') + ' →</span></a>').join('') + '</div>';
-    main.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => { try { localStorage.setItem('guitar.lang', b.dataset.l); } catch (e) {} inst.state.lang = b.dataset.l; sideKey = ''; renderSide(name, b.dataset.l); if (inst.__render) inst.__render(); }));
-  } else if (mine && solo) {
-    main.classList.add('yrc-on');
-    if (name !== 'CambioAcordes') yrcSkin(main, en); else { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
-  } else if (mine) {
-    const nav = document.createElement('nav');
-    nav.className = 'yrc-bar';
-    nav.setAttribute('aria-label', en ? 'Practice hub' : 'Central de práctica');
-    nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '?c=1"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
-    main.parentNode.insertBefore(nav, main);
-    main.classList.add('yrc-on');
-    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en); else if (name === 'CambioAcordes') { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
-    
-  } else if (name === 'Herramientas') {
-    const a = document.createElement('a');
-    a.className = 'yrc-banner'; a.href = '#/CentralPractica';
-    a.innerHTML = '<b>' + (en ? 'Practice hub' : 'Central de práctica') + '</b><span>' + (en ? 'Warm-up, chord changes and pentatonics in one place.' : 'Calentamiento, cambios de acordes y pentatónicas en un solo sitio.') + '</span><i>→</i>';
-    main.insertBefore(a, main.firstChild);
-  }
+  if (!main || !mine) return;
+  main.classList.add('yrc-on');
+  if (name !== 'CambioAcordes') yrcSkin(main, en); else { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
 }
 function mount(name, q) {
   unmount();
@@ -35612,8 +35577,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 01:00';
-  var BUILD_ID = '2027-01-06T01:00';
+  var BUILD = '6 ene 2027 · 01:30';
+  var BUILD_ID = '2027-01-06T01:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
