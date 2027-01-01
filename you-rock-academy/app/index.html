@@ -5439,7 +5439,7 @@ try { const v = localStorage.getItem('guitar.lang'); if (v === 'en' || v === 'es
 let best = {};
 try { best = JSON.parse(localStorage.getItem('guitar.chg.best') || '{}') || {}; } catch (e) {}
 this.state = { lang, kind: 'open', size: 2, pair: 0, view: 0, bpm: 60, per: 4, run: false, chal: false, done: false, count: 0, last: 0, best };
-this._beat = 0; this._side = 0; this._left = 60; this._anim = null;
+this._beat = 0; this._side = 0; this._left = cgChalSecs(); this._anim = null;
 }
 componentDidMount() {
 try {
@@ -5657,7 +5657,7 @@ this.animLoop();
 // ---------- metronome
 startRun(chal) {
 this.stopRun(true);
-this._beat = 0; this._side = 0; this._left = 60; this._anim = null; this._run = true;
+this._beat = 0; this._side = 0; this._left = cgChalSecs(); this._anim = null; this._run = true;
 this._t0 = Date.now(); this._runStart = Date.now(); if (this.state.stage) this._maxBpm = Math.max(this._maxBpm || 0, this.state.bpm);
 this.setState({ run: true, chal: !!chal, done: false, count: 0 });
 // clicks are booked a little ahead on the audio clock; the screen follows each click when it actually sounds
@@ -5689,7 +5689,7 @@ this._beat += 1;
 if (this._beat >= this.state.per) { this._beat = 0; this._side = (this._side + 1) % this._cfg.shapes.length; this.startAnim(prev, this._side); }
 if (this._beat === 0) cgStrum(this);
 if (this.state.chal) {
-this._left = Math.max(0, 60 - Math.floor((Date.now() - this._t0) / 1000));
+this._left = Math.max(0, cgChalSecs() - Math.floor((Date.now() - this._t0) / 1000));
 if (this._left <= 0) { this.finish(); return; }
 }
 }
@@ -5741,9 +5741,9 @@ this.setState({ key: k, view: 0, run: false, chal: false, done: false, count: 0 
 }
 // open pairs keep their original record key; sequences, and barre chords in each key, get their own
 bestKey() {
-const s = this.state, n = s.size || 2;
-if (s.kind === 'barre') return 'barre' + n + '-' + s.pair + '-k' + (typeof s.key === 'number' ? s.key : 5);
-return n === 2 ? s.kind + s.pair : s.kind + n + '-' + s.pair;
+const s = this.state, n = s.size || 2, m = cgChalSecs() / 60, t = m > 1 ? '-m' + m : '';  // each duration keeps its own record
+if (s.kind === 'barre') return 'barre' + n + '-' + s.pair + '-k' + (typeof s.key === 'number' ? s.key : 5) + t;
+return (n === 2 ? s.kind + s.pair : s.kind + n + '-' + s.pair) + t;
 }
 setPair(i) {
 this.stopRun(true);
@@ -6051,10 +6051,10 @@ minus: () => this.setBpm(st.bpm - 1), plus: () => this.setBpm(st.bpm + 1),
 togglePractice: () => (this.state.run && !this.state.chal ? this.stopRun() : this.startRun(false)),
 pLabel: run && !st.chal ? T.stop : T.start, pBg: run && !st.chal ? '#121212' : '#E31B23',
 toggleChal: () => (this.state.run && this.state.chal ? this.stopRun() : this.startRun(true)),
-cLabel: run && st.chal ? T.chalStop : T.chalStart, cBg: run && st.chal ? '#E31B23' : '#FFFFFF', cFg: run && st.chal ? '#FFFFFF' : '#B3121A',
+cLabel: run && st.chal ? T.chalStop : (cgHubChal() ? (T.start === 'Iniciar práctica' ? 'Empezar' : 'Start') : T.chalStart), cBg: run && st.chal ? '#E31B23' : '#FFFFFF', cFg: run && st.chal ? '#FFFFFF' : '#B3121A',
 chalOn: run && st.chal,
 tap: () => this.setState({ count: this.state.count + 1 }),
-doneOn: st.done, resultText: T.result(st.last, st.bpm), bestText: best ? T.best(best.n, best.bpm) : '',
+doneOn: st.done, resultText: T.result(st.last, st.bpm).replace(/ (1) (minuto|minute)/, (x, one, w) => ' ' + cgChalSecs() / 60 + ' ' + w + (cgChalSecs() > 60 ? 's' : '')), bestText: best ? T.best(best.n, best.bpm) : '',
 tips: T.gen.map((text) => ({ text })),
 stageOn: !!st.stage, ticketOn: !!st.ticket, tk: st.ticket || {}, runAttr: String(!!run),
 stageEnter: () => this.stageEnter(), stageExit: () => this.stageExit(),
@@ -33036,6 +33036,26 @@ C.CentralPractica = (DCLogic) => class extends DCLogic {
 };
 // same neck as the chord-change diagram: strings named "1 · Mi" (note colours stay as in each tool)
 let yrcWatch = null;
+// practice hub, simple changes: the challenge lasts 1 to 5 minutes there (1 everywhere else)
+const cgHubChal = () => /^#\/CambioAcordes\?.*c=1/.test(location.hash) && window.matchMedia && matchMedia('(min-width: 1360px)').matches;
+const cgChalSecs = () => 60 * (cgHubChal() ? (window.yrChalMin || 1) : 1);
+function yrcChal(main, en) {
+  if (!cgHubChal()) return;
+  const btn = main.querySelector('.stg-drill .stg-chal'); if (!btn) return;
+  const box = btn.parentElement, cur = window.yrChalMin || 1;
+  let row = box.querySelector(':scope>.yrc-mins');
+  if (!row) {
+    row = document.createElement('div'); row.className = 'yrc-mins'; row.setAttribute('role', 'group');
+    row.innerHTML = [1, 2, 3, 4, 5].map((n) => '<button type="button" data-min="' + n + '">' + n + '</button>').join('');
+    row.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-min]'); if (!b || /Cancel/.test(box.textContent)) return;   // not while a challenge runs
+      window.yrChalMin = +b.getAttribute('data-min'); yrcChal(main, en);
+    });
+    box.appendChild(row);
+  }
+  box.setAttribute('data-title', en ? 'Challenge (minutes)' : 'Reto (minutos)');
+  row.querySelectorAll('[data-min]').forEach((b) => { const on = String(+b.getAttribute('data-min') === cur); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
+}
 function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
@@ -33044,6 +33064,7 @@ function yrcSkin(main, en) {
     yrcNeck(main, en);
     yrcBarreNeck(main);
     yrcImNeck(main);
+    yrcChal(main, en);
     if (/^#\/Cejillas\b/.test(location.hash)) yrcBarreTags(main);
   };
   paint();
@@ -33203,7 +33224,7 @@ function yrCentral(name, inst, q) {
     nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '?c=1"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
     main.parentNode.insertBefore(nav, main);
     main.classList.add('yrc-on');
-    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en);
+    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en); else if (name === 'CambioAcordes') { yrcChal(main, en); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => yrcChal(main, en)); yrcWatch.observe(main, { childList: true, subtree: true }); }
     
   } else if (name === 'Herramientas') {
     const a = document.createElement('a');
@@ -35286,8 +35307,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 13:00';
-  var BUILD_ID = '2027-01-05T13:00';
+  var BUILD = '5 ene 2027 · 13:30';
+  var BUILD_ID = '2027-01-05T13:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35855,6 +35876,31 @@ html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(7)>div{width:3
 
 /* practice hub, warm-up: no "next lesson" button at the bottom */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>a.cta{display:none!important}
+/* practice hub, simple changes: challenge chooser under "how many chords" */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){grid-column:4/8!important;grid-row:9!important;justify-self:start!important;align-self:start!important;width:auto!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px!important;position:relative;margin:24px 0 0!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)::before{content:attr(data-title);position:absolute;left:0;bottom:calc(100% + 9px);font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400;white-space:nowrap}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins{order:1;display:flex;gap:2px;padding:4px;background:#17120F;border:1px solid #3A302A;border-radius:999px}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.stg-chal{order:2}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins>button{width:30px;height:34px;padding:0;border:1px solid transparent;border-radius:999px;background:transparent;color:#A3978A;font:700 13px/1 "Stage Text",Inter,system-ui,sans-serif;cursor:pointer}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins>button[aria-pressed="true"]{border-color:#FFC400;color:#FFC400}
+
+/* practice hub, simple changes: chooser and button on one line; the running challenge and its result take the place of the tip, so the neck never moves */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){flex-wrap:nowrap!important;gap:6px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.stg-chal{padding:0 12px!important;white-space:nowrap}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:is(.stg-chalbox,.stg-done){grid-column:9/13!important;grid-row:6/8!important;align-self:start!important;margin:0!important;padding:8px 12px!important;gap:6px!important;box-sizing:border-box;width:auto!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.stg-chalbox>.stg-tap{height:40px!important;min-height:40px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.stg-chalbox>span{display:none!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on:has(.stg-chalbox,.stg-done)>.stg-tip{display:none!important}
+
+/* practice hub, simple changes: three columns of one width, centred (as in the warm-up); no stage mode here */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-live-btn{display:none!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(4),html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3){grid-column:1/5!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5),html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){grid-column:5/9!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(4),html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5),html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3),html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){width:300px!important;justify-self:center!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>div:not(.stg-drill):not(.stg-tip):has(+:is(.stg-tip,.stg-tips)){grid-column:9/13!important;width:300px!important;justify-self:center!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.stg-chal{flex:1 1 auto!important;width:auto!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins{flex:0 0 auto}
+
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>p:nth-child(1){display:none!important}
