@@ -33030,7 +33030,7 @@ function repLayout(name, lang) {
 // ===== Central de práctica (desktop): one menu over four tools that already exist =====
 const YRC = [
   { k: 'Aranha', es: ['Calentamiento', 'Suelta los dedos con la araña antes de empezar.'], en: ['Warm-up', 'Loosen your fingers with the spider before you start.'] },
-  { k: 'CambioAcordes', es: ['Cambios sencillos', 'Pasa de un acorde abierto a otro sin parar el ritmo.'], en: ['Simple changes', 'Move between open chords without stopping the beat.'] },
+  { k: 'CambioAcordes', es: ['Cambio de Acordes', 'Pasa de un acorde abierto a otro sin parar el ritmo.'], en: ['Chord changes', 'Move between open chords without stopping the beat.'] },
   { k: 'Cejillas', es: ['Formas con cejilla', 'Mueve las formas de cejilla por el mástil.'], en: ['Barre shapes', 'Move the barre shapes along the neck.'] },
   { k: 'ImproEj', es: ['Pentatónicas', 'Recorre las posiciones y empieza a improvisar.'], en: ['Pentatonics', 'Travel through the positions and start improvising.'] }
 ];
@@ -33132,6 +33132,55 @@ function cjForms(main) {
   row.querySelectorAll('button').forEach((b, i) => { const v = String(CJ_FORMS[i][0] === g && CJ_FORMS[i][1] === k); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); });
   return row;
 }
+// practice hub, barre shapes: the name of the chord in turn and a small neck with the next one, as in the chord changes
+const CJ_SH = [
+  { off: [0, 2, 2, 1, 0, 0], rl: 'rfrtfr', bar: [0, 0] }, { off: [0, 2, 2, 0, 0, 0], rl: 'rfrtfr', bar: [0, 0] },
+  { off: [null, 0, 2, 2, 2, 0], rl: '-rfrtf', bar: [0, 1] }, { off: [null, 0, 2, 2, 1, 0], rl: '-rfrtf', bar: [0, 1] },
+  { off: [null, null, 0, 2, 3, 2], rl: '--rfrt', bar: [2, 3] }, { off: [null, null, 0, 2, 3, 1], rl: '--rfrt', bar: null },
+  { off: [null, 0, -1, -3, -2, -3], rl: '-rtfrt', bar: [-3, 3] }];
+function cjSmall(si, fret, cols, names) {
+  const S = CJ_SH[si], O = [4, 9, 2, 7, 11, 4];
+  const fr = S.off.map((o) => (o === null ? null : fret + o)), pos = fr.filter((f) => f > 0);
+  const hi = Math.max.apply(null, pos), start = hi > 5 ? Math.min.apply(null, pos) : 1, n = Math.max(5, hi - start + 1);
+  const x0 = 22, fw = 30, X = (f) => (f === 0 ? 11 : x0 + (f - start + 0.5) * fw), Y = (k) => 12 + (5 - k) * 18;
+  let h = '';
+  for (let k = 0; k < 6; k++) h += '<path d="M' + x0 + ' ' + Y(k) + 'H' + (x0 + n * fw) + '" stroke="rgba(242,237,228,.4)" stroke-width="1"/>';
+  for (let i = 0; i <= n; i++) h += '<path d="M' + (x0 + i * fw) + ' 12V102" stroke="' + (i === 0 && start === 1 ? '#F2EDE4' : 'rgba(242,237,228,.28)') + '" stroke-width="' + (i === 0 && start === 1 ? 3 : 1) + '"/>';
+  for (let i = 0; i < n; i++) h += '<text x="' + (x0 + (i + 0.5) * fw) + '" y="121" text-anchor="middle" font-size="11" fill="#A3978A">' + (start + i) + '</text>';
+  if (S.bar && fret + S.bar[0] > 0) { const a = Y(5), b = Y(S.bar[1]); h += '<rect x="' + (X(fret + S.bar[0]) - 7) + '" y="' + (a - 8) + '" width="14" height="' + (b - a + 16) + '" rx="7" fill="' + cols[0] + '"/>'; }
+  fr.forEach((f, k) => {
+    if (f === null) { h += '<text x="11" y="' + (Y(k) + 4) + '" text-anchor="middle" font-size="12" fill="#A3978A">×</text>'; return; }
+    const r = S.rl[k], c = r === 'r' ? cols[1] : r === 't' ? cols[2] : cols[3];
+    h += '<circle cx="' + X(f) + '" cy="' + Y(k) + '" r="8.5" fill="' + c + '" stroke="#FFFFFF" stroke-width="1.5"/><text x="' + X(f) + '" y="' + (Y(k) + 3) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + (r === 't' ? '#15110E' : '#FFFFFF') + '">' + names[(O[k] + f) % 12] + '</text>';
+  });
+  return '<svg data-fit="" viewBox="0 0 ' + (x0 + n * fw + 2) + ' 126" aria-hidden="true">' + h + '</svg>';
+}
+function cjNext(main, neck, play) {
+  const chips = [...main.querySelectorAll('[data-cj="chords"] button')], i = chips.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+  const si = [...main.querySelectorAll('#cj-forms>button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+  const leg = [...main.querySelectorAll('[data-cj="leg"]>span>span')].map((e) => e.style.background || e.style.backgroundColor);
+  if (i < 0 || si < 0 || leg.length < 4) return;
+  const en = /English|^Next/.test((main.querySelector('[data-cj="now"]') || {}).textContent || '') && !/Tónica/.test(main.textContent);
+  const read = (b) => { const t = b.innerText.trim().split(/\s*\n\s*/), m = /(\d+)/.exec(t[1] || ''); return { short: t[0], fret: m ? +m[1] : 0, name: /m$/.test(t[0]) ? t[0].slice(0, -1) + (en ? ' minor' : ' menor') : t[0] }; };
+  const cur = read(chips[i]), nx = read(chips[(i + 1) % chips.length]);
+  const mk = (id) => { let e = main.querySelector(':scope>#' + id); if (!e) { e = document.createElement('div'); e.id = id; main.appendChild(e); } return e; };
+  const now = mk('cj-now'), el = mk('cj-next');
+  if (now.textContent !== cur.name) now.textContent = cur.name;
+  const names = en ? ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] : ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+  const sig = [si, nx.short, nx.fret, en].join('|');
+  if (el.getAttribute('data-sig') !== sig) { el.setAttribute('data-sig', sig); el.innerHTML = '<span>' + (en ? 'Next' : 'Siguiente') + '</span>' + cjSmall(si, nx.fret, leg, names) + '<b>' + nx.name + '</b>'; }
+  const m = main.getBoundingClientRect(), n = neck.getBoundingClientRect(), p = play.getBoundingClientRect();
+  const set = (e, k, v) => { v = Math.round(v) + 'px'; if (e.style[k] !== v) e.style[k] = v; };
+  set(el, 'width', Math.max(150, Math.min(190, p.left - n.right - 24)));
+  set(el, 'left', n.right - m.left + 12);
+  // strings of the small neck level with the ones of the main neck
+  const ys = [...neck.querySelectorAll('line, path')].map((l) => l.getBoundingClientRect()).filter((r) => r.height < 2 && r.width > n.width / 2).map((r) => r.top);
+  const mid = ys.length > 1 ? (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2 : n.top + n.height * 0.44;
+  const q = el.querySelector('svg').getBoundingClientRect(), mine = q.top + q.height * 57 / 126;
+  if (q.height && Math.abs(mid - mine) > 1) set(el, 'top', (parseFloat(el.style.top) || 0) + mid - mine);
+  const hint = main.querySelector('p.nk-hint');
+  if (hint) { const h = hint.getBoundingClientRect(); set(now, 'left', n.left - m.left + 40); set(now, 'top', h.top - m.top + h.height / 2 - 12); }
+}
 function cjAlign(main) {
   if (!/^#\/Cejillas\?(.*&)?c=1/.test(location.hash) || innerWidth < 1360 || !main.isConnected) return;
   const neck = [...main.querySelectorAll('svg')].find((e) => /^0 8 506/.test(e.getAttribute('viewBox') || '') && e.getBoundingClientRect().width > 200);
@@ -33155,6 +33204,7 @@ function cjAlign(main) {
   move('--cj-drop', forms, bottom + 111);
   // the chord pills start like the chord pairs of the simple changes, 5px above the segmented buttons
   const ch = main.querySelector('[data-cj="chords"] button'); if (ch) move('--cj-ch', ch, bottom + 111);
+  cjNext(main, neck, play);
 }
 if (!window.yrCjRz) { window.yrCjRz = true; addEventListener('resize', () => setTimeout(() => { const m = document.querySelector('#app main'); if (m) cjAlign(m); }, 150)); }
 function yrcSkin(main, en) {
@@ -35411,8 +35461,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 19:30';
-  var BUILD_ID = '2027-01-05T19:30';
+  var BUILD = '5 ene 2027 · 20:00';
+  var BUILD_ID = '2027-01-05T20:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36141,6 +36191,14 @@ html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>#c
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]::before{bottom:calc(100% + 9px)!important}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>#cj-forms>button{border-color:transparent!important}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>#cj-forms>button[aria-pressed="true"]{border-color:#FFC400!important}
+/* practice hub, barre shapes: chord name under the neck and the next chord beside it */
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on{position:relative}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-next{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-next>span{font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-next>svg{width:100%!important;height:auto!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-next>b{font:700 15px/20px "Stage Text",Inter,system-ui,sans-serif;color:#F2EDE4}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>#cj-now{position:absolute;font:700 20px/25px "Stage Text",Inter,system-ui,sans-serif;color:#F2EDE4;pointer-events:none}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on p.nk-hint{justify-content:flex-end!important;text-align:right!important}
 </style>
 </body>
 </html>
