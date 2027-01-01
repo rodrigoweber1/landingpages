@@ -35276,8 +35276,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 10:00';
-  var BUILD_ID = '2027-01-05T10:00';
+  var BUILD = '5 ene 2027 · 10:30';
+  var BUILD_ID = '2027-01-05T10:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35802,6 +35802,8 @@ html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>
 /* practice hub: warm-up and simple changes share the neck size and place */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="img"]{width:630px!important;max-width:100%!important;justify-self:center!important;align-self:start!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="group"]{width:630px!important;max-width:100%!important;justify-self:center!important}
+
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7){display:none!important}
 
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
