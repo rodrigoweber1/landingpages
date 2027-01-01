@@ -32432,6 +32432,7 @@ function nkdClock() {
   return true;
 }
 function nkdStop(keepMetro) {
+  if (yrSec() === 'Cejillas') keepMetro = false;
   NKD.run = false; yrLit(-1);
   if (NKD.tm && !(NKD.metro && keepMetro !== false)) { clearInterval(NKD.tm); NKD.tm = 0; }
   nkdPaint();
@@ -33244,12 +33245,15 @@ function yrBeatAlign() {
   if (!play || !dots || !play.getBoundingClientRect().height) return;
   if (yrSec() === 'Aranha') {
     const d = main.getBoundingClientRect().top + 98 - play.getBoundingClientRect().top;
-    if (Math.abs(d) >= 1) { host.style.position = 'relative'; host.style.top = Math.round((parseFloat(host.style.top) || 0) + d) + 'px'; }
+    const root = document.documentElement;
+    if (Math.abs(d) >= 1) root.style.setProperty('--yr-top', Math.round((parseFloat(root.style.getPropertyValue('--yr-top')) || 0) + d) + 'px');
   }
   const gap = play.getBoundingClientRect().bottom + 12 - dots.getBoundingClientRect().top;
-  if (Math.abs(gap) >= 1) el.style.setProperty('margin-top', Math.round((parseFloat(el.style.marginTop) || 10) + gap) + 'px', 'important');
+  if (Math.abs(gap) >= 1) { const v = Math.round((parseFloat(el.style.marginTop) || 10) + gap) + 'px'; (YR_G.mt = YR_G.mt || {})[yrSec()] = v; el.style.setProperty('margin-top', v, 'important'); }
 }
+addEventListener('hashchange', () => { if (NKD.hub && yrSec() !== 'Cejillas') { NKD.hub = false; NKD.metro = false; if (NKD.tm && !NKD.run) { clearInterval(NKD.tm); NKD.tm = 0; } } });
 function yrBeats(main) {
+  if (yrSec() === 'Cejillas' && !NKD.hub && document.getElementById('nk-dock')) { NKD.hub = true; NKD.metro = true; nkdPaint(); }
   [80, 500, 1400, 3000].forEach((ms) => setTimeout(yrBeatAlign, ms));
   const sec = yrSec(); if (!sec) return;
   let host = null;
@@ -33270,6 +33274,7 @@ function yrBeats(main) {
       if (now === 'CambioAcordes' && I) I.setPer(yrG(now));
       const m = document.querySelector('#app main'); if (m) yrBeats(m);
     });
+    if (YR_G.mt && YR_G.mt[sec]) el.style.setProperty('margin-top', YR_G.mt[sec], 'important');
     host.appendChild(el);
   }
   const sig = sec + '|' + g + '|' + en;
@@ -35562,8 +35567,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 21:30';
-  var BUILD_ID = '2027-01-05T21:30';
+  var BUILD = '5 ene 2027 · 22:00';
+  var BUILD_ID = '2027-01-05T22:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36350,6 +36355,19 @@ html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="
 html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im^="leg"] li{font-size:12px!important}
 html body.stage[data-wide="ImproEj"] #app#app#app#app#app main.yrc-on>[data-im="caption"]{font-size:20px!important;line-height:24px!important}
 html body[data-wide] #app#app#app#app#app main.yrc-on #cg-side button,html body[data-wide] #app#app#app#app#app main.yrc-on [data-cg-opts] button{font-weight:600!important}
+</style>
+<style>/* practice hub: warm-up player held in place, bare beat block, one player size */
+html body[data-wide] #app#app#app#app#app main.yrc-on div:has(>#yr-beats):has(>.ar-bar){position:relative!important;top:var(--yr-top,0px)!important}
+html body[data-wide] #app#app#app#app#app main.yrc-on #yr-beats .yr-gs{background:transparent!important;border:0!important;border-radius:0!important}
+html body[data-wide] #app#app#app#app#app main.yrc-on #im-dock .ej-ctl>button{width:44px!important;min-width:44px!important}
+html body[data-wide] #app#app#app#app#app main.yrc-on #im-dock .ej-ctl>button[data-metro]{height:44px!important}
+</style>
+<style>/* practice hub: no position text in the warm-up, no tip box in the chord changes */
+html body[data-wide="Aranha"] #app#app#app#app#app main.yrc-on>div:has(>span[style*="font-size: 16px"]+span[style*="font-size: 14px"]:last-child){display:none!important}
+html body[data-wide="CambioAcordes"] #app#app#app#app#app main.yrc-on .stg-tip{display:none!important}
+</style>
+<style>/* practice hub: the old beat dots stay hidden even when the player is redrawn */
+html body[data-wide] #app#app#app#app#app main.yrc-on div:has(>#yr-beats)>div[role="img"]{display:none!important}
 </style>
 </body>
 </html>
