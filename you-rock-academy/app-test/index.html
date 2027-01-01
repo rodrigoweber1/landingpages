@@ -5637,6 +5637,7 @@ h += '<span class="pu-dot" data-acc="' + acc + '" data-on="' + on + '" style="wi
 dots.innerHTML = h;
 }
 set('cgLeft', T.leftText(this._left));
+cgNextBox(this);
 set('cgCount', T.countText(this.state.count));
 if (this.state.stage) this.livePaint(cur, run);
 }
@@ -6019,6 +6020,7 @@ start, n, names,
 shapes: ids.map((id) => this.shapeOf(CH[id], st.show === 'cif' ? (kind === 'barre' && flats ? ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'] : ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']) : (kind === 'barre' && flats ? NF : N))),
 notes: st.show === 'notes' || st.show === 'cif',
 names2: ids.map(long),
+boxes: ids.map((id) => ({ c: CH[id], name: long(id), notes: st.show !== 'dedos' && (st.show === 'notes' || st.show === 'cif'), n: flats ? NF : N })),
 aria: ids.map(describe),
 T
 };
@@ -33059,6 +33061,26 @@ function yrcChal(main, en) {
   box.setAttribute('data-title', en ? 'Challenge (minutes)' : 'Reto (minutos)');
   row.querySelectorAll('[data-min]').forEach((b) => { const on = String(+b.getAttribute('data-min') === cur); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
 }
+// practice hub, simple changes: a small chord box beside the neck shows the chord that comes next
+function cgNextBox(I) {
+  if (I) window.yrCg = I; else I = window.yrCg;
+  if (!I || !I._cfg || !I._cfg.boxes || !cgHubChal()) return;
+  const neck = document.getElementById('cgNeck'); if (!neck) return;
+  const B = I._cfg.boxes, i = ((I._run ? I._side : I.state.view) + 1) % B.length, x = B[i], c = x.c;
+  const lang = I.state.lang === 'en' ? 'en' : 'es';
+  let el = neck.parentElement.querySelector(':scope>#cg-next');
+  if (!el) { el = document.createElement('div'); el.id = 'cg-next'; neck.parentElement.appendChild(el); }
+  const sig = JSON.stringify([x, lang]); if (el.getAttribute('data-sig') === sig) return;
+  const OPEN = [4, 9, 2, 7, 11, 4], fr = c.f.filter((f) => f > 0), start = Math.max.apply(null, fr) > 4 ? Math.min.apply(null, fr) : 1;
+  const marks = [], mutes = [];
+  c.f.forEach((f, k) => {
+    const str = 6 - k; if (f === null) { mutes.push(str); return; }
+    const pc = (OPEN[k] + f) % 12;
+    marks.push({ s: str, f, label: x.notes ? x.n[pc] : (f > 0 ? c.fg[k] : ''), bg: pc === c.r ? '#e31b23' : '', fg: '#fff' });
+  });
+  el.setAttribute('data-sig', sig);
+  el.innerHTML = '<span>' + (lang === 'en' ? 'Next' : 'Siguiente') + '</span>' + cdSvg({ start, marks, mutes, barre: c.barre, w: 130 }, x.name, 'v').replace(/ data-(nk|fit|cd)="[^"]*"/g, '') + '<b>' + x.name + '</b>';
+}
 function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
@@ -33227,7 +33249,7 @@ function yrCentral(name, inst, q) {
     nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '?c=1"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
     main.parentNode.insertBefore(nav, main);
     main.classList.add('yrc-on');
-    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en); else if (name === 'CambioAcordes') { yrcChal(main, en); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => yrcChal(main, en)); yrcWatch.observe(main, { childList: true, subtree: true }); }
+    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en); else if (name === 'CambioAcordes') { yrcChal(main, en); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
     
   } else if (name === 'Herramientas') {
     const a = document.createElement('a');
@@ -35310,8 +35332,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 13:30';
-  var BUILD_ID = '2027-01-05T13:30';
+  var BUILD = '5 ene 2027 · 14:00';
+  var BUILD_ID = '2027-01-05T14:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35903,6 +35925,14 @@ html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>div:not(.stg-drill):not(.stg-tip):has(+:is(.stg-tip,.stg-tips)){grid-column:9/13!important;width:300px!important;justify-self:center!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.stg-chal{flex:1 1 auto!important;width:auto!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins{flex:0 0 auto}
+
+/* practice hub: both necks sit to the left (same place, same size); section 2 shows the next chord beside it */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgNeck{width:min(630px,calc(100% - 150px))!important;max-width:630px!important;justify-self:start!important;margin-left:0!important;margin-right:0!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="img"],html body[data-wide="Aranha"] #app#app#app main.yrc-on>[role="group"]{width:min(630px,calc(100% - 150px))!important;max-width:630px!important;justify-self:start!important;margin-left:0!important;margin-right:0!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next{grid-column:1/9;grid-row:3/7;justify-self:end;align-self:start;margin-top:12px;width:132px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next>span{font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next>svg{width:130px!important;height:auto!important;color:#F2EDE4}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-next>b{font:700 15px/20px "Stage Text",Inter,system-ui,sans-serif;color:#F2EDE4}
 
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
