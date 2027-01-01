@@ -30402,15 +30402,16 @@ const HUBLIST = {
 const SD_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // tools menu: Tuner is 01, then the practice hub sections that also work as tools on their own (02 warm-up, 03 chord changes)
 const YR_SOLO_Q = '?c=1&t=1';
-const YR_SOLO = { Aranha: ['Calentamiento', 'Warm-up'], CambioAcordes: ['Cambio de Acordes', 'Chord changes'] };
+const YR_SOLO = { Aranha: ['Calentamiento', 'Warm-up'], CambioAcordes: ['Cambio de Acordes', 'Chord changes'], Cejillas: ['Acordes con cejilla', 'Barre chords'] };
 function yrToolOrder(list, lang, key) {
   const en = lang === 'en';
-  const tuner = list.find((r) => key(r) === 'OtrasAfinaciones'), cg = list.find((r) => key(r) === 'CambioAcordes'); if (!tuner || !cg) return list;
+  const tuner = list.find((r) => key(r) === 'OtrasAfinaciones'), cg = list.find((r) => key(r) === 'CambioAcordes'), cj = list.find((r) => key(r) === 'Cejillas'); if (!tuner || !cg || !cj) return list;
   const hash = String(list[0].href).charAt(0) === '#' ? '#/' : '';
   const x = en ? 'Finger exercise along the whole neck, with metronome.' : 'Ejercicio de dedos por todo el mástil, con metrónomo.';
   const warm = { href: hash + 'Aranha' + YR_SOLO_Q, t: YR_SOLO.Aranha[en ? 1 : 0], x, s: x };
   const changes = Object.assign({}, cg, { href: hash + 'CambioAcordes' + YR_SOLO_Q, t: YR_SOLO.CambioAcordes[en ? 1 : 0] });
-  return [tuner, warm, changes].concat(list.filter((r) => r !== tuner && r !== cg));
+  const barre = Object.assign({}, cj, { href: hash + 'Cejillas' + YR_SOLO_Q });
+  return [tuner, warm, changes, barre].concat(list.filter((r) => r !== tuner && r !== cg && r !== cj));
 }
 function sdRows(items, name) {
   return items.map((it, i) => '<a class="sd-mod' + (it.href === name ? ' on' : '') + '" href="#/' + it.href + '"' + (it.href === name ? ' aria-current="page"' : '') + '><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(it.t) + '<small class="sm">' + esc(it.s) + '</small></span>' + SD_CHEV + '</a>').join('');
@@ -33516,7 +33517,7 @@ function yrCentral(name, inst, q) {
     main.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => { try { localStorage.setItem('guitar.lang', b.dataset.l); } catch (e) {} inst.state.lang = b.dataset.l; sideKey = ''; renderSide(name, b.dataset.l); if (inst.__render) inst.__render(); }));
   } else if (mine && solo) {
     main.classList.add('yrc-on');
-    if (name === 'Aranha') yrcSkin(main, en); else { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
+    if (name !== 'CambioAcordes') yrcSkin(main, en); else { yrcChal(main, en); yrBeats(main); if (yrcWatch) yrcWatch.disconnect(); yrcWatch = new MutationObserver(() => { yrcChal(main, en); cgNextBox(); yrBeats(main); }); yrcWatch.observe(main, { childList: true, subtree: true }); }
   } else if (mine) {
     const nav = document.createElement('nav');
     nav.className = 'yrc-bar';
@@ -35607,8 +35608,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 00:00';
-  var BUILD_ID = '2027-01-06T00:00';
+  var BUILD = '6 ene 2027 · 00:30';
+  var BUILD_ID = '2027-01-06T00:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
