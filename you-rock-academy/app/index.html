@@ -35199,8 +35199,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 03:00';
-  var BUILD_ID = '2027-01-05T03:00';
+  var BUILD = '5 ene 2027 · 03:30';
+  var BUILD_ID = '2027-01-05T03:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35660,6 +35660,10 @@ body.stage #app .yrc-bar>div a[aria-current="page"]{color:#fff!important}
 body.stage .yrc-bar a{color:#CFC6BB}
 body.stage .yrc-bar>div a[aria-current="page"]{color:#fff}
 }
+/* practice hub: the chosen option is a yellow outline, never a red fill */
+html body[data-wide] #app#app#app main.yrc-on button[aria-pressed="true"]:not(.rt-play):not(.em2-play),html body[data-wide] #app#app#app .yrc-bar a[aria-current="page"]{background:#17120F!important;background-image:none!important;border:1px solid #FFC400!important;color:#FFC400!important;box-shadow:none!important}
+html body[data-wide] #app#app#app main.yrc-on button[aria-pressed="true"]:not(.rt-play):not(.em2-play) *{color:#FFC400!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(16),:nth-child(17)){display:none!important}
 </style>
 </body>
 </html>
