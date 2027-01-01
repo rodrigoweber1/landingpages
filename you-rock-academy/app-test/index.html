@@ -33131,6 +33131,8 @@ function cjAlign(main) {
   if (hint) { if (hint.style.width !== w) hint.style.width = w; move('--cj-hint', hint, bottom + 14); }
   if (leg) { if (leg.style.width !== w) leg.style.width = w; move('--cj-leg', leg, bottom + 48); }
   move('--cj-drop', grp, bottom + 116);
+  // the chord pills start like the chord pairs of the simple changes, 5px above the segmented buttons
+  const ch = main.querySelector('[data-cj="chords"] button'); if (ch) move('--cj-ch', ch, bottom + 111);
 }
 if (!window.yrCjRz) { window.yrCjRz = true; addEventListener('resize', () => setTimeout(() => { const m = document.querySelector('#app main'); if (m) cjAlign(m); }, 150)); }
 function yrcSkin(main, en) {
@@ -35387,8 +35389,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 18:30';
-  var BUILD_ID = '2027-01-05T18:30';
+  var BUILD = '5 ene 2027 · 19:00';
+  var BUILD_ID = '2027-01-05T19:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36099,6 +36101,7 @@ html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[d
 html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="grp"]::before{content:"Shape group"}
 html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="shape"]::before{content:"Shape"}
 html:lang(en) body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"]::before{content:"Pick a chord"}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="chords"],html body[data-wide="Cejillas"] #app#app#app main.yrc-on>div:nth-child(2)>div>[data-cj="arrows"]{top:var(--cj-ch,0px)!important}
 </style>
 </body>
 </html>
