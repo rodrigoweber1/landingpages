@@ -15143,7 +15143,7 @@ const CF_D = {
   "d9": "novena",
   "tryT": "Prueba con",
   "err": "Ese acorde no me suena. Escribe la nota seguida del tipo, por ejemplo «Re menor 7», «La menor» o «Fa#m7b5».",
-  "empty": "Escribe un acorde ahí arriba o elige una nota y un tipo.",
+  "empty": innerWidth >= 1360 ? "Elige una nota y un tipo." : "Escribe un acorde ahí arriba o elige una nota y un tipo.",
   "alt": "«{q}» lo leo como {a}. ¿Buscabas {b} (con la séptima menor)?",
   "altBtn": "Ver {b}",
   "slash": "Los acordes con un bajo distinto (como C/G) no están incluidos, así que te enseño {a}.",
@@ -15229,7 +15229,7 @@ const CF_D = {
   "d9": "ninth",
   "tryT": "Try",
   "err": "I don’t recognize that chord. Type the note followed by the type, for example “D minor 7”, “A minor” or “F#m7b5”.",
-  "empty": "Type a chord up there, or pick a note and a type.",
+  "empty": innerWidth >= 1360 ? "Pick a note and a type." : "Type a chord up there, or pick a note and a type.",
   "alt": "I’m reading “{q}” as {a}. Did you mean {b} (with the minor seventh)?",
   "altBtn": "Show {b}",
   "slash": "Chords with a different bass note (like C/G) aren’t included, so I’m showing you {a}.",
@@ -35578,8 +35578,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 02:00';
-  var BUILD_ID = '2027-01-06T02:00';
+  var BUILD = '6 ene 2027 · 02:30';
+  var BUILD_ID = '2027-01-06T02:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36399,10 +36399,14 @@ html body.stage[data-wide] #app#app#app#app#app#app main.yrc-on .ej-ctl.nk-ctl>.
 <style>
 /* tuner on desktop: no string list or video box, and the choosers use the yellow outline */
 @media(min-width:1360px){
-body[data-wide="OtrasAfinaciones"] #app#app#app main>button+div:has(>div>.stg-vid)>:nth-child(2),body[data-wide="OtrasAfinaciones"] #app#app#app main>button+div:has(>div>.stg-vid)>:nth-child(3),body[data-wide="OtrasAfinaciones"] #app#app#app main>button+div>div:has(>.stg-vid){display:none!important}
+body[data-wide="OtrasAfinaciones"] #app#app#app main>button+div:has(>div>.stg-vid)>:nth-child(2),body[data-wide="OtrasAfinaciones"] #app#app#app main>button+div:has(>div>.stg-vid)>:nth-child(3),body[data-wide="OtrasAfinaciones"] #app#app#app main>button+div:has(>div>.stg-vid)>p:first-child,body[data-wide="OtrasAfinaciones"] #app#app#app main>button+div>div:has(>.stg-vid){display:none!important}
 html body[data-wide="OtrasAfinaciones"] #app#app#app#app main button[aria-pressed="true"]{background:#17120F!important;background-image:none!important;border:1px solid #FFC400!important;color:#FFC400!important;box-shadow:none!important}
 html body[data-wide="OtrasAfinaciones"] #app#app#app#app main button[aria-pressed="true"] *{color:#FFC400!important}
 }
+</style>
+<style>
+/* chord finder on desktop: the typed search is not shown (the note buttons and type list choose the chord) */
+@media(min-width:1360px){html body[data-wide="Buscador"] #app#app main>label:nth-of-type(1),html body[data-wide="Buscador"] #app#app main>#cfIn{display:none!important}}
 </style>
 </body>
 </html>
