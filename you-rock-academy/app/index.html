@@ -33028,7 +33028,7 @@ function repLayout(name, lang) {
 const YRC = [
   { k: 'Aranha', es: ['Calentamiento', 'Suelta los dedos con la araña antes de empezar.'], en: ['Warm-up', 'Loosen your fingers with the spider before you start.'] },
   { k: 'CambioAcordes', es: ['Cambios sencillos', 'Pasa de un acorde abierto a otro sin parar el ritmo.'], en: ['Simple changes', 'Move between open chords without stopping the beat.'] },
-  { k: 'Cejillas', es: ['Cambios con cejilla', 'Mueve las formas de cejilla por el mástil.'], en: ['Barre changes', 'Move the barre shapes along the neck.'] },
+  { k: 'Cejillas', es: ['Formas con cejilla', 'Mueve las formas de cejilla por el mástil.'], en: ['Barre shapes', 'Move the barre shapes along the neck.'] },
   { k: 'ImproEj', es: ['Pentatónicas', 'Recorre las posiciones y empieza a improvisar.'], en: ['Pentatonics', 'Travel through the positions and start improvising.'] }
 ];
 TPL.CentralPractica = '<div><main class="yrc-hub"></main></div>';
@@ -35357,8 +35357,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 17:30';
-  var BUILD_ID = '2027-01-05T17:30';
+  var BUILD = '5 ene 2027 · 18:00';
+  var BUILD_ID = '2027-01-05T18:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
