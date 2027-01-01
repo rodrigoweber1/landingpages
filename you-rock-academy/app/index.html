@@ -33059,10 +33059,25 @@ function yrcChal(main, en) {
   row.querySelectorAll('[data-min]').forEach((b) => { const on = String(+b.getAttribute('data-min') === cur); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
 }
 // practice hub, simple changes: a small chord box beside the neck shows the chord that comes next
+// the choosers start at the same height under the neck as in the warm-up
+function cgAlignChoosers(neck) {
+  const main = neck.closest('main'), svg = neck.querySelector('svg'); if (!main || !svg) return;
+  const first = main.querySelector(':scope>:nth-child(4) button'); if (!first) return;
+  const now = parseFloat(main.style.getPropertyValue('--cg-drop')) || 0;
+  const d = Math.round(svg.getBoundingClientRect().bottom + 116 - (first.getBoundingClientRect().top - now));
+  if (d !== now) main.style.setProperty('--cg-drop', d + 'px');
+  // the hint under the neck stays right under it
+  const hint = main.querySelector('.stg-drill>.nk-hint'); if (!hint) return;
+  const h0 = parseFloat(main.style.getPropertyValue('--cg-hint')) || 0;
+  const h = Math.round(svg.getBoundingClientRect().bottom + 14 - (hint.getBoundingClientRect().top - h0));
+  if (h !== h0) main.style.setProperty('--cg-hint', h + 'px');
+}
 function cgNextBox(I) {
   if (I) window.yrCg = I; else I = window.yrCg;
   if (!I || !I._cfg || !I._cfg.boxes || !cgHubChal()) return;
   const neck = document.getElementById('cgNeck'); if (!neck) return;
+  cgAlignChoosers(neck);
+  if (!window.yrCgRz) { window.yrCgRz = true; addEventListener('resize', () => setTimeout(cgNextBox, 150)); }
   const B = I._cfg.boxes, i = ((I._run ? I._side : I.state.view) + 1) % B.length, x = B[i], c = x.c;
   const lang = I.state.lang === 'en' ? 'en' : 'es';
   let el = neck.parentElement.querySelector(':scope>#cg-next');
@@ -35333,8 +35348,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 15:30';
-  var BUILD_ID = '2027-01-05T15:30';
+  var BUILD = '5 ene 2027 · 16:00';
+  var BUILD_ID = '2027-01-05T16:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35939,6 +35954,15 @@ html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3),html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){align-self:start!important;margin-top:44px!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11)>.yrc-mins{border-radius:999px!important;box-sizing:border-box;height:44px;align-items:center}
 
+/* practice hub, simple changes: choosers level with the warm-up ones */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(4),
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5),
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(6),
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>div:not(.stg-drill):not(.stg-tip):has(+:is(.stg-tip,.stg-tips)),
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3),
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){position:relative;top:var(--cg-drop,0px)}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.nk-hint{position:relative;top:var(--cg-hint,0px)}
+@media (max-width:1599px){html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip{font-size:12px!important;line-height:14px!important;padding:6px 10px!important;position:relative;top:-30px}html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip *{font-size:12px!important;line-height:14px!important}}
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>p:nth-child(1){display:none!important}
