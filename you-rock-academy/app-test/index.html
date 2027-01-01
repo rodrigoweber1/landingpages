@@ -35579,8 +35579,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '6 ene 2027 · 03:30';
-  var BUILD_ID = '2027-01-06T03:30';
+  var BUILD = '6 ene 2027 · 04:00';
+  var BUILD_ID = '2027-01-06T04:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -36414,6 +36414,14 @@ html body[data-wide="OtrasAfinaciones"] #app#app#app#app main button[aria-presse
 @media(min-width:1360px){
 html body[data-wide="Pulso"] #app#app#app#app main button[aria-pressed="true"]:not([aria-label="Reproducir"]):not(.rt-play){background:#17120F!important;background-image:none!important;border:1px solid #FFC400!important;color:#FFC400!important;box-shadow:none!important}
 html body[data-wide="Pulso"] #app#app#app#app main button[aria-pressed="true"]:not(.rt-play) *{color:#FFC400!important}
+}
+</style>
+<style>
+/* metronome on desktop: same beat dots as the other tools: empty, strong beat with a red ring, the sounding beat white */
+@media(min-width:1360px){
+html body[data-wide="Pulso"] #app#app#app#app main .pu-dot{background:transparent!important;border:2px solid #8A8A8A!important}
+html body[data-wide="Pulso"] #app#app#app#app main .pu-dot[data-acc="true"]{border-color:#E31B23!important}
+html body[data-wide="Pulso"] #app#app#app#app main .pu-dot[data-on="true"]{background:#FFFFFF!important;border-color:#FFFFFF!important}
 }
 </style>
 </body>
