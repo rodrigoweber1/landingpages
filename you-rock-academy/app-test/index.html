@@ -35201,8 +35201,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 02:00';
-  var BUILD_ID = '2027-01-05T02:00';
+  var BUILD = '5 ene 2027 · 02:30';
+  var BUILD_ID = '2027-01-05T02:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35626,16 +35626,16 @@ body.stage .yrc-card:hover,body.stage .yrc-card:focus-visible{border-color:#E31B
 @media (min-width:1360px){
 /* warm-up inside the hub: only the exercise, without the lesson texts and video */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(1),:nth-child(2),:nth-child(14),:nth-child(15)){display:none!important}
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3){grid-column:1/9!important;grid-row:3/5!important;align-self:end!important;justify-self:stretch;zoom:1!important;width:100%!important;height:auto!important;transform:none!important;color:#F4EEE6}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3){grid-column:1/9!important;grid-row:3/5!important;align-self:center!important;justify-self:stretch;zoom:1!important;width:100%!important;height:auto!important;transform:none!important;color:#F4EEE6}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3)>span{display:none!important}
 /* beside the neck: how to run it, the transport and the caption */
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6){grid-column:9/13!important;grid-row:3!important}
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(9){grid-column:9/13!important;grid-row:4!important}
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(10){grid-column:9/13!important;grid-row:5!important;text-align:center}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(6){grid-column:9/13!important;grid-row:6!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(9){grid-column:9/13!important;grid-row:3!important;align-self:end!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(10){grid-column:9/13!important;grid-row:4!important;align-self:start!important;text-align:center}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(4){grid-column:1/5!important;grid-row:6/8!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(5){grid-column:5/9!important;grid-row:6!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(7){grid-column:5/9!important;grid-row:7!important}
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(8){grid-column:9/13!important;grid-row:6!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(8){grid-column:9/13!important;grid-row:7!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(11){grid-column:1/9!important;grid-row:5!important;align-self:start!important;transform:none!important}
 /* picking direction only; legend and sound note are not needed here */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(11)>*{height:44px!important}
