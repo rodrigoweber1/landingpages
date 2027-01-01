@@ -33090,7 +33090,7 @@ function yrcNeck(main, en) {
     n.setAttribute('font-size', '10'); n.setAttribute('font-weight', '400'); n.setAttribute('fill-opacity', '.65'); n.setAttribute('font-family', 'Inter,system-ui,sans-serif');
     n.setAttribute('fill', 'currentColor'); n.textContent = lo + i; svg.appendChild(n);
   }
-  svg.style.cssText = 'display:block;width:100%;height:auto';
+  svg.style.cssText = 'display:block;height:auto;margin:0;width:' + (vb[2] / 506 * 100) + '%';   // 506 = frets 1-15, so the scale never changes
   if (old) old.replaceWith(svg); else neck.appendChild(svg);
 }
 function yrCentral(name, inst, q) {
@@ -35198,8 +35198,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 01:00';
-  var BUILD_ID = '2027-01-05T01:00';
+  var BUILD = '5 ene 2027 · 01:30';
+  var BUILD_ID = '2027-01-05T01:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
