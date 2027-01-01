@@ -33034,23 +33034,26 @@ function yrcSkin(main, en) {
   yrcWatch = new MutationObserver(() => { yrcWatch.disconnect(); paint(); yrcWatch.observe(main, { childList: true, subtree: true }); });
   yrcWatch.observe(main, { childList: true, subtree: true });
 }
-function yrCentral(name, inst) {
+function yrCentral(name, inst, q) {
   const lang = inst && inst.state && inst.state.lang === 'en' ? 'en' : 'es', en = lang === 'en';
-  const on = (v) => { try { if (v === undefined) return sessionStorage.getItem('yr.central') === '1'; sessionStorage.setItem('yr.central', v ? '1' : '0'); } catch (e) {} return false; };
-  const mine = YRC.some((x) => x.k === name);
-  if (name === 'CentralPractica') on(true); else if (!mine) on(false);
+  // the hub is its own module: its four sections have their own address (?c=1), so the tools themselves never change
+  const mine = YRC.some((x) => x.k === name) && !!q && q.c === '1';
+  if (yrcWatch && !mine) { yrcWatch.disconnect(); yrcWatch = null; }
+  // in a hub section the side menu marks the hub, not the tool it is built from
+  if (mine) queueMicrotask(() => { const h = sideEl.querySelector('.yrc-side'); if (!h) return; sideEl.querySelectorAll('.sd-mod.on').forEach((e) => { e.classList.remove('on'); e.removeAttribute('aria-current'); }); h.classList.add('on'); });
+  else queueMicrotask(() => { const h = sideEl.querySelector('.yrc-side'); if (h && name !== 'CentralPractica') { h.classList.remove('on'); const t = sideEl.querySelector('.sd-mod[href="#/' + name + '"]'); if (t) t.classList.add('on'); } });
   const main = app.querySelector('main');
   if (!main) return;
   if (name === 'CentralPractica') {
     main.innerHTML = '<header class="yrc-head"><div><h1>' + (en ? 'Practice hub' : 'Central de práctica') + '</h1><p>' + (en ? 'Pick what you want to work on today. If you have time, go from 1 to 4.' : 'Elige qué quieres trabajar hoy. Si tienes tiempo, ve del 1 al 4.') + '</p></div>'
       + '<div class="yrc-lang">' + ['es', 'en'].map((l) => '<button type="button" data-l="' + l + '" aria-pressed="' + (l === lang) + '">' + l.toUpperCase() + '</button>').join('') + '</div></header>'
-      + '<div class="yrc-cards">' + YRC.map((x, i) => '<a class="yrc-card" href="#/' + x.k + '"><span class="n">' + (i + 1) + '</span><b>' + x[lang][0] + '</b><span class="x">' + x[lang][1] + '</span><span class="go">' + (en ? 'Start' : 'Empezar') + ' →</span></a>').join('') + '</div>';
+      + '<div class="yrc-cards">' + YRC.map((x, i) => '<a class="yrc-card" href="#/' + x.k + '?c=1"><span class="n">' + (i + 1) + '</span><b>' + x[lang][0] + '</b><span class="x">' + x[lang][1] + '</span><span class="go">' + (en ? 'Start' : 'Empezar') + ' →</span></a>').join('') + '</div>';
     main.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => { try { localStorage.setItem('guitar.lang', b.dataset.l); } catch (e) {} inst.state.lang = b.dataset.l; sideKey = ''; renderSide(name, b.dataset.l); if (inst.__render) inst.__render(); }));
-  } else if (mine && on()) {
+  } else if (mine) {
     const nav = document.createElement('nav');
     nav.className = 'yrc-bar';
     nav.setAttribute('aria-label', en ? 'Practice hub' : 'Central de práctica');
-    nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
+    nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '?c=1"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
     main.parentNode.insertBefore(nav, main);
     main.classList.add('yrc-on');
     if (name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en);
@@ -33094,7 +33097,7 @@ function mount(name, q) {
       n.replaceWith(o);
     });
     if (app.replaceChildren) app.replaceChildren(frag); else { while (app.firstChild) app.removeChild(app.firstChild); app.appendChild(frag); }
-    try { yrCentral(name, inst); } catch (e) { console.error(e); }
+    try { yrCentral(name, inst, q); } catch (e) { console.error(e); }
     const l = inst.state && inst.state.lang;
     if (l) document.documentElement.lang = l;
     document.title = 'You Rock Academy';
@@ -35135,8 +35138,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 21:00';
-  var BUILD_ID = '2027-01-04T21:00';
+  var BUILD = '4 ene 2027 · 21:30';
+  var BUILD_ID = '2027-01-04T21:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
