@@ -33028,11 +33028,28 @@ function yrcSkin(main, en) {
   const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
   const paint = () => {
     if (!en) main.querySelectorAll('svg text, .im-str').forEach((t) => { const m = /^(\d) · ([A-G])$/.exec(t.textContent); if (m && ES[m[2]]) t.textContent = m[1] + ' · ' + ES[m[2]]; });
+    yrcNeck(main, en);
   };
   paint();
   if (yrcWatch) yrcWatch.disconnect();
   yrcWatch = new MutationObserver(() => { yrcWatch.disconnect(); paint(); yrcWatch.observe(main, { childList: true, subtree: true }); });
   yrcWatch.observe(main, { childList: true, subtree: true });
+}
+// warm-up neck in the hub: named strings, position marks and (at fret 1) the nut, as in the chord-change diagram
+function yrcNeck(main, en) {
+  const neck = main.querySelector(':scope>[role=img][data-deskboard]');
+  if (!neck || neck.querySelector('.yrc-str')) return;
+  const spans = Array.prototype.slice.call(neck.children);
+  const strings = spans.filter((e) => parseFloat(e.style.height) < 4 && parseFloat(e.style.width) > 400);
+  const frets = spans.filter((e) => /^\d+$/.test(e.textContent.trim()) && !e.style.borderRadius);
+  if (strings.length !== 6 || !frets.length) return;
+  const names = en ? ['E', 'B', 'G', 'D', 'A', 'E'] : ['Mi', 'Si', 'Sol', 'Re', 'La', 'Mi'];
+  const add = (cls, css, text) => { const e = document.createElement('span'); e.className = cls; e.style.cssText = 'position:absolute;' + css; if (text) e.textContent = text; neck.insertBefore(e, neck.firstChild); return e; };
+  const top = parseFloat(strings[0].style.top), bottom = parseFloat(strings[5].style.top);
+  frets.forEach((f) => { f.style.transform = 'translateY(11px)'; });
+  strings.forEach((l, i) => add('yrc-str', 'left:0;width:48px;text-align:right;top:' + (parseFloat(l.style.top) - 9) + 'px;font-size:14px;line-height:18px;color:#9A928A;white-space:nowrap', (i + 1) + ' · ' + names[i]));
+  frets.forEach((f) => { if (/^(3|5|7|9|15|17)$/.test(f.textContent.trim())) add('yrc-inlay', 'left:' + (parseFloat(f.style.left) + 14) + 'px;top:' + ((top + bottom) / 2 - 8) + 'px;width:16px;height:16px;border-radius:50%;background:#6B645E'); });
+  if (frets[0].textContent.trim() === '1') add('yrc-nut', 'left:' + (parseFloat(strings[0].style.left) - 3) + 'px;top:' + (top - 2) + 'px;width:6px;height:' + (bottom - top + 6) + 'px;border-radius:3px;background:#F4EEE6');
 }
 function yrCentral(name, inst, q) {
   const lang = inst && inst.state && inst.state.lang === 'en' ? 'en' : 'es', en = lang === 'en';
@@ -33056,7 +33073,8 @@ function yrCentral(name, inst, q) {
     nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '?c=1"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
     main.parentNode.insertBefore(nav, main);
     main.classList.add('yrc-on');
-    if (name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en);
+    if (name === 'Aranha' || name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en);
+    if (name === 'Aranha') setTimeout(() => { try { deskFit(); } catch (e) {} }, 350);
   } else if (name === 'Herramientas') {
     const a = document.createElement('a');
     a.className = 'yrc-banner'; a.href = '#/CentralPractica';
@@ -35138,8 +35156,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 21:30';
-  var BUILD_ID = '2027-01-04T21:30';
+  var BUILD = '4 ene 2027 · 22:00';
+  var BUILD_ID = '2027-01-04T22:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35563,7 +35581,12 @@ body.stage .yrc-card:hover,body.stage .yrc-card:focus-visible{border-color:#E31B
 @media (min-width:1360px){
 /* warm-up inside the hub: only the exercise, without the lesson texts and video */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(1),:nth-child(2),:nth-child(14),:nth-child(15)){display:none!important}
-html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(16){margin-top:-64px!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3){grid-column:1/-1!important;grid-row:3!important;justify-self:center}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(11){grid-column:1/8!important;grid-row:7!important}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(16){grid-row:12!important}
+/* notes as in the chord-change diagram: bigger, with a white ring */
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3)>span[style*="border-radius: 250px"]{border:2px solid #FFFFFF!important;transform:scale(1.2)}
+html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(3)>span:is([style*="rgb(189, 189, 189)"],[style*="rgb(138, 138, 138)"]){opacity:.55}
 html body.wide[data-wide="CentralPractica"] #app#app#app main.yrc-hub{display:block!important;width:100%;max-width:1040px!important;margin:0 auto!important;padding:80px 24px 32px!important}
 body.stage #app .yrc-bar a{color:#CFC6BB!important}
 body.stage #app .yrc-bar>div a[aria-current="page"]{color:#fff!important}
