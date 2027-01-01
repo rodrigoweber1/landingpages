@@ -5511,7 +5511,7 @@ for (let i = 0; i < 6 && !root; i++) if (c.f[i] !== null && (OPN[i] + c.f[i]) % 
 return { marks, opens, mutes, openNt, openRt, barre: c.barre || null, root };
 }
 items(cfg, A, B, e) {
-const FW = 280 / cfg.n, start = cfg.start;
+const FW = (cfg.W || 280) / cfg.n, start = cfg.start;
 const X = (f) => (f === 0 ? 18 : 34 + (f - start) * FW + FW / 2);
 const Y = (s) => 24 + (s - 1) * 22;
 const L = (a, b) => a + (b - a) * e;
@@ -5549,12 +5549,14 @@ else if (B.barre) barre = { f: B.barre.f, s1: B.barre.s1, s2: B.barre.s2, op: e 
 return { out, barre, X, Y };
 }
 svgStr(cfg, A, B, e) {
-const FW = 280 / cfg.n, start = cfg.start;
+// practice hub only (never stage mode): same neck as the warm-up, always frets 1 to 15
+const hub = !this.state.stage && /[?&]c=1/.test(location.hash);
+if (hub) cfg = Object.assign({}, cfg, { n: 15, start: 1, W: 450 });
+const W = cfg.W || 280, FW = W / cfg.n, start = cfg.start;
 const { out, barre, X, Y } = this.items(cfg, A, B, e);
 // practice hub only (never stage mode): same neck model as the warm-up
-const hub = !this.state.stage && /[?&]c=1/.test(location.hash);
 const LN = 'stroke="currentColor" stroke-opacity=".38" stroke-width="1"';
-let s = '<svg viewBox="' + (hub ? '-4 0 344 170' : '-44 0 364 170') + '" width="100%" aria-hidden="true" style="display:block">';
+let s = '<svg viewBox="' + (hub ? '-4 0 510 170' : '-44 0 364 170') + '" width="100%" aria-hidden="true" style="display:block">';
 if (!hub) s += '<rect x="34" y="13" width="280" height="132" rx="4" fill="#F2F2F2"/>';
 for (let k = 0; k < cfg.n && !hub; k++) {
 const f = start + k, x = 34 + k * FW + FW / 2;
@@ -5565,8 +5567,8 @@ for (let k = 1; k <= cfg.n; k++) s += '<line x1="' + (34 + k * FW) + '" y1="13" 
 s += '<line x1="34" y1="13" x2="34" y2="145" ' + (hub ? (start === 1 ? 'stroke="currentColor" stroke-width="3.5" stroke-linecap="round"' : LN) : 'stroke="' + (start === 1 ? '#121212' : '#BDBDBD') + '" stroke-width="' + (start === 1 ? 5 : 1.5) + '"') + '/>';
 for (let st = 1; st <= 6; st++) {
 const y = Y(st);
-s += '<line x1="34" y1="' + y + '" x2="314" y2="' + y + '" ' + (hub ? LN : 'stroke="#8A8A8A" stroke-width="' + (1 + (st - 1) * 0.25) + '"') + '/>';
-s += hub ? '<text x="327" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" fill-opacity=".55">' + ['e', 'B', 'G', 'D', 'A', 'E'][st - 1] + '</text>' : '<text x="-6" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5A5A5A">' + st + ' · ' + cfg.names[st - 1] + '</text>';
+s += '<line x1="34" y1="' + y + '" x2="' + (34 + W) + '" y2="' + y + '" ' + (hub ? LN : 'stroke="#8A8A8A" stroke-width="' + (1 + (st - 1) * 0.25) + '"') + '/>';
+s += hub ? '<text x="' + (47 + W) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" fill-opacity=".55">' + ['e', 'B', 'G', 'D', 'A', 'E'][st - 1] + '</text>' : '<text x="-6" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5A5A5A">' + st + ' · ' + cfg.names[st - 1] + '</text>';
 }
 for (let k = 0; k < cfg.n; k++) s += '<text x="' + (34 + k * FW + FW / 2) + '" y="164" text-anchor="middle" ' + (hub ? 'font-size="10" fill="currentColor" fill-opacity=".65"' : 'font-size="12" fill="#5A5A5A"') + '>' + (start + k) + '</text>';
 if (barre) {
@@ -35203,8 +35205,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 06:30';
-  var BUILD_ID = '2027-01-05T06:30';
+  var BUILD = '5 ene 2027 · 07:00';
+  var BUILD_ID = '2027-01-05T07:00';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35668,38 +35670,40 @@ body.stage .yrc-bar>div a[aria-current="page"]{color:#fff}
 html body[data-wide] #app#app#app main.yrc-on button[aria-pressed="true"]:not(.rt-play):not(.em2-play),html body[data-wide] #app#app#app .yrc-bar a[aria-current="page"]{background:#17120F!important;background-image:none!important;border:1px solid #FFC400!important;color:#FFC400!important;box-shadow:none!important}
 html body[data-wide] #app#app#app main.yrc-on button[aria-pressed="true"]:not(.rt-play):not(.em2-play) *{color:#FFC400!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(16),:nth-child(17)){display:none!important}
-/* practice hub, simple changes: same choosers as the warm-up, all lined up underneath */
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on{grid-template-rows:auto auto auto auto auto!important;row-gap:18px!important}
+/* practice hub, simple changes: the neck with the transport beside it, every chooser in one band underneath */
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on{grid-template-rows:repeat(11,auto)!important;row-gap:10px!important;column-gap:24px!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:is(:nth-child(1),.stg-tips){display:none!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill{grid-column:1/13!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:10px;align-content:start;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill{display:contents!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>*{grid-column:1/9;margin:0!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(1){grid-row:1}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(2){grid-row:2}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgNeck{grid-row:4;max-width:420px!important;justify-self:center;margin:0 auto!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.nk-hint{grid-row:5;justify-content:center}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std{grid-column:9/13;grid-row:4;align-self:start}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgNeck{grid-row:3/7;align-self:center;width:100%!important;max-width:630px!important;justify-self:center;margin:0 auto!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.nk-hint{grid-row:7;justify-content:center}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std{grid-column:9/13;grid-row:3;align-self:end}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl{flex-wrap:nowrap!important;gap:2px!important;justify-content:center;background:transparent!important;border:0!important;padding:0!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button{width:36px!important;min-width:36px!important;padding:0!important;flex:none}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-ctl>button:last-child{width:24px!important;min-width:24px!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-spd{width:84px!important;min-width:0!important;flex:none}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cg-std .ej-spd>*{width:100%!important;min-width:0!important;padding-left:4px!important;padding-right:4px!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgDots{grid-column:9/13;grid-row:4;align-self:start;justify-content:center;margin-top:66px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>#cgDots{grid-column:9/13;grid-row:4;justify-content:center}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){grid-column:9/13;grid-row:5;justify-self:center;width:200px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11) .stg-chal{height:44px!important;min-height:44px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 4px!important;border-radius:26px!important;font:600 14px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important;width:200px!important;background:#221B17!important;border:1px solid transparent!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip{grid-column:9/13!important;grid-row:6/8!important;align-self:start;margin:0!important;padding:8px 12px!important;box-sizing:border-box}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip p{font-size:13px!important;line-height:18px!important;margin:0!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.stg-drillnote{display:none!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7){grid-column:1/5;grid-row:6;align-self:end;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7){grid-column:1/5;grid-row:8;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch;align-self:start}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7)>button{height:44px!important;min-height:44px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 4px!important;border-radius:26px!important;font:600 14px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7)>button:not([aria-pressed="true"]){background:transparent!important;border:0!important;color:#A3978A!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3){grid-column:5/9;grid-row:6;align-self:end;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3){grid-column:5/9;grid-row:8;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch;align-self:start}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3)>button{height:44px!important;min-height:44px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 4px!important;border-radius:26px!important;font:600 14px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(3)>button:not([aria-pressed="true"]){background:transparent!important;border:0!important;color:#A3978A!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){grid-column:9/13;grid-row:4;align-self:start;justify-self:center;width:200px!important;margin-top:112px!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11) .stg-chal{height:44px!important;min-height:44px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 4px!important;border-radius:26px!important;font:600 14px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important;width:200px!important;background:#221B17!important;border:1px solid transparent!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(4){grid-column:1/5!important;grid-row:3!important;align-self:start;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(4){grid-column:1/5!important;grid-row:9!important;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch;align-self:start}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(4)>button{height:44px!important;min-height:44px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 4px!important;border-radius:26px!important;font:600 14px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5){grid-column:5/9!important;grid-row:3!important;align-self:start;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5){grid-column:5/9!important;grid-row:9!important;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:4px!important;padding:4px!important;background:#17120F!important;border:1px solid #3A302A!important;border-radius:999px!important;box-sizing:border-box;width:100%!important;height:54px!important;align-items:stretch;align-self:start}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5)>button{height:44px!important;min-height:44px!important;min-width:0!important;width:auto!important;margin:0!important;padding:0 4px!important;border-radius:26px!important;font:600 14px/1.15 "Stage Text",Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-last-child(4){grid-column:9/13!important;grid-row:3!important;align-self:start;gap:8px!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-last-child(4){grid-column:9/13!important;grid-row:8/10!important;align-self:start;gap:8px!important;margin:0!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-last-child(4) .stg-chip{height:auto!important;min-height:44px!important;border-radius:26px!important;font:500 14px/1.15 "Stage Text",Inter,system-ui,sans-serif!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(6):not(:nth-last-child(4)){grid-column:1/9!important;grid-row:4!important;align-self:start}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(6):not(:nth-last-child(4)){grid-column:1/13!important;grid-row:10!important;margin-top:6px!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7){position:relative;margin-top:24px!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7)::before{content:"Acorde";position:absolute;left:0;bottom:calc(100% + 9px);font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400;white-space:nowrap}
 html:lang(en) body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(7)::before{content:"Chord"}
@@ -35712,10 +35716,8 @@ html:lang(en) body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app mai
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5){position:relative;margin-top:24px!important}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5)::before{content:"Cuántos acordes";position:absolute;left:0;bottom:calc(100% + 9px);font:700 12px/16px "Stage Text",Inter,system-ui,sans-serif;letter-spacing:1.68px;text-transform:uppercase;color:#FFC400;white-space:nowrap}
 html:lang(en) body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>:nth-child(5)::before{content:"How many chords"}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-live-btn{grid-column:9/13!important;grid-row:2!important;justify-self:end;align-self:start;margin:0!important;position:relative;z-index:1}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip{grid-column:9/13!important;grid-row:2!important;align-self:start;margin:307px 0 0 0!important;position:relative;z-index:1;padding:8px 12px!important;box-sizing:border-box}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip p{font-size:13px!important;line-height:18px!important;margin:0!important}
-html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>a.cta{grid-row:5!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-live-btn{grid-column:9/13!important;grid-row:1/3!important;justify-self:end;align-self:start;margin:0!important}
+html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>a.cta{grid-row:11!important}
 </style>
 </body>
 </html>
