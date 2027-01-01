@@ -33019,6 +33019,36 @@ C.CentralPractica = (DCLogic) => class extends DCLogic {
   constructor(props) { super(props); let lang = 'es'; try { if (localStorage.getItem('guitar.lang') === 'en') lang = 'en'; } catch (e) {} this.state = { lang }; }
   renderVals() { return {}; }
 };
+// same look as the chord-change diagram: root filled red, other notes as rings, strings named "1 · Mi"
+let yrcWatch = null;
+function yrcSkin(main, en) {
+  const ES = { E: 'Mi', B: 'Si', G: 'Sol', D: 'Re', A: 'La' };
+  const paint = () => {
+    if (!en) main.querySelectorAll('svg text, .im-str').forEach((t) => { const m = /^(\d) · ([A-G])$/.exec(t.textContent); if (m && ES[m[2]]) t.textContent = m[1] + ' · ' + ES[m[2]]; });
+    main.querySelectorAll(':scope>[role=img] span').forEach((d) => {
+      if (!d.style.borderRadius || d.dataset.yrc) return;
+      const bg = d.style.backgroundColor.replace(/\s/g, '');
+      d.dataset.yrc = d.textContent.trim().charAt(0) === 'R' ? 'root' : (bg === 'rgb(176,122,0)' ? 'shared' : (bg === 'rgb(227,27,35)' ? 'down' : 'up'));
+    });
+    // legends show the same rings as the neck
+    main.querySelectorAll('.nk-leg span span, :scope>ul li>span:first-child').forEach((d) => {
+      if (d.dataset.yrcl) return;
+      const c = getComputedStyle(d).backgroundColor.replace(/\s/g, '');
+      const k = c === 'rgb(227,27,35)' ? (d.closest('ul[data-im]') ? 'down' : '') : (c === 'rgb(176,122,0)' ? 'shared' : (c === 'rgb(255,196,0)' ? 'up' : (c === 'rgb(46,37,32)' ? 'up' : '')));
+      if (k) d.dataset.yrcl = d.closest('.nk-leg') ? 'up' : k;
+      if (k && d.closest('.nk-leg')) { d.style.setProperty('background', '#17120F', 'important'); d.style.setProperty('border', '2px solid #FFFFFF', 'important'); d.style.setProperty('box-sizing', 'border-box'); }
+    });
+    main.querySelectorAll('span[style*="#FFC400"], span[style*="#B07A00"], span[style*="255, 196, 0"], span[style*="176, 122, 0"]').forEach((d) => {
+      if (d.style.borderRadius !== '50%' || d.dataset.yrcr) return;
+      d.dataset.yrcr = '1';
+      d.style.setProperty('background', '#17120F', 'important'); d.style.setProperty('border', '2px solid #FFFFFF', 'important');
+    });
+  };
+  paint();
+  if (yrcWatch) yrcWatch.disconnect();
+  yrcWatch = new MutationObserver(() => { yrcWatch.disconnect(); paint(); yrcWatch.observe(main, { childList: true, subtree: true }); });
+  yrcWatch.observe(main, { childList: true, subtree: true });
+}
 function yrCentral(name, inst) {
   const lang = inst && inst.state && inst.state.lang === 'en' ? 'en' : 'es', en = lang === 'en';
   const on = (v) => { try { if (v === undefined) return sessionStorage.getItem('yr.central') === '1'; sessionStorage.setItem('yr.central', v ? '1' : '0'); } catch (e) {} return false; };
@@ -33038,6 +33068,7 @@ function yrCentral(name, inst) {
     nav.innerHTML = '<a class="back" href="#/CentralPractica">← ' + (en ? 'Hub' : 'Central') + '</a><div>' + YRC.map((x, i) => '<a href="#/' + x.k + '"' + (x.k === name ? ' aria-current="page"' : '') + '>' + (i + 1) + ' · ' + x[lang][0] + '</a>').join('') + '</div>';
     main.parentNode.insertBefore(nav, main);
     main.classList.add('yrc-on');
+    if (name === 'Cejillas' || name === 'ImproEj') yrcSkin(main, en);
   } else if (name === 'Herramientas') {
     const a = document.createElement('a');
     a.className = 'yrc-banner'; a.href = '#/CentralPractica';
@@ -35119,8 +35150,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '4 ene 2027 · 20:00';
-  var BUILD_ID = '2027-01-04T20:00';
+  var BUILD = '4 ene 2027 · 20:30';
+  var BUILD_ID = '2027-01-04T20:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35545,6 +35576,19 @@ body.stage .yrc-card:hover,body.stage .yrc-card:focus-visible{border-color:#E31B
 /* warm-up inside the hub: only the exercise, without the lesson texts and video */
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:is(:nth-child(1),:nth-child(2),:nth-child(14),:nth-child(15)){display:none!important}
 html body[data-wide="Aranha"] #app#app#app main.yrc-on>:nth-child(16){margin-top:-64px!important}
+/* hub, barre changes: third and fifth as rings, like the chord-change diagram */
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on svg[data-nk] circle:is([fill="#FFC400"],[fill="#B07A00"]){fill:#17120F!important;stroke:#FFFFFF!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on svg[data-nk] text[fill="#121212"]{fill:#FFFFFF!important}
+/* hub, pentatonics: root filled red; the ring colour still tells the positions apart */
+html body[data-wide="ImproEj"] #app#app#app main.yrc-on>[role=img] span[data-yrc]{background-color:#17120F!important;border:2px solid #FFFFFF!important;color:#FFFFFF!important}
+html body[data-wide="ImproEj"] #app#app#app main.yrc-on>[role=img] span[data-yrc="down"]{border-color:#E31B23!important}
+html body[data-wide="ImproEj"] #app#app#app main.yrc-on>[role=img] span[data-yrc="shared"]{border-color:#E0A000!important}
+html body[data-wide="ImproEj"] #app#app#app main.yrc-on>[role=img] span[data-yrc="root"]{background-color:#E31B23!important;border-color:#E31B23!important}
+html body[data-wide="ImproEj"] #app#app#app main.yrc-on>[role=img] span[data-yrc].im-on{background-color:#FFC400!important;border-color:#FFC400!important;color:#121212!important}
+html body[data-wide] #app#app#app main.yrc-on span[data-yrcl]{background:#17120F!important;border:2px solid #FFFFFF!important}
+html body[data-wide] #app#app#app main.yrc-on span[data-yrcl="down"]{border-color:#E31B23!important}
+html body[data-wide] #app#app#app main.yrc-on span[data-yrcl="shared"]{border-color:#E0A000!important}
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on span:is([style*="background: #FFC400"],[style*="background: #B07A00"]){background:#17120F!important;border:2px solid #FFFFFF!important}
 html body.wide[data-wide="CentralPractica"] #app#app#app main.yrc-hub{display:block!important;width:100%;max-width:1040px!important;margin:0 auto!important;padding:80px 24px 32px!important}
 body.stage #app .yrc-bar a{color:#CFC6BB!important}
 body.stage #app .yrc-bar>div a[aria-current="page"]{color:#fff!important}
