@@ -33096,7 +33096,7 @@ function cgNextBox(I) {
   // as wide as the gap allows, with its strings level with the ones of the main neck
   const main = neck.querySelector('svg'), mine = el.querySelector('svg'), std = document.getElementById('cg-std');
   if (!main || !mine) return;
-  if (std) { const w = Math.round(Math.max(150, Math.min(240, std.getBoundingClientRect().left - neck.getBoundingClientRect().right - 24))) + 'px'; if (el.style.width !== w) el.style.width = w; }
+  if (std) { const w = Math.round(Math.max(150, Math.min(190, std.getBoundingClientRect().left - neck.getBoundingClientRect().right - 24))) + 'px'; if (el.style.width !== w) el.style.width = w; }
   const p = main.getBoundingClientRect(), q = mine.getBoundingClientRect(), d = (p.top + p.height * 71 / 160) - (q.top + q.height * 71 / 160);
   if (q.height && Math.abs(d) > 1) el.style.top = Math.round((parseFloat(el.style.top) || 0) + d) + 'px';
 }
@@ -35351,8 +35351,8 @@ html body.stage[data-wide="ImproEj"] #app#app main>[data-im="pos1"],html body.st
   }
   // build stamp at the foot of the home, so it is easy to tell which copy of the app a phone is really running
   // BUILD_ID must match version.json (published next to this file): when they differ, the app offers an update
-  var BUILD = '5 ene 2027 · 16:00';
-  var BUILD_ID = '2027-01-05T16:00';
+  var BUILD = '5 ene 2027 · 16:30';
+  var BUILD_ID = '2027-01-05T16:30';
   function checkNew() {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -35966,6 +35966,8 @@ html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>:nth-child(11){position:relative;top:var(--cg-drop,0px)}
 html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-drill>.nk-hint{position:relative;top:var(--cg-hint,0px)}
 @media (max-width:1599px){html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip{font-size:12px!important;line-height:14px!important;padding:6px 10px!important;position:relative;top:-30px}html body[data-wide="CambioAcordes"]:not(.stg-live-on) #app#app#app main.yrc-on>.stg-tip *{font-size:12px!important;line-height:14px!important}}
+/* practice hub, sections 3 and 4: no button at the bottom */
+html body[data-wide="Cejillas"] #app#app#app main.yrc-on>a.cta,html body[data-wide="ImproEj"] #app#app#app main.yrc-on>a.cta,html body.stage[data-wide="ImproEj"] #app#app#app main.yrc-on>a.cta{display:none!important}
 /* practice hub, barre chords: same format as the simple changes */
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(8,auto)!important;column-gap:24px!important;row-gap:10px!important;align-content:start}
 html body[data-wide="Cejillas"] #app#app#app main.yrc-on>p:nth-child(1){display:none!important}
